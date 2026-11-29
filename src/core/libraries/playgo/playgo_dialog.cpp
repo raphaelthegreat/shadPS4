@@ -58,20 +58,15 @@ Status PS4_SYSV_ABI scePlayGoDialogUpdateStatus() {
     return Status::NONE;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("fbigNQiZpm0", "libScePlayGoDialog", 1, "libScePlayGoDialog",
-                 scePlayGoDialogClose);
-    LIB_FUNCTION("wx9TDplJKB4", "libScePlayGoDialog", 1, "libScePlayGoDialog",
-                 scePlayGoDialogGetResult);
-    LIB_FUNCTION("NOAMxY2EGS0", "libScePlayGoDialog", 1, "libScePlayGoDialog",
-                 scePlayGoDialogGetStatus);
-    LIB_FUNCTION("fECamTJKpsM", "libScePlayGoDialog", 1, "libScePlayGoDialog",
-                 scePlayGoDialogInitialize);
-    LIB_FUNCTION("kHd72ukqbxw", "libScePlayGoDialog", 1, "libScePlayGoDialog", scePlayGoDialogOpen);
-    LIB_FUNCTION("okgIGdr5Iz0", "libScePlayGoDialog", 1, "libScePlayGoDialog",
-                 scePlayGoDialogTerminate);
-    LIB_FUNCTION("Yb60K7BST48", "libScePlayGoDialog", 1, "libScePlayGoDialog",
-                 scePlayGoDialogUpdateStatus);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libScePlayGoDialog = module.AddLibrary("libScePlayGoDialog", 1, "libScePlayGoDialog");
+    LIB_FUNCTION(libScePlayGoDialog, "fbigNQiZpm0", scePlayGoDialogClose);
+    LIB_FUNCTION(libScePlayGoDialog, "wx9TDplJKB4", scePlayGoDialogGetResult);
+    LIB_FUNCTION(libScePlayGoDialog, "NOAMxY2EGS0", scePlayGoDialogGetStatus);
+    LIB_FUNCTION(libScePlayGoDialog, "fECamTJKpsM", scePlayGoDialogInitialize);
+    LIB_FUNCTION(libScePlayGoDialog, "kHd72ukqbxw", scePlayGoDialogOpen);
+    LIB_FUNCTION(libScePlayGoDialog, "okgIGdr5Iz0", scePlayGoDialogTerminate);
+    LIB_FUNCTION(libScePlayGoDialog, "Yb60K7BST48", scePlayGoDialogUpdateStatus);
 };
 
 } // namespace Libraries::PlayGo::Dialog

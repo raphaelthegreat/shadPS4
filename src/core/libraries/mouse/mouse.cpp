@@ -146,21 +146,22 @@ int PS4_SYSV_ABI sceMouseSetProcessPrivilege() {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("cAnT0Rw-IwU", "libSceMouse", 1, "libSceMouse", sceMouseClose);
-    LIB_FUNCTION("Ymyy1HSSJLQ", "libSceMouse", 1, "libSceMouse", sceMouseConnectPort);
-    LIB_FUNCTION("BRXOoXQtb+k", "libSceMouse", 1, "libSceMouse", sceMouseDebugGetDeviceId);
-    LIB_FUNCTION("WiGKINCZWkc", "libSceMouse", 1, "libSceMouse", sceMouseDeviceOpen);
-    LIB_FUNCTION("eDQTFHbgeTU", "libSceMouse", 1, "libSceMouse", sceMouseDisconnectDevice);
-    LIB_FUNCTION("jJP1vYMEPd4", "libSceMouse", 1, "libSceMouse", sceMouseDisconnectPort);
-    LIB_FUNCTION("QA9Qupz3Zjw", "libSceMouse", 1, "libSceMouse", sceMouseGetDeviceInfo);
-    LIB_FUNCTION("Qs0wWulgl7U", "libSceMouse", 1, "libSceMouse", sceMouseInit);
-    LIB_FUNCTION("1FeceR5YhAo", "libSceMouse", 1, "libSceMouse", sceMouseMbusInit);
-    LIB_FUNCTION("RaqxZIf6DvE", "libSceMouse", 1, "libSceMouse", sceMouseOpen);
-    LIB_FUNCTION("x8qnXqh-tiM", "libSceMouse", 1, "libSceMouse", sceMouseRead);
-    LIB_FUNCTION("crkFfp-cmFo", "libSceMouse", 1, "libSceMouse", sceMouseSetHandType);
-    LIB_FUNCTION("ghLUU2Z5Lcg", "libSceMouse", 1, "libSceMouse", sceMouseSetPointerSpeed);
-    LIB_FUNCTION("6aANndpS0Wo", "libSceMouse", 1, "libSceMouse", sceMouseSetProcessPrivilege);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceMouse = module.AddLibrary("libSceMouse", 1, "libSceMouse");
+    LIB_FUNCTION(libSceMouse, "cAnT0Rw-IwU", sceMouseClose);
+    LIB_FUNCTION(libSceMouse, "Ymyy1HSSJLQ", sceMouseConnectPort);
+    LIB_FUNCTION(libSceMouse, "BRXOoXQtb+k", sceMouseDebugGetDeviceId);
+    LIB_FUNCTION(libSceMouse, "WiGKINCZWkc", sceMouseDeviceOpen);
+    LIB_FUNCTION(libSceMouse, "eDQTFHbgeTU", sceMouseDisconnectDevice);
+    LIB_FUNCTION(libSceMouse, "jJP1vYMEPd4", sceMouseDisconnectPort);
+    LIB_FUNCTION(libSceMouse, "QA9Qupz3Zjw", sceMouseGetDeviceInfo);
+    LIB_FUNCTION(libSceMouse, "Qs0wWulgl7U", sceMouseInit);
+    LIB_FUNCTION(libSceMouse, "1FeceR5YhAo", sceMouseMbusInit);
+    LIB_FUNCTION(libSceMouse, "RaqxZIf6DvE", sceMouseOpen);
+    LIB_FUNCTION(libSceMouse, "x8qnXqh-tiM", sceMouseRead);
+    LIB_FUNCTION(libSceMouse, "crkFfp-cmFo", sceMouseSetHandType);
+    LIB_FUNCTION(libSceMouse, "ghLUU2Z5Lcg", sceMouseSetPointerSpeed);
+    LIB_FUNCTION(libSceMouse, "6aANndpS0Wo", sceMouseSetProcessPrivilege);
 };
 
 } // namespace Libraries::Mouse

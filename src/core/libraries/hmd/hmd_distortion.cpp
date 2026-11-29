@@ -74,30 +74,24 @@ s32 PS4_SYSV_ABI Func_B614F290B67FB59B() {
     return ORBIS_OK;
 }
 
-void RegisterDistortion(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("gEokC+OGI8g", "libSceHmdDistortion", 1, "libSceHmd",
-                 sceHmdDistortionGet2dVrCommand);
-    LIB_FUNCTION("za4xJfzCBcM", "libSceHmd", 1, "libSceHmd", sceHmdDistortionGet2dVrCommand);
-    LIB_FUNCTION("ER2ar8yUmbk", "libSceHmdDistortion", 1, "libSceHmd",
-                 sceHmdDistortionGetCompoundEyeCorrectionCommand);
-    LIB_FUNCTION("HT8qWOTOGmo", "libSceHmdDistortion", 1, "libSceHmd",
-                 sceHmdDistortionGetCorrectionCommand);
-    LIB_FUNCTION("grCYks4m8Jw", "libSceHmd", 1, "libSceHmd", sceHmdDistortionGetCorrectionCommand);
-    LIB_FUNCTION("Vkkhy8RFIuk", "libSceHmdDistortion", 1, "libSceHmd",
-                 sceHmdDistortionGetWideNearCorrectionCommand);
-    LIB_FUNCTION("goi5ASvH-V8", "libSceHmd", 1, "libSceHmd",
-                 sceHmdDistortionGetWideNearCorrectionCommand);
-    LIB_FUNCTION("1cS7W5J-v3k", "libSceHmdDistortion", 1, "libSceHmd",
-                 sceHmdDistortionGetWorkMemoryAlign);
-    LIB_FUNCTION("8Ick-e6cDVY", "libSceHmd", 1, "libSceHmd", sceHmdDistortionGetWorkMemoryAlign);
-    LIB_FUNCTION("36xDKk+Hw7o", "libSceHmdDistortion", 1, "libSceHmd",
-                 sceHmdDistortionGetWorkMemorySize);
-    LIB_FUNCTION("D5JfdpJKvXk", "libSceHmd", 1, "libSceHmd", sceHmdDistortionGetWorkMemorySize);
-    LIB_FUNCTION("ao8NZ+FRYJE", "libSceHmdDistortion", 1, "libSceHmd", sceHmdDistortionInitialize);
-    LIB_FUNCTION("8A4T5ahi790", "libSceHmdDistortion", 1, "libSceHmd",
-                 sceHmdDistortionSetOutputMinColor);
-    LIB_FUNCTION("mP2ZcYmDg-o", "libSceHmd", 1, "libSceHmd", sceHmdGetDistortionParams);
-    LIB_FUNCTION("smQw6nT8PcA", "libSceHmdDistortion", 1, "libSceHmd", Func_B26430EA74FC3DC0);
-    LIB_FUNCTION("thTykLZ-tZs", "libSceHmd", 1, "libSceHmd", Func_B614F290B67FB59B);
+void RegisterDistortion(HleModuleDefinition& module) {
+    auto& libSceHmdDistortion = module.AddLibrary("libSceHmdDistortion", 1, "libSceHmd");
+    auto& libSceHmd = module.AddLibrary("libSceHmd", 1, "libSceHmd");
+    LIB_FUNCTION(libSceHmdDistortion, "gEokC+OGI8g", sceHmdDistortionGet2dVrCommand);
+    LIB_FUNCTION(libSceHmd, "za4xJfzCBcM", sceHmdDistortionGet2dVrCommand);
+    LIB_FUNCTION(libSceHmdDistortion, "ER2ar8yUmbk", sceHmdDistortionGetCompoundEyeCorrectionCommand);
+    LIB_FUNCTION(libSceHmdDistortion, "HT8qWOTOGmo", sceHmdDistortionGetCorrectionCommand);
+    LIB_FUNCTION(libSceHmd, "grCYks4m8Jw", sceHmdDistortionGetCorrectionCommand);
+    LIB_FUNCTION(libSceHmdDistortion, "Vkkhy8RFIuk", sceHmdDistortionGetWideNearCorrectionCommand);
+    LIB_FUNCTION(libSceHmd, "goi5ASvH-V8", sceHmdDistortionGetWideNearCorrectionCommand);
+    LIB_FUNCTION(libSceHmdDistortion, "1cS7W5J-v3k", sceHmdDistortionGetWorkMemoryAlign);
+    LIB_FUNCTION(libSceHmd, "8Ick-e6cDVY", sceHmdDistortionGetWorkMemoryAlign);
+    LIB_FUNCTION(libSceHmdDistortion, "36xDKk+Hw7o", sceHmdDistortionGetWorkMemorySize);
+    LIB_FUNCTION(libSceHmd, "D5JfdpJKvXk", sceHmdDistortionGetWorkMemorySize);
+    LIB_FUNCTION(libSceHmdDistortion, "ao8NZ+FRYJE", sceHmdDistortionInitialize);
+    LIB_FUNCTION(libSceHmdDistortion, "8A4T5ahi790", sceHmdDistortionSetOutputMinColor);
+    LIB_FUNCTION(libSceHmd, "mP2ZcYmDg-o", sceHmdGetDistortionParams);
+    LIB_FUNCTION(libSceHmdDistortion, "smQw6nT8PcA", Func_B26430EA74FC3DC0);
+    LIB_FUNCTION(libSceHmd, "thTykLZ-tZs", Func_B614F290B67FB59B);
 }
 } // namespace Libraries::Hmd

@@ -950,186 +950,110 @@ s32 PS4_SYSV_ABI sceNpWordFilterWaitAsync(OrbisNpWordFilterRequestId reqId, s32*
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("Y797Sw9-jqY", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppInfoIntAbortRequest);
-    LIB_FUNCTION("UUhI+IUMrcE", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppInfoIntCheckAvailability);
-    LIB_FUNCTION("ASonnwltwEk", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppInfoIntCheckAvailabilityA);
-    LIB_FUNCTION("jXx0+2Wd1q8", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppInfoIntCheckAvailabilityAll);
-    LIB_FUNCTION("f1OwQ7jdqn0", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppInfoIntCheckAvailabilityAllA);
-    LIB_FUNCTION("1mfDBl40Dms", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppInfoIntCheckServiceAvailability);
-    LIB_FUNCTION("XAmDowAQhFs", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppInfoIntCheckServiceAvailabilityA);
-    LIB_FUNCTION("BaihFa8LBw0", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppInfoIntCheckServiceAvailabilityAll);
-    LIB_FUNCTION("JcqdKidhuK0", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppInfoIntCheckServiceAvailabilityAllA);
-    LIB_FUNCTION("cXpyESo49ko", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppInfoIntCreateRequest);
-    LIB_FUNCTION("pRgpBtHx8P4", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppInfoIntDestroyRequest);
-    LIB_FUNCTION("s9+zoKE8cBA", "libSceNpUtility", 1, "libSceNpUtility", sceNpAppInfoIntFinalize);
-    LIB_FUNCTION("l6Dl+2zlua0", "libSceNpUtility", 1, "libSceNpUtility", sceNpAppInfoIntInitialize);
-    LIB_FUNCTION("OHCO6MMFvdQ", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppLaunchLink2IntAbortRequest);
-    LIB_FUNCTION("B6IXdHGBL-g", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppLaunchLink2IntCreateRequest);
-    LIB_FUNCTION("0H0JBpVp03o", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppLaunchLink2IntDestroyRequest);
-    LIB_FUNCTION("FWonlDV6d5k", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppLaunchLink2IntFinalize);
-    LIB_FUNCTION("PdYx470F6B8", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppLaunchLink2IntGetCompatibleTitleIdList);
-    LIB_FUNCTION("tesM6ViaX6M", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppLaunchLink2IntGetCompatibleTitleIdNum);
-    LIB_FUNCTION("DK6xpBP1gxw", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppLaunchLink2IntInitialize);
-    LIB_FUNCTION("AQV4A8YFx44", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppLaunchLinkIntAbortRequest);
-    LIB_FUNCTION("9YhwG4DhwtU", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppLaunchLinkIntCreateRequest);
-    LIB_FUNCTION("-8Wn4YKZLMM", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppLaunchLinkIntDestroyRequest);
-    LIB_FUNCTION("TnQqJsyek5o", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppLaunchLinkIntFinalize);
-    LIB_FUNCTION("GB7Fhk5SUaA", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppLaunchLinkIntGetCompatibleTitleIdList);
-    LIB_FUNCTION("X4elOoiAtB4", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppLaunchLinkIntGetCompatibleTitleIdNum);
-    LIB_FUNCTION("1F4yweQoqgg", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpAppLaunchLinkIntInitialize);
-    LIB_FUNCTION("kvdMF48mB3Y", "libSceNpUtility", 1, "libSceNpUtility", sceNpBandwidthTestAbort);
-    LIB_FUNCTION("DWWW02MbKdk", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpBandwidthTestDownloadOnlyInitStart);
-    LIB_FUNCTION("BYIZGKm6bO4", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpBandwidthTestGetStatus);
-    LIB_FUNCTION("jktww3yJXnc", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpBandwidthTestInitStart);
-    LIB_FUNCTION("hqzi1IHdQQQ", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpBandwidthTestInitStartDownload);
-    LIB_FUNCTION("mA0zsbqm+kA", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpBandwidthTestInitStartUpload);
-    LIB_FUNCTION("pLr1fEQS1z8", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpBandwidthTestShutdown);
-    LIB_FUNCTION("tyArYWj+1QE", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpBandwidthTestShutdownWithDetailedInfo);
-    LIB_FUNCTION("oXOyqxO8dX8", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpBandwidthTestUploadOnlyInitStart);
-    LIB_FUNCTION("eYz4v5Uek9U", "libSceNpUtility", 1, "libSceNpUtility", sceNpLookupAbortRequest);
-    LIB_FUNCTION("JA4+sS39GMs", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpLookupCreateAsyncRequest);
-    LIB_FUNCTION("iQr9UxPHUFs", "libSceNpUtility", 1, "libSceNpUtility", sceNpLookupCreateRequest);
-    LIB_FUNCTION("8533Q+LU7EQ", "libSceNpUtility", 1, "libSceNpUtility", sceNpLookupCreateTitleCtx);
-    LIB_FUNCTION("vT9xhqPO6+0", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpLookupCreateTitleCtxA);
-    LIB_FUNCTION("wLaxchvEEnk", "libSceNpUtility", 1, "libSceNpUtility", sceNpLookupDeleteRequest);
-    LIB_FUNCTION("mtqDK9zkoIE", "libSceNpUtility", 1, "libSceNpUtility", sceNpLookupDeleteTitleCtx);
-    LIB_FUNCTION("1O96muPzhgU", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpLookupNetAbortRequest);
-    LIB_FUNCTION("N0iF180VjGk", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpLookupNetCensorComment);
-    LIB_FUNCTION("UI5t6Rx6s5I", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpLookupNetConvertJidToNpId);
-    LIB_FUNCTION("ieROYX4vspk", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpLookupNetConvertNpIdToJid);
-    LIB_FUNCTION("KUIRsku7EPk", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpLookupNetCreateRequest);
-    LIB_FUNCTION("8DPEdJh9RkE", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpLookupNetCreateTitleCtx);
-    LIB_FUNCTION("HL-venrRcnQ", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpLookupNetDeleteRequest);
-    LIB_FUNCTION("dxpUx7z9StY", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpLookupNetDeleteTitleCtx);
-    LIB_FUNCTION("zVZE+fAhgFY", "libSceNpUtility", 1, "libSceNpUtility", sceNpLookupNetInit);
-    LIB_FUNCTION("DiUk6-mq--0", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpLookupNetInitWithFunctionPointer);
-    LIB_FUNCTION("cpnwZeVIq8E", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpLookupNetInitWithMemoryPool);
-    LIB_FUNCTION("ZXlTj9RRCFo", "libSceNpUtility", 1, "libSceNpUtility", sceNpLookupNetIsInit);
-    LIB_FUNCTION("2nEVmFiV6OI", "libSceNpUtility", 1, "libSceNpUtility", sceNpLookupNetNpId);
-    LIB_FUNCTION("jJH2P7KA4XU", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpLookupNetSanitizeComment);
-    LIB_FUNCTION("NWtf77WCXJs", "libSceNpUtility", 1, "libSceNpUtility", sceNpLookupNetSetTimeout);
-    LIB_FUNCTION("Dbd5BY0QjG0", "libSceNpUtility", 1, "libSceNpUtility", sceNpLookupNetTerm);
-    LIB_FUNCTION("T6tnM1Uti4g", "libSceNpUtility", 1, "libSceNpUtility", sceNpLookupNpId);
-    LIB_FUNCTION("V4EVrruHuy8", "libSceNpUtility", 1, "libSceNpUtility", sceNpLookupPollAsync);
-    LIB_FUNCTION("0MV72WO7V34", "libSceNpUtility", 1, "libSceNpUtility", sceNpLookupSetTimeout);
-    LIB_FUNCTION("YX9dAus6baE", "libSceNpUtility", 1, "libSceNpUtility", sceNpLookupWaitAsync);
-    LIB_FUNCTION("Kq+ftR9LHlE", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpServiceChecker2IntAbortRequest);
-    LIB_FUNCTION("IG1Kd+k6U3s", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpServiceChecker2IntCreateRequest);
-    LIB_FUNCTION("hBsBswrAiGM", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpServiceChecker2IntDestroyRequest);
-    LIB_FUNCTION("cvZrmlSlwn8", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpServiceChecker2IntFinalize);
-    LIB_FUNCTION("aUgLCb3pSOo", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpServiceChecker2IntGetServiceAvailability);
-    LIB_FUNCTION("Yp2yK5YXb78", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpServiceChecker2IntGetServiceAvailabilityA);
-    LIB_FUNCTION("-Afi-JoRZ-U", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpServiceChecker2IntInitialize);
-    LIB_FUNCTION("ukBq62OPAYA", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpServiceChecker2IntIsSetServiceType);
-    LIB_FUNCTION("waeEzwwYfZY", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpServiceCheckerIntAbortRequest);
-    LIB_FUNCTION("YLXt-vGw4Kg", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpServiceCheckerIntCreateRequest);
-    LIB_FUNCTION("85ZWdzWYgas", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpServiceCheckerIntDestroyRequest);
-    LIB_FUNCTION("LSQ3xApEoxY", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpServiceCheckerIntFinalize);
-    LIB_FUNCTION("wIX00Brskoc", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpServiceCheckerIntGetAvailability);
-    LIB_FUNCTION("MjOFdwXYRKY", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpServiceCheckerIntGetAvailabilityList);
-    LIB_FUNCTION("rT9Yk55JGho", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpServiceCheckerIntInitialize);
-    LIB_FUNCTION("az7fl9snOqw", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpServiceCheckerIntIsCached);
-    LIB_FUNCTION("rei4kjOSiyc", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpTitleMetadataIntAbortRequest);
-    LIB_FUNCTION("A1XQslLAA-Y", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpTitleMetadataIntCreateRequest);
-    LIB_FUNCTION("tynva-9jrtI", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpTitleMetadataIntDeleteRequest);
-    LIB_FUNCTION("-McDhX8tnWE", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpTitleMetadataIntGetInfo);
-    LIB_FUNCTION("LXHkrCV453o", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpTitleMetadataIntGetNpTitleId);
-    LIB_FUNCTION("W6iWw8aUQtA", "libSceNpUtility", 1, "libSceNpUtility", sceNpUtilityInit);
-    LIB_FUNCTION("M5Jyo9TKYPI", "libSceNpUtility", 1, "libSceNpUtility", sceNpUtilityTerm);
-    LIB_FUNCTION("rAOOqDAxBIk", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpWordFilterAbortRequest);
-    LIB_FUNCTION("1dMndqL-QgE", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpWordFilterCensorComment);
-    LIB_FUNCTION("IEB+vgVoQbw", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpWordFilterCreateAsyncRequest);
-    LIB_FUNCTION("iCq5xW5KQW4", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpWordFilterCreateRequest);
-    LIB_FUNCTION("r9BgI0PfJZg", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpWordFilterCreateTitleCtx);
-    LIB_FUNCTION("6p9jvljuvsw", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpWordFilterCreateTitleCtxA);
-    LIB_FUNCTION("PYFS1H70bDs", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpWordFilterDeleteRequest);
-    LIB_FUNCTION("t0P5z5yuFPA", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpWordFilterDeleteTitleCtx);
-    LIB_FUNCTION("ur5SShyG0dk", "libSceNpUtility", 1, "libSceNpUtility", sceNpWordFilterPollAsync);
-    LIB_FUNCTION("Jj4mkpFO2gE", "libSceNpUtility", 1, "libSceNpUtility",
-                 sceNpWordFilterSanitizeComment);
-    LIB_FUNCTION("Fa4dVWgmffk", "libSceNpUtility", 1, "libSceNpUtility", sceNpWordFilterSetTimeout);
-    LIB_FUNCTION("87ivWj5yKzg", "libSceNpUtility", 1, "libSceNpUtility", sceNpWordFilterWaitAsync);
-    LIB_FUNCTION("8533Q+LU7EQ", "libSceNpUtilityCompat", 1, "libSceNpUtility",
-                 sceNpLookupCreateTitleCtx);
-    LIB_FUNCTION("T6tnM1Uti4g", "libSceNpUtilityCompat", 1, "libSceNpUtility", sceNpLookupNpId);
-    LIB_FUNCTION("r9BgI0PfJZg", "libSceNpUtilityCompat", 1, "libSceNpUtility",
-                 sceNpWordFilterCreateTitleCtx);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceNpUtility = module.AddLibrary("libSceNpUtility", 1, "libSceNpUtility");
+    auto& libSceNpUtilityCompat = module.AddLibrary("libSceNpUtilityCompat", 1, "libSceNpUtility");
+    LIB_FUNCTION(libSceNpUtility, "Y797Sw9-jqY", sceNpAppInfoIntAbortRequest);
+    LIB_FUNCTION(libSceNpUtility, "UUhI+IUMrcE", sceNpAppInfoIntCheckAvailability);
+    LIB_FUNCTION(libSceNpUtility, "ASonnwltwEk", sceNpAppInfoIntCheckAvailabilityA);
+    LIB_FUNCTION(libSceNpUtility, "jXx0+2Wd1q8", sceNpAppInfoIntCheckAvailabilityAll);
+    LIB_FUNCTION(libSceNpUtility, "f1OwQ7jdqn0", sceNpAppInfoIntCheckAvailabilityAllA);
+    LIB_FUNCTION(libSceNpUtility, "1mfDBl40Dms", sceNpAppInfoIntCheckServiceAvailability);
+    LIB_FUNCTION(libSceNpUtility, "XAmDowAQhFs", sceNpAppInfoIntCheckServiceAvailabilityA);
+    LIB_FUNCTION(libSceNpUtility, "BaihFa8LBw0", sceNpAppInfoIntCheckServiceAvailabilityAll);
+    LIB_FUNCTION(libSceNpUtility, "JcqdKidhuK0", sceNpAppInfoIntCheckServiceAvailabilityAllA);
+    LIB_FUNCTION(libSceNpUtility, "cXpyESo49ko", sceNpAppInfoIntCreateRequest);
+    LIB_FUNCTION(libSceNpUtility, "pRgpBtHx8P4", sceNpAppInfoIntDestroyRequest);
+    LIB_FUNCTION(libSceNpUtility, "s9+zoKE8cBA", sceNpAppInfoIntFinalize);
+    LIB_FUNCTION(libSceNpUtility, "l6Dl+2zlua0", sceNpAppInfoIntInitialize);
+    LIB_FUNCTION(libSceNpUtility, "OHCO6MMFvdQ", sceNpAppLaunchLink2IntAbortRequest);
+    LIB_FUNCTION(libSceNpUtility, "B6IXdHGBL-g", sceNpAppLaunchLink2IntCreateRequest);
+    LIB_FUNCTION(libSceNpUtility, "0H0JBpVp03o", sceNpAppLaunchLink2IntDestroyRequest);
+    LIB_FUNCTION(libSceNpUtility, "FWonlDV6d5k", sceNpAppLaunchLink2IntFinalize);
+    LIB_FUNCTION(libSceNpUtility, "PdYx470F6B8", sceNpAppLaunchLink2IntGetCompatibleTitleIdList);
+    LIB_FUNCTION(libSceNpUtility, "tesM6ViaX6M", sceNpAppLaunchLink2IntGetCompatibleTitleIdNum);
+    LIB_FUNCTION(libSceNpUtility, "DK6xpBP1gxw", sceNpAppLaunchLink2IntInitialize);
+    LIB_FUNCTION(libSceNpUtility, "AQV4A8YFx44", sceNpAppLaunchLinkIntAbortRequest);
+    LIB_FUNCTION(libSceNpUtility, "9YhwG4DhwtU", sceNpAppLaunchLinkIntCreateRequest);
+    LIB_FUNCTION(libSceNpUtility, "-8Wn4YKZLMM", sceNpAppLaunchLinkIntDestroyRequest);
+    LIB_FUNCTION(libSceNpUtility, "TnQqJsyek5o", sceNpAppLaunchLinkIntFinalize);
+    LIB_FUNCTION(libSceNpUtility, "GB7Fhk5SUaA", sceNpAppLaunchLinkIntGetCompatibleTitleIdList);
+    LIB_FUNCTION(libSceNpUtility, "X4elOoiAtB4", sceNpAppLaunchLinkIntGetCompatibleTitleIdNum);
+    LIB_FUNCTION(libSceNpUtility, "1F4yweQoqgg", sceNpAppLaunchLinkIntInitialize);
+    LIB_FUNCTION(libSceNpUtility, "kvdMF48mB3Y", sceNpBandwidthTestAbort);
+    LIB_FUNCTION(libSceNpUtility, "DWWW02MbKdk", sceNpBandwidthTestDownloadOnlyInitStart);
+    LIB_FUNCTION(libSceNpUtility, "BYIZGKm6bO4", sceNpBandwidthTestGetStatus);
+    LIB_FUNCTION(libSceNpUtility, "jktww3yJXnc", sceNpBandwidthTestInitStart);
+    LIB_FUNCTION(libSceNpUtility, "hqzi1IHdQQQ", sceNpBandwidthTestInitStartDownload);
+    LIB_FUNCTION(libSceNpUtility, "mA0zsbqm+kA", sceNpBandwidthTestInitStartUpload);
+    LIB_FUNCTION(libSceNpUtility, "pLr1fEQS1z8", sceNpBandwidthTestShutdown);
+    LIB_FUNCTION(libSceNpUtility, "tyArYWj+1QE", sceNpBandwidthTestShutdownWithDetailedInfo);
+    LIB_FUNCTION(libSceNpUtility, "oXOyqxO8dX8", sceNpBandwidthTestUploadOnlyInitStart);
+    LIB_FUNCTION(libSceNpUtility, "eYz4v5Uek9U", sceNpLookupAbortRequest);
+    LIB_FUNCTION(libSceNpUtility, "JA4+sS39GMs", sceNpLookupCreateAsyncRequest);
+    LIB_FUNCTION(libSceNpUtility, "iQr9UxPHUFs", sceNpLookupCreateRequest);
+    LIB_FUNCTION(libSceNpUtility, "8533Q+LU7EQ", sceNpLookupCreateTitleCtx);
+    LIB_FUNCTION(libSceNpUtility, "vT9xhqPO6+0", sceNpLookupCreateTitleCtxA);
+    LIB_FUNCTION(libSceNpUtility, "wLaxchvEEnk", sceNpLookupDeleteRequest);
+    LIB_FUNCTION(libSceNpUtility, "mtqDK9zkoIE", sceNpLookupDeleteTitleCtx);
+    LIB_FUNCTION(libSceNpUtility, "1O96muPzhgU", sceNpLookupNetAbortRequest);
+    LIB_FUNCTION(libSceNpUtility, "N0iF180VjGk", sceNpLookupNetCensorComment);
+    LIB_FUNCTION(libSceNpUtility, "UI5t6Rx6s5I", sceNpLookupNetConvertJidToNpId);
+    LIB_FUNCTION(libSceNpUtility, "ieROYX4vspk", sceNpLookupNetConvertNpIdToJid);
+    LIB_FUNCTION(libSceNpUtility, "KUIRsku7EPk", sceNpLookupNetCreateRequest);
+    LIB_FUNCTION(libSceNpUtility, "8DPEdJh9RkE", sceNpLookupNetCreateTitleCtx);
+    LIB_FUNCTION(libSceNpUtility, "HL-venrRcnQ", sceNpLookupNetDeleteRequest);
+    LIB_FUNCTION(libSceNpUtility, "dxpUx7z9StY", sceNpLookupNetDeleteTitleCtx);
+    LIB_FUNCTION(libSceNpUtility, "zVZE+fAhgFY", sceNpLookupNetInit);
+    LIB_FUNCTION(libSceNpUtility, "DiUk6-mq--0", sceNpLookupNetInitWithFunctionPointer);
+    LIB_FUNCTION(libSceNpUtility, "cpnwZeVIq8E", sceNpLookupNetInitWithMemoryPool);
+    LIB_FUNCTION(libSceNpUtility, "ZXlTj9RRCFo", sceNpLookupNetIsInit);
+    LIB_FUNCTION(libSceNpUtility, "2nEVmFiV6OI", sceNpLookupNetNpId);
+    LIB_FUNCTION(libSceNpUtility, "jJH2P7KA4XU", sceNpLookupNetSanitizeComment);
+    LIB_FUNCTION(libSceNpUtility, "NWtf77WCXJs", sceNpLookupNetSetTimeout);
+    LIB_FUNCTION(libSceNpUtility, "Dbd5BY0QjG0", sceNpLookupNetTerm);
+    LIB_FUNCTION(libSceNpUtility, "T6tnM1Uti4g", sceNpLookupNpId);
+    LIB_FUNCTION(libSceNpUtility, "V4EVrruHuy8", sceNpLookupPollAsync);
+    LIB_FUNCTION(libSceNpUtility, "0MV72WO7V34", sceNpLookupSetTimeout);
+    LIB_FUNCTION(libSceNpUtility, "YX9dAus6baE", sceNpLookupWaitAsync);
+    LIB_FUNCTION(libSceNpUtility, "Kq+ftR9LHlE", sceNpServiceChecker2IntAbortRequest);
+    LIB_FUNCTION(libSceNpUtility, "IG1Kd+k6U3s", sceNpServiceChecker2IntCreateRequest);
+    LIB_FUNCTION(libSceNpUtility, "hBsBswrAiGM", sceNpServiceChecker2IntDestroyRequest);
+    LIB_FUNCTION(libSceNpUtility, "cvZrmlSlwn8", sceNpServiceChecker2IntFinalize);
+    LIB_FUNCTION(libSceNpUtility, "aUgLCb3pSOo", sceNpServiceChecker2IntGetServiceAvailability);
+    LIB_FUNCTION(libSceNpUtility, "Yp2yK5YXb78", sceNpServiceChecker2IntGetServiceAvailabilityA);
+    LIB_FUNCTION(libSceNpUtility, "-Afi-JoRZ-U", sceNpServiceChecker2IntInitialize);
+    LIB_FUNCTION(libSceNpUtility, "ukBq62OPAYA", sceNpServiceChecker2IntIsSetServiceType);
+    LIB_FUNCTION(libSceNpUtility, "waeEzwwYfZY", sceNpServiceCheckerIntAbortRequest);
+    LIB_FUNCTION(libSceNpUtility, "YLXt-vGw4Kg", sceNpServiceCheckerIntCreateRequest);
+    LIB_FUNCTION(libSceNpUtility, "85ZWdzWYgas", sceNpServiceCheckerIntDestroyRequest);
+    LIB_FUNCTION(libSceNpUtility, "LSQ3xApEoxY", sceNpServiceCheckerIntFinalize);
+    LIB_FUNCTION(libSceNpUtility, "wIX00Brskoc", sceNpServiceCheckerIntGetAvailability);
+    LIB_FUNCTION(libSceNpUtility, "MjOFdwXYRKY", sceNpServiceCheckerIntGetAvailabilityList);
+    LIB_FUNCTION(libSceNpUtility, "rT9Yk55JGho", sceNpServiceCheckerIntInitialize);
+    LIB_FUNCTION(libSceNpUtility, "az7fl9snOqw", sceNpServiceCheckerIntIsCached);
+    LIB_FUNCTION(libSceNpUtility, "rei4kjOSiyc", sceNpTitleMetadataIntAbortRequest);
+    LIB_FUNCTION(libSceNpUtility, "A1XQslLAA-Y", sceNpTitleMetadataIntCreateRequest);
+    LIB_FUNCTION(libSceNpUtility, "tynva-9jrtI", sceNpTitleMetadataIntDeleteRequest);
+    LIB_FUNCTION(libSceNpUtility, "-McDhX8tnWE", sceNpTitleMetadataIntGetInfo);
+    LIB_FUNCTION(libSceNpUtility, "LXHkrCV453o", sceNpTitleMetadataIntGetNpTitleId);
+    LIB_FUNCTION(libSceNpUtility, "W6iWw8aUQtA", sceNpUtilityInit);
+    LIB_FUNCTION(libSceNpUtility, "M5Jyo9TKYPI", sceNpUtilityTerm);
+    LIB_FUNCTION(libSceNpUtility, "rAOOqDAxBIk", sceNpWordFilterAbortRequest);
+    LIB_FUNCTION(libSceNpUtility, "1dMndqL-QgE", sceNpWordFilterCensorComment);
+    LIB_FUNCTION(libSceNpUtility, "IEB+vgVoQbw", sceNpWordFilterCreateAsyncRequest);
+    LIB_FUNCTION(libSceNpUtility, "iCq5xW5KQW4", sceNpWordFilterCreateRequest);
+    LIB_FUNCTION(libSceNpUtility, "r9BgI0PfJZg", sceNpWordFilterCreateTitleCtx);
+    LIB_FUNCTION(libSceNpUtility, "6p9jvljuvsw", sceNpWordFilterCreateTitleCtxA);
+    LIB_FUNCTION(libSceNpUtility, "PYFS1H70bDs", sceNpWordFilterDeleteRequest);
+    LIB_FUNCTION(libSceNpUtility, "t0P5z5yuFPA", sceNpWordFilterDeleteTitleCtx);
+    LIB_FUNCTION(libSceNpUtility, "ur5SShyG0dk", sceNpWordFilterPollAsync);
+    LIB_FUNCTION(libSceNpUtility, "Jj4mkpFO2gE", sceNpWordFilterSanitizeComment);
+    LIB_FUNCTION(libSceNpUtility, "Fa4dVWgmffk", sceNpWordFilterSetTimeout);
+    LIB_FUNCTION(libSceNpUtility, "87ivWj5yKzg", sceNpWordFilterWaitAsync);
+    LIB_FUNCTION(libSceNpUtilityCompat, "8533Q+LU7EQ", sceNpLookupCreateTitleCtx);
+    LIB_FUNCTION(libSceNpUtilityCompat, "T6tnM1Uti4g", sceNpLookupNpId);
+    LIB_FUNCTION(libSceNpUtilityCompat, "r9BgI0PfJZg", sceNpWordFilterCreateTitleCtx);
 };
 
 } // namespace Libraries::Np::NpUtility

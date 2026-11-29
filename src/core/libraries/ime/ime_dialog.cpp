@@ -1358,27 +1358,23 @@ Error PS4_SYSV_ABI sceImeDialogTerm() {
     return Error::OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("oBmw4xrmfKs", "libSceImeDialog", 1, "libSceImeDialog", sceImeDialogAbort);
-    LIB_FUNCTION("bX4H+sxPI-o", "libSceImeDialog", 1, "libSceImeDialog", sceImeDialogForceClose);
-    LIB_FUNCTION("UFcyYDf+e88", "libSceImeDialog", 1, "libSceImeDialog",
-                 sceImeDialogForTestFunction);
-    LIB_FUNCTION("fy6ntM25pEc", "libSceImeDialog", 1, "libSceImeDialog",
-                 sceImeDialogGetCurrentStarState);
-    LIB_FUNCTION("8jqzzPioYl8", "libSceImeDialog", 1, "libSceImeDialog",
-                 sceImeDialogGetPanelPositionAndForm);
-    LIB_FUNCTION("wqsJvRXwl58", "libSceImeDialog", 1, "libSceImeDialog", sceImeDialogGetPanelSize);
-    LIB_FUNCTION("CRD+jSErEJQ", "libSceImeDialog", 1, "libSceImeDialog",
-                 sceImeDialogGetPanelSizeExtended);
-    LIB_FUNCTION("x01jxu+vxlc", "libSceImeDialog", 1, "libSceImeDialog", sceImeDialogGetResult);
-    LIB_FUNCTION("IADmD4tScBY", "libSceImeDialog", 1, "libSceImeDialog", sceImeDialogGetStatus);
-    LIB_FUNCTION("NUeBrN7hzf0", "libSceImeDialog", 1, "libSceImeDialog", sceImeDialogInit);
-    LIB_FUNCTION("KR6QDasuKco", "libSceImeDialog", 1, "libSceImeDialog", sceImeDialogInitInternal);
-    LIB_FUNCTION("oe92cnJQ9HE", "libSceImeDialog", 1, "libSceImeDialog", sceImeDialogInitInternal2);
-    LIB_FUNCTION("IoKIpNf9EK0", "libSceImeDialog", 1, "libSceImeDialog", sceImeDialogInitInternal3);
-    LIB_FUNCTION("-2WqB87KKGg", "libSceImeDialog", 1, "libSceImeDialog",
-                 sceImeDialogSetPanelPosition);
-    LIB_FUNCTION("gyTyVn+bXMw", "libSceImeDialog", 1, "libSceImeDialog", sceImeDialogTerm);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceImeDialog = module.AddLibrary("libSceImeDialog", 1, "libSceImeDialog");
+    LIB_FUNCTION(libSceImeDialog, "oBmw4xrmfKs", sceImeDialogAbort);
+    LIB_FUNCTION(libSceImeDialog, "bX4H+sxPI-o", sceImeDialogForceClose);
+    LIB_FUNCTION(libSceImeDialog, "UFcyYDf+e88", sceImeDialogForTestFunction);
+    LIB_FUNCTION(libSceImeDialog, "fy6ntM25pEc", sceImeDialogGetCurrentStarState);
+    LIB_FUNCTION(libSceImeDialog, "8jqzzPioYl8", sceImeDialogGetPanelPositionAndForm);
+    LIB_FUNCTION(libSceImeDialog, "wqsJvRXwl58", sceImeDialogGetPanelSize);
+    LIB_FUNCTION(libSceImeDialog, "CRD+jSErEJQ", sceImeDialogGetPanelSizeExtended);
+    LIB_FUNCTION(libSceImeDialog, "x01jxu+vxlc", sceImeDialogGetResult);
+    LIB_FUNCTION(libSceImeDialog, "IADmD4tScBY", sceImeDialogGetStatus);
+    LIB_FUNCTION(libSceImeDialog, "NUeBrN7hzf0", sceImeDialogInit);
+    LIB_FUNCTION(libSceImeDialog, "KR6QDasuKco", sceImeDialogInitInternal);
+    LIB_FUNCTION(libSceImeDialog, "oe92cnJQ9HE", sceImeDialogInitInternal2);
+    LIB_FUNCTION(libSceImeDialog, "IoKIpNf9EK0", sceImeDialogInitInternal3);
+    LIB_FUNCTION(libSceImeDialog, "-2WqB87KKGg", sceImeDialogSetPanelPosition);
+    LIB_FUNCTION(libSceImeDialog, "gyTyVn+bXMw", sceImeDialogTerm);
 };
 
 } // namespace Libraries::ImeDialog

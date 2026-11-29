@@ -553,66 +553,64 @@ void PS4_SYSV_ABI sceNpCalloutTermCtx(OrbisNpCalloutContext* callout_ctx) {
     }
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("i8UmXTSq7N4", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpCmpNpId);
-    LIB_FUNCTION("TcwEFnakiSc", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpCmpNpIdInOrder);
-    LIB_FUNCTION("dj+O5aD2a0Q", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpCmpOnlineId);
-    LIB_FUNCTION("1a+iY5YUJcI", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpCondDestroy);
-    LIB_FUNCTION("9+m5nRdJ-wQ", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpCalloutInitCtx);
-    LIB_FUNCTION("AqJ4xkWsV+I", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpCalloutTermCtx);
-    LIB_FUNCTION("18j+qk6dRwk", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpLwMutexLock);
-    LIB_FUNCTION("1CiXI-MyEKs", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpLwMutexInit);
-    LIB_FUNCTION("4zxevggtYrQ", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpLwMutexDestroy);
-    LIB_FUNCTION("CQG2oyx1-nM", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpLwMutexUnlock);
-    LIB_FUNCTION("DuslmoqQ+nk", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpMutexTryLock);
-    LIB_FUNCTION("EjMsfO3GCIA", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpJoinThread);
-    LIB_FUNCTION("fClnlkZmA6k", "libSceNpCommonCompat", 1, "libSceNpCommon",
-                 sceNpCalloutStartOnCtx);
-    LIB_FUNCTION("fhJ5uKzcn0w", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpCreateThread);
-    LIB_FUNCTION("hkeX9iuCwlI", "libSceNpCommonCompat", 1, "libSceNpCommon",
-                 sceNpIntIsValidOnlineId);
-    LIB_FUNCTION("hp0kVgu5Fxw", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpLwMutexTryLock);
-    LIB_FUNCTION("in19gH7G040", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpCalloutStopOnCtx);
-    LIB_FUNCTION("lQ11BpMM4LU", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpMutexDestroy);
-    LIB_FUNCTION("lpr66Gby8dQ", "libSceNpCommonCompat", 1, "libSceNpCommon",
-                 sceNpCalloutStartOnCtx64);
-    LIB_FUNCTION("oZyb9ktuCpA", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpMutexUnlock);
-    LIB_FUNCTION("PVVsRmMkO1g", "libSceNpCommonCompat", 1, "libSceNpCommon",
-                 sceNpGetSystemClockUsec);
-    LIB_FUNCTION("q2tsVO3lM4A", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpCondInit);
-    LIB_FUNCTION("r9Bet+s6fKc", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpMutexLock);
-    LIB_FUNCTION("sXVQUIGmk2U", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpGetPlatformType);
-    LIB_FUNCTION("ss2xO9IJxKQ", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpCondTimedwait);
-    LIB_FUNCTION("uEwag-0YZPc", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpMutexInit);
-    LIB_FUNCTION("uMJFOA62mVU", "libSceNpCommonCompat", 1, "libSceNpCommon", sceNpCondSignal);
-    LIB_FUNCTION("i8UmXTSq7N4", "libSceNpCommon", 1, "libSceNpCommon", sceNpCmpNpId);
-    LIB_FUNCTION("TcwEFnakiSc", "libSceNpCommon", 1, "libSceNpCommon", sceNpCmpNpIdInOrder);
-    LIB_FUNCTION("dj+O5aD2a0Q", "libSceNpCommon", 1, "libSceNpCommon", sceNpCmpOnlineId);
-    LIB_FUNCTION("1a+iY5YUJcI", "libSceNpCommon", 1, "libSceNpCommon", sceNpCondDestroy);
-    LIB_FUNCTION("9+m5nRdJ-wQ", "libSceNpCommon", 1, "libSceNpCommon", sceNpCalloutInitCtx);
-    LIB_FUNCTION("AqJ4xkWsV+I", "libSceNpCommon", 1, "libSceNpCommon", sceNpCalloutTermCtx);
-    LIB_FUNCTION("18j+qk6dRwk", "libSceNpCommon", 1, "libSceNpCommon", sceNpLwMutexLock);
-    LIB_FUNCTION("1CiXI-MyEKs", "libSceNpCommon", 1, "libSceNpCommon", sceNpLwMutexInit);
-    LIB_FUNCTION("4zxevggtYrQ", "libSceNpCommon", 1, "libSceNpCommon", sceNpLwMutexDestroy);
-    LIB_FUNCTION("CQG2oyx1-nM", "libSceNpCommon", 1, "libSceNpCommon", sceNpLwMutexUnlock);
-    LIB_FUNCTION("DuslmoqQ+nk", "libSceNpCommon", 1, "libSceNpCommon", sceNpMutexTryLock);
-    LIB_FUNCTION("EjMsfO3GCIA", "libSceNpCommon", 1, "libSceNpCommon", sceNpJoinThread);
-    LIB_FUNCTION("fClnlkZmA6k", "libSceNpCommon", 1, "libSceNpCommon", sceNpCalloutStartOnCtx);
-    LIB_FUNCTION("fhJ5uKzcn0w", "libSceNpCommon", 1, "libSceNpCommon", sceNpCreateThread);
-    LIB_FUNCTION("hkeX9iuCwlI", "libSceNpCommon", 1, "libSceNpCommon", sceNpIntIsValidOnlineId);
-    LIB_FUNCTION("hp0kVgu5Fxw", "libSceNpCommon", 1, "libSceNpCommon", sceNpLwMutexTryLock);
-    LIB_FUNCTION("in19gH7G040", "libSceNpCommon", 1, "libSceNpCommon", sceNpCalloutStopOnCtx);
-    LIB_FUNCTION("lQ11BpMM4LU", "libSceNpCommon", 1, "libSceNpCommon", sceNpMutexDestroy);
-    LIB_FUNCTION("lpr66Gby8dQ", "libSceNpCommon", 1, "libSceNpCommon", sceNpCalloutStartOnCtx64);
-    LIB_FUNCTION("oZyb9ktuCpA", "libSceNpCommon", 1, "libSceNpCommon", sceNpMutexUnlock);
-    LIB_FUNCTION("PVVsRmMkO1g", "libSceNpCommon", 1, "libSceNpCommon", sceNpGetSystemClockUsec);
-    LIB_FUNCTION("q2tsVO3lM4A", "libSceNpCommon", 1, "libSceNpCommon", sceNpCondInit);
-    LIB_FUNCTION("r9Bet+s6fKc", "libSceNpCommon", 1, "libSceNpCommon", sceNpMutexLock);
-    LIB_FUNCTION("sXVQUIGmk2U", "libSceNpCommon", 1, "libSceNpCommon", sceNpGetPlatformType);
-    LIB_FUNCTION("ss2xO9IJxKQ", "libSceNpCommon", 1, "libSceNpCommon", sceNpCondTimedwait);
-    LIB_FUNCTION("uEwag-0YZPc", "libSceNpCommon", 1, "libSceNpCommon", sceNpMutexInit);
-    LIB_FUNCTION("uMJFOA62mVU", "libSceNpCommon", 1, "libSceNpCommon", sceNpCondSignal);
-    LIB_FUNCTION("Pglk7zFj0DI", "libSceNpCommon", 1, "libSceNpCommon", sceNpGetSdkVersion);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceNpCommonCompat = module.AddLibrary("libSceNpCommonCompat", 1, "libSceNpCommon");
+    auto& libSceNpCommon = module.AddLibrary("libSceNpCommon", 1, "libSceNpCommon");
+    LIB_FUNCTION(libSceNpCommonCompat, "i8UmXTSq7N4", sceNpCmpNpId);
+    LIB_FUNCTION(libSceNpCommonCompat, "TcwEFnakiSc", sceNpCmpNpIdInOrder);
+    LIB_FUNCTION(libSceNpCommonCompat, "dj+O5aD2a0Q", sceNpCmpOnlineId);
+    LIB_FUNCTION(libSceNpCommonCompat, "1a+iY5YUJcI", sceNpCondDestroy);
+    LIB_FUNCTION(libSceNpCommonCompat, "9+m5nRdJ-wQ", sceNpCalloutInitCtx);
+    LIB_FUNCTION(libSceNpCommonCompat, "AqJ4xkWsV+I", sceNpCalloutTermCtx);
+    LIB_FUNCTION(libSceNpCommonCompat, "18j+qk6dRwk", sceNpLwMutexLock);
+    LIB_FUNCTION(libSceNpCommonCompat, "1CiXI-MyEKs", sceNpLwMutexInit);
+    LIB_FUNCTION(libSceNpCommonCompat, "4zxevggtYrQ", sceNpLwMutexDestroy);
+    LIB_FUNCTION(libSceNpCommonCompat, "CQG2oyx1-nM", sceNpLwMutexUnlock);
+    LIB_FUNCTION(libSceNpCommonCompat, "DuslmoqQ+nk", sceNpMutexTryLock);
+    LIB_FUNCTION(libSceNpCommonCompat, "EjMsfO3GCIA", sceNpJoinThread);
+    LIB_FUNCTION(libSceNpCommonCompat, "fClnlkZmA6k", sceNpCalloutStartOnCtx);
+    LIB_FUNCTION(libSceNpCommonCompat, "fhJ5uKzcn0w", sceNpCreateThread);
+    LIB_FUNCTION(libSceNpCommonCompat, "hkeX9iuCwlI", sceNpIntIsValidOnlineId);
+    LIB_FUNCTION(libSceNpCommonCompat, "hp0kVgu5Fxw", sceNpLwMutexTryLock);
+    LIB_FUNCTION(libSceNpCommonCompat, "in19gH7G040", sceNpCalloutStopOnCtx);
+    LIB_FUNCTION(libSceNpCommonCompat, "lQ11BpMM4LU", sceNpMutexDestroy);
+    LIB_FUNCTION(libSceNpCommonCompat, "lpr66Gby8dQ", sceNpCalloutStartOnCtx64);
+    LIB_FUNCTION(libSceNpCommonCompat, "oZyb9ktuCpA", sceNpMutexUnlock);
+    LIB_FUNCTION(libSceNpCommonCompat, "PVVsRmMkO1g", sceNpGetSystemClockUsec);
+    LIB_FUNCTION(libSceNpCommonCompat, "q2tsVO3lM4A", sceNpCondInit);
+    LIB_FUNCTION(libSceNpCommonCompat, "r9Bet+s6fKc", sceNpMutexLock);
+    LIB_FUNCTION(libSceNpCommonCompat, "sXVQUIGmk2U", sceNpGetPlatformType);
+    LIB_FUNCTION(libSceNpCommonCompat, "ss2xO9IJxKQ", sceNpCondTimedwait);
+    LIB_FUNCTION(libSceNpCommonCompat, "uEwag-0YZPc", sceNpMutexInit);
+    LIB_FUNCTION(libSceNpCommonCompat, "uMJFOA62mVU", sceNpCondSignal);
+    LIB_FUNCTION(libSceNpCommon, "i8UmXTSq7N4", sceNpCmpNpId);
+    LIB_FUNCTION(libSceNpCommon, "TcwEFnakiSc", sceNpCmpNpIdInOrder);
+    LIB_FUNCTION(libSceNpCommon, "dj+O5aD2a0Q", sceNpCmpOnlineId);
+    LIB_FUNCTION(libSceNpCommon, "1a+iY5YUJcI", sceNpCondDestroy);
+    LIB_FUNCTION(libSceNpCommon, "9+m5nRdJ-wQ", sceNpCalloutInitCtx);
+    LIB_FUNCTION(libSceNpCommon, "AqJ4xkWsV+I", sceNpCalloutTermCtx);
+    LIB_FUNCTION(libSceNpCommon, "18j+qk6dRwk", sceNpLwMutexLock);
+    LIB_FUNCTION(libSceNpCommon, "1CiXI-MyEKs", sceNpLwMutexInit);
+    LIB_FUNCTION(libSceNpCommon, "4zxevggtYrQ", sceNpLwMutexDestroy);
+    LIB_FUNCTION(libSceNpCommon, "CQG2oyx1-nM", sceNpLwMutexUnlock);
+    LIB_FUNCTION(libSceNpCommon, "DuslmoqQ+nk", sceNpMutexTryLock);
+    LIB_FUNCTION(libSceNpCommon, "EjMsfO3GCIA", sceNpJoinThread);
+    LIB_FUNCTION(libSceNpCommon, "fClnlkZmA6k", sceNpCalloutStartOnCtx);
+    LIB_FUNCTION(libSceNpCommon, "fhJ5uKzcn0w", sceNpCreateThread);
+    LIB_FUNCTION(libSceNpCommon, "hkeX9iuCwlI", sceNpIntIsValidOnlineId);
+    LIB_FUNCTION(libSceNpCommon, "hp0kVgu5Fxw", sceNpLwMutexTryLock);
+    LIB_FUNCTION(libSceNpCommon, "in19gH7G040", sceNpCalloutStopOnCtx);
+    LIB_FUNCTION(libSceNpCommon, "lQ11BpMM4LU", sceNpMutexDestroy);
+    LIB_FUNCTION(libSceNpCommon, "lpr66Gby8dQ", sceNpCalloutStartOnCtx64);
+    LIB_FUNCTION(libSceNpCommon, "oZyb9ktuCpA", sceNpMutexUnlock);
+    LIB_FUNCTION(libSceNpCommon, "PVVsRmMkO1g", sceNpGetSystemClockUsec);
+    LIB_FUNCTION(libSceNpCommon, "q2tsVO3lM4A", sceNpCondInit);
+    LIB_FUNCTION(libSceNpCommon, "r9Bet+s6fKc", sceNpMutexLock);
+    LIB_FUNCTION(libSceNpCommon, "sXVQUIGmk2U", sceNpGetPlatformType);
+    LIB_FUNCTION(libSceNpCommon, "ss2xO9IJxKQ", sceNpCondTimedwait);
+    LIB_FUNCTION(libSceNpCommon, "uEwag-0YZPc", sceNpMutexInit);
+    LIB_FUNCTION(libSceNpCommon, "uMJFOA62mVU", sceNpCondSignal);
+    LIB_FUNCTION(libSceNpCommon, "Pglk7zFj0DI", sceNpGetSdkVersion);
 };
 
 } // namespace Libraries::Np::NpCommon

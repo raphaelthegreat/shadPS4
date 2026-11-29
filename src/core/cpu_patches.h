@@ -75,6 +75,7 @@ struct RedZonePatchResult {
 /// Registers a module for patching, providing an area to generate trampoline code.
 void RegisterPatchModule(void* module_ptr, u64 module_size, void* trampoline_area_ptr,
                          u64 trampoline_area_size);
+void UnregisterPatchModule(void* module_ptr);
 
 /// Fixed-point bit shift for guest TSC frequency scaling factor (4.60 fixed-point).
 constexpr u32 GuestTscMultiplierShift = 60;

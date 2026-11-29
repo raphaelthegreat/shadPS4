@@ -13,8 +13,8 @@
 #include "common/rdtsc.h"
 #include "common/types.h"
 
-namespace Core::Loader {
-class SymbolsResolver;
+namespace Libraries {
+struct HleModuleDefinition;
 }
 
 namespace Libraries::Kernel {
@@ -204,6 +204,6 @@ private:
 EqueueInternal* GetEqueue(OrbisKernelEqueue eq);
 u64 PS4_SYSV_ABI sceKernelGetEventData(const OrbisKernelEvent* ev);
 
-void RegisterEventQueue(Core::Loader::SymbolsResolver* sym);
+void RegisterEventQueue(HleModuleDefinition& module);
 
 } // namespace Libraries::Kernel

@@ -246,109 +246,62 @@ int PS4_SYSV_ABI sceGameLiveStreamingUnregisterCallback() {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("caqgDl+V9qA", "libSceGameLiveStreaming_debug", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingStartDebugBroadcast);
-    LIB_FUNCTION("0i8Lrllxwow", "libSceGameLiveStreaming_debug", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingStopDebugBroadcast);
-    LIB_FUNCTION("NqkTzemliC0", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingApplySocialFeedbackMessageFilter);
-    LIB_FUNCTION("PC4jq87+YQI", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingCheckCallback);
-    LIB_FUNCTION("FcHBfHjFXkA", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingClearPresetSocialFeedbackCommands);
-    LIB_FUNCTION("lZ2Sd0uEvpo", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingClearSocialFeedbackMessages);
-    LIB_FUNCTION("6c2zGtThFww", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingClearSpoilerTag);
-    LIB_FUNCTION("dWM80AX39o4", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingEnableLiveStreaming);
-    LIB_FUNCTION("wBOQWjbWMfU", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingEnableSocialFeedback);
-    LIB_FUNCTION("aRSQNqbats4", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingGetCurrentBroadcastScreenLayout);
-    LIB_FUNCTION("CoPMx369EqM", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingGetCurrentStatus);
-    LIB_FUNCTION("lK8dLBNp9OE", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingGetCurrentStatus2);
-    LIB_FUNCTION("OIIm19xu+NM", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingGetProgramInfo);
-    LIB_FUNCTION("PMx7N4WqNdo", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingGetSocialFeedbackMessages);
-    LIB_FUNCTION("yeQKjHETi40", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingGetSocialFeedbackMessagesCount);
-    LIB_FUNCTION("kvYEw2lBndk", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingInitialize);
-    LIB_FUNCTION("ysWfX5PPbfc", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingLaunchLiveViewer);
-    LIB_FUNCTION("cvRCb7DTAig", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingLaunchLiveViewerA);
-    LIB_FUNCTION("K0QxEbD7q+c", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingPermitLiveStreaming);
-    LIB_FUNCTION("-EHnU68gExU", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingPermitServerSideRecording);
-    LIB_FUNCTION("hggKhPySVgI", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingPostSocialMessage);
-    LIB_FUNCTION("nFP8qT9YXbo", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingRegisterCallback);
-    LIB_FUNCTION("b5RaMD2J0So", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingScreenCloseSeparateMode);
-    LIB_FUNCTION("hBdd8n6kuvE", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingScreenConfigureSeparateMode);
-    LIB_FUNCTION("uhCmn81s-mU", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingScreenInitialize);
-    LIB_FUNCTION("fo5B8RUaBxQ", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingScreenInitializeSeparateModeParameter);
-    LIB_FUNCTION("iorzW0pKOiA", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingScreenOpenSeparateMode);
-    LIB_FUNCTION("gDSvt78H3Oo", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingScreenSetMode);
-    LIB_FUNCTION("HE93dr-5rx4", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingScreenTerminate);
-    LIB_FUNCTION("3PSiwAzFISE", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingSetCameraFrameSetting);
-    LIB_FUNCTION("TwuUzTKKeek", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingSetDefaultServiceProviderPermission);
-    LIB_FUNCTION("Gw6S4oqlY7E", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingSetGuardAreas);
-    LIB_FUNCTION("QmQYwQ7OTJI", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingSetInvitationSessionId);
-    LIB_FUNCTION("Sb5bAXyUt5c", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingSetLinkCommentPreset);
-    LIB_FUNCTION("q-kxuaF7URU", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingSetMaxBitrate);
-    LIB_FUNCTION("hUY-mSOyGL0", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingSetMetadata);
-    LIB_FUNCTION("ycodiP2I0xo", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingSetPresetSocialFeedbackCommands);
-    LIB_FUNCTION("x6deXUpQbBo", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingSetPresetSocialFeedbackCommandsDescription);
-    LIB_FUNCTION("mCoz3k3zPmA", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingSetServiceProviderPermission);
-    LIB_FUNCTION("ZuX+zzz2DkA", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingSetSpoilerTag);
-    LIB_FUNCTION("MLvYI86FFAo", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingSetStandbyScreenResource);
-    LIB_FUNCTION("y0KkAydy9xE", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingStartGenerateStandbyScreenResource);
-    LIB_FUNCTION("Y1WxX7dPMCw", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingStartSocialFeedbackMessageFiltering);
-    LIB_FUNCTION("D7dg5QJ4FlE", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingStopGenerateStandbyScreenResource);
-    LIB_FUNCTION("bYuGUBuIsaY", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingStopSocialFeedbackMessageFiltering);
-    LIB_FUNCTION("9yK6Fk8mKOQ", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingTerminate);
-    LIB_FUNCTION("5XHaH3kL+bA", "libSceGameLiveStreaming", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingUnregisterCallback);
-    LIB_FUNCTION("caqgDl+V9qA", "libSceGameLiveStreaming_direct_streaming", 1,
-                 "libSceGameLiveStreaming", sceGameLiveStreamingStartDebugBroadcast);
-    LIB_FUNCTION("0i8Lrllxwow", "libSceGameLiveStreaming_direct_streaming", 1,
-                 "libSceGameLiveStreaming", sceGameLiveStreamingStopDebugBroadcast);
-    LIB_FUNCTION("CoPMx369EqM", "libSceGameLiveStreamingCompat", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingGetCurrentStatus);
-    LIB_FUNCTION("ysWfX5PPbfc", "libSceGameLiveStreamingCompat", 1, "libSceGameLiveStreaming",
-                 sceGameLiveStreamingLaunchLiveViewer);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceGameLiveStreaming_debug = module.AddLibrary("libSceGameLiveStreaming_debug", 1, "libSceGameLiveStreaming");
+    auto& libSceGameLiveStreaming = module.AddLibrary("libSceGameLiveStreaming", 1, "libSceGameLiveStreaming");
+    auto& libSceGameLiveStreaming_direct_streaming = module.AddLibrary("libSceGameLiveStreaming_direct_streaming", 1, "libSceGameLiveStreaming");
+    auto& libSceGameLiveStreamingCompat = module.AddLibrary("libSceGameLiveStreamingCompat", 1, "libSceGameLiveStreaming");
+    LIB_FUNCTION(libSceGameLiveStreaming_debug, "caqgDl+V9qA", sceGameLiveStreamingStartDebugBroadcast);
+    LIB_FUNCTION(libSceGameLiveStreaming_debug, "0i8Lrllxwow", sceGameLiveStreamingStopDebugBroadcast);
+    LIB_FUNCTION(libSceGameLiveStreaming, "NqkTzemliC0", sceGameLiveStreamingApplySocialFeedbackMessageFilter);
+    LIB_FUNCTION(libSceGameLiveStreaming, "PC4jq87+YQI", sceGameLiveStreamingCheckCallback);
+    LIB_FUNCTION(libSceGameLiveStreaming, "FcHBfHjFXkA", sceGameLiveStreamingClearPresetSocialFeedbackCommands);
+    LIB_FUNCTION(libSceGameLiveStreaming, "lZ2Sd0uEvpo", sceGameLiveStreamingClearSocialFeedbackMessages);
+    LIB_FUNCTION(libSceGameLiveStreaming, "6c2zGtThFww", sceGameLiveStreamingClearSpoilerTag);
+    LIB_FUNCTION(libSceGameLiveStreaming, "dWM80AX39o4", sceGameLiveStreamingEnableLiveStreaming);
+    LIB_FUNCTION(libSceGameLiveStreaming, "wBOQWjbWMfU", sceGameLiveStreamingEnableSocialFeedback);
+    LIB_FUNCTION(libSceGameLiveStreaming, "aRSQNqbats4", sceGameLiveStreamingGetCurrentBroadcastScreenLayout);
+    LIB_FUNCTION(libSceGameLiveStreaming, "CoPMx369EqM", sceGameLiveStreamingGetCurrentStatus);
+    LIB_FUNCTION(libSceGameLiveStreaming, "lK8dLBNp9OE", sceGameLiveStreamingGetCurrentStatus2);
+    LIB_FUNCTION(libSceGameLiveStreaming, "OIIm19xu+NM", sceGameLiveStreamingGetProgramInfo);
+    LIB_FUNCTION(libSceGameLiveStreaming, "PMx7N4WqNdo", sceGameLiveStreamingGetSocialFeedbackMessages);
+    LIB_FUNCTION(libSceGameLiveStreaming, "yeQKjHETi40", sceGameLiveStreamingGetSocialFeedbackMessagesCount);
+    LIB_FUNCTION(libSceGameLiveStreaming, "kvYEw2lBndk", sceGameLiveStreamingInitialize);
+    LIB_FUNCTION(libSceGameLiveStreaming, "ysWfX5PPbfc", sceGameLiveStreamingLaunchLiveViewer);
+    LIB_FUNCTION(libSceGameLiveStreaming, "cvRCb7DTAig", sceGameLiveStreamingLaunchLiveViewerA);
+    LIB_FUNCTION(libSceGameLiveStreaming, "K0QxEbD7q+c", sceGameLiveStreamingPermitLiveStreaming);
+    LIB_FUNCTION(libSceGameLiveStreaming, "-EHnU68gExU", sceGameLiveStreamingPermitServerSideRecording);
+    LIB_FUNCTION(libSceGameLiveStreaming, "hggKhPySVgI", sceGameLiveStreamingPostSocialMessage);
+    LIB_FUNCTION(libSceGameLiveStreaming, "nFP8qT9YXbo", sceGameLiveStreamingRegisterCallback);
+    LIB_FUNCTION(libSceGameLiveStreaming, "b5RaMD2J0So", sceGameLiveStreamingScreenCloseSeparateMode);
+    LIB_FUNCTION(libSceGameLiveStreaming, "hBdd8n6kuvE", sceGameLiveStreamingScreenConfigureSeparateMode);
+    LIB_FUNCTION(libSceGameLiveStreaming, "uhCmn81s-mU", sceGameLiveStreamingScreenInitialize);
+    LIB_FUNCTION(libSceGameLiveStreaming, "fo5B8RUaBxQ", sceGameLiveStreamingScreenInitializeSeparateModeParameter);
+    LIB_FUNCTION(libSceGameLiveStreaming, "iorzW0pKOiA", sceGameLiveStreamingScreenOpenSeparateMode);
+    LIB_FUNCTION(libSceGameLiveStreaming, "gDSvt78H3Oo", sceGameLiveStreamingScreenSetMode);
+    LIB_FUNCTION(libSceGameLiveStreaming, "HE93dr-5rx4", sceGameLiveStreamingScreenTerminate);
+    LIB_FUNCTION(libSceGameLiveStreaming, "3PSiwAzFISE", sceGameLiveStreamingSetCameraFrameSetting);
+    LIB_FUNCTION(libSceGameLiveStreaming, "TwuUzTKKeek", sceGameLiveStreamingSetDefaultServiceProviderPermission);
+    LIB_FUNCTION(libSceGameLiveStreaming, "Gw6S4oqlY7E", sceGameLiveStreamingSetGuardAreas);
+    LIB_FUNCTION(libSceGameLiveStreaming, "QmQYwQ7OTJI", sceGameLiveStreamingSetInvitationSessionId);
+    LIB_FUNCTION(libSceGameLiveStreaming, "Sb5bAXyUt5c", sceGameLiveStreamingSetLinkCommentPreset);
+    LIB_FUNCTION(libSceGameLiveStreaming, "q-kxuaF7URU", sceGameLiveStreamingSetMaxBitrate);
+    LIB_FUNCTION(libSceGameLiveStreaming, "hUY-mSOyGL0", sceGameLiveStreamingSetMetadata);
+    LIB_FUNCTION(libSceGameLiveStreaming, "ycodiP2I0xo", sceGameLiveStreamingSetPresetSocialFeedbackCommands);
+    LIB_FUNCTION(libSceGameLiveStreaming, "x6deXUpQbBo", sceGameLiveStreamingSetPresetSocialFeedbackCommandsDescription);
+    LIB_FUNCTION(libSceGameLiveStreaming, "mCoz3k3zPmA", sceGameLiveStreamingSetServiceProviderPermission);
+    LIB_FUNCTION(libSceGameLiveStreaming, "ZuX+zzz2DkA", sceGameLiveStreamingSetSpoilerTag);
+    LIB_FUNCTION(libSceGameLiveStreaming, "MLvYI86FFAo", sceGameLiveStreamingSetStandbyScreenResource);
+    LIB_FUNCTION(libSceGameLiveStreaming, "y0KkAydy9xE", sceGameLiveStreamingStartGenerateStandbyScreenResource);
+    LIB_FUNCTION(libSceGameLiveStreaming, "Y1WxX7dPMCw", sceGameLiveStreamingStartSocialFeedbackMessageFiltering);
+    LIB_FUNCTION(libSceGameLiveStreaming, "D7dg5QJ4FlE", sceGameLiveStreamingStopGenerateStandbyScreenResource);
+    LIB_FUNCTION(libSceGameLiveStreaming, "bYuGUBuIsaY", sceGameLiveStreamingStopSocialFeedbackMessageFiltering);
+    LIB_FUNCTION(libSceGameLiveStreaming, "9yK6Fk8mKOQ", sceGameLiveStreamingTerminate);
+    LIB_FUNCTION(libSceGameLiveStreaming, "5XHaH3kL+bA", sceGameLiveStreamingUnregisterCallback);
+    LIB_FUNCTION(libSceGameLiveStreaming_direct_streaming, "caqgDl+V9qA", sceGameLiveStreamingStartDebugBroadcast);
+    LIB_FUNCTION(libSceGameLiveStreaming_direct_streaming, "0i8Lrllxwow", sceGameLiveStreamingStopDebugBroadcast);
+    LIB_FUNCTION(libSceGameLiveStreamingCompat, "CoPMx369EqM", sceGameLiveStreamingGetCurrentStatus);
+    LIB_FUNCTION(libSceGameLiveStreamingCompat, "ysWfX5PPbfc", sceGameLiveStreamingLaunchLiveViewer);
 };
 
 } // namespace Libraries::GameLiveStreaming

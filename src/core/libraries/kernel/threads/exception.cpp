@@ -645,59 +645,61 @@ s32 PS4_SYSV_ABI sceKernelDebugRaiseExceptionOnReleaseMode(u32 error, s64 unk) {
     return ORBIS_OK;
 }
 
-void RegisterException(Core::Loader::SymbolsResolver* sym) {
-    LIB_OBJ("nQVWJEGHObc", "libkernel", 1, "libkernel", &g_sigintr);
+void RegisterException(HleModuleDefinition& module) {
+    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
+    auto& libkernel_unity = module.AddLibrary("libkernel_unity", 1, "libkernel");
+    auto& libkernel_psmkit = module.AddLibrary("libkernel_psmkit", 1, "libkernel");
+    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
+    LIB_OBJ(libkernel, "nQVWJEGHObc", &g_sigintr);
 
-    LIB_FUNCTION("il03nluKfMk", "libkernel_unity", 1, "libkernel", sceKernelRaiseException);
-    LIB_FUNCTION("WkwEd3N7w0Y", "libkernel_unity", 1, "libkernel",
-                 sceKernelInstallExceptionHandler);
-    LIB_FUNCTION("Qhv5ARAoOEc", "libkernel_unity", 1, "libkernel", sceKernelRemoveExceptionHandler);
-    LIB_FUNCTION("OMDRKKAZ8I4", "libkernel", 1, "libkernel", sceKernelDebugRaiseException);
-    LIB_FUNCTION("zE-wXIZjLoM", "libkernel", 1, "libkernel",
-                 sceKernelDebugRaiseExceptionOnReleaseMode);
-    LIB_FUNCTION("WkwEd3N7w0Y", "libkernel", 1, "libkernel", sceKernelInstallExceptionHandler);
-    LIB_FUNCTION("Qhv5ARAoOEc", "libkernel", 1, "libkernel", sceKernelRemoveExceptionHandler);
+    LIB_FUNCTION(libkernel_unity, "il03nluKfMk", sceKernelRaiseException);
+    LIB_FUNCTION(libkernel_unity, "WkwEd3N7w0Y", sceKernelInstallExceptionHandler);
+    LIB_FUNCTION(libkernel_unity, "Qhv5ARAoOEc", sceKernelRemoveExceptionHandler);
+    LIB_FUNCTION(libkernel, "OMDRKKAZ8I4", sceKernelDebugRaiseException);
+    LIB_FUNCTION(libkernel, "zE-wXIZjLoM", sceKernelDebugRaiseExceptionOnReleaseMode);
+    LIB_FUNCTION(libkernel, "WkwEd3N7w0Y", sceKernelInstallExceptionHandler);
+    LIB_FUNCTION(libkernel, "Qhv5ARAoOEc", sceKernelRemoveExceptionHandler);
 
-    LIB_FUNCTION("KiJEPEWRyUY", "libkernel", 1, "libkernel", posix_sigaction);
-    LIB_FUNCTION("VADc3MNQ3cM", "libkernel", 1, "libkernel", posix_signal);
-    LIB_FUNCTION("+F7C-hdk7+E", "libkernel", 1, "libkernel", posix_sigemptyset);
-    LIB_FUNCTION("VkTAsrZDcJ0", "libkernel", 1, "libkernel", posix_sigfillset);
-    LIB_FUNCTION("JUimFtKe0Kc", "libkernel", 1, "libkernel", posix_sigaddset);
-    LIB_FUNCTION("Nd-u09VFSCA", "libkernel", 1, "libkernel", posix_sigdelset);
-    LIB_FUNCTION("JnNl8Xr-z4Y", "libkernel", 1, "libkernel", posix_sigismember);
-    LIB_FUNCTION("aPcyptbOiZs", "libkernel", 1, "libkernel", posix_sigprocmask);
-    LIB_FUNCTION("yH-uQW3LbX0", "libkernel", 1, "libkernel", posix_pthread_kill);
-    LIB_FUNCTION("sHziAegVp74", "libkernel", 1, "libkernel", posix_sigaltstack);
-    LIB_FUNCTION("JZKw5+Wrnaw", "libkernel", 1, "libkernel", posix_pthread_sigmask);
-    LIB_FUNCTION("KZ-4qlqlpmo", "libkernel", 1, "libkernel", posix_sigsuspend);
-    LIB_FUNCTION("mrbHXqK8wkg", "libkernel", 1, "libkernel", posix_sigwait);
-    LIB_FUNCTION("hpoDTzy9Yy0", "libkernel", 1, "libkernel", posix_sigpending);
-    LIB_FUNCTION("0t0-MxQNwK4", "libkernel", 1, "libkernel", posix_raise);
+    LIB_FUNCTION(libkernel, "KiJEPEWRyUY", posix_sigaction);
+    LIB_FUNCTION(libkernel, "VADc3MNQ3cM", posix_signal);
+    LIB_FUNCTION(libkernel, "+F7C-hdk7+E", posix_sigemptyset);
+    LIB_FUNCTION(libkernel, "VkTAsrZDcJ0", posix_sigfillset);
+    LIB_FUNCTION(libkernel, "JUimFtKe0Kc", posix_sigaddset);
+    LIB_FUNCTION(libkernel, "Nd-u09VFSCA", posix_sigdelset);
+    LIB_FUNCTION(libkernel, "JnNl8Xr-z4Y", posix_sigismember);
+    LIB_FUNCTION(libkernel, "aPcyptbOiZs", posix_sigprocmask);
+    LIB_FUNCTION(libkernel, "yH-uQW3LbX0", posix_pthread_kill);
+    LIB_FUNCTION(libkernel, "sHziAegVp74", posix_sigaltstack);
+    LIB_FUNCTION(libkernel, "JZKw5+Wrnaw", posix_pthread_sigmask);
+    LIB_FUNCTION(libkernel, "KZ-4qlqlpmo", posix_sigsuspend);
+    LIB_FUNCTION(libkernel, "mrbHXqK8wkg", posix_sigwait);
+    LIB_FUNCTION(libkernel, "hpoDTzy9Yy0", posix_sigpending);
+    LIB_FUNCTION(libkernel, "0t0-MxQNwK4", posix_raise);
 
-    LIB_FUNCTION("KiJEPEWRyUY", "libkernel_psmkit", 1, "libkernel", posix_sigaction);
-    LIB_FUNCTION("VADc3MNQ3cM", "libkernel_psmkit", 1, "libkernel", posix_signal);
-    LIB_FUNCTION("+F7C-hdk7+E", "libkernel_psmkit", 1, "libkernel", posix_sigemptyset);
-    LIB_FUNCTION("VkTAsrZDcJ0", "libkernel_psmkit", 1, "libkernel", posix_sigfillset);
-    LIB_FUNCTION("JUimFtKe0Kc", "libkernel_psmkit", 1, "libkernel", posix_sigaddset);
-    LIB_FUNCTION("Nd-u09VFSCA", "libkernel_psmkit", 1, "libkernel", posix_sigdelset);
-    LIB_FUNCTION("JnNl8Xr-z4Y", "libkernel_psmkit", 1, "libkernel", posix_sigismember);
-    LIB_FUNCTION("aPcyptbOiZs", "libkernel_psmkit", 1, "libkernel", posix_sigprocmask);
-    LIB_FUNCTION("yH-uQW3LbX0", "libkernel_psmkit", 1, "libkernel", posix_pthread_kill);
-    LIB_FUNCTION("sHziAegVp74", "libkernel_psmkit", 1, "libkernel", posix_sigaltstack);
+    LIB_FUNCTION(libkernel_psmkit, "KiJEPEWRyUY", posix_sigaction);
+    LIB_FUNCTION(libkernel_psmkit, "VADc3MNQ3cM", posix_signal);
+    LIB_FUNCTION(libkernel_psmkit, "+F7C-hdk7+E", posix_sigemptyset);
+    LIB_FUNCTION(libkernel_psmkit, "VkTAsrZDcJ0", posix_sigfillset);
+    LIB_FUNCTION(libkernel_psmkit, "JUimFtKe0Kc", posix_sigaddset);
+    LIB_FUNCTION(libkernel_psmkit, "Nd-u09VFSCA", posix_sigdelset);
+    LIB_FUNCTION(libkernel_psmkit, "JnNl8Xr-z4Y", posix_sigismember);
+    LIB_FUNCTION(libkernel_psmkit, "aPcyptbOiZs", posix_sigprocmask);
+    LIB_FUNCTION(libkernel_psmkit, "yH-uQW3LbX0", posix_pthread_kill);
+    LIB_FUNCTION(libkernel_psmkit, "sHziAegVp74", posix_sigaltstack);
 
-    LIB_FUNCTION("KiJEPEWRyUY", "libScePosix", 1, "libkernel", posix_sigaction);
-    LIB_FUNCTION("VADc3MNQ3cM", "libScePosix", 1, "libkernel", posix_signal);
-    LIB_FUNCTION("+F7C-hdk7+E", "libScePosix", 1, "libkernel", posix_sigemptyset);
-    LIB_FUNCTION("VkTAsrZDcJ0", "libScePosix", 1, "libkernel", posix_sigfillset);
-    LIB_FUNCTION("JUimFtKe0Kc", "libScePosix", 1, "libkernel", posix_sigaddset);
-    LIB_FUNCTION("Nd-u09VFSCA", "libScePosix", 1, "libkernel", posix_sigdelset);
-    LIB_FUNCTION("JnNl8Xr-z4Y", "libScePosix", 1, "libkernel", posix_sigismember);
-    LIB_FUNCTION("aPcyptbOiZs", "libScePosix", 1, "libkernel", posix_sigprocmask);
-    LIB_FUNCTION("yH-uQW3LbX0", "libScePosix", 1, "libkernel", posix_pthread_kill);
-    LIB_FUNCTION("sHziAegVp74", "libScePosix", 1, "libkernel", posix_sigaltstack);
-    LIB_FUNCTION("JZKw5+Wrnaw", "libScePosix", 1, "libkernel", posix_pthread_sigmask);
-    LIB_FUNCTION("hpoDTzy9Yy0", "libScePosix", 1, "libkernel", posix_sigpending);
-    LIB_FUNCTION("0t0-MxQNwK4", "libScePosix", 1, "libkernel", posix_raise);
+    LIB_FUNCTION(libScePosix, "KiJEPEWRyUY", posix_sigaction);
+    LIB_FUNCTION(libScePosix, "VADc3MNQ3cM", posix_signal);
+    LIB_FUNCTION(libScePosix, "+F7C-hdk7+E", posix_sigemptyset);
+    LIB_FUNCTION(libScePosix, "VkTAsrZDcJ0", posix_sigfillset);
+    LIB_FUNCTION(libScePosix, "JUimFtKe0Kc", posix_sigaddset);
+    LIB_FUNCTION(libScePosix, "Nd-u09VFSCA", posix_sigdelset);
+    LIB_FUNCTION(libScePosix, "JnNl8Xr-z4Y", posix_sigismember);
+    LIB_FUNCTION(libScePosix, "aPcyptbOiZs", posix_sigprocmask);
+    LIB_FUNCTION(libScePosix, "yH-uQW3LbX0", posix_pthread_kill);
+    LIB_FUNCTION(libScePosix, "sHziAegVp74", posix_sigaltstack);
+    LIB_FUNCTION(libScePosix, "JZKw5+Wrnaw", posix_pthread_sigmask);
+    LIB_FUNCTION(libScePosix, "hpoDTzy9Yy0", posix_sigpending);
+    LIB_FUNCTION(libScePosix, "0t0-MxQNwK4", posix_raise);
 }
 
 } // namespace Libraries::Kernel

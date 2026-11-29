@@ -6,11 +6,11 @@
 #include "common/elf_info.h"
 #include "core/emulator_settings.h"
 #include "core/file_sys/fs.h"
+#include "core/libraries/libs.h"
 #include "core/libraries/kernel/memory.h"
 #include "core/libraries/kernel/orbis_error.h"
 #include "core/libraries/kernel/process.h"
 #include "core/memory/kernel.h"
-#include "core/tls.h"
 #include "video_core/renderer_vulkan/vk_rasterizer.h"
 
 namespace Core {
@@ -22,8 +22,7 @@ static s32 ResourceShortageError(u32 sdk_version) {
 
 MemoryManager::MemoryManager()
     : blockpool{impl}, dmem{impl}, vm_map{impl, dmem, blockpool, budget, flex_pool} {
-    ASSERT_MSG(Libraries::Kernel::sceKernelGetCompiledSdkVersion(&sdk_version) == 0,
-               "Failed to get compiled SDK version");
+    sdk_version = Common::ElfInfo::Instance().CompiledSdkVer();
 
     // Construct vma_map using the regions reserved by the address space
     vm_map.Init(impl.GetUsableRegions(), sdk_version);

@@ -78,28 +78,23 @@ int PS4_SYSV_ABI sceScreenShotSetDrcParam() {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("AS45QoYHjc4", "libSceScreenShot", 1, "libSceScreenShot", _Z5dummyv);
-    LIB_FUNCTION("JuMLLmmvRgk", "libSceScreenShot", 1, "libSceScreenShot", sceScreenShotCapture);
-    LIB_FUNCTION("tIYf0W5VTi8", "libSceScreenShot", 1, "libSceScreenShot", sceScreenShotDisable);
-    LIB_FUNCTION("ysfza71rm9M", "libSceScreenShot", 1, "libSceScreenShot",
-                 sceScreenShotDisableNotification);
-    LIB_FUNCTION("2xxUtuC-RzE", "libSceScreenShot", 1, "libSceScreenShot", sceScreenShotEnable);
-    LIB_FUNCTION("BDUaqlVdSAY", "libSceScreenShot", 1, "libSceScreenShot",
-                 sceScreenShotEnableNotification);
-    LIB_FUNCTION("hNmK4SdhPT0", "libSceScreenShot", 1, "libSceScreenShot", sceScreenShotGetAppInfo);
-    LIB_FUNCTION("VlAQIgXa2R0", "libSceScreenShot", 1, "libSceScreenShot",
-                 sceScreenShotGetDrcParam);
-    LIB_FUNCTION("-SV-oTNGFQk", "libSceScreenShot", 1, "libSceScreenShot", sceScreenShotIsDisabled);
-    LIB_FUNCTION("ICNJ-1POs84", "libSceScreenShot", 1, "libSceScreenShot",
-                 sceScreenShotIsVshScreenCaptureDisabled);
-    LIB_FUNCTION("ahHhOf+QNkQ", "libSceScreenShot", 1, "libSceScreenShot",
-                 sceScreenShotSetOverlayImage);
-    LIB_FUNCTION("73WQ4Jj0nJI", "libSceScreenShot", 1, "libSceScreenShot",
-                 sceScreenShotSetOverlayImageWithOrigin);
-    LIB_FUNCTION("G7KlmIYFIZc", "libSceScreenShot", 1, "libSceScreenShot", sceScreenShotSetParam);
-    LIB_FUNCTION("itlWFWV3Tzc", "libSceScreenShotDrc", 1, "libSceScreenShot",
-                 sceScreenShotSetDrcParam);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceScreenShot = module.AddLibrary("libSceScreenShot", 1, "libSceScreenShot");
+    auto& libSceScreenShotDrc = module.AddLibrary("libSceScreenShotDrc", 1, "libSceScreenShot");
+    LIB_FUNCTION(libSceScreenShot, "AS45QoYHjc4", _Z5dummyv);
+    LIB_FUNCTION(libSceScreenShot, "JuMLLmmvRgk", sceScreenShotCapture);
+    LIB_FUNCTION(libSceScreenShot, "tIYf0W5VTi8", sceScreenShotDisable);
+    LIB_FUNCTION(libSceScreenShot, "ysfza71rm9M", sceScreenShotDisableNotification);
+    LIB_FUNCTION(libSceScreenShot, "2xxUtuC-RzE", sceScreenShotEnable);
+    LIB_FUNCTION(libSceScreenShot, "BDUaqlVdSAY", sceScreenShotEnableNotification);
+    LIB_FUNCTION(libSceScreenShot, "hNmK4SdhPT0", sceScreenShotGetAppInfo);
+    LIB_FUNCTION(libSceScreenShot, "VlAQIgXa2R0", sceScreenShotGetDrcParam);
+    LIB_FUNCTION(libSceScreenShot, "-SV-oTNGFQk", sceScreenShotIsDisabled);
+    LIB_FUNCTION(libSceScreenShot, "ICNJ-1POs84", sceScreenShotIsVshScreenCaptureDisabled);
+    LIB_FUNCTION(libSceScreenShot, "ahHhOf+QNkQ", sceScreenShotSetOverlayImage);
+    LIB_FUNCTION(libSceScreenShot, "73WQ4Jj0nJI", sceScreenShotSetOverlayImageWithOrigin);
+    LIB_FUNCTION(libSceScreenShot, "G7KlmIYFIZc", sceScreenShotSetParam);
+    LIB_FUNCTION(libSceScreenShotDrc, "itlWFWV3Tzc", sceScreenShotSetDrcParam);
 };
 
 } // namespace Libraries::ScreenShot

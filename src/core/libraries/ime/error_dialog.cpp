@@ -191,21 +191,16 @@ Status PS4_SYSV_ABI sceErrorDialogUpdateStatus() {
     return g_status;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("ekXHb1kDBl0", "libSceErrorDialog", 1, "libSceErrorDialog", sceErrorDialogClose);
-    LIB_FUNCTION("t2FvHRXzgqk", "libSceErrorDialog", 1, "libSceErrorDialog",
-                 sceErrorDialogGetStatus);
-    LIB_FUNCTION("I88KChlynSs", "libSceErrorDialog", 1, "libSceErrorDialog",
-                 sceErrorDialogInitialize);
-    LIB_FUNCTION("M2ZF-ClLhgY", "libSceErrorDialog", 1, "libSceErrorDialog", sceErrorDialogOpen);
-    LIB_FUNCTION("jrpnVQfJYgQ", "libSceErrorDialog", 1, "libSceErrorDialog",
-                 sceErrorDialogOpenDetail);
-    LIB_FUNCTION("wktCiyWoDTI", "libSceErrorDialog", 1, "libSceErrorDialog",
-                 sceErrorDialogOpenWithReport);
-    LIB_FUNCTION("9XAxK2PMwk8", "libSceErrorDialog", 1, "libSceErrorDialog",
-                 sceErrorDialogTerminate);
-    LIB_FUNCTION("WWiGuh9XfgQ", "libSceErrorDialog", 1, "libSceErrorDialog",
-                 sceErrorDialogUpdateStatus);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceErrorDialog = module.AddLibrary("libSceErrorDialog", 1, "libSceErrorDialog");
+    LIB_FUNCTION(libSceErrorDialog, "ekXHb1kDBl0", sceErrorDialogClose);
+    LIB_FUNCTION(libSceErrorDialog, "t2FvHRXzgqk", sceErrorDialogGetStatus);
+    LIB_FUNCTION(libSceErrorDialog, "I88KChlynSs", sceErrorDialogInitialize);
+    LIB_FUNCTION(libSceErrorDialog, "M2ZF-ClLhgY", sceErrorDialogOpen);
+    LIB_FUNCTION(libSceErrorDialog, "jrpnVQfJYgQ", sceErrorDialogOpenDetail);
+    LIB_FUNCTION(libSceErrorDialog, "wktCiyWoDTI", sceErrorDialogOpenWithReport);
+    LIB_FUNCTION(libSceErrorDialog, "9XAxK2PMwk8", sceErrorDialogTerminate);
+    LIB_FUNCTION(libSceErrorDialog, "WWiGuh9XfgQ", sceErrorDialogUpdateStatus);
 };
 
 } // namespace Libraries::ErrorDialog

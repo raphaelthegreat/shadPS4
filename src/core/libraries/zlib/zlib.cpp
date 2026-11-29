@@ -172,12 +172,13 @@ s32 PS4_SYSV_ABI sceZlibFinalize() {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("m1YErdIXCp4", "libSceZlib", 1, "libSceZlib", sceZlibInitialize);
-    LIB_FUNCTION("6na+Sa-B83w", "libSceZlib", 1, "libSceZlib", sceZlibFinalize);
-    LIB_FUNCTION("TLar1HULv1Q", "libSceZlib", 1, "libSceZlib", sceZlibInflate);
-    LIB_FUNCTION("uB8VlDD4e0s", "libSceZlib", 1, "libSceZlib", sceZlibWaitForDone);
-    LIB_FUNCTION("2eDcGHC0YaM", "libSceZlib", 1, "libSceZlib", sceZlibGetResult);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceZlib = module.AddLibrary("libSceZlib", 1, "libSceZlib");
+    LIB_FUNCTION(libSceZlib, "m1YErdIXCp4", sceZlibInitialize);
+    LIB_FUNCTION(libSceZlib, "6na+Sa-B83w", sceZlibFinalize);
+    LIB_FUNCTION(libSceZlib, "TLar1HULv1Q", sceZlibInflate);
+    LIB_FUNCTION(libSceZlib, "uB8VlDD4e0s", sceZlibWaitForDone);
+    LIB_FUNCTION(libSceZlib, "2eDcGHC0YaM", sceZlibGetResult);
 };
 
 } // namespace Libraries::Zlib

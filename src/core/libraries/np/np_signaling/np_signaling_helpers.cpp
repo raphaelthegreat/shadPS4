@@ -367,55 +367,32 @@ void RegisterRuntimeHooks() {
     });
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("0UvTFeomAUM", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingActivateConnection);
-    LIB_FUNCTION("ZPLavCKqAB0", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingActivateConnectionA);
-    LIB_FUNCTION("X1G4kkN2R-8", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingCancelPeerNetInfo);
-    LIB_FUNCTION("5yYjEdd4t8Y", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingCreateContext);
-    LIB_FUNCTION("dDLNFdY8dws", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingCreateContextA);
-    LIB_FUNCTION("6UEembipgrM", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingDeactivateConnection);
-    LIB_FUNCTION("hx+LIg-1koI", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingDeleteContext);
-    LIB_FUNCTION("GQ0hqmzj0F4", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingGetConnectionFromNpId);
-    LIB_FUNCTION("CkPxQjSm018", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingGetConnectionFromPeerAddress);
-    LIB_FUNCTION("B7cT9aVby7A", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingGetConnectionFromPeerAddressA);
-    LIB_FUNCTION("AN3h0EBSX7A", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingGetConnectionInfo);
-    LIB_FUNCTION("rcylknsUDwg", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingGetConnectionInfoA);
-    LIB_FUNCTION("C6ZNCDTj00Y", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingGetConnectionStatistics);
-    LIB_FUNCTION("bD-JizUb3JM", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingGetConnectionStatus);
-    LIB_FUNCTION("npU5V56id34", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingGetContextOption);
-    LIB_FUNCTION("U8AQMlOFBc8", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingGetLocalNetInfo);
-    LIB_FUNCTION("tOpqyDyMje4", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingGetMemoryInfo);
-    LIB_FUNCTION("zFgFHId7vAE", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingGetPeerNetInfo);
-    LIB_FUNCTION("Shr7bZq8QHY", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingGetPeerNetInfoA);
-    LIB_FUNCTION("2HajCEGgG4s", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingGetPeerNetInfoResult);
-    LIB_FUNCTION("3KOuC4RmZZU", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingInitialize);
-    LIB_FUNCTION("IHRDvZodPYY", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingSetContextOption);
-    LIB_FUNCTION("NPhw0UXaNrk", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingTerminate);
-    LIB_FUNCTION("b4qaXPzMJxo", "libSceNpSignaling", 1, "libSceNpSignaling",
-                 sceNpSignalingTerminateConnection);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceNpSignaling = module.AddLibrary("libSceNpSignaling", 1, "libSceNpSignaling");
+    LIB_FUNCTION(libSceNpSignaling, "0UvTFeomAUM", sceNpSignalingActivateConnection);
+    LIB_FUNCTION(libSceNpSignaling, "ZPLavCKqAB0", sceNpSignalingActivateConnectionA);
+    LIB_FUNCTION(libSceNpSignaling, "X1G4kkN2R-8", sceNpSignalingCancelPeerNetInfo);
+    LIB_FUNCTION(libSceNpSignaling, "5yYjEdd4t8Y", sceNpSignalingCreateContext);
+    LIB_FUNCTION(libSceNpSignaling, "dDLNFdY8dws", sceNpSignalingCreateContextA);
+    LIB_FUNCTION(libSceNpSignaling, "6UEembipgrM", sceNpSignalingDeactivateConnection);
+    LIB_FUNCTION(libSceNpSignaling, "hx+LIg-1koI", sceNpSignalingDeleteContext);
+    LIB_FUNCTION(libSceNpSignaling, "GQ0hqmzj0F4", sceNpSignalingGetConnectionFromNpId);
+    LIB_FUNCTION(libSceNpSignaling, "CkPxQjSm018", sceNpSignalingGetConnectionFromPeerAddress);
+    LIB_FUNCTION(libSceNpSignaling, "B7cT9aVby7A", sceNpSignalingGetConnectionFromPeerAddressA);
+    LIB_FUNCTION(libSceNpSignaling, "AN3h0EBSX7A", sceNpSignalingGetConnectionInfo);
+    LIB_FUNCTION(libSceNpSignaling, "rcylknsUDwg", sceNpSignalingGetConnectionInfoA);
+    LIB_FUNCTION(libSceNpSignaling, "C6ZNCDTj00Y", sceNpSignalingGetConnectionStatistics);
+    LIB_FUNCTION(libSceNpSignaling, "bD-JizUb3JM", sceNpSignalingGetConnectionStatus);
+    LIB_FUNCTION(libSceNpSignaling, "npU5V56id34", sceNpSignalingGetContextOption);
+    LIB_FUNCTION(libSceNpSignaling, "U8AQMlOFBc8", sceNpSignalingGetLocalNetInfo);
+    LIB_FUNCTION(libSceNpSignaling, "tOpqyDyMje4", sceNpSignalingGetMemoryInfo);
+    LIB_FUNCTION(libSceNpSignaling, "zFgFHId7vAE", sceNpSignalingGetPeerNetInfo);
+    LIB_FUNCTION(libSceNpSignaling, "Shr7bZq8QHY", sceNpSignalingGetPeerNetInfoA);
+    LIB_FUNCTION(libSceNpSignaling, "2HajCEGgG4s", sceNpSignalingGetPeerNetInfoResult);
+    LIB_FUNCTION(libSceNpSignaling, "3KOuC4RmZZU", sceNpSignalingInitialize);
+    LIB_FUNCTION(libSceNpSignaling, "IHRDvZodPYY", sceNpSignalingSetContextOption);
+    LIB_FUNCTION(libSceNpSignaling, "NPhw0UXaNrk", sceNpSignalingTerminate);
+    LIB_FUNCTION(libSceNpSignaling, "b4qaXPzMJxo", sceNpSignalingTerminateConnection);
 }
 
 } // namespace Libraries::Np::NpSignaling

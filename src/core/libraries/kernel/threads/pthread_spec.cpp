@@ -140,23 +140,25 @@ const void* PS4_SYSV_ABI posix_pthread_getspecific(PthreadKeyT key) {
     return nullptr;
 }
 
-void RegisterSpec(Core::Loader::SymbolsResolver* sym) {
+void RegisterSpec(HleModuleDefinition& module) {
+    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
+    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
     // Posix
-    LIB_FUNCTION("mqULNdimTn0", "libScePosix", 1, "libkernel", posix_pthread_key_create);
-    LIB_FUNCTION("6BpEZuDT7YI", "libScePosix", 1, "libkernel", posix_pthread_key_delete);
-    LIB_FUNCTION("0-KXaS70xy4", "libScePosix", 1, "libkernel", posix_pthread_getspecific);
-    LIB_FUNCTION("WrOLvHU0yQM", "libScePosix", 1, "libkernel", posix_pthread_setspecific);
+    LIB_FUNCTION(libScePosix, "mqULNdimTn0", posix_pthread_key_create);
+    LIB_FUNCTION(libScePosix, "6BpEZuDT7YI", posix_pthread_key_delete);
+    LIB_FUNCTION(libScePosix, "0-KXaS70xy4", posix_pthread_getspecific);
+    LIB_FUNCTION(libScePosix, "WrOLvHU0yQM", posix_pthread_setspecific);
 
     // Posix-Kernel
-    LIB_FUNCTION("mqULNdimTn0", "libkernel", 1, "libkernel", posix_pthread_key_create);
-    LIB_FUNCTION("0-KXaS70xy4", "libkernel", 1, "libkernel", posix_pthread_getspecific);
-    LIB_FUNCTION("WrOLvHU0yQM", "libkernel", 1, "libkernel", posix_pthread_setspecific);
+    LIB_FUNCTION(libkernel, "mqULNdimTn0", posix_pthread_key_create);
+    LIB_FUNCTION(libkernel, "0-KXaS70xy4", posix_pthread_getspecific);
+    LIB_FUNCTION(libkernel, "WrOLvHU0yQM", posix_pthread_setspecific);
 
     // Orbis
-    LIB_FUNCTION("geDaqgH9lTg", "libkernel", 1, "libkernel", ORBIS(posix_pthread_key_create));
-    LIB_FUNCTION("PrdHuuDekhY", "libkernel", 1, "libkernel", ORBIS(posix_pthread_key_delete));
-    LIB_FUNCTION("eoht7mQOCmo", "libkernel", 1, "libkernel", posix_pthread_getspecific);
-    LIB_FUNCTION("+BzXYkqYeLE", "libkernel", 1, "libkernel", ORBIS(posix_pthread_setspecific));
+    ORBIS_FUNCTION(libkernel, "geDaqgH9lTg", posix_pthread_key_create);
+    ORBIS_FUNCTION(libkernel, "PrdHuuDekhY", posix_pthread_key_delete);
+    LIB_FUNCTION(libkernel, "eoht7mQOCmo", posix_pthread_getspecific);
+    ORBIS_FUNCTION(libkernel, "+BzXYkqYeLE", posix_pthread_setspecific);
 }
 
 } // namespace Libraries::Kernel

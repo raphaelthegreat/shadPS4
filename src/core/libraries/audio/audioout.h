@@ -12,6 +12,10 @@
 #include "core/libraries/kernel/threads.h"
 #include "core/libraries/system/userservice.h"
 
+namespace Libraries {
+struct HleModuleDefinition;
+}
+
 namespace Libraries::AudioOut {
 
 class PortBackend;
@@ -431,5 +435,5 @@ s32 PS4_SYSV_ABI sceAudioOutSetSystemDebugState(OrbisAudioOutSystemDebugStateEle
                                                 OrbisAudioOutSystemDebugStateParam* param);
 s32 ForceClosePort(s32 handle);
 void AdjustVol();
-void RegisterLib(Core::Loader::SymbolsResolver* sym);
+void RegisterLib(HleModuleDefinition& module);
 } // namespace Libraries::AudioOut

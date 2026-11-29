@@ -115,33 +115,34 @@ float PS4_SYSV_ABI internal_log10f(float x) {
     return log10f(x);
 }
 
-void RegisterlibSceLibcInternalMath(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("H8ya2H00jbI", "libSceLibcInternal", 1, "libSceLibcInternal", internal_sin);
-    LIB_FUNCTION("Q4rRL34CEeE", "libSceLibcInternal", 1, "libSceLibcInternal", internal_sinf);
-    LIB_FUNCTION("2WE3BTYVwKM", "libSceLibcInternal", 1, "libSceLibcInternal", internal_cos);
-    LIB_FUNCTION("-P6FNMzk2Kc", "libSceLibcInternal", 1, "libSceLibcInternal", internal_cosf);
-    LIB_FUNCTION("jMB7EFyu30Y", "libSceLibcInternal", 1, "libSceLibcInternal", internal_sincos);
-    LIB_FUNCTION("pztV4AF18iI", "libSceLibcInternal", 1, "libSceLibcInternal", internal_sincosf);
-    LIB_FUNCTION("T7uyNqP7vQA", "libSceLibcInternal", 1, "libSceLibcInternal", internal_tan);
-    LIB_FUNCTION("ZE6RNL+eLbk", "libSceLibcInternal", 1, "libSceLibcInternal", internal_tanf);
-    LIB_FUNCTION("7Ly52zaL44Q", "libSceLibcInternal", 1, "libSceLibcInternal", internal_asin);
-    LIB_FUNCTION("GZWjF-YIFFk", "libSceLibcInternal", 1, "libSceLibcInternal", internal_asinf);
-    LIB_FUNCTION("JBcgYuW8lPU", "libSceLibcInternal", 1, "libSceLibcInternal", internal_acos);
-    LIB_FUNCTION("QI-x0SL8jhw", "libSceLibcInternal", 1, "libSceLibcInternal", internal_acosf);
-    LIB_FUNCTION("OXmauLdQ8kY", "libSceLibcInternal", 1, "libSceLibcInternal", internal_atan);
-    LIB_FUNCTION("weDug8QD-lE", "libSceLibcInternal", 1, "libSceLibcInternal", internal_atanf);
-    LIB_FUNCTION("HUbZmOnT-Dg", "libSceLibcInternal", 1, "libSceLibcInternal", internal_atan2);
-    LIB_FUNCTION("EH-x713A99c", "libSceLibcInternal", 1, "libSceLibcInternal", internal_atan2f);
-    LIB_FUNCTION("NVadfnzQhHQ", "libSceLibcInternal", 1, "libSceLibcInternal", internal_exp);
-    LIB_FUNCTION("8zsu04XNsZ4", "libSceLibcInternal", 1, "libSceLibcInternal", internal_expf);
-    LIB_FUNCTION("dnaeGXbjP6E", "libSceLibcInternal", 1, "libSceLibcInternal", internal_exp2);
-    LIB_FUNCTION("wuAQt-j+p4o", "libSceLibcInternal", 1, "libSceLibcInternal", internal_exp2f);
-    LIB_FUNCTION("9LCjpWyQ5Zc", "libSceLibcInternal", 1, "libSceLibcInternal", internal_pow);
-    LIB_FUNCTION("1D0H2KNjshE", "libSceLibcInternal", 1, "libSceLibcInternal", internal_powf);
-    LIB_FUNCTION("rtV7-jWC6Yg", "libSceLibcInternal", 1, "libSceLibcInternal", internal_log);
-    LIB_FUNCTION("RQXLbdT2lc4", "libSceLibcInternal", 1, "libSceLibcInternal", internal_logf);
-    LIB_FUNCTION("WuMbPBKN1TU", "libSceLibcInternal", 1, "libSceLibcInternal", internal_log10);
-    LIB_FUNCTION("lhpd6Wk6ccs", "libSceLibcInternal", 1, "libSceLibcInternal", internal_log10f);
+void RegisterlibSceLibcInternalMath(HleModuleDefinition& module) {
+    auto& libSceLibcInternal = module.AddLibrary("libSceLibcInternal", 1, "libSceLibcInternal");
+    LIB_FUNCTION(libSceLibcInternal, "H8ya2H00jbI", internal_sin);
+    LIB_FUNCTION(libSceLibcInternal, "Q4rRL34CEeE", internal_sinf);
+    LIB_FUNCTION(libSceLibcInternal, "2WE3BTYVwKM", internal_cos);
+    LIB_FUNCTION(libSceLibcInternal, "-P6FNMzk2Kc", internal_cosf);
+    LIB_FUNCTION(libSceLibcInternal, "jMB7EFyu30Y", internal_sincos);
+    LIB_FUNCTION(libSceLibcInternal, "pztV4AF18iI", internal_sincosf);
+    LIB_FUNCTION(libSceLibcInternal, "T7uyNqP7vQA", internal_tan);
+    LIB_FUNCTION(libSceLibcInternal, "ZE6RNL+eLbk", internal_tanf);
+    LIB_FUNCTION(libSceLibcInternal, "7Ly52zaL44Q", internal_asin);
+    LIB_FUNCTION(libSceLibcInternal, "GZWjF-YIFFk", internal_asinf);
+    LIB_FUNCTION(libSceLibcInternal, "JBcgYuW8lPU", internal_acos);
+    LIB_FUNCTION(libSceLibcInternal, "QI-x0SL8jhw", internal_acosf);
+    LIB_FUNCTION(libSceLibcInternal, "OXmauLdQ8kY", internal_atan);
+    LIB_FUNCTION(libSceLibcInternal, "weDug8QD-lE", internal_atanf);
+    LIB_FUNCTION(libSceLibcInternal, "HUbZmOnT-Dg", internal_atan2);
+    LIB_FUNCTION(libSceLibcInternal, "EH-x713A99c", internal_atan2f);
+    LIB_FUNCTION(libSceLibcInternal, "NVadfnzQhHQ", internal_exp);
+    LIB_FUNCTION(libSceLibcInternal, "8zsu04XNsZ4", internal_expf);
+    LIB_FUNCTION(libSceLibcInternal, "dnaeGXbjP6E", internal_exp2);
+    LIB_FUNCTION(libSceLibcInternal, "wuAQt-j+p4o", internal_exp2f);
+    LIB_FUNCTION(libSceLibcInternal, "9LCjpWyQ5Zc", internal_pow);
+    LIB_FUNCTION(libSceLibcInternal, "1D0H2KNjshE", internal_powf);
+    LIB_FUNCTION(libSceLibcInternal, "rtV7-jWC6Yg", internal_log);
+    LIB_FUNCTION(libSceLibcInternal, "RQXLbdT2lc4", internal_logf);
+    LIB_FUNCTION(libSceLibcInternal, "WuMbPBKN1TU", internal_log10);
+    LIB_FUNCTION(libSceLibcInternal, "lhpd6Wk6ccs", internal_log10f);
 }
 
 } // namespace Libraries::LibcInternal

@@ -13,8 +13,9 @@ void PS4_SYSV_ABI sceKernelDebugOutText(void* unk, char* text) {
     return;
 }
 
-void RegisterDebug(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("9JYNqN6jAKI", "libkernel", 1, "libkernel", sceKernelDebugOutText);
+void RegisterDebug(HleModuleDefinition& module) {
+    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
+    LIB_FUNCTION(libkernel, "9JYNqN6jAKI", sceKernelDebugOutText);
 }
 
 } // namespace Libraries::Kernel

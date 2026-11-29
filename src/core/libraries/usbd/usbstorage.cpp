@@ -390,45 +390,30 @@ static s32 PS4_SYSV_ABI sceUsbStorageGetdentsClose(s32 fd) {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("BDDZwF5kuTc", "libSceUsbStorage", 1, "libSceUsbStorage", sceUsbStorageInit);
-    LIB_FUNCTION("Wp8zHTocS5E", "libSceUsbStorage", 1, "libSceUsbStorage", sceUsbStorageTerm);
-    LIB_FUNCTION("vFkdkzJgSpw", "libSceUsbStorage", 1, "libSceUsbStorage",
-                 sceUsbStorageRegisterCallback);
-    LIB_FUNCTION("+Ib-MHNUf80", "libSceUsbStorage", 1, "libSceUsbStorage",
-                 sceUsbStorageUnregisterCallback);
-    LIB_FUNCTION("IDYJZSeBgDs", "libSceUsbStorage", 1, "libSceUsbStorage", sceUsbStorageRequestMap);
-    LIB_FUNCTION("rx7EcAS2ARk", "libSceUsbStorage", 1, "libSceUsbStorage",
-                 sceUsbStorageRequestMapWSB);
-    LIB_FUNCTION("rx7EcAS2ARk", "libSceUsbStorageAux", 1, "libSceUsbStorage",
-                 sceUsbStorageRequestMapWSB);
-    LIB_FUNCTION("fl3roYs7F9U", "libSceUsbStorage", 1, "libSceUsbStorage",
-                 sceUsbStorageRequestUnmap);
-    LIB_FUNCTION("mryrNITeYvI", "libSceUsbStorage", 1, "libSceUsbStorage",
-                 sceUsbStorageGetDeviceList);
-    LIB_FUNCTION("-GvBqz54ssU", "libSceUsbStorage", 1, "libSceUsbStorage",
-                 sceUsbStorageGetDeviceInfo);
-    LIB_FUNCTION("tO8DvyElInw", "libSceUsbStorage", 1, "libSceUsbStorage", sceUsbStorageIsExist);
-    LIB_FUNCTION("0rG6xtn7N5Q", "libSceUsbStorage", 1, "libSceUsbStorage",
-                 sceUsbStorageRegisterCallbackForMapAvailable);
-    LIB_FUNCTION("C3ETNYXsht4", "libSceUsbStorage", 1, "libSceUsbStorage",
-                 sceUsbStorageUnregisterCallbackForMapAvailable);
-    LIB_FUNCTION("8mpZuu7xfbM", "libSceUsbStorage", 1, "libSceUsbStorage",
-                 sceUsbStorageRegisterCallbackForMapUnavailable);
-    LIB_FUNCTION("4YMBk1lfUm0", "libSceUsbStorage", 1, "libSceUsbStorage",
-                 sceUsbStorageUnregisterCallbackForMapUnavailable);
-    LIB_FUNCTION("2LrlpFmBTC8", "libSceUsbStorage", 1, "libSceUsbStorage",
-                 sceUsbStorageGetdentsOpen);
-    LIB_FUNCTION("2LrlpFmBTC8", "libSceUsbStorageAux", 1, "libSceUsbStorage",
-                 sceUsbStorageGetdentsOpen);
-    LIB_FUNCTION("OeJdPEmLYX4", "libSceUsbStorage", 1, "libSceUsbStorage",
-                 sceUsbStorageGetdentsRead);
-    LIB_FUNCTION("OeJdPEmLYX4", "libSceUsbStorageAux", 1, "libSceUsbStorage",
-                 sceUsbStorageGetdentsRead);
-    LIB_FUNCTION("w1mZOJCxvhQ", "libSceUsbStorage", 1, "libSceUsbStorage",
-                 sceUsbStorageGetdentsClose);
-    LIB_FUNCTION("w1mZOJCxvhQ", "libSceUsbStorageAux", 1, "libSceUsbStorage",
-                 sceUsbStorageGetdentsClose);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceUsbStorage = module.AddLibrary("libSceUsbStorage", 1, "libSceUsbStorage");
+    auto& libSceUsbStorageAux = module.AddLibrary("libSceUsbStorageAux", 1, "libSceUsbStorage");
+    LIB_FUNCTION(libSceUsbStorage, "BDDZwF5kuTc", sceUsbStorageInit);
+    LIB_FUNCTION(libSceUsbStorage, "Wp8zHTocS5E", sceUsbStorageTerm);
+    LIB_FUNCTION(libSceUsbStorage, "vFkdkzJgSpw", sceUsbStorageRegisterCallback);
+    LIB_FUNCTION(libSceUsbStorage, "+Ib-MHNUf80", sceUsbStorageUnregisterCallback);
+    LIB_FUNCTION(libSceUsbStorage, "IDYJZSeBgDs", sceUsbStorageRequestMap);
+    LIB_FUNCTION(libSceUsbStorage, "rx7EcAS2ARk", sceUsbStorageRequestMapWSB);
+    LIB_FUNCTION(libSceUsbStorageAux, "rx7EcAS2ARk", sceUsbStorageRequestMapWSB);
+    LIB_FUNCTION(libSceUsbStorage, "fl3roYs7F9U", sceUsbStorageRequestUnmap);
+    LIB_FUNCTION(libSceUsbStorage, "mryrNITeYvI", sceUsbStorageGetDeviceList);
+    LIB_FUNCTION(libSceUsbStorage, "-GvBqz54ssU", sceUsbStorageGetDeviceInfo);
+    LIB_FUNCTION(libSceUsbStorage, "tO8DvyElInw", sceUsbStorageIsExist);
+    LIB_FUNCTION(libSceUsbStorage, "0rG6xtn7N5Q", sceUsbStorageRegisterCallbackForMapAvailable);
+    LIB_FUNCTION(libSceUsbStorage, "C3ETNYXsht4", sceUsbStorageUnregisterCallbackForMapAvailable);
+    LIB_FUNCTION(libSceUsbStorage, "8mpZuu7xfbM", sceUsbStorageRegisterCallbackForMapUnavailable);
+    LIB_FUNCTION(libSceUsbStorage, "4YMBk1lfUm0", sceUsbStorageUnregisterCallbackForMapUnavailable);
+    LIB_FUNCTION(libSceUsbStorage, "2LrlpFmBTC8", sceUsbStorageGetdentsOpen);
+    LIB_FUNCTION(libSceUsbStorageAux, "2LrlpFmBTC8", sceUsbStorageGetdentsOpen);
+    LIB_FUNCTION(libSceUsbStorage, "OeJdPEmLYX4", sceUsbStorageGetdentsRead);
+    LIB_FUNCTION(libSceUsbStorageAux, "OeJdPEmLYX4", sceUsbStorageGetdentsRead);
+    LIB_FUNCTION(libSceUsbStorage, "w1mZOJCxvhQ", sceUsbStorageGetdentsClose);
+    LIB_FUNCTION(libSceUsbStorageAux, "w1mZOJCxvhQ", sceUsbStorageGetdentsClose);
 }
 
 } // namespace Libraries::UsbStorage

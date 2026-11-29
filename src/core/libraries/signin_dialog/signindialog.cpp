@@ -71,20 +71,15 @@ s32 PS4_SYSV_ABI sceSigninDialogTerminate() {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("mlYGfmqE3fQ", "libSceSigninDialog", 1, "libSceSigninDialog",
-                 sceSigninDialogInitialize);
-    LIB_FUNCTION("JlpJVoRWv7U", "libSceSigninDialog", 1, "libSceSigninDialog", sceSigninDialogOpen);
-    LIB_FUNCTION("2m077aeC+PA", "libSceSigninDialog", 1, "libSceSigninDialog",
-                 sceSigninDialogGetStatus);
-    LIB_FUNCTION("Bw31liTFT3A", "libSceSigninDialog", 1, "libSceSigninDialog",
-                 sceSigninDialogUpdateStatus);
-    LIB_FUNCTION("nqG7rqnYw1U", "libSceSigninDialog", 1, "libSceSigninDialog",
-                 sceSigninDialogGetResult);
-    LIB_FUNCTION("M3OkENHcyiU", "libSceSigninDialog", 1, "libSceSigninDialog",
-                 sceSigninDialogClose);
-    LIB_FUNCTION("LXlmS6PvJdU", "libSceSigninDialog", 1, "libSceSigninDialog",
-                 sceSigninDialogTerminate);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceSigninDialog = module.AddLibrary("libSceSigninDialog", 1, "libSceSigninDialog");
+    LIB_FUNCTION(libSceSigninDialog, "mlYGfmqE3fQ", sceSigninDialogInitialize);
+    LIB_FUNCTION(libSceSigninDialog, "JlpJVoRWv7U", sceSigninDialogOpen);
+    LIB_FUNCTION(libSceSigninDialog, "2m077aeC+PA", sceSigninDialogGetStatus);
+    LIB_FUNCTION(libSceSigninDialog, "Bw31liTFT3A", sceSigninDialogUpdateStatus);
+    LIB_FUNCTION(libSceSigninDialog, "nqG7rqnYw1U", sceSigninDialogGetResult);
+    LIB_FUNCTION(libSceSigninDialog, "M3OkENHcyiU", sceSigninDialogClose);
+    LIB_FUNCTION(libSceSigninDialog, "LXlmS6PvJdU", sceSigninDialogTerminate);
 };
 
 } // namespace Libraries::SigninDialog

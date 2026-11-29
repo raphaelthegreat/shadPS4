@@ -880,32 +880,34 @@ int PS4_SYSV_ABI sceKernelDeleteFileEvent(OrbisKernelEqueue eq, int fd) {
     return ORBIS_OK;
 }
 
-void RegisterEventQueue(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("nh2IFMgKTv8", "libScePosix", 1, "libkernel", posix_kqueue);
-    LIB_FUNCTION("RW-GEfpnsqg", "libScePosix", 1, "libkernel", posix_kevent);
-    LIB_FUNCTION("D0OdFMjp46I", "libkernel", 1, "libkernel", sceKernelCreateEqueue);
-    LIB_FUNCTION("jpFjmgAC5AE", "libkernel", 1, "libkernel", sceKernelDeleteEqueue);
-    LIB_FUNCTION("fzyMKs9kim0", "libkernel", 1, "libkernel", sceKernelWaitEqueue);
-    LIB_FUNCTION("vz+pg2zdopI", "libkernel", 1, "libkernel", sceKernelGetEventUserData);
-    LIB_FUNCTION("4R6-OvI2cEA", "libkernel", 1, "libkernel", sceKernelAddUserEvent);
-    LIB_FUNCTION("WDszmSbWuDk", "libkernel", 1, "libkernel", sceKernelAddUserEventEdge);
-    LIB_FUNCTION("R74tt43xP6k", "libkernel", 1, "libkernel", sceKernelAddHRTimerEvent);
-    LIB_FUNCTION("J+LF6LwObXU", "libkernel", 1, "libkernel", sceKernelDeleteHRTimerEvent);
-    LIB_FUNCTION("57ZK+ODEXWY", "libkernel", 1, "libkernel", sceKernelAddTimerEvent);
-    LIB_FUNCTION("YWQFUyXIVdU", "libkernel", 1, "libkernel", sceKernelDeleteTimerEvent);
-    LIB_FUNCTION("F6e0kwo4cnk", "libkernel", 1, "libkernel", sceKernelTriggerUserEvent);
-    LIB_FUNCTION("LJDwdSNTnDg", "libkernel", 1, "libkernel", sceKernelDeleteUserEvent);
-    LIB_FUNCTION("VHCS3rCd0PM", "libkernel", 1, "libkernel", sceKernelAddReadEvent);
-    LIB_FUNCTION("JxJ4tfgKlXA", "libkernel", 1, "libkernel", sceKernelDeleteReadEvent);
-    LIB_FUNCTION("R-tyYMpYaxY", "libkernel", 1, "libkernel", sceKernelAddWriteEvent);
-    LIB_FUNCTION("cBGTk8S92XM", "libkernel", 1, "libkernel", sceKernelDeleteWriteEvent);
-    LIB_FUNCTION("cG3t15OK4Ow", "libkernel", 1, "libkernel", sceKernelAddFileEvent);
-    LIB_FUNCTION("UmXngHKB6is", "libkernel", 1, "libkernel", sceKernelDeleteFileEvent);
-    LIB_FUNCTION("mJ7aghmgvfc", "libkernel", 1, "libkernel", sceKernelGetEventId);
-    LIB_FUNCTION("23CPPI1tyBY", "libkernel", 1, "libkernel", sceKernelGetEventFilter);
-    LIB_FUNCTION("kwGyyjohI50", "libkernel", 1, "libkernel", sceKernelGetEventData);
-    LIB_FUNCTION("Q0qr9AyqJSk", "libkernel", 1, "libkernel", sceKernelGetEventFflags);
-    LIB_FUNCTION("Uu-iDFC9aUc", "libkernel", 1, "libkernel", sceKernelGetEventError);
+void RegisterEventQueue(HleModuleDefinition& module) {
+    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
+    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
+    LIB_FUNCTION(libScePosix, "nh2IFMgKTv8", posix_kqueue);
+    LIB_FUNCTION(libScePosix, "RW-GEfpnsqg", posix_kevent);
+    LIB_FUNCTION(libkernel, "D0OdFMjp46I", sceKernelCreateEqueue);
+    LIB_FUNCTION(libkernel, "jpFjmgAC5AE", sceKernelDeleteEqueue);
+    LIB_FUNCTION(libkernel, "fzyMKs9kim0", sceKernelWaitEqueue);
+    LIB_FUNCTION(libkernel, "vz+pg2zdopI", sceKernelGetEventUserData);
+    LIB_FUNCTION(libkernel, "4R6-OvI2cEA", sceKernelAddUserEvent);
+    LIB_FUNCTION(libkernel, "WDszmSbWuDk", sceKernelAddUserEventEdge);
+    LIB_FUNCTION(libkernel, "R74tt43xP6k", sceKernelAddHRTimerEvent);
+    LIB_FUNCTION(libkernel, "J+LF6LwObXU", sceKernelDeleteHRTimerEvent);
+    LIB_FUNCTION(libkernel, "57ZK+ODEXWY", sceKernelAddTimerEvent);
+    LIB_FUNCTION(libkernel, "YWQFUyXIVdU", sceKernelDeleteTimerEvent);
+    LIB_FUNCTION(libkernel, "F6e0kwo4cnk", sceKernelTriggerUserEvent);
+    LIB_FUNCTION(libkernel, "LJDwdSNTnDg", sceKernelDeleteUserEvent);
+    LIB_FUNCTION(libkernel, "VHCS3rCd0PM", sceKernelAddReadEvent);
+    LIB_FUNCTION(libkernel, "JxJ4tfgKlXA", sceKernelDeleteReadEvent);
+    LIB_FUNCTION(libkernel, "R-tyYMpYaxY", sceKernelAddWriteEvent);
+    LIB_FUNCTION(libkernel, "cBGTk8S92XM", sceKernelDeleteWriteEvent);
+    LIB_FUNCTION(libkernel, "cG3t15OK4Ow", sceKernelAddFileEvent);
+    LIB_FUNCTION(libkernel, "UmXngHKB6is", sceKernelDeleteFileEvent);
+    LIB_FUNCTION(libkernel, "mJ7aghmgvfc", sceKernelGetEventId);
+    LIB_FUNCTION(libkernel, "23CPPI1tyBY", sceKernelGetEventFilter);
+    LIB_FUNCTION(libkernel, "kwGyyjohI50", sceKernelGetEventData);
+    LIB_FUNCTION(libkernel, "Q0qr9AyqJSk", sceKernelGetEventFflags);
+    LIB_FUNCTION(libkernel, "Uu-iDFC9aUc", sceKernelGetEventError);
 }
 
 } // namespace Libraries::Kernel

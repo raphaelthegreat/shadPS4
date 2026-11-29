@@ -32,8 +32,8 @@ s32 PS4_SYSV_ABI sceVideoRecordingSetInfo(OrbisVideoRecordingInfo set_info, cons
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("Fc8qxlKINYQ", "libSceVideoRecording", 1, "libSceVideoRecording",
-                 sceVideoRecordingSetInfo);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceVideoRecording = module.AddLibrary("libSceVideoRecording", 1, "libSceVideoRecording");
+    LIB_FUNCTION(libSceVideoRecording, "Fc8qxlKINYQ", sceVideoRecordingSetInfo);
 }
 } // namespace Libraries::VideoRecording

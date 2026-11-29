@@ -139,27 +139,18 @@ Status PS4_SYSV_ABI sceSaveDataDialogUpdateStatus() {
     return g_status;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("fH46Lag88XY", "libSceSaveDataDialog", 1, "libSceSaveDataDialog",
-                 sceSaveDataDialogClose);
-    LIB_FUNCTION("yEiJ-qqr6Cg", "libSceSaveDataDialog", 1, "libSceSaveDataDialog",
-                 sceSaveDataDialogGetResult);
-    LIB_FUNCTION("ERKzksauAJA", "libSceSaveDataDialog", 1, "libSceSaveDataDialog",
-                 sceSaveDataDialogGetStatus);
-    LIB_FUNCTION("s9e3+YpRnzw", "libSceSaveDataDialog", 1, "libSceSaveDataDialog",
-                 sceSaveDataDialogInitialize);
-    LIB_FUNCTION("en7gNVnh878", "libSceSaveDataDialog", 1, "libSceSaveDataDialog",
-                 sceSaveDataDialogIsReadyToDisplay);
-    LIB_FUNCTION("4tPhsP6FpDI", "libSceSaveDataDialog", 1, "libSceSaveDataDialog",
-                 sceSaveDataDialogOpen);
-    LIB_FUNCTION("V-uEeFKARJU", "libSceSaveDataDialog", 1, "libSceSaveDataDialog",
-                 sceSaveDataDialogProgressBarInc);
-    LIB_FUNCTION("hay1CfTmLyA", "libSceSaveDataDialog", 1, "libSceSaveDataDialog",
-                 sceSaveDataDialogProgressBarSetValue);
-    LIB_FUNCTION("YuH2FA7azqQ", "libSceSaveDataDialog", 1, "libSceSaveDataDialog",
-                 sceSaveDataDialogTerminate);
-    LIB_FUNCTION("KK3Bdg1RWK0", "libSceSaveDataDialog", 1, "libSceSaveDataDialog",
-                 sceSaveDataDialogUpdateStatus);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceSaveDataDialog = module.AddLibrary("libSceSaveDataDialog", 1, "libSceSaveDataDialog");
+    LIB_FUNCTION(libSceSaveDataDialog, "fH46Lag88XY", sceSaveDataDialogClose);
+    LIB_FUNCTION(libSceSaveDataDialog, "yEiJ-qqr6Cg", sceSaveDataDialogGetResult);
+    LIB_FUNCTION(libSceSaveDataDialog, "ERKzksauAJA", sceSaveDataDialogGetStatus);
+    LIB_FUNCTION(libSceSaveDataDialog, "s9e3+YpRnzw", sceSaveDataDialogInitialize);
+    LIB_FUNCTION(libSceSaveDataDialog, "en7gNVnh878", sceSaveDataDialogIsReadyToDisplay);
+    LIB_FUNCTION(libSceSaveDataDialog, "4tPhsP6FpDI", sceSaveDataDialogOpen);
+    LIB_FUNCTION(libSceSaveDataDialog, "V-uEeFKARJU", sceSaveDataDialogProgressBarInc);
+    LIB_FUNCTION(libSceSaveDataDialog, "hay1CfTmLyA", sceSaveDataDialogProgressBarSetValue);
+    LIB_FUNCTION(libSceSaveDataDialog, "YuH2FA7azqQ", sceSaveDataDialogTerminate);
+    LIB_FUNCTION(libSceSaveDataDialog, "KK3Bdg1RWK0", sceSaveDataDialogUpdateStatus);
 };
 
 } // namespace Libraries::SaveData::Dialog

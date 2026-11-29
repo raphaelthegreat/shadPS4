@@ -1795,106 +1795,74 @@ int PS4_SYSV_ABI sceNpScoreSetTimeout(s32 id, s32 resolveRetry, s32 resolveTimeo
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceNpScore = module.AddLibrary("libSceNpScore", 1, "libSceNpScore");
+    auto& libSceNpScoreCompat = module.AddLibrary("libSceNpScoreCompat", 1, "libSceNpScore");
     ASSERT_MSG(Libraries::Kernel::sceKernelGetCompiledSdkVersion(&g_firmware_version) == ORBIS_OK,
                "Failed to get compiled SDK version.");
 
-    LIB_FUNCTION("1i7kmKbX6hk", "libSceNpScore", 1, "libSceNpScore", sceNpScoreAbortRequest);
-    LIB_FUNCTION("2b3TI0mDYiI", "libSceNpScore", 1, "libSceNpScore", sceNpScoreCensorComment);
-    LIB_FUNCTION("4eOvDyN-aZc", "libSceNpScore", 1, "libSceNpScore", sceNpScoreCensorCommentAsync);
-    LIB_FUNCTION("dTXC+YcePtM", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreChangeModeForOtherSaveDataOwners);
-    LIB_FUNCTION("KnNA1TEgtBI", "libSceNpScore", 1, "libSceNpScore", sceNpScoreCreateNpTitleCtx);
-    LIB_FUNCTION("GWnWQNXZH5M", "libSceNpScore", 1, "libSceNpScore", sceNpScoreCreateNpTitleCtxA);
-    LIB_FUNCTION("gW8qyjYrUbk", "libSceNpScore", 1, "libSceNpScore", sceNpScoreCreateRequest);
-    LIB_FUNCTION("qW9M0bQ-Zx0", "libSceNpScore", 1, "libSceNpScore", sceNpScoreCreateTitleCtx);
-    LIB_FUNCTION("G0pE+RNCwfk", "libSceNpScore", 1, "libSceNpScore", sceNpScoreDeleteNpTitleCtx);
-    LIB_FUNCTION("dK8-SgYf6r4", "libSceNpScore", 1, "libSceNpScore", sceNpScoreDeleteRequest);
-    LIB_FUNCTION("LoVMVrijVOk", "libSceNpScore", 1, "libSceNpScore", sceNpScoreGetBoardInfo);
-    LIB_FUNCTION("Q0Avi9kebsY", "libSceNpScore", 1, "libSceNpScore", sceNpScoreGetBoardInfoAsync);
-    LIB_FUNCTION("8kuIzUw6utQ", "libSceNpScore", 1, "libSceNpScore", sceNpScoreGetFriendsRanking);
-    LIB_FUNCTION("gMbOn+-6eXA", "libSceNpScore", 1, "libSceNpScore", sceNpScoreGetFriendsRankingA);
-    LIB_FUNCTION("6-G9OxL5DKg", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetFriendsRankingAAsync);
-    LIB_FUNCTION("7SuMUlN7Q6I", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetFriendsRankingAsync);
-    LIB_FUNCTION("AgcxgceaH8k", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetFriendsRankingForCrossSave);
-    LIB_FUNCTION("m6F7sE1HQZU", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetFriendsRankingForCrossSaveAsync);
-    LIB_FUNCTION("zKoVok6FFEI", "libSceNpScore", 1, "libSceNpScore", sceNpScoreGetGameData);
-    LIB_FUNCTION("JjOFRVPdQWc", "libSceNpScore", 1, "libSceNpScore", sceNpScoreGetGameDataAsync);
-    LIB_FUNCTION("Lmtc9GljeUA", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetGameDataByAccountId);
-    LIB_FUNCTION("PP9jx8s0574", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetGameDataByAccountIdAsync);
-    LIB_FUNCTION("K9tlODTQx3c", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByAccountId);
-    LIB_FUNCTION("dRszNNyGWkw", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByAccountIdAsync);
-    LIB_FUNCTION("3Ybj4E1qNtY", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByAccountIdForCrossSave);
-    LIB_FUNCTION("Kc+3QK84AKM", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByAccountIdForCrossSaveAsync);
-    LIB_FUNCTION("wJPWycVGzrs", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByAccountIdPcId);
-    LIB_FUNCTION("bFVjDgxFapc", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByAccountIdPcIdAsync);
-    LIB_FUNCTION("oXjVieH6ZGQ", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByAccountIdPcIdForCrossSave);
-    LIB_FUNCTION("nXaF1Bxb-Nw", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByAccountIdPcIdForCrossSaveAsync);
-    LIB_FUNCTION("9mZEgoiEq6Y", "libSceNpScore", 1, "libSceNpScore", sceNpScoreGetRankingByNpId);
-    LIB_FUNCTION("Rd27dqUFZV8", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByNpIdAsync);
-    LIB_FUNCTION("ETS-uM-vH9Q", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByNpIdPcId);
-    LIB_FUNCTION("FsouSN0ykN8", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByNpIdPcIdAsync);
-    LIB_FUNCTION("KBHxDjyk-jA", "libSceNpScore", 1, "libSceNpScore", sceNpScoreGetRankingByRange);
-    LIB_FUNCTION("MA9vSt7JImY", "libSceNpScore", 1, "libSceNpScore", sceNpScoreGetRankingByRangeA);
-    LIB_FUNCTION("y5ja7WI05rs", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByRangeAAsync);
-    LIB_FUNCTION("rShmqXHwoQE", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByRangeAsync);
-    LIB_FUNCTION("nRoYV2yeUuw", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByRangeForCrossSave);
-    LIB_FUNCTION("AZ4eAlGDy-Q", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByRangeForCrossSaveAsync);
-    LIB_FUNCTION("m1DfNRstkSQ", "libSceNpScore", 1, "libSceNpScore", sceNpScorePollAsync);
-    LIB_FUNCTION("bcoVwcBjQ9E", "libSceNpScore", 1, "libSceNpScore", sceNpScoreRecordGameData);
-    LIB_FUNCTION("1gL5PwYzrrw", "libSceNpScore", 1, "libSceNpScore", sceNpScoreRecordGameDataAsync);
-    LIB_FUNCTION("zT0XBtgtOSI", "libSceNpScore", 1, "libSceNpScore", sceNpScoreRecordScore);
-    LIB_FUNCTION("ANJssPz3mY0", "libSceNpScore", 1, "libSceNpScore", sceNpScoreRecordScoreAsync);
-    LIB_FUNCTION("r4oAo9in0TA", "libSceNpScore", 1, "libSceNpScore", sceNpScoreSanitizeComment);
-    LIB_FUNCTION("3UVqGJeDf30", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreSanitizeCommentAsync);
-    LIB_FUNCTION("bygbKdHmjn4", "libSceNpScore", 1, "libSceNpScore",
-                 sceNpScoreSetPlayerCharacterId);
-    LIB_FUNCTION("yxK68584JAU", "libSceNpScore", 1, "libSceNpScore", sceNpScoreSetThreadParam);
-    LIB_FUNCTION("S3xZj35v8Z8", "libSceNpScore", 1, "libSceNpScore", sceNpScoreSetTimeout);
-    LIB_FUNCTION("fqk8SC63p1U", "libSceNpScore", 1, "libSceNpScore", sceNpScoreWaitAsync);
-    LIB_FUNCTION("KnNA1TEgtBI", "libSceNpScoreCompat", 1, "libSceNpScore",
-                 sceNpScoreCreateNpTitleCtx);
-    LIB_FUNCTION("8kuIzUw6utQ", "libSceNpScoreCompat", 1, "libSceNpScore",
-                 sceNpScoreGetFriendsRanking);
-    LIB_FUNCTION("7SuMUlN7Q6I", "libSceNpScoreCompat", 1, "libSceNpScore",
-                 sceNpScoreGetFriendsRankingAsync);
-    LIB_FUNCTION("zKoVok6FFEI", "libSceNpScoreCompat", 1, "libSceNpScore", sceNpScoreGetGameData);
-    LIB_FUNCTION("JjOFRVPdQWc", "libSceNpScoreCompat", 1, "libSceNpScore",
-                 sceNpScoreGetGameDataAsync);
-    LIB_FUNCTION("9mZEgoiEq6Y", "libSceNpScoreCompat", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByNpId);
-    LIB_FUNCTION("Rd27dqUFZV8", "libSceNpScoreCompat", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByNpIdAsync);
-    LIB_FUNCTION("ETS-uM-vH9Q", "libSceNpScoreCompat", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByNpIdPcId);
-    LIB_FUNCTION("FsouSN0ykN8", "libSceNpScoreCompat", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByNpIdPcIdAsync);
-    LIB_FUNCTION("KBHxDjyk-jA", "libSceNpScoreCompat", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByRange);
-    LIB_FUNCTION("rShmqXHwoQE", "libSceNpScoreCompat", 1, "libSceNpScore",
-                 sceNpScoreGetRankingByRangeAsync);
+    LIB_FUNCTION(libSceNpScore, "1i7kmKbX6hk", sceNpScoreAbortRequest);
+    LIB_FUNCTION(libSceNpScore, "2b3TI0mDYiI", sceNpScoreCensorComment);
+    LIB_FUNCTION(libSceNpScore, "4eOvDyN-aZc", sceNpScoreCensorCommentAsync);
+    LIB_FUNCTION(libSceNpScore, "dTXC+YcePtM", sceNpScoreChangeModeForOtherSaveDataOwners);
+    LIB_FUNCTION(libSceNpScore, "KnNA1TEgtBI", sceNpScoreCreateNpTitleCtx);
+    LIB_FUNCTION(libSceNpScore, "GWnWQNXZH5M", sceNpScoreCreateNpTitleCtxA);
+    LIB_FUNCTION(libSceNpScore, "gW8qyjYrUbk", sceNpScoreCreateRequest);
+    LIB_FUNCTION(libSceNpScore, "qW9M0bQ-Zx0", sceNpScoreCreateTitleCtx);
+    LIB_FUNCTION(libSceNpScore, "G0pE+RNCwfk", sceNpScoreDeleteNpTitleCtx);
+    LIB_FUNCTION(libSceNpScore, "dK8-SgYf6r4", sceNpScoreDeleteRequest);
+    LIB_FUNCTION(libSceNpScore, "LoVMVrijVOk", sceNpScoreGetBoardInfo);
+    LIB_FUNCTION(libSceNpScore, "Q0Avi9kebsY", sceNpScoreGetBoardInfoAsync);
+    LIB_FUNCTION(libSceNpScore, "8kuIzUw6utQ", sceNpScoreGetFriendsRanking);
+    LIB_FUNCTION(libSceNpScore, "gMbOn+-6eXA", sceNpScoreGetFriendsRankingA);
+    LIB_FUNCTION(libSceNpScore, "6-G9OxL5DKg", sceNpScoreGetFriendsRankingAAsync);
+    LIB_FUNCTION(libSceNpScore, "7SuMUlN7Q6I", sceNpScoreGetFriendsRankingAsync);
+    LIB_FUNCTION(libSceNpScore, "AgcxgceaH8k", sceNpScoreGetFriendsRankingForCrossSave);
+    LIB_FUNCTION(libSceNpScore, "m6F7sE1HQZU", sceNpScoreGetFriendsRankingForCrossSaveAsync);
+    LIB_FUNCTION(libSceNpScore, "zKoVok6FFEI", sceNpScoreGetGameData);
+    LIB_FUNCTION(libSceNpScore, "JjOFRVPdQWc", sceNpScoreGetGameDataAsync);
+    LIB_FUNCTION(libSceNpScore, "Lmtc9GljeUA", sceNpScoreGetGameDataByAccountId);
+    LIB_FUNCTION(libSceNpScore, "PP9jx8s0574", sceNpScoreGetGameDataByAccountIdAsync);
+    LIB_FUNCTION(libSceNpScore, "K9tlODTQx3c", sceNpScoreGetRankingByAccountId);
+    LIB_FUNCTION(libSceNpScore, "dRszNNyGWkw", sceNpScoreGetRankingByAccountIdAsync);
+    LIB_FUNCTION(libSceNpScore, "3Ybj4E1qNtY", sceNpScoreGetRankingByAccountIdForCrossSave);
+    LIB_FUNCTION(libSceNpScore, "Kc+3QK84AKM", sceNpScoreGetRankingByAccountIdForCrossSaveAsync);
+    LIB_FUNCTION(libSceNpScore, "wJPWycVGzrs", sceNpScoreGetRankingByAccountIdPcId);
+    LIB_FUNCTION(libSceNpScore, "bFVjDgxFapc", sceNpScoreGetRankingByAccountIdPcIdAsync);
+    LIB_FUNCTION(libSceNpScore, "oXjVieH6ZGQ", sceNpScoreGetRankingByAccountIdPcIdForCrossSave);
+    LIB_FUNCTION(libSceNpScore, "nXaF1Bxb-Nw", sceNpScoreGetRankingByAccountIdPcIdForCrossSaveAsync);
+    LIB_FUNCTION(libSceNpScore, "9mZEgoiEq6Y", sceNpScoreGetRankingByNpId);
+    LIB_FUNCTION(libSceNpScore, "Rd27dqUFZV8", sceNpScoreGetRankingByNpIdAsync);
+    LIB_FUNCTION(libSceNpScore, "ETS-uM-vH9Q", sceNpScoreGetRankingByNpIdPcId);
+    LIB_FUNCTION(libSceNpScore, "FsouSN0ykN8", sceNpScoreGetRankingByNpIdPcIdAsync);
+    LIB_FUNCTION(libSceNpScore, "KBHxDjyk-jA", sceNpScoreGetRankingByRange);
+    LIB_FUNCTION(libSceNpScore, "MA9vSt7JImY", sceNpScoreGetRankingByRangeA);
+    LIB_FUNCTION(libSceNpScore, "y5ja7WI05rs", sceNpScoreGetRankingByRangeAAsync);
+    LIB_FUNCTION(libSceNpScore, "rShmqXHwoQE", sceNpScoreGetRankingByRangeAsync);
+    LIB_FUNCTION(libSceNpScore, "nRoYV2yeUuw", sceNpScoreGetRankingByRangeForCrossSave);
+    LIB_FUNCTION(libSceNpScore, "AZ4eAlGDy-Q", sceNpScoreGetRankingByRangeForCrossSaveAsync);
+    LIB_FUNCTION(libSceNpScore, "m1DfNRstkSQ", sceNpScorePollAsync);
+    LIB_FUNCTION(libSceNpScore, "bcoVwcBjQ9E", sceNpScoreRecordGameData);
+    LIB_FUNCTION(libSceNpScore, "1gL5PwYzrrw", sceNpScoreRecordGameDataAsync);
+    LIB_FUNCTION(libSceNpScore, "zT0XBtgtOSI", sceNpScoreRecordScore);
+    LIB_FUNCTION(libSceNpScore, "ANJssPz3mY0", sceNpScoreRecordScoreAsync);
+    LIB_FUNCTION(libSceNpScore, "r4oAo9in0TA", sceNpScoreSanitizeComment);
+    LIB_FUNCTION(libSceNpScore, "3UVqGJeDf30", sceNpScoreSanitizeCommentAsync);
+    LIB_FUNCTION(libSceNpScore, "bygbKdHmjn4", sceNpScoreSetPlayerCharacterId);
+    LIB_FUNCTION(libSceNpScore, "yxK68584JAU", sceNpScoreSetThreadParam);
+    LIB_FUNCTION(libSceNpScore, "S3xZj35v8Z8", sceNpScoreSetTimeout);
+    LIB_FUNCTION(libSceNpScore, "fqk8SC63p1U", sceNpScoreWaitAsync);
+    LIB_FUNCTION(libSceNpScoreCompat, "KnNA1TEgtBI", sceNpScoreCreateNpTitleCtx);
+    LIB_FUNCTION(libSceNpScoreCompat, "8kuIzUw6utQ", sceNpScoreGetFriendsRanking);
+    LIB_FUNCTION(libSceNpScoreCompat, "7SuMUlN7Q6I", sceNpScoreGetFriendsRankingAsync);
+    LIB_FUNCTION(libSceNpScoreCompat, "zKoVok6FFEI", sceNpScoreGetGameData);
+    LIB_FUNCTION(libSceNpScoreCompat, "JjOFRVPdQWc", sceNpScoreGetGameDataAsync);
+    LIB_FUNCTION(libSceNpScoreCompat, "9mZEgoiEq6Y", sceNpScoreGetRankingByNpId);
+    LIB_FUNCTION(libSceNpScoreCompat, "Rd27dqUFZV8", sceNpScoreGetRankingByNpIdAsync);
+    LIB_FUNCTION(libSceNpScoreCompat, "ETS-uM-vH9Q", sceNpScoreGetRankingByNpIdPcId);
+    LIB_FUNCTION(libSceNpScoreCompat, "FsouSN0ykN8", sceNpScoreGetRankingByNpIdPcIdAsync);
+    LIB_FUNCTION(libSceNpScoreCompat, "KBHxDjyk-jA", sceNpScoreGetRankingByRange);
+    LIB_FUNCTION(libSceNpScoreCompat, "rShmqXHwoQE", sceNpScoreGetRankingByRangeAsync);
 };
 
 } // namespace Libraries::Np::NpScore

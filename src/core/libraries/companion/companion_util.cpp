@@ -55,17 +55,13 @@ s32 PS4_SYSV_ABI sceCompanionUtilTerminate() {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("cE5Msy11WhU", "libSceCompanionUtil", 1, "libSceCompanionUtil",
-                 sceCompanionUtilGetEvent);
-    LIB_FUNCTION("MaVrz79mT5o", "libSceCompanionUtil", 1, "libSceCompanionUtil",
-                 sceCompanionUtilGetRemoteOskEvent);
-    LIB_FUNCTION("xb1xlIhf0QY", "libSceCompanionUtil", 1, "libSceCompanionUtil",
-                 sceCompanionUtilInitialize);
-    LIB_FUNCTION("IPN-FRSrafk", "libSceCompanionUtil", 1, "libSceCompanionUtil",
-                 sceCompanionUtilOptParamInitialize);
-    LIB_FUNCTION("H1fYQd5lFAI", "libSceCompanionUtil", 1, "libSceCompanionUtil",
-                 sceCompanionUtilTerminate);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceCompanionUtil = module.AddLibrary("libSceCompanionUtil", 1, "libSceCompanionUtil");
+    LIB_FUNCTION(libSceCompanionUtil, "cE5Msy11WhU", sceCompanionUtilGetEvent);
+    LIB_FUNCTION(libSceCompanionUtil, "MaVrz79mT5o", sceCompanionUtilGetRemoteOskEvent);
+    LIB_FUNCTION(libSceCompanionUtil, "xb1xlIhf0QY", sceCompanionUtilInitialize);
+    LIB_FUNCTION(libSceCompanionUtil, "IPN-FRSrafk", sceCompanionUtilOptParamInitialize);
+    LIB_FUNCTION(libSceCompanionUtil, "H1fYQd5lFAI", sceCompanionUtilTerminate);
 };
 
 } // namespace Libraries::CompanionUtil

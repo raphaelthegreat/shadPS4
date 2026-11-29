@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <bit>
+#include <cstring>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -361,37 +362,30 @@ void PS4_SYSV_ABI sceLibcHeapGetTraceInfo(HeapInfoInfo* info) {
     info->getSegmentInfo = 0;
 }
 
-void RegisterlibSceLibcInternalMemory(Core::Loader::SymbolsResolver* sym) {
+void RegisterlibSceLibcInternalMemory(HleModuleDefinition& module) {
+    auto& libSceLibcInternal = module.AddLibrary("libSceLibcInternal", 1, "libSceLibcInternal");
+    auto& libSceLibcInternalExt = module.AddLibrary("libSceLibcInternalExt", 1, "libSceLibcInternal");
 
-    LIB_FUNCTION("NFLs+dRJGNg", "libSceLibcInternal", 1, "libSceLibcInternal", internal_memcpy_s);
-    LIB_FUNCTION("Q3VBxCXhUHs", "libSceLibcInternal", 1, "libSceLibcInternal", internal_memcpy);
-    LIB_FUNCTION("+P6FRGH4LfA", "libSceLibcInternal", 1, "libSceLibcInternal", internal_memmove);
-    LIB_FUNCTION("8zTFvBIAIN8", "libSceLibcInternal", 1, "libSceLibcInternal", internal_memset);
-    LIB_FUNCTION("DfivPArhucg", "libSceLibcInternal", 1, "libSceLibcInternal", internal_memcmp);
+    LIB_FUNCTION(libSceLibcInternal, "NFLs+dRJGNg", internal_memcpy_s);
+    LIB_FUNCTION(libSceLibcInternal, "Q3VBxCXhUHs", internal_memcpy);
+    LIB_FUNCTION(libSceLibcInternal, "+P6FRGH4LfA", internal_memmove);
+    LIB_FUNCTION(libSceLibcInternal, "8zTFvBIAIN8", internal_memset);
+    LIB_FUNCTION(libSceLibcInternal, "DfivPArhucg", internal_memcmp);
 
-    LIB_FUNCTION("NWtTN10cJzE", "libSceLibcInternalExt", 1, "libSceLibcInternal",
-                 sceLibcHeapGetTraceInfo);
+    LIB_FUNCTION(libSceLibcInternalExt, "NWtTN10cJzE", sceLibcHeapGetTraceInfo);
 
-    LIB_FUNCTION("-hn1tcVHq5Q", "libSceLibcInternal", 1, "libSceLibcInternal", sceLibcMspaceCreate);
-    LIB_FUNCTION("W6SiVSiCDtI", "libSceLibcInternal", 1, "libSceLibcInternal",
-                 sceLibcMspaceDestroy);
-    LIB_FUNCTION("OJjm-QOIHlI", "libSceLibcInternal", 1, "libSceLibcInternal", sceLibcMspaceMalloc);
-    LIB_FUNCTION("Vla-Z+eXlxo", "libSceLibcInternal", 1, "libSceLibcInternal", sceLibcMspaceFree);
-    LIB_FUNCTION("LYo3GhIlB38", "libSceLibcInternal", 1, "libSceLibcInternal", sceLibcMspaceCalloc);
-    LIB_FUNCTION("gigoVHZvVPE", "libSceLibcInternal", 1, "libSceLibcInternal",
-                 sceLibcMspaceRealloc);
-    LIB_FUNCTION("iF1iQHzxBJU", "libSceLibcInternal", 1, "libSceLibcInternal",
-                 sceLibcMspaceMemalign);
-    LIB_FUNCTION("qWESlyXMI3E", "libSceLibcInternal", 1, "libSceLibcInternal",
-                 sceLibcMspacePosixMemalign);
-    LIB_FUNCTION("fEoW6BJsPt4", "libSceLibcInternal", 1, "libSceLibcInternal",
-                 sceLibcMspaceMallocUsableSize);
-    LIB_FUNCTION("mfHdJTIvhuo", "libSceLibcInternal", 1, "libSceLibcInternal",
-                 sceLibcMspaceMallocStats);
-    LIB_FUNCTION("k04jLXu3+Ic", "libSceLibcInternal", 1, "libSceLibcInternal",
-                 sceLibcMspaceMallocStats);
-    LIB_FUNCTION("pzUa7KEoydw", "libSceLibcInternal", 1, "libSceLibcInternal",
-                 sceLibcMspaceIsHeapEmpty);
+    LIB_FUNCTION(libSceLibcInternal, "-hn1tcVHq5Q", sceLibcMspaceCreate);
+    LIB_FUNCTION(libSceLibcInternal, "W6SiVSiCDtI", sceLibcMspaceDestroy);
+    LIB_FUNCTION(libSceLibcInternal, "OJjm-QOIHlI", sceLibcMspaceMalloc);
+    LIB_FUNCTION(libSceLibcInternal, "Vla-Z+eXlxo", sceLibcMspaceFree);
+    LIB_FUNCTION(libSceLibcInternal, "LYo3GhIlB38", sceLibcMspaceCalloc);
+    LIB_FUNCTION(libSceLibcInternal, "gigoVHZvVPE", sceLibcMspaceRealloc);
+    LIB_FUNCTION(libSceLibcInternal, "iF1iQHzxBJU", sceLibcMspaceMemalign);
+    LIB_FUNCTION(libSceLibcInternal, "qWESlyXMI3E", sceLibcMspacePosixMemalign);
+    LIB_FUNCTION(libSceLibcInternal, "fEoW6BJsPt4", sceLibcMspaceMallocUsableSize);
+    LIB_FUNCTION(libSceLibcInternal, "mfHdJTIvhuo", sceLibcMspaceMallocStats);
+    LIB_FUNCTION(libSceLibcInternal, "k04jLXu3+Ic", sceLibcMspaceMallocStats);
+    LIB_FUNCTION(libSceLibcInternal, "pzUa7KEoydw", sceLibcMspaceIsHeapEmpty);
 }
 
 } // namespace Libraries::LibcInternal

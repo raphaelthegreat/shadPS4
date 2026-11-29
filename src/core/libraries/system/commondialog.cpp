@@ -156,63 +156,36 @@ int PS4_SYSV_ABI Func_F2AEE270605622B0() {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("2RdicdHhtGA", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 _ZN3sce16CommonDialogUtil12getSelfAppIdEv);
-    LIB_FUNCTION("I+tdxsCap08", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 _ZN3sce16CommonDialogUtil6Client11closeModuleEv);
-    LIB_FUNCTION("v4+gzuTkv6k", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 _ZN3sce16CommonDialogUtil6Client11updateStateEv);
-    LIB_FUNCTION("CwCzG0nnLg8", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 _ZN3sce16CommonDialogUtil6Client15launchCmnDialogEv);
-    LIB_FUNCTION("Ib1SMmbr07k", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 _ZN3sce16CommonDialogUtil6ClientD0Ev);
-    LIB_FUNCTION("6TIMpGvsrC4", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 _ZN3sce16CommonDialogUtil6ClientD1Ev);
-    LIB_FUNCTION("+UyKxWAnqIU", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 _ZN3sce16CommonDialogUtil6ClientD2Ev);
-    LIB_FUNCTION("bUCx72-9f0g", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 _ZNK3sce16CommonDialogUtil6Client10isCloseReqEv);
-    LIB_FUNCTION("xZtXq554Lbg", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 _ZNK3sce16CommonDialogUtil6Client13getFinishDataEPvm);
-    LIB_FUNCTION("C-EZ3PkhibQ", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 _ZNK3sce16CommonDialogUtil6Client14getClientStateEv);
-    LIB_FUNCTION("70niEKUAnZ0", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 _ZNK3sce16CommonDialogUtil6Client19isInitializedStatusEv);
-    LIB_FUNCTION("mdJgdwoM0Mo", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 _ZNK3sce16CommonDialogUtil6Client8getAppIdEv);
-    LIB_FUNCTION("87GekE1nowg", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 _ZNK3sce16CommonDialogUtil6Client8isFinishEv);
-    LIB_FUNCTION("6ljeTSi+fjs", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 _ZNK3sce16CommonDialogUtil6Client9getResultEv);
-    LIB_FUNCTION("W2MzrWix2mM", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 _ZTVN3sce16CommonDialogUtil6ClientE);
-    LIB_FUNCTION("uoUpLGNkygk", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 sceCommonDialogInitialize);
-    LIB_FUNCTION("BQ3tey0JmQM", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 sceCommonDialogIsUsed);
-    LIB_FUNCTION("D-V35OhFeIM", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 Func_0FF577E4E8457883);
-    LIB_FUNCTION("QXFsLON5QWw", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 Func_41716C2CE379416C);
-    LIB_FUNCTION("SDpCfY9uB0g", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 Func_483A427D8F6E0748);
-    LIB_FUNCTION("aUS4PgJye98", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 Func_6944B83E02727BDF);
-    LIB_FUNCTION("afLdI6i0lQw", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 Func_69F2DD23A8B4950C);
-    LIB_FUNCTION("mVRnPerBcK0", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 Func_9954673DEAC170AD);
-    LIB_FUNCTION("p9TTq4bLdFU", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 Func_A7D4D3AB86CB7455);
-    LIB_FUNCTION("reTFEla4NQw", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 Func_ADE4C51256B8350C);
-    LIB_FUNCTION("txNJzxX6yrA", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 Func_B71349CF15FACAB0);
-    LIB_FUNCTION("yxjgDvqUbGQ", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 Func_CB18E00EFA946C64);
-    LIB_FUNCTION("8q7icGBWIrA", "libSceCommonDialog", 1, "libSceCommonDialog",
-                 Func_F2AEE270605622B0);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceCommonDialog = module.AddLibrary("libSceCommonDialog", 1, "libSceCommonDialog");
+    LIB_FUNCTION(libSceCommonDialog, "2RdicdHhtGA", _ZN3sce16CommonDialogUtil12getSelfAppIdEv);
+    LIB_FUNCTION(libSceCommonDialog, "I+tdxsCap08", _ZN3sce16CommonDialogUtil6Client11closeModuleEv);
+    LIB_FUNCTION(libSceCommonDialog, "v4+gzuTkv6k", _ZN3sce16CommonDialogUtil6Client11updateStateEv);
+    LIB_FUNCTION(libSceCommonDialog, "CwCzG0nnLg8", _ZN3sce16CommonDialogUtil6Client15launchCmnDialogEv);
+    LIB_FUNCTION(libSceCommonDialog, "Ib1SMmbr07k", _ZN3sce16CommonDialogUtil6ClientD0Ev);
+    LIB_FUNCTION(libSceCommonDialog, "6TIMpGvsrC4", _ZN3sce16CommonDialogUtil6ClientD1Ev);
+    LIB_FUNCTION(libSceCommonDialog, "+UyKxWAnqIU", _ZN3sce16CommonDialogUtil6ClientD2Ev);
+    LIB_FUNCTION(libSceCommonDialog, "bUCx72-9f0g", _ZNK3sce16CommonDialogUtil6Client10isCloseReqEv);
+    LIB_FUNCTION(libSceCommonDialog, "xZtXq554Lbg", _ZNK3sce16CommonDialogUtil6Client13getFinishDataEPvm);
+    LIB_FUNCTION(libSceCommonDialog, "C-EZ3PkhibQ", _ZNK3sce16CommonDialogUtil6Client14getClientStateEv);
+    LIB_FUNCTION(libSceCommonDialog, "70niEKUAnZ0", _ZNK3sce16CommonDialogUtil6Client19isInitializedStatusEv);
+    LIB_FUNCTION(libSceCommonDialog, "mdJgdwoM0Mo", _ZNK3sce16CommonDialogUtil6Client8getAppIdEv);
+    LIB_FUNCTION(libSceCommonDialog, "87GekE1nowg", _ZNK3sce16CommonDialogUtil6Client8isFinishEv);
+    LIB_FUNCTION(libSceCommonDialog, "6ljeTSi+fjs", _ZNK3sce16CommonDialogUtil6Client9getResultEv);
+    LIB_FUNCTION(libSceCommonDialog, "W2MzrWix2mM", _ZTVN3sce16CommonDialogUtil6ClientE);
+    LIB_FUNCTION(libSceCommonDialog, "uoUpLGNkygk", sceCommonDialogInitialize);
+    LIB_FUNCTION(libSceCommonDialog, "BQ3tey0JmQM", sceCommonDialogIsUsed);
+    LIB_FUNCTION(libSceCommonDialog, "D-V35OhFeIM", Func_0FF577E4E8457883);
+    LIB_FUNCTION(libSceCommonDialog, "QXFsLON5QWw", Func_41716C2CE379416C);
+    LIB_FUNCTION(libSceCommonDialog, "SDpCfY9uB0g", Func_483A427D8F6E0748);
+    LIB_FUNCTION(libSceCommonDialog, "aUS4PgJye98", Func_6944B83E02727BDF);
+    LIB_FUNCTION(libSceCommonDialog, "afLdI6i0lQw", Func_69F2DD23A8B4950C);
+    LIB_FUNCTION(libSceCommonDialog, "mVRnPerBcK0", Func_9954673DEAC170AD);
+    LIB_FUNCTION(libSceCommonDialog, "p9TTq4bLdFU", Func_A7D4D3AB86CB7455);
+    LIB_FUNCTION(libSceCommonDialog, "reTFEla4NQw", Func_ADE4C51256B8350C);
+    LIB_FUNCTION(libSceCommonDialog, "txNJzxX6yrA", Func_B71349CF15FACAB0);
+    LIB_FUNCTION(libSceCommonDialog, "yxjgDvqUbGQ", Func_CB18E00EFA946C64);
+    LIB_FUNCTION(libSceCommonDialog, "8q7icGBWIrA", Func_F2AEE270605622B0);
 };
 
 } // namespace Libraries::CommonDialog

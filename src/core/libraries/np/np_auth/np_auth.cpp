@@ -382,26 +382,27 @@ s32 PS4_SYSV_ABI sceNpAuthGetIdTokenV3(s32 req_id, const OrbisNpAuthGetIdTokenPa
     return GetIdToken(req_id, param, 1, token);
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceNpAuth = module.AddLibrary("libSceNpAuth", 1, "libSceNpAuth");
+    auto& libSceNpAuthCompat = module.AddLibrary("libSceNpAuthCompat", 1, "libSceNpAuth");
     g_shadnet_enabled = EmulatorSettings.IsShadNetEnabled();
 
-    LIB_FUNCTION("6bwFkosYRQg", "libSceNpAuth", 1, "libSceNpAuth", sceNpAuthCreateRequest);
-    LIB_FUNCTION("N+mr7GjTvr8", "libSceNpAuth", 1, "libSceNpAuth", sceNpAuthCreateAsyncRequest);
-    LIB_FUNCTION("KxGkOrQJTqY", "libSceNpAuth", 1, "libSceNpAuth", sceNpAuthGetAuthorizationCode);
-    LIB_FUNCTION("qAUXQ9GdWp8", "libSceNpAuth", 1, "libSceNpAuth", sceNpAuthGetAuthorizationCodeA);
-    LIB_FUNCTION("KI4dHLlTNl0", "libSceNpAuth", 1, "libSceNpAuth", sceNpAuthGetAuthorizationCodeV3);
-    LIB_FUNCTION("uaB-LoJqHis", "libSceNpAuth", 1, "libSceNpAuth", sceNpAuthGetIdToken);
-    LIB_FUNCTION("CocbHVIKPE8", "libSceNpAuth", 1, "libSceNpAuth", sceNpAuthGetIdTokenA);
-    LIB_FUNCTION("RdsFVsgSpZY", "libSceNpAuth", 1, "libSceNpAuth", sceNpAuthGetIdTokenV3);
-    LIB_FUNCTION("PM3IZCw-7m0", "libSceNpAuth", 1, "libSceNpAuth", sceNpAuthSetTimeout);
-    LIB_FUNCTION("cE7wIsqXdZ8", "libSceNpAuth", 1, "libSceNpAuth", sceNpAuthAbortRequest);
-    LIB_FUNCTION("SK-S7daqJSE", "libSceNpAuth", 1, "libSceNpAuth", sceNpAuthWaitAsync);
-    LIB_FUNCTION("gjSyfzSsDcE", "libSceNpAuth", 1, "libSceNpAuth", sceNpAuthPollAsync);
-    LIB_FUNCTION("H8wG9Bk-nPc", "libSceNpAuth", 1, "libSceNpAuth", sceNpAuthDeleteRequest);
+    LIB_FUNCTION(libSceNpAuth, "6bwFkosYRQg", sceNpAuthCreateRequest);
+    LIB_FUNCTION(libSceNpAuth, "N+mr7GjTvr8", sceNpAuthCreateAsyncRequest);
+    LIB_FUNCTION(libSceNpAuth, "KxGkOrQJTqY", sceNpAuthGetAuthorizationCode);
+    LIB_FUNCTION(libSceNpAuth, "qAUXQ9GdWp8", sceNpAuthGetAuthorizationCodeA);
+    LIB_FUNCTION(libSceNpAuth, "KI4dHLlTNl0", sceNpAuthGetAuthorizationCodeV3);
+    LIB_FUNCTION(libSceNpAuth, "uaB-LoJqHis", sceNpAuthGetIdToken);
+    LIB_FUNCTION(libSceNpAuth, "CocbHVIKPE8", sceNpAuthGetIdTokenA);
+    LIB_FUNCTION(libSceNpAuth, "RdsFVsgSpZY", sceNpAuthGetIdTokenV3);
+    LIB_FUNCTION(libSceNpAuth, "PM3IZCw-7m0", sceNpAuthSetTimeout);
+    LIB_FUNCTION(libSceNpAuth, "cE7wIsqXdZ8", sceNpAuthAbortRequest);
+    LIB_FUNCTION(libSceNpAuth, "SK-S7daqJSE", sceNpAuthWaitAsync);
+    LIB_FUNCTION(libSceNpAuth, "gjSyfzSsDcE", sceNpAuthPollAsync);
+    LIB_FUNCTION(libSceNpAuth, "H8wG9Bk-nPc", sceNpAuthDeleteRequest);
 
-    LIB_FUNCTION("KxGkOrQJTqY", "libSceNpAuthCompat", 1, "libSceNpAuth",
-                 sceNpAuthGetAuthorizationCode);
-    LIB_FUNCTION("uaB-LoJqHis", "libSceNpAuthCompat", 1, "libSceNpAuth", sceNpAuthGetIdToken);
+    LIB_FUNCTION(libSceNpAuthCompat, "KxGkOrQJTqY", sceNpAuthGetAuthorizationCode);
+    LIB_FUNCTION(libSceNpAuthCompat, "uaB-LoJqHis", sceNpAuthGetIdToken);
 };
 
 } // namespace Libraries::Np::NpAuth

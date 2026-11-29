@@ -113,35 +113,23 @@ s32 PS4_SYSV_ABI Func_F2BE042771625F8C() {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("PSK+Eik919Q", "libSceWebBrowserDialog", 1, "libSceWebBrowserDialog",
-                 sceWebBrowserDialogClose);
-    LIB_FUNCTION("Wit4LjeoeX4", "libSceWebBrowserDialog", 1, "libSceWebBrowserDialog",
-                 sceWebBrowserDialogGetEvent);
-    LIB_FUNCTION("vCaW0fgVQmc", "libSceWebBrowserDialog", 1, "libSceWebBrowserDialog",
-                 sceWebBrowserDialogGetResult);
-    LIB_FUNCTION("CFTG6a8TjOU", "libSceWebBrowserDialog", 1, "libSceWebBrowserDialog",
-                 sceWebBrowserDialogGetStatus);
-    LIB_FUNCTION("jqb7HntFQFc", "libSceWebBrowserDialog", 1, "libSceWebBrowserDialog",
-                 sceWebBrowserDialogInitialize);
-    LIB_FUNCTION("uYELOMVnmNQ", "libSceWebBrowserDialog", 1, "libSceWebBrowserDialog",
-                 sceWebBrowserDialogNavigate);
-    LIB_FUNCTION("FraP7debcdg", "libSceWebBrowserDialog", 1, "libSceWebBrowserDialog",
-                 sceWebBrowserDialogOpen);
-    LIB_FUNCTION("O7dIZQrwVFY", "libSceWebBrowserDialog", 1, "libSceWebBrowserDialog",
-                 sceWebBrowserDialogOpenForPredeterminedContent);
-    LIB_FUNCTION("Cya+jvTtPqg", "libSceWebBrowserDialog", 1, "libSceWebBrowserDialog",
-                 sceWebBrowserDialogResetCookie);
-    LIB_FUNCTION("TZnDVkP91Rg", "libSceWebBrowserDialog", 1, "libSceWebBrowserDialog",
-                 sceWebBrowserDialogSetCookie);
-    LIB_FUNCTION("RLhKBOoNyXY", "libSceWebBrowserDialog", 1, "libSceWebBrowserDialog",
-                 sceWebBrowserDialogSetZoom);
-    LIB_FUNCTION("ocHtyBwHfys", "libSceWebBrowserDialog", 1, "libSceWebBrowserDialog",
-                 sceWebBrowserDialogTerminate);
-    LIB_FUNCTION("h1dR-t5ISgg", "libSceWebBrowserDialog", 1, "libSceWebBrowserDialog",
-                 sceWebBrowserDialogUpdateStatus);
-    LIB_FUNCTION("8r4EJ3FiX4w", "libSceWebBrowserDialogLimited", 1, "libSceWebBrowserDialog",
-                 Func_F2BE042771625F8C);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceWebBrowserDialog = module.AddLibrary("libSceWebBrowserDialog", 1, "libSceWebBrowserDialog");
+    auto& libSceWebBrowserDialogLimited = module.AddLibrary("libSceWebBrowserDialogLimited", 1, "libSceWebBrowserDialog");
+    LIB_FUNCTION(libSceWebBrowserDialog, "PSK+Eik919Q", sceWebBrowserDialogClose);
+    LIB_FUNCTION(libSceWebBrowserDialog, "Wit4LjeoeX4", sceWebBrowserDialogGetEvent);
+    LIB_FUNCTION(libSceWebBrowserDialog, "vCaW0fgVQmc", sceWebBrowserDialogGetResult);
+    LIB_FUNCTION(libSceWebBrowserDialog, "CFTG6a8TjOU", sceWebBrowserDialogGetStatus);
+    LIB_FUNCTION(libSceWebBrowserDialog, "jqb7HntFQFc", sceWebBrowserDialogInitialize);
+    LIB_FUNCTION(libSceWebBrowserDialog, "uYELOMVnmNQ", sceWebBrowserDialogNavigate);
+    LIB_FUNCTION(libSceWebBrowserDialog, "FraP7debcdg", sceWebBrowserDialogOpen);
+    LIB_FUNCTION(libSceWebBrowserDialog, "O7dIZQrwVFY", sceWebBrowserDialogOpenForPredeterminedContent);
+    LIB_FUNCTION(libSceWebBrowserDialog, "Cya+jvTtPqg", sceWebBrowserDialogResetCookie);
+    LIB_FUNCTION(libSceWebBrowserDialog, "TZnDVkP91Rg", sceWebBrowserDialogSetCookie);
+    LIB_FUNCTION(libSceWebBrowserDialog, "RLhKBOoNyXY", sceWebBrowserDialogSetZoom);
+    LIB_FUNCTION(libSceWebBrowserDialog, "ocHtyBwHfys", sceWebBrowserDialogTerminate);
+    LIB_FUNCTION(libSceWebBrowserDialog, "h1dR-t5ISgg", sceWebBrowserDialogUpdateStatus);
+    LIB_FUNCTION(libSceWebBrowserDialogLimited, "8r4EJ3FiX4w", Func_F2BE042771625F8C);
 };
 
 } // namespace Libraries::WebBrowserDialog

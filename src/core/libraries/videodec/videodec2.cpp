@@ -338,33 +338,24 @@ s32 PS4_SYSV_ABI sceVideodec2CreateHevcDecoder(
     return sceVideodec2CreateDecoder(decoder_cfg_info, decoder_mem_info, decoder);
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("RnDibcGCPKw", "libSceVideodec2", 1, "libSceVideodec2",
-                 sceVideodec2QueryComputeMemoryInfo);
-    LIB_FUNCTION("eD+X2SmxUt4", "libSceVideodec2", 1, "libSceVideodec2",
-                 sceVideodec2AllocateComputeQueue);
-    LIB_FUNCTION("UvtA3FAiF4Y", "libSceVideodec2", 1, "libSceVideodec2",
-                 sceVideodec2ReleaseComputeQueue);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceVideodec2 = module.AddLibrary("libSceVideodec2", 1, "libSceVideodec2");
+    LIB_FUNCTION(libSceVideodec2, "RnDibcGCPKw", sceVideodec2QueryComputeMemoryInfo);
+    LIB_FUNCTION(libSceVideodec2, "eD+X2SmxUt4", sceVideodec2AllocateComputeQueue);
+    LIB_FUNCTION(libSceVideodec2, "UvtA3FAiF4Y", sceVideodec2ReleaseComputeQueue);
 
-    LIB_FUNCTION("qqMCwlULR+E", "libSceVideodec2", 1, "libSceVideodec2",
-                 sceVideodec2QueryDecoderMemoryInfo);
-    LIB_FUNCTION("krChT8KBUDU", "libSceVideodec2", 1, "libSceVideodec2",
-                 sceVideodec2QueryHevcDecoderMemoryInfo);
-    LIB_FUNCTION("CNNRoRYd8XI", "libSceVideodec2", 1, "libSceVideodec2", sceVideodec2CreateDecoder);
-    LIB_FUNCTION("pu4kxXkYz3E", "libSceVideodec2", 1, "libSceVideodec2",
-                 sceVideodec2CreateHevcDecoder);
-    LIB_FUNCTION("jwImxXRGSKA", "libSceVideodec2", 1, "libSceVideodec2", sceVideodec2DeleteDecoder);
-    LIB_FUNCTION("852F5+q6+iM", "libSceVideodec2", 1, "libSceVideodec2", sceVideodec2Decode);
-    LIB_FUNCTION("l1hXwscLuCY", "libSceVideodec2", 1, "libSceVideodec2", sceVideodec2Flush);
-    LIB_FUNCTION("wJXikG6QFN8", "libSceVideodec2", 1, "libSceVideodec2", sceVideodec2Reset);
-    LIB_FUNCTION("NtXRa3dRzU0", "libSceVideodec2", 1, "libSceVideodec2",
-                 sceVideodec2GetPictureInfo);
-    LIB_FUNCTION("kjrLbcyhEiw", "libSceVideodec2", 1, "libSceVideodec2",
-                 sceVideodec2GetAvcPictureInfo);
-    LIB_FUNCTION("7M+1UFqWOAI", "libSceVideodec2", 1, "libSceVideodec2",
-                 sceVideodec2GetHevcPictureInfo);
-    LIB_FUNCTION("hIIZXUsMeI8", "libSceVideodec2", 1, "libSceVideodec2",
-                 sceVideodec2MapDirectMemory);
+    LIB_FUNCTION(libSceVideodec2, "qqMCwlULR+E", sceVideodec2QueryDecoderMemoryInfo);
+    LIB_FUNCTION(libSceVideodec2, "krChT8KBUDU", sceVideodec2QueryHevcDecoderMemoryInfo);
+    LIB_FUNCTION(libSceVideodec2, "CNNRoRYd8XI", sceVideodec2CreateDecoder);
+    LIB_FUNCTION(libSceVideodec2, "pu4kxXkYz3E", sceVideodec2CreateHevcDecoder);
+    LIB_FUNCTION(libSceVideodec2, "jwImxXRGSKA", sceVideodec2DeleteDecoder);
+    LIB_FUNCTION(libSceVideodec2, "852F5+q6+iM", sceVideodec2Decode);
+    LIB_FUNCTION(libSceVideodec2, "l1hXwscLuCY", sceVideodec2Flush);
+    LIB_FUNCTION(libSceVideodec2, "wJXikG6QFN8", sceVideodec2Reset);
+    LIB_FUNCTION(libSceVideodec2, "NtXRa3dRzU0", sceVideodec2GetPictureInfo);
+    LIB_FUNCTION(libSceVideodec2, "kjrLbcyhEiw", sceVideodec2GetAvcPictureInfo);
+    LIB_FUNCTION(libSceVideodec2, "7M+1UFqWOAI", sceVideodec2GetHevcPictureInfo);
+    LIB_FUNCTION(libSceVideodec2, "hIIZXUsMeI8", sceVideodec2MapDirectMemory);
 }
 
 } // namespace Libraries::Videodec2

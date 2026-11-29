@@ -22,8 +22,9 @@ s32 PS4_SYSV_ABI sceRandomGetRandomNumber(u8* buf, std::size_t size) {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("PI7jIZj4pcE", "libSceRandom", 1, "libSceRandom", sceRandomGetRandomNumber);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceRandom = module.AddLibrary("libSceRandom", 1, "libSceRandom");
+    LIB_FUNCTION(libSceRandom, "PI7jIZj4pcE", sceRandomGetRandomNumber);
 };
 
 } // namespace Libraries::Random

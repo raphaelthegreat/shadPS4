@@ -220,76 +220,50 @@ int PS4_SYSV_ABI Func_1D5EE365ED5FADB3() {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("xQeIryTX7dY", "libSceRemoteplay", 1, "libSceRemoteplay", sceRemoteplayApprove);
-    LIB_FUNCTION("IYZ+Mu+8tPo", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayChangeEnterKey);
-    LIB_FUNCTION("ZYUsJtcAnqA", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayClearAllRegistData);
-    LIB_FUNCTION("cCheyCbF7qw", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayClearConnectHistory);
-    LIB_FUNCTION("tPYT-kGbZh8", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayConfirmDeviceRegist);
-    LIB_FUNCTION("6Lg4BNleJWc", "libSceRemoteplay", 1, "libSceRemoteplay", sceRemoteplayDisconnect);
-    LIB_FUNCTION("j98LdSGy4eY", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayGeneratePinCode);
-    LIB_FUNCTION("L+cL-M-DP3w", "libSceRemoteplay", 1, "libSceRemoteplay", sceRemoteplayGetApMode);
-    LIB_FUNCTION("g4K51cY+PEw", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayGetConnectHistory);
-    LIB_FUNCTION("g3PNjYKWqnQ", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayGetConnectionStatus);
-    LIB_FUNCTION("3eBNV9A0BUM", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayGetConnectUserId);
-    LIB_FUNCTION("ufesWMVX6iU", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayGetMbusDeviceInfo);
-    LIB_FUNCTION("DxU4JGh4S2k", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayGetOperationStatus);
-    LIB_FUNCTION("n5OxFJEvPlc", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayGetRemoteplayStatus);
-    LIB_FUNCTION("Cekhs6LSHC0", "libSceRemoteplay", 1, "libSceRemoteplay", sceRemoteplayGetRpMode);
-    LIB_FUNCTION("ig1ocbR7Ptw", "libSceRemoteplay", 1, "libSceRemoteplay", sceRemoteplayImeClose);
-    LIB_FUNCTION("gV9-8cJPM3I", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayImeFilterResult);
-    LIB_FUNCTION("cMk57DZXe6c", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayImeGetEvent);
-    LIB_FUNCTION("-gwkQpOCl68", "libSceRemoteplay", 1, "libSceRemoteplay", sceRemoteplayImeNotify);
-    LIB_FUNCTION("58v9tSlRxc8", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayImeNotifyEventResult);
-    LIB_FUNCTION("C3r2zT5ebMg", "libSceRemoteplay", 1, "libSceRemoteplay", sceRemoteplayImeOpen);
-    LIB_FUNCTION("oB730zwoz0s", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayImeSetCaret);
-    LIB_FUNCTION("rOTg1Nljp8w", "libSceRemoteplay", 1, "libSceRemoteplay", sceRemoteplayImeSetText);
-    LIB_FUNCTION("k1SwgkMSOM8", "libSceRemoteplay", 1, "libSceRemoteplay", sceRemoteplayInitialize);
-    LIB_FUNCTION("R8RZC1ZIkzU", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayIsRemoteOskReady);
-    LIB_FUNCTION("uYhiELUtLgA", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayIsRemotePlaying);
-    LIB_FUNCTION("d-BBSEq1nfc", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayNotifyMbusDeviceRegistComplete);
-    LIB_FUNCTION("Yytq7NE38R8", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayNotifyNpPushWakeup);
-    LIB_FUNCTION("Wg-w8xjMZA4", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayNotifyPinCodeError);
-    LIB_FUNCTION("yheulqylKwI", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayNotifyUserDelete);
-    LIB_FUNCTION("t5ZvUiZ1hpE", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayPrintAllRegistData);
-    LIB_FUNCTION("mrNh78tBpmg", "libSceRemoteplay", 1, "libSceRemoteplay", sceRemoteplayProhibit);
-    LIB_FUNCTION("7QLrixwVHcU", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayProhibitStreaming);
-    LIB_FUNCTION("-ThIlThsN80", "libSceRemoteplay", 1, "libSceRemoteplay", sceRemoteplayServerLock);
-    LIB_FUNCTION("0Z-Pm5rZJOI", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplayServerUnLock);
-    LIB_FUNCTION("xSrhtSLIjOc", "libSceRemoteplay", 1, "libSceRemoteplay", sceRemoteplaySetApMode);
-    LIB_FUNCTION("5-2agAeaE+c", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplaySetLogLevel);
-    LIB_FUNCTION("Rf0XMVR7xPw", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplaySetProhibition);
-    LIB_FUNCTION("n4l3FTZtNQM", "libSceRemoteplay", 1, "libSceRemoteplay",
-                 sceRemoteplaySetProhibitionForVsh);
-    LIB_FUNCTION("-BPcEQ1w8xc", "libSceRemoteplay", 1, "libSceRemoteplay", sceRemoteplaySetRpMode);
-    LIB_FUNCTION("BOwybKVa3Do", "libSceRemoteplay", 1, "libSceRemoteplay", sceRemoteplayTerminate);
-    LIB_FUNCTION("HV7jZe1frbM", "libSceRemoteplay", 1, "libSceRemoteplay", Func_1D5EE365ED5FADB3);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceRemoteplay = module.AddLibrary("libSceRemoteplay", 1, "libSceRemoteplay");
+    LIB_FUNCTION(libSceRemoteplay, "xQeIryTX7dY", sceRemoteplayApprove);
+    LIB_FUNCTION(libSceRemoteplay, "IYZ+Mu+8tPo", sceRemoteplayChangeEnterKey);
+    LIB_FUNCTION(libSceRemoteplay, "ZYUsJtcAnqA", sceRemoteplayClearAllRegistData);
+    LIB_FUNCTION(libSceRemoteplay, "cCheyCbF7qw", sceRemoteplayClearConnectHistory);
+    LIB_FUNCTION(libSceRemoteplay, "tPYT-kGbZh8", sceRemoteplayConfirmDeviceRegist);
+    LIB_FUNCTION(libSceRemoteplay, "6Lg4BNleJWc", sceRemoteplayDisconnect);
+    LIB_FUNCTION(libSceRemoteplay, "j98LdSGy4eY", sceRemoteplayGeneratePinCode);
+    LIB_FUNCTION(libSceRemoteplay, "L+cL-M-DP3w", sceRemoteplayGetApMode);
+    LIB_FUNCTION(libSceRemoteplay, "g4K51cY+PEw", sceRemoteplayGetConnectHistory);
+    LIB_FUNCTION(libSceRemoteplay, "g3PNjYKWqnQ", sceRemoteplayGetConnectionStatus);
+    LIB_FUNCTION(libSceRemoteplay, "3eBNV9A0BUM", sceRemoteplayGetConnectUserId);
+    LIB_FUNCTION(libSceRemoteplay, "ufesWMVX6iU", sceRemoteplayGetMbusDeviceInfo);
+    LIB_FUNCTION(libSceRemoteplay, "DxU4JGh4S2k", sceRemoteplayGetOperationStatus);
+    LIB_FUNCTION(libSceRemoteplay, "n5OxFJEvPlc", sceRemoteplayGetRemoteplayStatus);
+    LIB_FUNCTION(libSceRemoteplay, "Cekhs6LSHC0", sceRemoteplayGetRpMode);
+    LIB_FUNCTION(libSceRemoteplay, "ig1ocbR7Ptw", sceRemoteplayImeClose);
+    LIB_FUNCTION(libSceRemoteplay, "gV9-8cJPM3I", sceRemoteplayImeFilterResult);
+    LIB_FUNCTION(libSceRemoteplay, "cMk57DZXe6c", sceRemoteplayImeGetEvent);
+    LIB_FUNCTION(libSceRemoteplay, "-gwkQpOCl68", sceRemoteplayImeNotify);
+    LIB_FUNCTION(libSceRemoteplay, "58v9tSlRxc8", sceRemoteplayImeNotifyEventResult);
+    LIB_FUNCTION(libSceRemoteplay, "C3r2zT5ebMg", sceRemoteplayImeOpen);
+    LIB_FUNCTION(libSceRemoteplay, "oB730zwoz0s", sceRemoteplayImeSetCaret);
+    LIB_FUNCTION(libSceRemoteplay, "rOTg1Nljp8w", sceRemoteplayImeSetText);
+    LIB_FUNCTION(libSceRemoteplay, "k1SwgkMSOM8", sceRemoteplayInitialize);
+    LIB_FUNCTION(libSceRemoteplay, "R8RZC1ZIkzU", sceRemoteplayIsRemoteOskReady);
+    LIB_FUNCTION(libSceRemoteplay, "uYhiELUtLgA", sceRemoteplayIsRemotePlaying);
+    LIB_FUNCTION(libSceRemoteplay, "d-BBSEq1nfc", sceRemoteplayNotifyMbusDeviceRegistComplete);
+    LIB_FUNCTION(libSceRemoteplay, "Yytq7NE38R8", sceRemoteplayNotifyNpPushWakeup);
+    LIB_FUNCTION(libSceRemoteplay, "Wg-w8xjMZA4", sceRemoteplayNotifyPinCodeError);
+    LIB_FUNCTION(libSceRemoteplay, "yheulqylKwI", sceRemoteplayNotifyUserDelete);
+    LIB_FUNCTION(libSceRemoteplay, "t5ZvUiZ1hpE", sceRemoteplayPrintAllRegistData);
+    LIB_FUNCTION(libSceRemoteplay, "mrNh78tBpmg", sceRemoteplayProhibit);
+    LIB_FUNCTION(libSceRemoteplay, "7QLrixwVHcU", sceRemoteplayProhibitStreaming);
+    LIB_FUNCTION(libSceRemoteplay, "-ThIlThsN80", sceRemoteplayServerLock);
+    LIB_FUNCTION(libSceRemoteplay, "0Z-Pm5rZJOI", sceRemoteplayServerUnLock);
+    LIB_FUNCTION(libSceRemoteplay, "xSrhtSLIjOc", sceRemoteplaySetApMode);
+    LIB_FUNCTION(libSceRemoteplay, "5-2agAeaE+c", sceRemoteplaySetLogLevel);
+    LIB_FUNCTION(libSceRemoteplay, "Rf0XMVR7xPw", sceRemoteplaySetProhibition);
+    LIB_FUNCTION(libSceRemoteplay, "n4l3FTZtNQM", sceRemoteplaySetProhibitionForVsh);
+    LIB_FUNCTION(libSceRemoteplay, "-BPcEQ1w8xc", sceRemoteplaySetRpMode);
+    LIB_FUNCTION(libSceRemoteplay, "BOwybKVa3Do", sceRemoteplayTerminate);
+    LIB_FUNCTION(libSceRemoteplay, "HV7jZe1frbM", Func_1D5EE365ED5FADB3);
 };
 
 } // namespace Libraries::Remoteplay

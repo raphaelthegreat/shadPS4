@@ -90,17 +90,15 @@ void PS4_SYSV_ABI internal__cxa_guard_abort(u64* guard) {
     g_cxa_guard_cv.notify_all();
 }
 
-void RegisterlibSceLibcInternalThreads(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("z7STeF6abuU", "libSceLibcInternal", 1, "libSceLibcInternal", internal__Mtxinit);
-    LIB_FUNCTION("pE4Ot3CffW0", "libSceLibcInternal", 1, "libSceLibcInternal", internal__Mtxlock);
-    LIB_FUNCTION("cMwgSSmpE5o", "libSceLibcInternal", 1, "libSceLibcInternal", internal__Mtxunlock);
-    LIB_FUNCTION("LaPaA6mYA38", "libSceLibcInternal", 1, "libSceLibcInternal", internal__Mtxdst);
-    LIB_FUNCTION("3GPpjQdAMTw", "libSceLibcInternal", 1, "libSceLibcInternal",
-                 internal__cxa_guard_acquire);
-    LIB_FUNCTION("9rAeANT2tyE", "libSceLibcInternal", 1, "libSceLibcInternal",
-                 internal__cxa_guard_release);
-    LIB_FUNCTION("2emaaluWzUw", "libSceLibcInternal", 1, "libSceLibcInternal",
-                 internal__cxa_guard_abort);
+void RegisterlibSceLibcInternalThreads(HleModuleDefinition& module) {
+    auto& libSceLibcInternal = module.AddLibrary("libSceLibcInternal", 1, "libSceLibcInternal");
+    LIB_FUNCTION(libSceLibcInternal, "z7STeF6abuU", internal__Mtxinit);
+    LIB_FUNCTION(libSceLibcInternal, "pE4Ot3CffW0", internal__Mtxlock);
+    LIB_FUNCTION(libSceLibcInternal, "cMwgSSmpE5o", internal__Mtxunlock);
+    LIB_FUNCTION(libSceLibcInternal, "LaPaA6mYA38", internal__Mtxdst);
+    LIB_FUNCTION(libSceLibcInternal, "3GPpjQdAMTw", internal__cxa_guard_acquire);
+    LIB_FUNCTION(libSceLibcInternal, "9rAeANT2tyE", internal__cxa_guard_release);
+    LIB_FUNCTION(libSceLibcInternal, "2emaaluWzUw", internal__cxa_guard_abort);
 }
 
 } // namespace Libraries::LibcInternal

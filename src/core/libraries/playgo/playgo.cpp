@@ -387,24 +387,26 @@ s32 PS4_SYSV_ABI scePlayGoTerminate() {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("uEqMfMITvEI", "libSceDbgPlayGo", 1, "libScePlayGo", sceDbgPlayGoRequestNextChunk);
-    LIB_FUNCTION("vU+FqrH+pEY", "libSceDbgPlayGo", 1, "libScePlayGo", sceDbgPlayGoSnapshot);
-    LIB_FUNCTION("Uco1I0dlDi8", "libScePlayGo", 1, "libScePlayGo", scePlayGoClose);
-    LIB_FUNCTION("73fF1MFU8hA", "libScePlayGo", 1, "libScePlayGo", scePlayGoGetChunkId);
-    LIB_FUNCTION("v6EZ-YWRdMs", "libScePlayGo", 1, "libScePlayGo", scePlayGoGetEta);
-    LIB_FUNCTION("rvBSfTimejE", "libScePlayGo", 1, "libScePlayGo", scePlayGoGetInstallSpeed);
-    LIB_FUNCTION("3OMbYZBaa50", "libScePlayGo", 1, "libScePlayGo", scePlayGoGetLanguageMask);
-    LIB_FUNCTION("uWIYLFkkwqk", "libScePlayGo", 1, "libScePlayGo", scePlayGoGetLocus);
-    LIB_FUNCTION("-RJWNMK3fC8", "libScePlayGo", 1, "libScePlayGo", scePlayGoGetProgress);
-    LIB_FUNCTION("Nn7zKwnA5q0", "libScePlayGo", 1, "libScePlayGo", scePlayGoGetToDoList);
-    LIB_FUNCTION("ts6GlZOKRrE", "libScePlayGo", 1, "libScePlayGo", scePlayGoInitialize);
-    LIB_FUNCTION("M1Gma1ocrGE", "libScePlayGo", 1, "libScePlayGo", scePlayGoOpen);
-    LIB_FUNCTION("-Q1-u1a7p0g", "libScePlayGo", 1, "libScePlayGo", scePlayGoPrefetch);
-    LIB_FUNCTION("4AAcTU9R3XM", "libScePlayGo", 1, "libScePlayGo", scePlayGoSetInstallSpeed);
-    LIB_FUNCTION("LosLlHOpNqQ", "libScePlayGo", 1, "libScePlayGo", scePlayGoSetLanguageMask);
-    LIB_FUNCTION("gUPGiOQ1tmQ", "libScePlayGo", 1, "libScePlayGo", scePlayGoSetToDoList);
-    LIB_FUNCTION("MPe0EeBGM-E", "libScePlayGo", 1, "libScePlayGo", scePlayGoTerminate);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceDbgPlayGo = module.AddLibrary("libSceDbgPlayGo", 1, "libScePlayGo");
+    auto& libScePlayGo = module.AddLibrary("libScePlayGo", 1, "libScePlayGo");
+    LIB_FUNCTION(libSceDbgPlayGo, "uEqMfMITvEI", sceDbgPlayGoRequestNextChunk);
+    LIB_FUNCTION(libSceDbgPlayGo, "vU+FqrH+pEY", sceDbgPlayGoSnapshot);
+    LIB_FUNCTION(libScePlayGo, "Uco1I0dlDi8", scePlayGoClose);
+    LIB_FUNCTION(libScePlayGo, "73fF1MFU8hA", scePlayGoGetChunkId);
+    LIB_FUNCTION(libScePlayGo, "v6EZ-YWRdMs", scePlayGoGetEta);
+    LIB_FUNCTION(libScePlayGo, "rvBSfTimejE", scePlayGoGetInstallSpeed);
+    LIB_FUNCTION(libScePlayGo, "3OMbYZBaa50", scePlayGoGetLanguageMask);
+    LIB_FUNCTION(libScePlayGo, "uWIYLFkkwqk", scePlayGoGetLocus);
+    LIB_FUNCTION(libScePlayGo, "-RJWNMK3fC8", scePlayGoGetProgress);
+    LIB_FUNCTION(libScePlayGo, "Nn7zKwnA5q0", scePlayGoGetToDoList);
+    LIB_FUNCTION(libScePlayGo, "ts6GlZOKRrE", scePlayGoInitialize);
+    LIB_FUNCTION(libScePlayGo, "M1Gma1ocrGE", scePlayGoOpen);
+    LIB_FUNCTION(libScePlayGo, "-Q1-u1a7p0g", scePlayGoPrefetch);
+    LIB_FUNCTION(libScePlayGo, "4AAcTU9R3XM", scePlayGoSetInstallSpeed);
+    LIB_FUNCTION(libScePlayGo, "LosLlHOpNqQ", scePlayGoSetLanguageMask);
+    LIB_FUNCTION(libScePlayGo, "gUPGiOQ1tmQ", scePlayGoSetToDoList);
+    LIB_FUNCTION(libScePlayGo, "MPe0EeBGM-E", scePlayGoTerminate);
 };
 
 } // namespace Libraries::PlayGo

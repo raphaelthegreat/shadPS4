@@ -421,29 +421,20 @@ Libraries::CommonDialog::Error PS4_SYSV_ABI sceInvitationDialogInitialize() {
     return Libraries::CommonDialog::Error::OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("WWtCL5lzi7Y", "libSceInvitationDialog", 1, "libSceInvitationDialog",
-                 sceInvitationDialogClose);
-    LIB_FUNCTION("8XKR6wa64iQ", "libSceInvitationDialog", 1, "libSceInvitationDialog",
-                 sceInvitationDialogGetResult);
-    LIB_FUNCTION("WuuUhuKOxwQ", "libSceInvitationDialog", 1, "libSceInvitationDialog",
-                 sceInvitationDialogGetResultA);
-    LIB_FUNCTION("EiF92YDNHRA", "libSceInvitationDialog", 1, "libSceInvitationDialog",
-                 sceInvitationDialogGetStatus);
-    LIB_FUNCTION("XvA5KS56wcs", "libSceInvitationDialog", 1, "libSceInvitationDialog",
-                 sceInvitationDialogInitialize);
-    LIB_FUNCTION("0zU0G+wiVLA", "libSceInvitationDialog", 1, "libSceInvitationDialog",
-                 sceInvitationDialogOpen);
-    LIB_FUNCTION("sAxbHhAWMXM", "libSceInvitationDialog", 1, "libSceInvitationDialog",
-                 sceInvitationDialogOpenA);
-    LIB_FUNCTION("B6HVJtDYxEE", "libSceInvitationDialog", 1, "libSceInvitationDialog",
-                 sceInvitationDialogTerminate);
-    LIB_FUNCTION("9+g9iOq+7kg", "libSceInvitationDialog", 1, "libSceInvitationDialog",
-                 sceInvitationDialogUpdateStatus);
-    LIB_FUNCTION("8XKR6wa64iQ", "libSceInvitationDialogCompat", 1, "libSceInvitationDialog",
-                 sceInvitationDialogGetResult);
-    LIB_FUNCTION("0zU0G+wiVLA", "libSceInvitationDialogCompat", 1, "libSceInvitationDialog",
-                 sceInvitationDialogOpen);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceInvitationDialog = module.AddLibrary("libSceInvitationDialog", 1, "libSceInvitationDialog");
+    auto& libSceInvitationDialogCompat = module.AddLibrary("libSceInvitationDialogCompat", 1, "libSceInvitationDialog");
+    LIB_FUNCTION(libSceInvitationDialog, "WWtCL5lzi7Y", sceInvitationDialogClose);
+    LIB_FUNCTION(libSceInvitationDialog, "8XKR6wa64iQ", sceInvitationDialogGetResult);
+    LIB_FUNCTION(libSceInvitationDialog, "WuuUhuKOxwQ", sceInvitationDialogGetResultA);
+    LIB_FUNCTION(libSceInvitationDialog, "EiF92YDNHRA", sceInvitationDialogGetStatus);
+    LIB_FUNCTION(libSceInvitationDialog, "XvA5KS56wcs", sceInvitationDialogInitialize);
+    LIB_FUNCTION(libSceInvitationDialog, "0zU0G+wiVLA", sceInvitationDialogOpen);
+    LIB_FUNCTION(libSceInvitationDialog, "sAxbHhAWMXM", sceInvitationDialogOpenA);
+    LIB_FUNCTION(libSceInvitationDialog, "B6HVJtDYxEE", sceInvitationDialogTerminate);
+    LIB_FUNCTION(libSceInvitationDialog, "9+g9iOq+7kg", sceInvitationDialogUpdateStatus);
+    LIB_FUNCTION(libSceInvitationDialogCompat, "8XKR6wa64iQ", sceInvitationDialogGetResult);
+    LIB_FUNCTION(libSceInvitationDialogCompat, "0zU0G+wiVLA", sceInvitationDialogOpen);
 };
 
 } // namespace Libraries::InvitationDialog

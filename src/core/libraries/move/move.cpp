@@ -120,18 +120,19 @@ s32 PS4_SYSV_ABI sceMoveTerm() {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("j1ITE-EoJmE", "libSceMove", 1, "libSceMove", sceMoveInit);
-    LIB_FUNCTION("HzC60MfjJxU", "libSceMove", 1, "libSceMove", sceMoveOpen);
-    LIB_FUNCTION("GWXTyxs4QbE", "libSceMove", 1, "libSceMove", sceMoveGetDeviceInfo);
-    LIB_FUNCTION("ttU+JOhShl4", "libSceMove", 1, "libSceMove", sceMoveReadStateLatest);
-    LIB_FUNCTION("f2bcpK6kJfg", "libSceMove", 1, "libSceMove", sceMoveReadStateRecent);
-    LIB_FUNCTION("y5h7f8H1Jnk", "libSceMove", 1, "libSceMove", sceMoveGetExtensionPortInfo);
-    LIB_FUNCTION("IFQwtT2CeY0", "libSceMove", 1, "libSceMove", sceMoveSetVibration);
-    LIB_FUNCTION("T8KYHPs1JE8", "libSceMove", 1, "libSceMove", sceMoveSetLightSphere);
-    LIB_FUNCTION("zuxWAg3HAac", "libSceMove", 1, "libSceMove", sceMoveResetLightSphere);
-    LIB_FUNCTION("XX6wlxpHyeo", "libSceMove", 1, "libSceMove", sceMoveClose);
-    LIB_FUNCTION("tsZi60H4ypY", "libSceMove", 1, "libSceMove", sceMoveTerm);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceMove = module.AddLibrary("libSceMove", 1, "libSceMove");
+    LIB_FUNCTION(libSceMove, "j1ITE-EoJmE", sceMoveInit);
+    LIB_FUNCTION(libSceMove, "HzC60MfjJxU", sceMoveOpen);
+    LIB_FUNCTION(libSceMove, "GWXTyxs4QbE", sceMoveGetDeviceInfo);
+    LIB_FUNCTION(libSceMove, "ttU+JOhShl4", sceMoveReadStateLatest);
+    LIB_FUNCTION(libSceMove, "f2bcpK6kJfg", sceMoveReadStateRecent);
+    LIB_FUNCTION(libSceMove, "y5h7f8H1Jnk", sceMoveGetExtensionPortInfo);
+    LIB_FUNCTION(libSceMove, "IFQwtT2CeY0", sceMoveSetVibration);
+    LIB_FUNCTION(libSceMove, "T8KYHPs1JE8", sceMoveSetLightSphere);
+    LIB_FUNCTION(libSceMove, "zuxWAg3HAac", sceMoveResetLightSphere);
+    LIB_FUNCTION(libSceMove, "XX6wlxpHyeo", sceMoveClose);
+    LIB_FUNCTION(libSceMove, "tsZi60H4ypY", sceMoveTerm);
 };
 
 } // namespace Libraries::Move

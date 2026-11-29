@@ -22,8 +22,8 @@
 
 #define GLOBAL_PID 0xBAD1
 
-namespace Core::Loader {
-class SymbolsResolver;
+namespace Libraries {
+struct HleModuleDefinition;
 }
 
 namespace Libraries::Kernel {
@@ -305,7 +305,7 @@ struct Pthread {
     int refcount;
     PthreadEntryFunc start_routine;
     void* arg;
-    std::unique_ptr<Core::NativeThread> native_thr;
+    Core::NativeThread* native_thr{};
     PthreadAttr attr;
     std::atomic_bool cancel_enable;
     std::atomic_bool cancel_pending;
@@ -379,6 +379,14 @@ struct Pthread {
 
     bool ShouldCollect() const noexcept {
         return refcount == 0 && state == PthreadState::Dead && True(flags & ThreadFlags::Detached);
+    }
+
+    bool OwnsNativeThread() const noexcept {
+        return pad0[0] != 0;
+    }
+
+    void SetOwnsNativeThread(bool owns) noexcept {
+        pad0[0] = owns;
     }
 
     bool ShouldCancel() const noexcept {
@@ -463,16 +471,16 @@ bool IsPthreadCancelSignal(int native_signal) noexcept;
 #endif
 void PS4_SYSV_ABI posix_pthread_exit(void* status);
 
-void RegisterBarrier(Core::Loader::SymbolsResolver* sym);
-void RegisterMutex(Core::Loader::SymbolsResolver* sym);
-void RegisterCond(Core::Loader::SymbolsResolver* sym);
-void RegisterRwlock(Core::Loader::SymbolsResolver* sym);
-void RegisterSemaphore(Core::Loader::SymbolsResolver* sym);
-void RegisterSpec(Core::Loader::SymbolsResolver* sym);
-void RegisterThreadAttr(Core::Loader::SymbolsResolver* sym);
-void RegisterThread(Core::Loader::SymbolsResolver* sym);
-void RegisterRtld(Core::Loader::SymbolsResolver* sym);
-void RegisterKernelEventFlag(Core::Loader::SymbolsResolver* sym);
-void RegisterPthreadClean(Core::Loader::SymbolsResolver* sym);
+void RegisterBarrier(HleModuleDefinition& module);
+void RegisterMutex(HleModuleDefinition& module);
+void RegisterCond(HleModuleDefinition& module);
+void RegisterRwlock(HleModuleDefinition& module);
+void RegisterSemaphore(HleModuleDefinition& module);
+void RegisterSpec(HleModuleDefinition& module);
+void RegisterThreadAttr(HleModuleDefinition& module);
+void RegisterThread(HleModuleDefinition& module);
+void RegisterRtld(HleModuleDefinition& module);
+void RegisterKernelEventFlag(HleModuleDefinition& module);
+void RegisterPthreadClean(HleModuleDefinition& module);
 
 } // namespace Libraries::Kernel

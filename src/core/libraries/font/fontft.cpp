@@ -124,28 +124,29 @@ const OrbisFontRendererSelection* PS4_SYSV_ABI sceFontSelectRendererFt(int value
     return nullptr;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("e60aorDdpB8", "libSceFontFt", 1, "libSceFontFt", sceFontFtInitAliases);
-    LIB_FUNCTION("BxcmiMc3UaA", "libSceFontFt", 1, "libSceFontFt", sceFontFtSetAliasFont);
-    LIB_FUNCTION("MEWjebIzDEI", "libSceFontFt", 1, "libSceFontFt", sceFontFtSetAliasPath);
-    LIB_FUNCTION("ZcQL0iSjvFw", "libSceFontFt", 1, "libSceFontFt", sceFontFtSupportBdf);
-    LIB_FUNCTION("LADHEyFTxRQ", "libSceFontFt", 1, "libSceFontFt", sceFontFtSupportCid);
-    LIB_FUNCTION("+jqQjsancTs", "libSceFontFt", 1, "libSceFontFt", sceFontFtSupportFontFormats);
-    LIB_FUNCTION("oakL15-mBtc", "libSceFontFt", 1, "libSceFontFt", sceFontFtSupportOpenType);
-    LIB_FUNCTION("dcQeaDr8UJc", "libSceFontFt", 1, "libSceFontFt", sceFontFtSupportOpenTypeOtf);
-    LIB_FUNCTION("2KXS-HkZT3c", "libSceFontFt", 1, "libSceFontFt", sceFontFtSupportOpenTypeTtf);
-    LIB_FUNCTION("H0mJnhKwV-s", "libSceFontFt", 1, "libSceFontFt", sceFontFtSupportPcf);
-    LIB_FUNCTION("S2mw3sYplAI", "libSceFontFt", 1, "libSceFontFt", sceFontFtSupportPfr);
-    LIB_FUNCTION("+ehNXJPUyhk", "libSceFontFt", 1, "libSceFontFt", sceFontFtSupportSystemFonts);
-    LIB_FUNCTION("4BAhDLdrzUI", "libSceFontFt", 1, "libSceFontFt", sceFontFtSupportTrueType);
-    LIB_FUNCTION("Utlzbdf+g9o", "libSceFontFt", 1, "libSceFontFt", sceFontFtSupportTrueTypeGx);
-    LIB_FUNCTION("nAfQ6qaL1fU", "libSceFontFt", 1, "libSceFontFt", sceFontFtSupportType1);
-    LIB_FUNCTION("X9+pzrGtBus", "libSceFontFt", 1, "libSceFontFt", sceFontFtSupportType42);
-    LIB_FUNCTION("w0hI3xsK-hc", "libSceFontFt", 1, "libSceFontFt", sceFontFtSupportWinFonts);
-    LIB_FUNCTION("w5sfH9r8ZJ4", "libSceFontFt", 1, "libSceFontFt", sceFontFtTermAliases);
-    LIB_FUNCTION("ojW+VKl4Ehs", "libSceFontFt", 1, "libSceFontFt", sceFontSelectGlyphsFt);
-    LIB_FUNCTION("oM+XCzVG3oM", "libSceFontFt", 1, "libSceFontFt", sceFontSelectLibraryFt);
-    LIB_FUNCTION("Xx974EW-QFY", "libSceFontFt", 1, "libSceFontFt", sceFontSelectRendererFt);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceFontFt = module.AddLibrary("libSceFontFt", 1, "libSceFontFt");
+    LIB_FUNCTION(libSceFontFt, "e60aorDdpB8", sceFontFtInitAliases);
+    LIB_FUNCTION(libSceFontFt, "BxcmiMc3UaA", sceFontFtSetAliasFont);
+    LIB_FUNCTION(libSceFontFt, "MEWjebIzDEI", sceFontFtSetAliasPath);
+    LIB_FUNCTION(libSceFontFt, "ZcQL0iSjvFw", sceFontFtSupportBdf);
+    LIB_FUNCTION(libSceFontFt, "LADHEyFTxRQ", sceFontFtSupportCid);
+    LIB_FUNCTION(libSceFontFt, "+jqQjsancTs", sceFontFtSupportFontFormats);
+    LIB_FUNCTION(libSceFontFt, "oakL15-mBtc", sceFontFtSupportOpenType);
+    LIB_FUNCTION(libSceFontFt, "dcQeaDr8UJc", sceFontFtSupportOpenTypeOtf);
+    LIB_FUNCTION(libSceFontFt, "2KXS-HkZT3c", sceFontFtSupportOpenTypeTtf);
+    LIB_FUNCTION(libSceFontFt, "H0mJnhKwV-s", sceFontFtSupportPcf);
+    LIB_FUNCTION(libSceFontFt, "S2mw3sYplAI", sceFontFtSupportPfr);
+    LIB_FUNCTION(libSceFontFt, "+ehNXJPUyhk", sceFontFtSupportSystemFonts);
+    LIB_FUNCTION(libSceFontFt, "4BAhDLdrzUI", sceFontFtSupportTrueType);
+    LIB_FUNCTION(libSceFontFt, "Utlzbdf+g9o", sceFontFtSupportTrueTypeGx);
+    LIB_FUNCTION(libSceFontFt, "nAfQ6qaL1fU", sceFontFtSupportType1);
+    LIB_FUNCTION(libSceFontFt, "X9+pzrGtBus", sceFontFtSupportType42);
+    LIB_FUNCTION(libSceFontFt, "w0hI3xsK-hc", sceFontFtSupportWinFonts);
+    LIB_FUNCTION(libSceFontFt, "w5sfH9r8ZJ4", sceFontFtTermAliases);
+    LIB_FUNCTION(libSceFontFt, "ojW+VKl4Ehs", sceFontSelectGlyphsFt);
+    LIB_FUNCTION(libSceFontFt, "oM+XCzVG3oM", sceFontSelectLibraryFt);
+    LIB_FUNCTION(libSceFontFt, "Xx974EW-QFY", sceFontSelectRendererFt);
 };
 
 } // namespace Libraries::FontFt

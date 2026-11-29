@@ -149,20 +149,18 @@ Status PS4_SYSV_ABI sceMsgDialogUpdateStatus() {
     return g_status;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("HTrcDKlFKuM", "libSceMsgDialog", 1, "libSceMsgDialog", sceMsgDialogClose);
-    LIB_FUNCTION("Lr8ovHH9l6A", "libSceMsgDialog", 1, "libSceMsgDialog", sceMsgDialogGetResult);
-    LIB_FUNCTION("CWVW78Qc3fI", "libSceMsgDialog", 1, "libSceMsgDialog", sceMsgDialogGetStatus);
-    LIB_FUNCTION("lDqxaY1UbEo", "libSceMsgDialog", 1, "libSceMsgDialog", sceMsgDialogInitialize);
-    LIB_FUNCTION("b06Hh0DPEaE", "libSceMsgDialog", 1, "libSceMsgDialog", sceMsgDialogOpen);
-    LIB_FUNCTION("Gc5k1qcK4fs", "libSceMsgDialog", 1, "libSceMsgDialog",
-                 sceMsgDialogProgressBarInc);
-    LIB_FUNCTION("6H-71OdrpXM", "libSceMsgDialog", 1, "libSceMsgDialog",
-                 sceMsgDialogProgressBarSetMsg);
-    LIB_FUNCTION("wTpfglkmv34", "libSceMsgDialog", 1, "libSceMsgDialog",
-                 sceMsgDialogProgressBarSetValue);
-    LIB_FUNCTION("ePw-kqZmelo", "libSceMsgDialog", 1, "libSceMsgDialog", sceMsgDialogTerminate);
-    LIB_FUNCTION("6fIC3XKt2k0", "libSceMsgDialog", 1, "libSceMsgDialog", sceMsgDialogUpdateStatus);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceMsgDialog = module.AddLibrary("libSceMsgDialog", 1, "libSceMsgDialog");
+    LIB_FUNCTION(libSceMsgDialog, "HTrcDKlFKuM", sceMsgDialogClose);
+    LIB_FUNCTION(libSceMsgDialog, "Lr8ovHH9l6A", sceMsgDialogGetResult);
+    LIB_FUNCTION(libSceMsgDialog, "CWVW78Qc3fI", sceMsgDialogGetStatus);
+    LIB_FUNCTION(libSceMsgDialog, "lDqxaY1UbEo", sceMsgDialogInitialize);
+    LIB_FUNCTION(libSceMsgDialog, "b06Hh0DPEaE", sceMsgDialogOpen);
+    LIB_FUNCTION(libSceMsgDialog, "Gc5k1qcK4fs", sceMsgDialogProgressBarInc);
+    LIB_FUNCTION(libSceMsgDialog, "6H-71OdrpXM", sceMsgDialogProgressBarSetMsg);
+    LIB_FUNCTION(libSceMsgDialog, "wTpfglkmv34", sceMsgDialogProgressBarSetValue);
+    LIB_FUNCTION(libSceMsgDialog, "ePw-kqZmelo", sceMsgDialogTerminate);
+    LIB_FUNCTION(libSceMsgDialog, "6fIC3XKt2k0", sceMsgDialogUpdateStatus);
 };
 
 } // namespace Libraries::MsgDialog

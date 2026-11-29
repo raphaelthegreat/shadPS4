@@ -15,6 +15,7 @@
 #include "core/libraries/jpeg/jpegenc.h"
 #include "core/libraries/kernel/kernel.h"
 #include "core/libraries/kernel/orbis_error.h"
+#include "core/libraries/kernel/process.h"
 #include "core/libraries/libc_internal/libc_internal.h"
 #include "core/libraries/libpng/pngdec.h"
 #include "core/libraries/libpng/pngenc.h"
@@ -26,14 +27,13 @@
 #include "core/libraries/sysmodule/sysmodule_internal.h"
 #include "core/libraries/sysmodule/sysmodule_table.h"
 #include "core/libraries/system_gesture/system_gesture.h"
-#include "core/linker.h"
-#include "emulator.h"
+#include "core/memory/dynlib.h"
 
 namespace Libraries::SysModule {
 
 bool g_need_scelibc = false, g_need_fios2 = false;
 
-s32 getModuleHandle(s32 id, s32* handle) {
+s32 GetModuleHandle(s32 id, s32* handle) {
     if (id == 0) {
         return ORBIS_SYSMODULE_INVALID_ID;
     }
@@ -52,7 +52,7 @@ s32 getModuleHandle(s32 id, s32* handle) {
     return ORBIS_SYSMODULE_INVALID_ID;
 }
 
-bool shouldHideName(const char* module_name) {
+bool ShouldHideName(const char* module_name) {
     for (u64 i = 0; i < g_num_modules; i++) {
         OrbisSysmoduleModuleInternal mod = g_modules_array[i];
         if ((mod.flags & OrbisSysmoduleModuleInternalFlags::IsGame) == 0) {
@@ -82,7 +82,7 @@ bool shouldHideName(const char* module_name) {
     return false;
 }
 
-bool isDebugModule(s32 id) {
+bool IsDebugModule(s32 id) {
     for (OrbisSysmoduleModuleInternal mod : g_modules_array) {
         if (mod.id == id && (mod.flags & OrbisSysmoduleModuleInternalFlags::IsDebug) != 0) {
             return true;
@@ -91,7 +91,7 @@ bool isDebugModule(s32 id) {
     return false;
 }
 
-u32 validateModuleId(s32 id) {
+u32 ValidateModuleId(s32 id) {
     if ((id & 0x7fffffff) == 0) {
         return ORBIS_SYSMODULE_INVALID_ID;
     }
@@ -116,15 +116,15 @@ u32 validateModuleId(s32 id) {
     }
 
     // Cannot load debug modules on retail hardware.
-    if (isDebugModule(id) && !EmulatorSettings.IsDevKit()) {
+    if (IsDebugModule(id) && !EmulatorSettings.IsDevKit()) {
         return ORBIS_SYSMODULE_INVALID_ID;
     }
 
     return ORBIS_OK;
 }
 
-s32 loadModuleInternal(s32 index, s32 argc, const void* argv, s32* res_out) {
-    auto* linker = Common::Singleton<Core::Linker>::Instance();
+s32 LoadModuleInternal(s32 index, s32 argc, const void* argv, s32* res_out) {
+    auto& dl = Core::CurProc().p_dynlib;
     auto* game_info = Common::Singleton<Common::ElfInfo>::Instance();
 
     // If the module is already loaded, increment is_loaded and return ORBIS_OK.
@@ -140,15 +140,15 @@ s32 loadModuleInternal(s32 index, s32 argc, const void* argv, s32* res_out) {
     if ((mod.flags & OrbisSysmoduleModuleInternalFlags::IsGame) != 0) {
         std::string guest_path = std::string("/app0/sce_module/").append(mod.name);
         guest_path.append(".prx");
-        s32 result = linker->LoadAndStartModule(guest_path, argc, argv, &start_result);
+        s32 result = Kernel::sceKernelLoadStartModuleForSysmodule(guest_path.c_str(), argc, argv, 0,
+                                                                  nullptr, &start_result);
         // If the module is missing, the library prints a very helpful message for developers.
         // We'll just log an error.
         if (result < 0) {
             LOG_ERROR(Lib_SysModule, "Failed to load game library {}", guest_path);
             return result;
         } else {
-            // On success, the library validates module params and the module SDK version.
-            // We don't store the information this uses, so skip the proper checks.
+            // libkernel validated the module parameters and ran its DT_INIT entrypoint.
             mod.handle = result;
             mod.is_loaded++;
         }
@@ -193,15 +193,16 @@ s32 loadModuleInternal(s32 index, s32 argc, const void* argv, s32* res_out) {
         // Now we need to check if the requested library is allowed to LLE.
         // First, we allow all modules from game-specific sys_modules
         const auto& sys_module_path = EmulatorSettings.GetSysModulesDir();
-        if (!game_info->GameSerial().empty()) {
+        /*if (!game_info->GameSerial().empty()) {
             const auto& game_specific_module_path =
                 sys_module_path / game_info->GameSerial() / mod_name;
             if (std::filesystem::exists(game_specific_module_path)) {
                 // The requested module is present in the game-specific sys_modules, load it.
                 LOG_INFO(Loader, "Loading {} from game serial file {}", mod_name,
                          game_info->GameSerial());
-                s32 handle = linker->LoadAndStartModule(game_specific_module_path, argc, argv,
-                                                        &start_result);
+                s32 handle = Kernel::sceKernelLoadStartModuleForSysmodule(
+                    game_specific_module_path.string().c_str(), argc, argv, 0, nullptr,
+                    &start_result);
                 ASSERT_MSG(handle >= 0, "Failed to load module {}", mod_name);
                 mod.handle = handle;
                 mod.is_loaded++;
@@ -210,13 +211,13 @@ s32 loadModuleInternal(s32 index, s32 argc, const void* argv, s32* res_out) {
                 }
                 return ORBIS_OK;
             }
-        }
+        }*/
 
         // We need to check a few things here.
         // First, check if this is a module we allow LLE for.
         static s32 stub_handle = 100;
-        constexpr auto ModulesToLoad = std::to_array<Core::SysModules>(
-            {{"libSceNgs2.sprx", &Libraries::Ngs2::RegisterLib},
+        constexpr HleSysModule ModulesToLoad[] = {
+             {"libSceNgs2.sprx", &Libraries::Ngs2::RegisterLib},
              {"libSceUlt.sprx", nullptr},
              {"libSceAvPlayer.sprx", &Libraries::AvPlayer::RegisterLib},
              {"libSceAvPlayerStreaming.sprx", nullptr},
@@ -250,12 +251,10 @@ s32 loadModuleInternal(s32 index, s32 argc, const void* argv, s32* res_out) {
              {"libScePadTracker.sprx", nullptr},
              {"libSceMoveTracker.sprx", nullptr},
              {"libSceSystemGesture.sprx", &Libraries::SystemGesture::RegisterLib},
-             {"libSceXml.sprx", nullptr}});
+             {"libSceXml.sprx", nullptr},
+        };
 
-        // Iterate through the allowed array
-        const auto it = std::ranges::find_if(
-            ModulesToLoad, [&](Core::SysModules module) { return mod_name == module.module_name; });
-        if (it == ModulesToLoad.end()) {
+        if (mod_name == "libSceIpmi.sprx" || mod_name == "libSceMbus.sprx" || mod_name == "libSceRegMgr.sprx") {
             // Not an allowed LLE, stub success without warning.
             mod.is_loaded++;
             // Some internal checks rely on a handle, stub a valid one.
@@ -266,11 +265,36 @@ s32 loadModuleInternal(s32 index, s32 argc, const void* argv, s32* res_out) {
             return ORBIS_OK;
         }
 
+        // Iterate through the allowed array
+        const auto it = std::ranges::find_if(
+            ModulesToLoad, [&](HleSysModule module) { return mod_name == module.module_name; });
+        /*if (it == std::end(ModulesToLoad)) {
+            // Not an allowed LLE, stub success without warning.
+            mod.is_loaded++;
+            // Some internal checks rely on a handle, stub a valid one.
+            mod.handle = stub_handle++;
+            if (res_out != nullptr) {
+                *res_out = ORBIS_OK;
+            }
+            return ORBIS_OK;
+        }*/
+
         // Allowed module, check if it exists
         const auto& module_path = sys_module_path / mod_name;
-        if (std::filesystem::exists(module_path)) {
+        if (true||std::filesystem::exists(module_path)) {
             LOG_INFO(Loader, "Loading {}", mod_name);
-            s32 handle = linker->LoadAndStartModule(module_path, argc, argv, &start_result);
+            s32 handle = Kernel::sceKernelLoadStartModuleForSysmodule(
+                module_path.string().c_str(), argc, argv, 0, nullptr, &start_result);
+            if (handle < 0) {
+                // Not an allowed LLE, stub success without warning.
+                mod.is_loaded++;
+                // Some internal checks rely on a handle, stub a valid one.
+                mod.handle = stub_handle++;
+                if (res_out != nullptr) {
+                    *res_out = ORBIS_OK;
+                }
+                return ORBIS_OK;
+            }
             ASSERT_MSG(handle >= 0, "Failed to load module {}", mod_name);
             mod.handle = handle;
         } else {
@@ -278,15 +302,26 @@ s32 loadModuleInternal(s32 index, s32 argc, const void* argv, s32* res_out) {
             auto& [name, init_func] = *it;
             if (init_func) {
                 LOG_INFO(Loader, "Can't Load {} switching to HLE", mod_name);
-                init_func(&linker->GetHLESymbols());
+                auto& hle_modules = Core::CurProc().hle_modules;
+                if (!hle_modules.FindModule(mod_name)) {
+                    Libraries::HleModuleDefinition definition{.name = mod_name};
+                    init_func(definition);
+                    hle_modules.RegisterModule(std::move(definition));
+                }
+                mod.handle = Kernel::sceKernelLoadStartModuleForSysmodule(
+                    mod_name.c_str(), argc, argv, 0, nullptr, &start_result);
+                ASSERT_MSG(mod.handle >= 0, "Failed to load HLE module {}: {:#x}", mod_name,
+                           mod.handle);
 
                 // When loading HLEs, we need to relocate imports
                 // This ensures later module loads can see our HLE functions.
-                linker->RelocateAllImports();
+                dl.LoadRelocate();
             } else {
                 LOG_INFO(Loader, "No HLE available for {} module", mod_name);
             }
-            mod.handle = stub_handle++;
+            if (init_func == nullptr) {
+                mod.handle = stub_handle++;
+            }
         }
 
         // Mark module as loaded.
@@ -301,7 +336,7 @@ s32 loadModuleInternal(s32 index, s32 argc, const void* argv, s32* res_out) {
     return ORBIS_OK;
 }
 
-s32 loadModule(s32 id, s32 argc, const void* argv, s32* res_out) {
+s32 LoadModule(s32 id, s32 argc, const void* argv, s32* res_out) {
     // Retrieve the module to load from the table
     OrbisSysmoduleModuleInternal requested_module{};
     for (OrbisSysmoduleModuleInternal mod : g_modules_array) {
@@ -335,9 +370,9 @@ s32 loadModule(s32 id, s32 argc, const void* argv, s32* res_out) {
         // Dependencies don't receive these values.
         s32 result = 0;
         if (i != 0) {
-            result = loadModuleInternal(mod_index, 0, nullptr, nullptr);
+            result = LoadModuleInternal(mod_index, 0, nullptr, nullptr);
         } else {
-            result = loadModuleInternal(mod_index, argc, argv, res_out);
+            result = LoadModuleInternal(mod_index, argc, argv, res_out);
         }
 
         // If loading any module fails, abort there.
@@ -348,7 +383,7 @@ s32 loadModule(s32 id, s32 argc, const void* argv, s32* res_out) {
     return ORBIS_OK;
 }
 
-s32 unloadModule(s32 id, s32 argc, const void* argv, s32* res_out, bool is_internal) {
+s32 UnloadModule(s32 id, s32 argc, const void* argv, s32* res_out, bool is_internal) {
     OrbisSysmoduleModuleInternal mod{};
     for (s32 i = 0; i < g_modules_array.size(); i++) {
         mod = g_modules_array[i];
@@ -412,7 +447,7 @@ s32 unloadModule(s32 id, s32 argc, const void* argv, s32* res_out, bool is_inter
     return ORBIS_OK;
 }
 
-s32 preloadModulesForLibkernel() {
+s32 PreloadModulesForLibkernel() {
     // For now, default to loading g_preload_list_3.
     // As far as I can tell, g_preload_list_1 seems to be some sort of list with libs
     // that games don't typically use, and g_preload_list_2 is just a reorganized version of 3.
@@ -464,7 +499,7 @@ s32 preloadModulesForLibkernel() {
         }
 
         // Load the actual module
-        s32 result = loadModuleInternal(module_index, 0, nullptr, nullptr);
+        s32 result = LoadModuleInternal(module_index, 0, nullptr, nullptr);
         if (result != ORBIS_OK) {
             // On real hardware, module preloading must succeed or the game will abort.
             // To enable users to test homebrew easier, we'll log a critical error instead.

@@ -676,30 +676,21 @@ s32 PS4_SYSV_ABI sceGameCustomDataDialogGetResultA(OrbisGameCustomDataDialogResu
     return GetResultImpl(result);
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("xtbb-2f703A", "libSceGameCustomDataDialog", 1, "libGameCustomDataDialog",
-                 sceGameCustomDataDialogInitialize);
-    LIB_FUNCTION("HwEtHFCpU5U", "libSceGameCustomDataDialog", 1, "libGameCustomDataDialog",
-                 sceGameCustomDataDialogTerminate);
-    LIB_FUNCTION("5TvttyRuU84", "libSceGameCustomDataDialog", 1, "libGameCustomDataDialog",
-                 sceGameCustomDataDialogOpen);
-    LIB_FUNCTION("QHFJB2F0p3k", "libSceGameCustomDataDialog", 1, "libGameCustomDataDialog",
-                 sceGameCustomDataDialogOpenA);
-    LIB_FUNCTION("3vyRmRU3CL8", "libSceGameCustomDataDialog", 1, "libGameCustomDataDialog",
-                 sceGameCustomDataDialogClose);
-    LIB_FUNCTION("PkdLsRA4ON0", "libSceGameCustomDataDialog", 1, "libGameCustomDataDialog",
-                 sceGameCustomDataDialogUpdateStatus);
-    LIB_FUNCTION("tcm8nRXZwNU", "libSceGameCustomDataDialog", 1, "libGameCustomDataDialog",
-                 sceGameCustomDataDialogGetStatus);
-    LIB_FUNCTION("sJptZwvs1is", "libSceGameCustomDataDialog", 1, "libGameCustomDataDialog",
-                 sceGameCustomDataDialogGetResult);
-    LIB_FUNCTION("TWi-wZVp5Pc", "libSceGameCustomDataDialog", 1, "libGameCustomDataDialog",
-                 sceGameCustomDataDialogGetResultA);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceGameCustomDataDialog = module.AddLibrary("libSceGameCustomDataDialog", 1, "libGameCustomDataDialog");
+    auto& libSceGameCustomDataDialogCompat = module.AddLibrary("libSceGameCustomDataDialogCompat", 1, "libGameCustomDataDialog");
+    LIB_FUNCTION(libSceGameCustomDataDialog, "xtbb-2f703A", sceGameCustomDataDialogInitialize);
+    LIB_FUNCTION(libSceGameCustomDataDialog, "HwEtHFCpU5U", sceGameCustomDataDialogTerminate);
+    LIB_FUNCTION(libSceGameCustomDataDialog, "5TvttyRuU84", sceGameCustomDataDialogOpen);
+    LIB_FUNCTION(libSceGameCustomDataDialog, "QHFJB2F0p3k", sceGameCustomDataDialogOpenA);
+    LIB_FUNCTION(libSceGameCustomDataDialog, "3vyRmRU3CL8", sceGameCustomDataDialogClose);
+    LIB_FUNCTION(libSceGameCustomDataDialog, "PkdLsRA4ON0", sceGameCustomDataDialogUpdateStatus);
+    LIB_FUNCTION(libSceGameCustomDataDialog, "tcm8nRXZwNU", sceGameCustomDataDialogGetStatus);
+    LIB_FUNCTION(libSceGameCustomDataDialog, "sJptZwvs1is", sceGameCustomDataDialogGetResult);
+    LIB_FUNCTION(libSceGameCustomDataDialog, "TWi-wZVp5Pc", sceGameCustomDataDialogGetResultA);
     // Older games link the non-A entry points through the compat library.
-    LIB_FUNCTION("5TvttyRuU84", "libSceGameCustomDataDialogCompat", 1, "libGameCustomDataDialog",
-                 sceGameCustomDataDialogOpen);
-    LIB_FUNCTION("sJptZwvs1is", "libSceGameCustomDataDialogCompat", 1, "libGameCustomDataDialog",
-                 sceGameCustomDataDialogGetResult);
+    LIB_FUNCTION(libSceGameCustomDataDialogCompat, "5TvttyRuU84", sceGameCustomDataDialogOpen);
+    LIB_FUNCTION(libSceGameCustomDataDialogCompat, "sJptZwvs1is", sceGameCustomDataDialogGetResult);
 }
 
 } // namespace Libraries::GameCustomDataDialog

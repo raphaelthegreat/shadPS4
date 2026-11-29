@@ -464,25 +464,24 @@ s32 PS4_SYSV_ABI internal_fclose(OrbisFILE* file) {
     return 0;
 }
 
-void RegisterlibSceLibcInternalIo(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("eLdDw6l0-bU", "libSceLibcInternal", 1, "libSceLibcInternal", internal_snprintf);
-    LIB_FUNCTION("xGT4Mc55ViQ", "libSceLibcInternal", 1, "libSceLibcInternal", internal__Fofind);
-    LIB_FUNCTION("dREVnZkAKRE", "libSceLibcInternal", 1, "libSceLibcInternal", internal__Foprep);
-    LIB_FUNCTION("sQL8D-jio7U", "libSceLibcInternal", 1, "libSceLibcInternal", internal__Fopen);
-    LIB_FUNCTION("A+Y3xfrWLLo", "libSceLibcInternal", 1, "libSceLibcInternal", internal__Fspos);
-    LIB_FUNCTION("Ss3108pBuZY", "libSceLibcInternal", 1, "libSceLibcInternal", internal__Nnl);
-    LIB_FUNCTION("9s3P+LCvWP8", "libSceLibcInternal", 1, "libSceLibcInternal", internal__Frprep);
-    LIB_FUNCTION("jVDuvE3s5Bs", "libSceLibcInternal", 1, "libSceLibcInternal", internal__Fofree);
-    LIB_FUNCTION("vZkmJmvqueY", "libSceLibcInternal", 1, "libSceLibcInternal",
-                 internal__Lockfilelock);
-    LIB_FUNCTION("0x7rx8TKy2Y", "libSceLibcInternal", 1, "libSceLibcInternal",
-                 internal__Unlockfilelock);
+void RegisterlibSceLibcInternalIo(HleModuleDefinition& module) {
+    auto& libSceLibcInternal = module.AddLibrary("libSceLibcInternal", 1, "libSceLibcInternal");
+    LIB_FUNCTION(libSceLibcInternal, "eLdDw6l0-bU", internal_snprintf);
+    LIB_FUNCTION(libSceLibcInternal, "xGT4Mc55ViQ", internal__Fofind);
+    LIB_FUNCTION(libSceLibcInternal, "dREVnZkAKRE", internal__Foprep);
+    LIB_FUNCTION(libSceLibcInternal, "sQL8D-jio7U", internal__Fopen);
+    LIB_FUNCTION(libSceLibcInternal, "A+Y3xfrWLLo", internal__Fspos);
+    LIB_FUNCTION(libSceLibcInternal, "Ss3108pBuZY", internal__Nnl);
+    LIB_FUNCTION(libSceLibcInternal, "9s3P+LCvWP8", internal__Frprep);
+    LIB_FUNCTION(libSceLibcInternal, "jVDuvE3s5Bs", internal__Fofree);
+    LIB_FUNCTION(libSceLibcInternal, "vZkmJmvqueY", internal__Lockfilelock);
+    LIB_FUNCTION(libSceLibcInternal, "0x7rx8TKy2Y", internal__Unlockfilelock);
 
-    LIB_FUNCTION("xeYO4u7uyJ0", "libSceLibcInternal", 1, "libSceLibcInternal", internal_fopen);
-    LIB_FUNCTION("rQFVBXp-Cxg", "libSceLibcInternal", 1, "libSceLibcInternal", internal_fseek);
-    LIB_FUNCTION("lbB+UlZqVG0", "libSceLibcInternal", 1, "libSceLibcInternal", internal_fread);
-    LIB_FUNCTION("MUjC4lbHrK4", "libSceLibcInternal", 1, "libSceLibcInternal", internal_fflush);
-    LIB_FUNCTION("uodLYyUip20", "libSceLibcInternal", 1, "libSceLibcInternal", internal_fclose);
+    LIB_FUNCTION(libSceLibcInternal, "xeYO4u7uyJ0", internal_fopen);
+    LIB_FUNCTION(libSceLibcInternal, "rQFVBXp-Cxg", internal_fseek);
+    LIB_FUNCTION(libSceLibcInternal, "lbB+UlZqVG0", internal_fread);
+    LIB_FUNCTION(libSceLibcInternal, "MUjC4lbHrK4", internal_fflush);
+    LIB_FUNCTION(libSceLibcInternal, "uodLYyUip20", internal_fclose);
 }
 
 } // namespace Libraries::LibcInternal

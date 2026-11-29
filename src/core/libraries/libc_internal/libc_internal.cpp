@@ -16,12 +16,12 @@
 
 namespace Libraries::LibcInternal {
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    RegisterlibSceLibcInternalMath(sym);
-    RegisterlibSceLibcInternalStr(sym);
-    RegisterlibSceLibcInternalMemory(sym);
-    RegisterlibSceLibcInternalIo(sym);
-    RegisterlibSceLibcInternalThreads(sym);
+void RegisterLib(HleModuleDefinition& module) {
+    RegisterlibSceLibcInternalMath(module);
+    RegisterlibSceLibcInternalStr(module);
+    RegisterlibSceLibcInternalMemory(module);
+    RegisterlibSceLibcInternalIo(module);
+    RegisterlibSceLibcInternalThreads(module);
 }
 
 } // namespace Libraries::LibcInternal

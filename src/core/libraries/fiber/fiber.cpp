@@ -615,30 +615,27 @@ s32 PS4_SYSV_ABI sceFiberSwitch(OrbisFiber* fiber, u64 arg_on_run_to, u64* arg_o
     return sceFiberSwitchImpl(fiber, nullptr, 0, arg_on_run_to, arg_on_run);
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("hVYD7Ou2pCQ", "libSceFiber", 1, "libSceFiber", sceFiberInitialize);
-    LIB_FUNCTION("7+OJIpko9RY", "libSceFiber", 1, "libSceFiber",
-                 sceFiberInitializeImpl); // _sceFiberInitializeWithInternalOptionImpl
-    LIB_FUNCTION("asjUJJ+aa8s", "libSceFiber", 1, "libSceFiber", sceFiberOptParamInitialize);
-    LIB_FUNCTION("JeNX5F-NzQU", "libSceFiber", 1, "libSceFiber", sceFiberFinalize);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceFiber = module.AddLibrary("libSceFiber", 1, "libSceFiber");
+    LIB_FUNCTION(libSceFiber, "hVYD7Ou2pCQ", sceFiberInitialize);
+    LIB_FUNCTION(libSceFiber, "7+OJIpko9RY", sceFiberInitializeImpl); // _sceFiberInitializeWithInternalOptionImpl
+    LIB_FUNCTION(libSceFiber, "asjUJJ+aa8s", sceFiberOptParamInitialize);
+    LIB_FUNCTION(libSceFiber, "JeNX5F-NzQU", sceFiberFinalize);
 
-    LIB_FUNCTION("a0LLrZWac0M", "libSceFiber", 1, "libSceFiber", sceFiberRun);
-    LIB_FUNCTION("PFT2S-tJ7Uk", "libSceFiber", 1, "libSceFiber", sceFiberSwitch);
-    LIB_FUNCTION("p+zLIOg27zU", "libSceFiber", 1, "libSceFiber", sceFiberGetSelf);
-    LIB_FUNCTION("B0ZX2hx9DMw", "libSceFiber", 1, "libSceFiber", sceFiberReturnToThread);
+    LIB_FUNCTION(libSceFiber, "a0LLrZWac0M", sceFiberRun);
+    LIB_FUNCTION(libSceFiber, "PFT2S-tJ7Uk", sceFiberSwitch);
+    LIB_FUNCTION(libSceFiber, "p+zLIOg27zU", sceFiberGetSelf);
+    LIB_FUNCTION(libSceFiber, "B0ZX2hx9DMw", sceFiberReturnToThread);
 
-    LIB_FUNCTION("avfGJ94g36Q", "libSceFiber", 1, "libSceFiber",
-                 sceFiberRunImpl); // _sceFiberAttachContextAndRun
-    LIB_FUNCTION("ZqhZFuzKT6U", "libSceFiber", 1, "libSceFiber",
-                 sceFiberSwitchImpl); // _sceFiberAttachContextAndSwitch
+    LIB_FUNCTION(libSceFiber, "avfGJ94g36Q", sceFiberRunImpl); // _sceFiberAttachContextAndRun
+    LIB_FUNCTION(libSceFiber, "ZqhZFuzKT6U", sceFiberSwitchImpl); // _sceFiberAttachContextAndSwitch
 
-    LIB_FUNCTION("uq2Y5BFz0PE", "libSceFiber", 1, "libSceFiber", sceFiberGetInfo);
-    LIB_FUNCTION("Lcqty+QNWFc", "libSceFiber", 1, "libSceFiber", sceFiberStartContextSizeCheck);
-    LIB_FUNCTION("Kj4nXMpnM8Y", "libSceFiber", 1, "libSceFiber", sceFiberStopContextSizeCheck);
-    LIB_FUNCTION("JzyT91ucGDc", "libSceFiber", 1, "libSceFiber", sceFiberRename);
+    LIB_FUNCTION(libSceFiber, "uq2Y5BFz0PE", sceFiberGetInfo);
+    LIB_FUNCTION(libSceFiber, "Lcqty+QNWFc", sceFiberStartContextSizeCheck);
+    LIB_FUNCTION(libSceFiber, "Kj4nXMpnM8Y", sceFiberStopContextSizeCheck);
+    LIB_FUNCTION(libSceFiber, "JzyT91ucGDc", sceFiberRename);
 
-    LIB_FUNCTION("0dy4JtMUcMQ", "libSceFiber", 1, "libSceFiber",
-                 sceFiberGetThreadFramePointerAddress);
+    LIB_FUNCTION(libSceFiber, "0dy4JtMUcMQ", sceFiberGetThreadFramePointerAddress);
 }
 
 } // namespace Libraries::Fiber

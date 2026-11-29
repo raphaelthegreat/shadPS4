@@ -589,37 +589,38 @@ s32 PS4_SYSV_ABI sceVoiceWriteToIPort(u32 port_id, const void* data, u32* size, 
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("oV9GAdJ23Gw", "libSceVoice", 1, "libSceVoice", sceVoiceConnectIPortToOPort);
-    LIB_FUNCTION("nXpje5yNpaE", "libSceVoice", 1, "libSceVoice", sceVoiceCreatePort);
-    LIB_FUNCTION("b7kJI+nx2hg", "libSceVoice", 1, "libSceVoice", sceVoiceDeletePort);
-    LIB_FUNCTION("ajVj3QG2um4", "libSceVoice", 1, "libSceVoice", sceVoiceDisconnectIPortFromOPort);
-    LIB_FUNCTION("Oo0S5PH7FIQ", "libSceVoice", 1, "libSceVoice", sceVoiceEnd);
-    LIB_FUNCTION("cJLufzou6bc", "libSceVoice", 1, "libSceVoice", sceVoiceGetBitRate);
-    LIB_FUNCTION("Pc4z1QjForU", "libSceVoice", 1, "libSceVoice", sceVoiceGetMuteFlag);
-    LIB_FUNCTION("elcxZTEfHZM", "libSceVoice", 1, "libSceVoice", sceVoiceGetPortAttr);
-    LIB_FUNCTION("CrLqDwWLoXM", "libSceVoice", 1, "libSceVoice", sceVoiceGetPortInfo);
-    LIB_FUNCTION("Z6QV6j7igvE", "libSceVoice", 1, "libSceVoice", sceVoiceGetResourceInfo);
-    LIB_FUNCTION("jjkCjneOYSs", "libSceVoice", 1, "libSceVoice", sceVoiceGetVolume);
-    LIB_FUNCTION("9TrhuGzberQ", "libSceVoice", 1, "libSceVoice", sceVoiceInit);
-    LIB_FUNCTION("IPHvnM5+g04", "libSceVoice", 1, "libSceVoice", sceVoiceInitHQ);
-    LIB_FUNCTION("x0slGBQW+wY", "libSceVoice", 1, "libSceVoice", sceVoicePausePort);
-    LIB_FUNCTION("Dinob0yMRl8", "libSceVoice", 1, "libSceVoice", sceVoicePausePortAll);
-    LIB_FUNCTION("cQ6DGsQEjV4", "libSceVoice", 1, "libSceVoice", sceVoiceReadFromOPort);
-    LIB_FUNCTION("udAxvCePkUs", "libSceVoice", 1, "libSceVoice", sceVoiceResetPort);
-    LIB_FUNCTION("gAgN+HkiEzY", "libSceVoice", 1, "libSceVoice", sceVoiceResumePort);
-    LIB_FUNCTION("jbkJFmOZ9U0", "libSceVoice", 1, "libSceVoice", sceVoiceResumePortAll);
-    LIB_FUNCTION("TexwmOHQsDg", "libSceVoice", 1, "libSceVoice", sceVoiceSetBitRate);
-    LIB_FUNCTION("gwUynkEgNFY", "libSceVoice", 1, "libSceVoice", sceVoiceSetMuteFlag);
-    LIB_FUNCTION("oUha0S-Ij9Q", "libSceVoice", 1, "libSceVoice", sceVoiceSetMuteFlagAll);
-    LIB_FUNCTION("clyKUyi3RYU", "libSceVoice", 1, "libSceVoice", sceVoiceSetThreadsParams);
-    LIB_FUNCTION("QBFoAIjJoXQ", "libSceVoice", 1, "libSceVoice", sceVoiceSetVolume);
-    LIB_FUNCTION("54phPH2LZls", "libSceVoice", 1, "libSceVoice", sceVoiceStart);
-    LIB_FUNCTION("Ao2YNSA7-Qo", "libSceVoice", 1, "libSceVoice", sceVoiceStop);
-    LIB_FUNCTION("jSZNP7xJrcw", "libSceVoice", 1, "libSceVoice", sceVoiceUpdatePort);
-    LIB_FUNCTION("hg9T73LlRiU", "libSceVoice", 1, "libSceVoice", sceVoiceVADAdjustment);
-    LIB_FUNCTION("wFeAxEeEi-8", "libSceVoice", 1, "libSceVoice", sceVoiceVADSetVersion);
-    LIB_FUNCTION("YeJl6yDlhW0", "libSceVoice", 1, "libSceVoice", sceVoiceWriteToIPort);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceVoice = module.AddLibrary("libSceVoice", 1, "libSceVoice");
+    LIB_FUNCTION(libSceVoice, "oV9GAdJ23Gw", sceVoiceConnectIPortToOPort);
+    LIB_FUNCTION(libSceVoice, "nXpje5yNpaE", sceVoiceCreatePort);
+    LIB_FUNCTION(libSceVoice, "b7kJI+nx2hg", sceVoiceDeletePort);
+    LIB_FUNCTION(libSceVoice, "ajVj3QG2um4", sceVoiceDisconnectIPortFromOPort);
+    LIB_FUNCTION(libSceVoice, "Oo0S5PH7FIQ", sceVoiceEnd);
+    LIB_FUNCTION(libSceVoice, "cJLufzou6bc", sceVoiceGetBitRate);
+    LIB_FUNCTION(libSceVoice, "Pc4z1QjForU", sceVoiceGetMuteFlag);
+    LIB_FUNCTION(libSceVoice, "elcxZTEfHZM", sceVoiceGetPortAttr);
+    LIB_FUNCTION(libSceVoice, "CrLqDwWLoXM", sceVoiceGetPortInfo);
+    LIB_FUNCTION(libSceVoice, "Z6QV6j7igvE", sceVoiceGetResourceInfo);
+    LIB_FUNCTION(libSceVoice, "jjkCjneOYSs", sceVoiceGetVolume);
+    LIB_FUNCTION(libSceVoice, "9TrhuGzberQ", sceVoiceInit);
+    LIB_FUNCTION(libSceVoice, "IPHvnM5+g04", sceVoiceInitHQ);
+    LIB_FUNCTION(libSceVoice, "x0slGBQW+wY", sceVoicePausePort);
+    LIB_FUNCTION(libSceVoice, "Dinob0yMRl8", sceVoicePausePortAll);
+    LIB_FUNCTION(libSceVoice, "cQ6DGsQEjV4", sceVoiceReadFromOPort);
+    LIB_FUNCTION(libSceVoice, "udAxvCePkUs", sceVoiceResetPort);
+    LIB_FUNCTION(libSceVoice, "gAgN+HkiEzY", sceVoiceResumePort);
+    LIB_FUNCTION(libSceVoice, "jbkJFmOZ9U0", sceVoiceResumePortAll);
+    LIB_FUNCTION(libSceVoice, "TexwmOHQsDg", sceVoiceSetBitRate);
+    LIB_FUNCTION(libSceVoice, "gwUynkEgNFY", sceVoiceSetMuteFlag);
+    LIB_FUNCTION(libSceVoice, "oUha0S-Ij9Q", sceVoiceSetMuteFlagAll);
+    LIB_FUNCTION(libSceVoice, "clyKUyi3RYU", sceVoiceSetThreadsParams);
+    LIB_FUNCTION(libSceVoice, "QBFoAIjJoXQ", sceVoiceSetVolume);
+    LIB_FUNCTION(libSceVoice, "54phPH2LZls", sceVoiceStart);
+    LIB_FUNCTION(libSceVoice, "Ao2YNSA7-Qo", sceVoiceStop);
+    LIB_FUNCTION(libSceVoice, "jSZNP7xJrcw", sceVoiceUpdatePort);
+    LIB_FUNCTION(libSceVoice, "hg9T73LlRiU", sceVoiceVADAdjustment);
+    LIB_FUNCTION(libSceVoice, "wFeAxEeEi-8", sceVoiceVADSetVersion);
+    LIB_FUNCTION(libSceVoice, "YeJl6yDlhW0", sceVoiceWriteToIPort);
 };
 
 } // namespace Libraries::Voice

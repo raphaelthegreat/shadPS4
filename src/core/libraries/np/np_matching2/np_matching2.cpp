@@ -1185,123 +1185,66 @@ int PS4_SYSV_ABI sceNpMatching2SignalingGetPeerNetInfoResult() {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("10t3e5+JPnU", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2Initialize);
-    LIB_FUNCTION("Mqp3lJ+sjy4", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2Terminate);
-    LIB_FUNCTION("YfmpW719rMo", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2CreateContext);
-    LIB_FUNCTION("ajvzc8e2upo", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2CreateContextA);
-    LIB_FUNCTION("V6KSpKv9XJE", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2CreateJoinRoomA);
-    LIB_FUNCTION("zCWZmXXN600", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2CreateJoinRoom);
-    LIB_FUNCTION("CSIMDsVjs-g", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2JoinRoom);
-    LIB_FUNCTION("fQQfP87I7hs", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2RegisterContextCallback);
-    LIB_FUNCTION("4Nj7u5B5yCA", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2RegisterLobbyEventCallback);
-    LIB_FUNCTION("p+2EnxmaAMM", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2RegisterRoomEventCallback);
-    LIB_FUNCTION("0UMeWRGnZKA", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2RegisterSignalingCallback);
-    LIB_FUNCTION("7vjNQ6Z1op0", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2ContextStart);
-    LIB_FUNCTION("-f6M4caNe8k", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2ContextStop);
-    LIB_FUNCTION("LhCPctIICxQ", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GetServerId);
-    LIB_FUNCTION("rJNPJqDCpiI", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GetWorldInfoList);
-    LIB_FUNCTION("BD6kfx442Do", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2LeaveRoom);
-    LIB_FUNCTION("+8e7wXLmjds", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SetDefaultRequestOptParam);
-    LIB_FUNCTION("VqZX7POg2Mk", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SearchRoom);
-    LIB_FUNCTION("Iw2h0Jrrb5U", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SendRoomMessage);
-    LIB_FUNCTION("meEjIdbjAA0", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SetUserInfo);
-    LIB_FUNCTION("q7GK98-nYSE", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SetRoomDataExternal);
-    LIB_FUNCTION("S9D8JSYIrjE", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SetRoomDataInternal);
-    LIB_FUNCTION("tHD5FPFXtu4", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SignalingGetConnectionStatus);
-    LIB_FUNCTION("pFzhpCMlJXQ", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2AbortContextStart);
-    LIB_FUNCTION("Nz-ZE7ur32I", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2DestroyContext);
-    LIB_FUNCTION("DnPUsBAe8oI", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2RegisterLobbyMessageCallback);
-    LIB_FUNCTION("uBESzz4CQws", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2RegisterRoomMessageCallback);
-    LIB_FUNCTION("gpSAvdheZ0Q", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GetMemoryInfo);
-    LIB_FUNCTION("8btynvj0KNA", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GetSslMemoryInfo);
-    LIB_FUNCTION("KC+GnHzrK2o", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GetRoomMemberIdListLocal);
-    LIB_FUNCTION("vbtWT3lZBOM", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GetRoomPasswordLocal);
-    LIB_FUNCTION("cgQhq3E0eGo", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GetSignalingOptParamLocal);
-    LIB_FUNCTION("wyvlEgZ-55w", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GetLobbyInfoList);
-    LIB_FUNCTION("1JtbJ0kxm3E", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GetLobbyMemberDataInternal);
-    LIB_FUNCTION("1Z4Xxumgm+Y", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GetLobbyMemberDataInternalList);
-    LIB_FUNCTION("26vWrPAWJfM", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GetRoomDataExternalList);
-    LIB_FUNCTION("Jraxifmoet4", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GetRoomDataInternal);
-    LIB_FUNCTION("dMQ+xGvTdqM", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GetRoomMemberDataExternalList);
-    LIB_FUNCTION("5lhvOqheFBA", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GetRoomMemberDataInternal);
-    LIB_FUNCTION("GyI2f9yDUXM", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GetUserInfoListA);
-    LIB_FUNCTION("qeF-q5KDtAc", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GetUserInfoList);
-    LIB_FUNCTION("NCP3bLGPt+o", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2GrantRoomOwner);
-    LIB_FUNCTION("n5JmImxTiZU", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2JoinLobby);
-    LIB_FUNCTION("gQ6cUriNpgs", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2JoinRoomA);
-    LIB_FUNCTION("AUVfU6byg3c", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2KickoutRoomMember);
-    LIB_FUNCTION("BBbJ92uUdCg", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2LeaveLobby);
-    LIB_FUNCTION("K+KtxhPsMZ4", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SendLobbyChatMessage);
-    LIB_FUNCTION("opDpl74pi2E", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SendRoomChatMessage);
-    LIB_FUNCTION("ir2CzSs9K-g", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SetLobbyMemberDataInternal);
-    LIB_FUNCTION("HoqTrkS9c5Q", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SetRoomMemberDataInternal);
-    LIB_FUNCTION("ES3UMUWWj9U", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SetSignalingOptParam);
-    LIB_FUNCTION("8CqniKDzjvg", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SignalingGetPeerNetInfo);
-    LIB_FUNCTION("wUmwXZHaX1w", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SignalingGetPingInfo);
-    LIB_FUNCTION("GNSN5849fjU", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SignalingCancelPeerNetInfo);
-    LIB_FUNCTION("nNeC3F8-g+4", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SignalingGetConnectionInfoA);
-    LIB_FUNCTION("twVupeaYYrk", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SignalingGetConnectionInfo);
-    LIB_FUNCTION("380EWm2DrVg", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SignalingGetLocalNetInfo);
-    LIB_FUNCTION("CTy4PBhpWDw", "libSceNpMatching2", 1, "libSceNpMatching2",
-                 sceNpMatching2SignalingGetPeerNetInfoResult);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceNpMatching2 = module.AddLibrary("libSceNpMatching2", 1, "libSceNpMatching2");
+    LIB_FUNCTION(libSceNpMatching2, "10t3e5+JPnU", sceNpMatching2Initialize);
+    LIB_FUNCTION(libSceNpMatching2, "Mqp3lJ+sjy4", sceNpMatching2Terminate);
+    LIB_FUNCTION(libSceNpMatching2, "YfmpW719rMo", sceNpMatching2CreateContext);
+    LIB_FUNCTION(libSceNpMatching2, "ajvzc8e2upo", sceNpMatching2CreateContextA);
+    LIB_FUNCTION(libSceNpMatching2, "V6KSpKv9XJE", sceNpMatching2CreateJoinRoomA);
+    LIB_FUNCTION(libSceNpMatching2, "zCWZmXXN600", sceNpMatching2CreateJoinRoom);
+    LIB_FUNCTION(libSceNpMatching2, "CSIMDsVjs-g", sceNpMatching2JoinRoom);
+    LIB_FUNCTION(libSceNpMatching2, "fQQfP87I7hs", sceNpMatching2RegisterContextCallback);
+    LIB_FUNCTION(libSceNpMatching2, "4Nj7u5B5yCA", sceNpMatching2RegisterLobbyEventCallback);
+    LIB_FUNCTION(libSceNpMatching2, "p+2EnxmaAMM", sceNpMatching2RegisterRoomEventCallback);
+    LIB_FUNCTION(libSceNpMatching2, "0UMeWRGnZKA", sceNpMatching2RegisterSignalingCallback);
+    LIB_FUNCTION(libSceNpMatching2, "7vjNQ6Z1op0", sceNpMatching2ContextStart);
+    LIB_FUNCTION(libSceNpMatching2, "-f6M4caNe8k", sceNpMatching2ContextStop);
+    LIB_FUNCTION(libSceNpMatching2, "LhCPctIICxQ", sceNpMatching2GetServerId);
+    LIB_FUNCTION(libSceNpMatching2, "rJNPJqDCpiI", sceNpMatching2GetWorldInfoList);
+    LIB_FUNCTION(libSceNpMatching2, "BD6kfx442Do", sceNpMatching2LeaveRoom);
+    LIB_FUNCTION(libSceNpMatching2, "+8e7wXLmjds", sceNpMatching2SetDefaultRequestOptParam);
+    LIB_FUNCTION(libSceNpMatching2, "VqZX7POg2Mk", sceNpMatching2SearchRoom);
+    LIB_FUNCTION(libSceNpMatching2, "Iw2h0Jrrb5U", sceNpMatching2SendRoomMessage);
+    LIB_FUNCTION(libSceNpMatching2, "meEjIdbjAA0", sceNpMatching2SetUserInfo);
+    LIB_FUNCTION(libSceNpMatching2, "q7GK98-nYSE", sceNpMatching2SetRoomDataExternal);
+    LIB_FUNCTION(libSceNpMatching2, "S9D8JSYIrjE", sceNpMatching2SetRoomDataInternal);
+    LIB_FUNCTION(libSceNpMatching2, "tHD5FPFXtu4", sceNpMatching2SignalingGetConnectionStatus);
+    LIB_FUNCTION(libSceNpMatching2, "pFzhpCMlJXQ", sceNpMatching2AbortContextStart);
+    LIB_FUNCTION(libSceNpMatching2, "Nz-ZE7ur32I", sceNpMatching2DestroyContext);
+    LIB_FUNCTION(libSceNpMatching2, "DnPUsBAe8oI", sceNpMatching2RegisterLobbyMessageCallback);
+    LIB_FUNCTION(libSceNpMatching2, "uBESzz4CQws", sceNpMatching2RegisterRoomMessageCallback);
+    LIB_FUNCTION(libSceNpMatching2, "gpSAvdheZ0Q", sceNpMatching2GetMemoryInfo);
+    LIB_FUNCTION(libSceNpMatching2, "8btynvj0KNA", sceNpMatching2GetSslMemoryInfo);
+    LIB_FUNCTION(libSceNpMatching2, "KC+GnHzrK2o", sceNpMatching2GetRoomMemberIdListLocal);
+    LIB_FUNCTION(libSceNpMatching2, "vbtWT3lZBOM", sceNpMatching2GetRoomPasswordLocal);
+    LIB_FUNCTION(libSceNpMatching2, "cgQhq3E0eGo", sceNpMatching2GetSignalingOptParamLocal);
+    LIB_FUNCTION(libSceNpMatching2, "wyvlEgZ-55w", sceNpMatching2GetLobbyInfoList);
+    LIB_FUNCTION(libSceNpMatching2, "1JtbJ0kxm3E", sceNpMatching2GetLobbyMemberDataInternal);
+    LIB_FUNCTION(libSceNpMatching2, "1Z4Xxumgm+Y", sceNpMatching2GetLobbyMemberDataInternalList);
+    LIB_FUNCTION(libSceNpMatching2, "26vWrPAWJfM", sceNpMatching2GetRoomDataExternalList);
+    LIB_FUNCTION(libSceNpMatching2, "Jraxifmoet4", sceNpMatching2GetRoomDataInternal);
+    LIB_FUNCTION(libSceNpMatching2, "dMQ+xGvTdqM", sceNpMatching2GetRoomMemberDataExternalList);
+    LIB_FUNCTION(libSceNpMatching2, "5lhvOqheFBA", sceNpMatching2GetRoomMemberDataInternal);
+    LIB_FUNCTION(libSceNpMatching2, "GyI2f9yDUXM", sceNpMatching2GetUserInfoListA);
+    LIB_FUNCTION(libSceNpMatching2, "qeF-q5KDtAc", sceNpMatching2GetUserInfoList);
+    LIB_FUNCTION(libSceNpMatching2, "NCP3bLGPt+o", sceNpMatching2GrantRoomOwner);
+    LIB_FUNCTION(libSceNpMatching2, "n5JmImxTiZU", sceNpMatching2JoinLobby);
+    LIB_FUNCTION(libSceNpMatching2, "gQ6cUriNpgs", sceNpMatching2JoinRoomA);
+    LIB_FUNCTION(libSceNpMatching2, "AUVfU6byg3c", sceNpMatching2KickoutRoomMember);
+    LIB_FUNCTION(libSceNpMatching2, "BBbJ92uUdCg", sceNpMatching2LeaveLobby);
+    LIB_FUNCTION(libSceNpMatching2, "K+KtxhPsMZ4", sceNpMatching2SendLobbyChatMessage);
+    LIB_FUNCTION(libSceNpMatching2, "opDpl74pi2E", sceNpMatching2SendRoomChatMessage);
+    LIB_FUNCTION(libSceNpMatching2, "ir2CzSs9K-g", sceNpMatching2SetLobbyMemberDataInternal);
+    LIB_FUNCTION(libSceNpMatching2, "HoqTrkS9c5Q", sceNpMatching2SetRoomMemberDataInternal);
+    LIB_FUNCTION(libSceNpMatching2, "ES3UMUWWj9U", sceNpMatching2SetSignalingOptParam);
+    LIB_FUNCTION(libSceNpMatching2, "8CqniKDzjvg", sceNpMatching2SignalingGetPeerNetInfo);
+    LIB_FUNCTION(libSceNpMatching2, "wUmwXZHaX1w", sceNpMatching2SignalingGetPingInfo);
+    LIB_FUNCTION(libSceNpMatching2, "GNSN5849fjU", sceNpMatching2SignalingCancelPeerNetInfo);
+    LIB_FUNCTION(libSceNpMatching2, "nNeC3F8-g+4", sceNpMatching2SignalingGetConnectionInfoA);
+    LIB_FUNCTION(libSceNpMatching2, "twVupeaYYrk", sceNpMatching2SignalingGetConnectionInfo);
+    LIB_FUNCTION(libSceNpMatching2, "380EWm2DrVg", sceNpMatching2SignalingGetLocalNetInfo);
+    LIB_FUNCTION(libSceNpMatching2, "CTy4PBhpWDw", sceNpMatching2SignalingGetPeerNetInfoResult);
 };
 
 } // namespace Libraries::Np::NpMatching2

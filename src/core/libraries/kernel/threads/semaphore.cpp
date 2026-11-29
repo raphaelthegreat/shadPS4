@@ -536,44 +536,46 @@ s32 PS4_SYSV_ABI scePthreadSemGetvalue(PthreadSem** sem, s32* sval) {
     return ORBIS_OK;
 }
 
-void RegisterSemaphore(Core::Loader::SymbolsResolver* sym) {
+void RegisterSemaphore(HleModuleDefinition& module) {
+    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
+    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
     orbis_sems.ResizeDestructive(MAX_ORBIS_SEMAPHORES);
 
     // Orbis
-    LIB_FUNCTION("188x57JYp0g", "libkernel", 1, "libkernel", sceKernelCreateSema);
-    LIB_FUNCTION("Zxa0VhQVTsk", "libkernel", 1, "libkernel", sceKernelWaitSema);
-    LIB_FUNCTION("4czppHBiriw", "libkernel", 1, "libkernel", sceKernelSignalSema);
-    LIB_FUNCTION("12wOHk8ywb0", "libkernel", 1, "libkernel", sceKernelPollSema);
-    LIB_FUNCTION("4DM06U2BNEY", "libkernel", 1, "libkernel", sceKernelCancelSema);
-    LIB_FUNCTION("R1Jvn8bSCW8", "libkernel", 1, "libkernel", sceKernelDeleteSema);
+    LIB_FUNCTION(libkernel, "188x57JYp0g", sceKernelCreateSema);
+    LIB_FUNCTION(libkernel, "Zxa0VhQVTsk", sceKernelWaitSema);
+    LIB_FUNCTION(libkernel, "4czppHBiriw", sceKernelSignalSema);
+    LIB_FUNCTION(libkernel, "12wOHk8ywb0", sceKernelPollSema);
+    LIB_FUNCTION(libkernel, "4DM06U2BNEY", sceKernelCancelSema);
+    LIB_FUNCTION(libkernel, "R1Jvn8bSCW8", sceKernelDeleteSema);
 
     // Posix
-    LIB_FUNCTION("pDuPEf3m4fI", "libScePosix", 1, "libkernel", posix_sem_init);
-    LIB_FUNCTION("cDW233RAwWo", "libScePosix", 1, "libkernel", posix_sem_destroy);
-    LIB_FUNCTION("YCV5dGGBcCo", "libScePosix", 1, "libkernel", posix_sem_wait);
-    LIB_FUNCTION("WBWzsRifCEA", "libScePosix", 1, "libkernel", posix_sem_trywait);
-    LIB_FUNCTION("w5IHyvahg-o", "libScePosix", 1, "libkernel", posix_sem_timedwait);
-    LIB_FUNCTION("4SbrhCozqQU", "libScePosix", 1, "libkernel", posix_sem_reltimedwait_np);
-    LIB_FUNCTION("IKP8typ0QUk", "libScePosix", 1, "libkernel", posix_sem_post);
-    LIB_FUNCTION("Bq+LRV-N6Hk", "libScePosix", 1, "libkernel", posix_sem_getvalue);
+    LIB_FUNCTION(libScePosix, "pDuPEf3m4fI", posix_sem_init);
+    LIB_FUNCTION(libScePosix, "cDW233RAwWo", posix_sem_destroy);
+    LIB_FUNCTION(libScePosix, "YCV5dGGBcCo", posix_sem_wait);
+    LIB_FUNCTION(libScePosix, "WBWzsRifCEA", posix_sem_trywait);
+    LIB_FUNCTION(libScePosix, "w5IHyvahg-o", posix_sem_timedwait);
+    LIB_FUNCTION(libScePosix, "4SbrhCozqQU", posix_sem_reltimedwait_np);
+    LIB_FUNCTION(libScePosix, "IKP8typ0QUk", posix_sem_post);
+    LIB_FUNCTION(libScePosix, "Bq+LRV-N6Hk", posix_sem_getvalue);
 
-    LIB_FUNCTION("pDuPEf3m4fI", "libkernel", 1, "libkernel", posix_sem_init);
-    LIB_FUNCTION("cDW233RAwWo", "libkernel", 1, "libkernel", posix_sem_destroy);
-    LIB_FUNCTION("YCV5dGGBcCo", "libkernel", 1, "libkernel", posix_sem_wait);
-    LIB_FUNCTION("WBWzsRifCEA", "libkernel", 1, "libkernel", posix_sem_trywait);
-    LIB_FUNCTION("w5IHyvahg-o", "libkernel", 1, "libkernel", posix_sem_timedwait);
-    LIB_FUNCTION("4SbrhCozqQU", "libkernel", 1, "libkernel", posix_sem_reltimedwait_np);
-    LIB_FUNCTION("IKP8typ0QUk", "libkernel", 1, "libkernel", posix_sem_post);
-    LIB_FUNCTION("Bq+LRV-N6Hk", "libkernel", 1, "libkernel", posix_sem_getvalue);
-    LIB_FUNCTION("-wUggz2S5yk", "libkernel", 1, "libkernel", posix_sem_setname);
+    LIB_FUNCTION(libkernel, "pDuPEf3m4fI", posix_sem_init);
+    LIB_FUNCTION(libkernel, "cDW233RAwWo", posix_sem_destroy);
+    LIB_FUNCTION(libkernel, "YCV5dGGBcCo", posix_sem_wait);
+    LIB_FUNCTION(libkernel, "WBWzsRifCEA", posix_sem_trywait);
+    LIB_FUNCTION(libkernel, "w5IHyvahg-o", posix_sem_timedwait);
+    LIB_FUNCTION(libkernel, "4SbrhCozqQU", posix_sem_reltimedwait_np);
+    LIB_FUNCTION(libkernel, "IKP8typ0QUk", posix_sem_post);
+    LIB_FUNCTION(libkernel, "Bq+LRV-N6Hk", posix_sem_getvalue);
+    LIB_FUNCTION(libkernel, "-wUggz2S5yk", posix_sem_setname);
 
-    LIB_FUNCTION("GEnUkDZoUwY", "libkernel", 1, "libkernel", scePthreadSemInit);
-    LIB_FUNCTION("Vwc+L05e6oE", "libkernel", 1, "libkernel", scePthreadSemDestroy);
-    LIB_FUNCTION("C36iRE0F5sE", "libkernel", 1, "libkernel", scePthreadSemWait);
-    LIB_FUNCTION("H2a+IN9TP0E", "libkernel", 1, "libkernel", scePthreadSemTrywait);
-    LIB_FUNCTION("fjN6NQHhK8k", "libkernel", 1, "libkernel", scePthreadSemTimedwait);
-    LIB_FUNCTION("aishVAiFaYM", "libkernel", 1, "libkernel", scePthreadSemPost);
-    LIB_FUNCTION("DjpBvGlaWbQ", "libkernel", 1, "libkernel", scePthreadSemGetvalue);
+    LIB_FUNCTION(libkernel, "GEnUkDZoUwY", scePthreadSemInit);
+    LIB_FUNCTION(libkernel, "Vwc+L05e6oE", scePthreadSemDestroy);
+    LIB_FUNCTION(libkernel, "C36iRE0F5sE", scePthreadSemWait);
+    LIB_FUNCTION(libkernel, "H2a+IN9TP0E", scePthreadSemTrywait);
+    LIB_FUNCTION(libkernel, "fjN6NQHhK8k", scePthreadSemTimedwait);
+    LIB_FUNCTION(libkernel, "aishVAiFaYM", scePthreadSemPost);
+    LIB_FUNCTION(libkernel, "DjpBvGlaWbQ", scePthreadSemGetvalue);
 }
 
 } // namespace Libraries::Kernel

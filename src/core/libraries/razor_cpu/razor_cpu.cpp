@@ -180,57 +180,43 @@ s32 PS4_SYSV_ABI sceRazorCpuWriteBookmark() {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("JFzLJBlYIJE", "libSceRazorCpu", 1, "libSceRazorCpu",
-                 sceRazorCpuBeginLogicalFileAccess);
-    LIB_FUNCTION("SfRTRZ1Sh+U", "libSceRazorCpu", 1, "libSceRazorCpu",
-                 sceRazorCpuDisableFiberUserMarkers);
-    LIB_FUNCTION("gVioM9cbiDs", "libSceRazorCpu", 1, "libSceRazorCpu",
-                 sceRazorCpuEndLogicalFileAccess);
-    LIB_FUNCTION("G90IIOtgFQ0", "libSceRazorCpu", 1, "libSceRazorCpu",
-                 sceRazorCpuFiberLogNameChange);
-    LIB_FUNCTION("PAytDtFGpqY", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuFiberSwitch);
-    LIB_FUNCTION("sPhrQD31ClM", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuFlushOccurred);
-    LIB_FUNCTION("B782NptkGUc", "libSceRazorCpu", 1, "libSceRazorCpu",
-                 sceRazorCpuGetDataTagStorageSize);
-    LIB_FUNCTION("EH9Au2RlSrE", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuGpuMarkerSync);
-    LIB_FUNCTION("A7oRMdaOJP8", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuInitDataTags);
-    LIB_FUNCTION("NFwh-J-BrI0", "libSceRazorCpu", 1, "libSceRazorCpu",
-                 sceRazorCpuInitializeGpuMarkerContext);
-    LIB_FUNCTION("ElNyedXaa4o", "libSceRazorCpu", 1, "libSceRazorCpu",
-                 sceRazorCpuInitializeInternal);
-    LIB_FUNCTION("EboejOQvLL4", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuIsCapturing);
-    LIB_FUNCTION("dnEdyY4+klQ", "libSceRazorCpu", 1, "libSceRazorCpu",
-                 sceRazorCpuJobManagerDispatch);
-    LIB_FUNCTION("KP+TBWGHlgs", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuJobManagerJob);
-    LIB_FUNCTION("9FowWFMEIM8", "libSceRazorCpu", 1, "libSceRazorCpu",
-                 sceRazorCpuJobManagerSequence);
-    LIB_FUNCTION("XCuZoBSVFG8", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuNamedSync);
-    LIB_FUNCTION("njGikRrxkC0", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuPlotValue);
-    LIB_FUNCTION("YpkGsMXP3ew", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuPopMarker);
-    LIB_FUNCTION("zw+celG7zSI", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuPushMarker);
-    LIB_FUNCTION("uZrOwuNJX-M", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuPushMarkerStatic);
-    LIB_FUNCTION("D0yUjM33QqU", "libSceRazorCpu", 1, "libSceRazorCpu",
-                 sceRazorCpuResizeTaggedBuffer);
-    LIB_FUNCTION("jqYWaTfgZs0", "libSceRazorCpu", 1, "libSceRazorCpu",
-                 sceRazorCpuSetPopMarkerCallback);
-    LIB_FUNCTION("DJsHcEb94n0", "libSceRazorCpu", 1, "libSceRazorCpu",
-                 sceRazorCpuSetPushMarkerCallback);
-    LIB_FUNCTION("EZtqozPTS4M", "libSceRazorCpu", 1, "libSceRazorCpu",
-                 sceRazorCpuSetPushMarkerStaticCallback);
-    LIB_FUNCTION("emklx7RK-LY", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuShutdownDataTags);
-    LIB_FUNCTION("TIytAjYeaik", "libSceRazorCpu", 1, "libSceRazorCpu",
-                 sceRazorCpuStartCaptureInternal);
-    LIB_FUNCTION("jWpkVWdMrsM", "libSceRazorCpu", 1, "libSceRazorCpu",
-                 sceRazorCpuStopCaptureInternal);
-    LIB_FUNCTION("Ax7NjOzctIM", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuSync);
-    LIB_FUNCTION("we3oTKSPSTw", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuTagArray);
-    LIB_FUNCTION("vyjdThnQfQQ", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuTagBuffer);
-    LIB_FUNCTION("0yNHPIkVTmw", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuUnTagBuffer);
-    LIB_FUNCTION("Crha9LvwvJM", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuWorkloadRunBegin);
-    LIB_FUNCTION("q1GxBfGHO0s", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuWorkloadRunEnd);
-    LIB_FUNCTION("6rUvx-6QmYc", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuWorkloadSubmit);
-    LIB_FUNCTION("G3brhegfyNg", "libSceRazorCpu", 1, "libSceRazorCpu", sceRazorCpuWriteBookmark);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceRazorCpu = module.AddLibrary("libSceRazorCpu", 1, "libSceRazorCpu");
+    LIB_FUNCTION(libSceRazorCpu, "JFzLJBlYIJE", sceRazorCpuBeginLogicalFileAccess);
+    LIB_FUNCTION(libSceRazorCpu, "SfRTRZ1Sh+U", sceRazorCpuDisableFiberUserMarkers);
+    LIB_FUNCTION(libSceRazorCpu, "gVioM9cbiDs", sceRazorCpuEndLogicalFileAccess);
+    LIB_FUNCTION(libSceRazorCpu, "G90IIOtgFQ0", sceRazorCpuFiberLogNameChange);
+    LIB_FUNCTION(libSceRazorCpu, "PAytDtFGpqY", sceRazorCpuFiberSwitch);
+    LIB_FUNCTION(libSceRazorCpu, "sPhrQD31ClM", sceRazorCpuFlushOccurred);
+    LIB_FUNCTION(libSceRazorCpu, "B782NptkGUc", sceRazorCpuGetDataTagStorageSize);
+    LIB_FUNCTION(libSceRazorCpu, "EH9Au2RlSrE", sceRazorCpuGpuMarkerSync);
+    LIB_FUNCTION(libSceRazorCpu, "A7oRMdaOJP8", sceRazorCpuInitDataTags);
+    LIB_FUNCTION(libSceRazorCpu, "NFwh-J-BrI0", sceRazorCpuInitializeGpuMarkerContext);
+    LIB_FUNCTION(libSceRazorCpu, "ElNyedXaa4o", sceRazorCpuInitializeInternal);
+    LIB_FUNCTION(libSceRazorCpu, "EboejOQvLL4", sceRazorCpuIsCapturing);
+    LIB_FUNCTION(libSceRazorCpu, "dnEdyY4+klQ", sceRazorCpuJobManagerDispatch);
+    LIB_FUNCTION(libSceRazorCpu, "KP+TBWGHlgs", sceRazorCpuJobManagerJob);
+    LIB_FUNCTION(libSceRazorCpu, "9FowWFMEIM8", sceRazorCpuJobManagerSequence);
+    LIB_FUNCTION(libSceRazorCpu, "XCuZoBSVFG8", sceRazorCpuNamedSync);
+    LIB_FUNCTION(libSceRazorCpu, "njGikRrxkC0", sceRazorCpuPlotValue);
+    LIB_FUNCTION(libSceRazorCpu, "YpkGsMXP3ew", sceRazorCpuPopMarker);
+    LIB_FUNCTION(libSceRazorCpu, "zw+celG7zSI", sceRazorCpuPushMarker);
+    LIB_FUNCTION(libSceRazorCpu, "uZrOwuNJX-M", sceRazorCpuPushMarkerStatic);
+    LIB_FUNCTION(libSceRazorCpu, "D0yUjM33QqU", sceRazorCpuResizeTaggedBuffer);
+    LIB_FUNCTION(libSceRazorCpu, "jqYWaTfgZs0", sceRazorCpuSetPopMarkerCallback);
+    LIB_FUNCTION(libSceRazorCpu, "DJsHcEb94n0", sceRazorCpuSetPushMarkerCallback);
+    LIB_FUNCTION(libSceRazorCpu, "EZtqozPTS4M", sceRazorCpuSetPushMarkerStaticCallback);
+    LIB_FUNCTION(libSceRazorCpu, "emklx7RK-LY", sceRazorCpuShutdownDataTags);
+    LIB_FUNCTION(libSceRazorCpu, "TIytAjYeaik", sceRazorCpuStartCaptureInternal);
+    LIB_FUNCTION(libSceRazorCpu, "jWpkVWdMrsM", sceRazorCpuStopCaptureInternal);
+    LIB_FUNCTION(libSceRazorCpu, "Ax7NjOzctIM", sceRazorCpuSync);
+    LIB_FUNCTION(libSceRazorCpu, "we3oTKSPSTw", sceRazorCpuTagArray);
+    LIB_FUNCTION(libSceRazorCpu, "vyjdThnQfQQ", sceRazorCpuTagBuffer);
+    LIB_FUNCTION(libSceRazorCpu, "0yNHPIkVTmw", sceRazorCpuUnTagBuffer);
+    LIB_FUNCTION(libSceRazorCpu, "Crha9LvwvJM", sceRazorCpuWorkloadRunBegin);
+    LIB_FUNCTION(libSceRazorCpu, "q1GxBfGHO0s", sceRazorCpuWorkloadRunEnd);
+    LIB_FUNCTION(libSceRazorCpu, "6rUvx-6QmYc", sceRazorCpuWorkloadSubmit);
+    LIB_FUNCTION(libSceRazorCpu, "G3brhegfyNg", sceRazorCpuWriteBookmark);
 }
 
 } // namespace Libraries::RazorCpu

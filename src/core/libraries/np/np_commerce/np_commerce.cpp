@@ -165,28 +165,19 @@ s32 PS4_SYSV_ABI sceNpCommerceShowPsStoreIcon(s32 pos) {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("NU3ckGHMFXo", "libSceNpCommerce", 1, "libSceNpCommerce",
-                 sceNpCommerceDialogClose);
-    LIB_FUNCTION("r42bWcQbtZY", "libSceNpCommerce", 1, "libSceNpCommerce",
-                 sceNpCommerceDialogGetResult);
-    LIB_FUNCTION("CCbC+lqqvF0", "libSceNpCommerce", 1, "libSceNpCommerce",
-                 sceNpCommerceDialogGetStatus);
-    LIB_FUNCTION("0aR2aWmQal4", "libSceNpCommerce", 1, "libSceNpCommerce",
-                 sceNpCommerceDialogInitialize);
-    LIB_FUNCTION("9ZiLXAGG5rg", "libSceNpCommerce", 1, "libSceNpCommerce",
-                 sceNpCommerceDialogInitializeInternal);
-    LIB_FUNCTION("DfSCDRA3EjY", "libSceNpCommerce", 1, "libSceNpCommerce", sceNpCommerceDialogOpen);
-    LIB_FUNCTION("m-I92Ab50W8", "libSceNpCommerce", 1, "libSceNpCommerce",
-                 sceNpCommerceDialogTerminate);
-    LIB_FUNCTION("LR5cwFMMCVE", "libSceNpCommerce", 1, "libSceNpCommerce",
-                 sceNpCommerceDialogUpdateStatus);
-    LIB_FUNCTION("dsqCVsNM0Zg", "libSceNpCommerce", 1, "libSceNpCommerce",
-                 sceNpCommerceHidePsStoreIcon);
-    LIB_FUNCTION("uKTDW8hk-ts", "libSceNpCommerce", 1, "libSceNpCommerce",
-                 sceNpCommerceSetPsStoreIconLayout);
-    LIB_FUNCTION("DHmwsa6S8Tc", "libSceNpCommerce", 1, "libSceNpCommerce",
-                 sceNpCommerceShowPsStoreIcon);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceNpCommerce = module.AddLibrary("libSceNpCommerce", 1, "libSceNpCommerce");
+    LIB_FUNCTION(libSceNpCommerce, "NU3ckGHMFXo", sceNpCommerceDialogClose);
+    LIB_FUNCTION(libSceNpCommerce, "r42bWcQbtZY", sceNpCommerceDialogGetResult);
+    LIB_FUNCTION(libSceNpCommerce, "CCbC+lqqvF0", sceNpCommerceDialogGetStatus);
+    LIB_FUNCTION(libSceNpCommerce, "0aR2aWmQal4", sceNpCommerceDialogInitialize);
+    LIB_FUNCTION(libSceNpCommerce, "9ZiLXAGG5rg", sceNpCommerceDialogInitializeInternal);
+    LIB_FUNCTION(libSceNpCommerce, "DfSCDRA3EjY", sceNpCommerceDialogOpen);
+    LIB_FUNCTION(libSceNpCommerce, "m-I92Ab50W8", sceNpCommerceDialogTerminate);
+    LIB_FUNCTION(libSceNpCommerce, "LR5cwFMMCVE", sceNpCommerceDialogUpdateStatus);
+    LIB_FUNCTION(libSceNpCommerce, "dsqCVsNM0Zg", sceNpCommerceHidePsStoreIcon);
+    LIB_FUNCTION(libSceNpCommerce, "uKTDW8hk-ts", sceNpCommerceSetPsStoreIconLayout);
+    LIB_FUNCTION(libSceNpCommerce, "DHmwsa6S8Tc", sceNpCommerceShowPsStoreIcon);
 };
 
 } // namespace Libraries::Np::NpCommerce

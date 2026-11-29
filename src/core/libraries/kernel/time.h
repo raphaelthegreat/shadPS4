@@ -11,8 +11,8 @@ namespace Common {
 class NativeClock;
 }
 
-namespace Core::Loader {
-class SymbolsResolver;
+namespace Libraries {
+struct HleModuleDefinition;
 }
 
 namespace Libraries::Kernel {
@@ -89,6 +89,6 @@ s32 PS4_SYSV_ABI posix_clock_settime(s32 clock_id, OrbisKernelTimespec* tp);
 s32 PS4_SYSV_ABI posix_settimeofday(OrbisKernelTimeval* _tv, OrbisKernelTimezone* _tz);
 s32 PS4_SYSV_ABI sceKernelSettimeofday(OrbisKernelTimeval* _tv, OrbisKernelTimezone* _tz);
 
-void RegisterTime(Core::Loader::SymbolsResolver* sym);
+void RegisterTime(HleModuleDefinition& module);
 
 } // namespace Libraries::Kernel

@@ -434,16 +434,17 @@ int PS4_SYSV_ABI sceKernelWaitEventFlag(OrbisKernelEventFlag ef, u64 bitPattern,
     return result;
 }
 
-void RegisterKernelEventFlag(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("PZku4ZrXJqg", "libkernel", 1, "libkernel", sceKernelCancelEventFlag);
-    LIB_FUNCTION("7uhBFWRAS60", "libkernel", 1, "libkernel", sceKernelClearEventFlag);
-    LIB_FUNCTION("s9-RaxukuzQ", "libkernel", 1, "libkernel", sceKernelCloseEventFlag);
-    LIB_FUNCTION("BpFoboUJoZU", "libkernel", 1, "libkernel", sceKernelCreateEventFlag);
-    LIB_FUNCTION("8mql9OcQnd4", "libkernel", 1, "libkernel", sceKernelDeleteEventFlag);
-    LIB_FUNCTION("1vDaenmJtyA", "libkernel", 1, "libkernel", sceKernelOpenEventFlag);
-    LIB_FUNCTION("9lvj5DjHZiA", "libkernel", 1, "libkernel", sceKernelPollEventFlag);
-    LIB_FUNCTION("IOnSvHzqu6A", "libkernel", 1, "libkernel", sceKernelSetEventFlag);
-    LIB_FUNCTION("JTvBflhYazQ", "libkernel", 1, "libkernel", sceKernelWaitEventFlag);
+void RegisterKernelEventFlag(HleModuleDefinition& module) {
+    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
+    LIB_FUNCTION(libkernel, "PZku4ZrXJqg", sceKernelCancelEventFlag);
+    LIB_FUNCTION(libkernel, "7uhBFWRAS60", sceKernelClearEventFlag);
+    LIB_FUNCTION(libkernel, "s9-RaxukuzQ", sceKernelCloseEventFlag);
+    LIB_FUNCTION(libkernel, "BpFoboUJoZU", sceKernelCreateEventFlag);
+    LIB_FUNCTION(libkernel, "8mql9OcQnd4", sceKernelDeleteEventFlag);
+    LIB_FUNCTION(libkernel, "1vDaenmJtyA", sceKernelOpenEventFlag);
+    LIB_FUNCTION(libkernel, "9lvj5DjHZiA", sceKernelPollEventFlag);
+    LIB_FUNCTION(libkernel, "IOnSvHzqu6A", sceKernelSetEventFlag);
+    LIB_FUNCTION(libkernel, "JTvBflhYazQ", sceKernelWaitEventFlag);
 }
 
 } // namespace Libraries::Kernel

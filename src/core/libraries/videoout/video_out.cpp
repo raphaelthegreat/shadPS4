@@ -465,52 +465,41 @@ s32 PS4_SYSV_ABI sceVideoOutSetWindowModeMargins(s32 handle, s32 top, s32 bottom
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceVideoOut = module.AddLibrary("libSceVideoOut", 1, "libSceVideoOut");
     driver = std::make_unique<VideoOutDriver>(EmulatorSettings.GetInternalScreenWidth(),
                                               EmulatorSettings.GetInternalScreenHeight());
 
-    LIB_FUNCTION("SbU3dwp80lQ", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutGetFlipStatus);
-    LIB_FUNCTION("U46NwOiJpys", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutSubmitFlip);
-    LIB_FUNCTION("w3BY+tAEiQY", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutRegisterBuffers);
-    LIB_FUNCTION("HXzjK9yI30k", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutAddFlipEvent);
-    LIB_FUNCTION("Xru92wHJRmg", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutAddVblankEvent);
-    LIB_FUNCTION("CBiu4mCE1DA", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutSetFlipRate);
-    LIB_FUNCTION("i6-sR91Wt-4", "libSceVideoOut", 1, "libSceVideoOut",
-                 sceVideoOutSetBufferAttribute);
-    LIB_FUNCTION("6kPnj51T62Y", "libSceVideoOut", 1, "libSceVideoOut",
-                 sceVideoOutGetResolutionStatus);
-    LIB_FUNCTION("8XGijEoThE0", "libSceVideoOut", 1, "libSceVideoOut",
-                 sceVideoOutGetResolutionStatus); // sceVideoOutSysGetResolutionStatus
-    LIB_FUNCTION("Ek+VR4lcJQI", "libSceVideoOut", 1, "libSceVideoOut",
-                 sceVideoOutAddVblankEvent); // sceVideoOutSysAddVblankEvent
-    LIB_FUNCTION("Up36PTk687E", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutOpen);
-    LIB_FUNCTION("zgXifHT9ErY", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutIsFlipPending);
-    LIB_FUNCTION("N5KDtkIjjJ4", "libSceVideoOut", 1, "libSceVideoOut",
-                 sceVideoOutUnregisterBuffers);
-    LIB_FUNCTION("OcQybQejHEY", "libSceVideoOut", 1, "libSceVideoOut",
-                 sceVideoOutGetBufferLabelAddress);
-    LIB_FUNCTION("uquVH4-Du78", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutClose);
-    LIB_FUNCTION("1FZBKy8HeNU", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutGetVblankStatus);
-    LIB_FUNCTION("d1AjT2uZJn0", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutGetVblankStatus);
-    LIB_FUNCTION("kGVLc3htQE8", "libSceVideoOut", 1, "libSceVideoOut",
-                 sceVideoOutGetDeviceCapabilityInfo);
-    LIB_FUNCTION("j6RaAUlaLv0", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutWaitVblank);
-    LIB_FUNCTION("U2JJtSqNKZI", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutGetEventId);
-    LIB_FUNCTION("rWUTcKdkUzQ", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutGetEventData);
-    LIB_FUNCTION("Mt4QHHkxkOc", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutGetEventCount);
-    LIB_FUNCTION("DYhhWbJSeRg", "libSceVideoOut", 1, "libSceVideoOut",
-                 sceVideoOutColorSettingsSetGamma);
-    LIB_FUNCTION("pv9CI5VC+R0", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutAdjustColor);
-    LIB_FUNCTION("-Ozn0F1AFRg", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutDeleteFlipEvent);
-    LIB_FUNCTION("oNOQn3knW6s", "libSceVideoOut", 1, "libSceVideoOut",
-                 sceVideoOutDeleteVblankEvent);
-    LIB_FUNCTION("pjkDsgxli6c", "libSceVideoOut", 1, "libSceVideoOut", sceVideoOutModeSetAny_);
-    LIB_FUNCTION("N1bEoJ4SRw4", "libSceVideoOut", 1, "libSceVideoOut",
-                 sceVideoOutConfigureOutputMode_);
-    LIB_FUNCTION("MTxxrOCeSig", "libSceVideoOut", 1, "libSceVideoOut",
-                 sceVideoOutSetWindowModeMargins);
-    LIB_FUNCTION("IOdgHlCGU-k", "libSceVideoOut", 1, "libSceVideoOut",
-                 sceVideoOutSubmitChangeBufferAttribute);
+    LIB_FUNCTION(libSceVideoOut, "SbU3dwp80lQ", sceVideoOutGetFlipStatus);
+    LIB_FUNCTION(libSceVideoOut, "U46NwOiJpys", sceVideoOutSubmitFlip);
+    LIB_FUNCTION(libSceVideoOut, "w3BY+tAEiQY", sceVideoOutRegisterBuffers);
+    LIB_FUNCTION(libSceVideoOut, "HXzjK9yI30k", sceVideoOutAddFlipEvent);
+    LIB_FUNCTION(libSceVideoOut, "Xru92wHJRmg", sceVideoOutAddVblankEvent);
+    LIB_FUNCTION(libSceVideoOut, "CBiu4mCE1DA", sceVideoOutSetFlipRate);
+    LIB_FUNCTION(libSceVideoOut, "i6-sR91Wt-4", sceVideoOutSetBufferAttribute);
+    LIB_FUNCTION(libSceVideoOut, "6kPnj51T62Y", sceVideoOutGetResolutionStatus);
+    LIB_FUNCTION(libSceVideoOut, "8XGijEoThE0", sceVideoOutGetResolutionStatus); // sceVideoOutSysGetResolutionStatus
+    LIB_FUNCTION(libSceVideoOut, "Ek+VR4lcJQI", sceVideoOutAddVblankEvent); // sceVideoOutSysAddVblankEvent
+    LIB_FUNCTION(libSceVideoOut, "Up36PTk687E", sceVideoOutOpen);
+    LIB_FUNCTION(libSceVideoOut, "zgXifHT9ErY", sceVideoOutIsFlipPending);
+    LIB_FUNCTION(libSceVideoOut, "N5KDtkIjjJ4", sceVideoOutUnregisterBuffers);
+    LIB_FUNCTION(libSceVideoOut, "OcQybQejHEY", sceVideoOutGetBufferLabelAddress);
+    LIB_FUNCTION(libSceVideoOut, "uquVH4-Du78", sceVideoOutClose);
+    LIB_FUNCTION(libSceVideoOut, "1FZBKy8HeNU", sceVideoOutGetVblankStatus);
+    LIB_FUNCTION(libSceVideoOut, "d1AjT2uZJn0", sceVideoOutGetVblankStatus);
+    LIB_FUNCTION(libSceVideoOut, "kGVLc3htQE8", sceVideoOutGetDeviceCapabilityInfo);
+    LIB_FUNCTION(libSceVideoOut, "j6RaAUlaLv0", sceVideoOutWaitVblank);
+    LIB_FUNCTION(libSceVideoOut, "U2JJtSqNKZI", sceVideoOutGetEventId);
+    LIB_FUNCTION(libSceVideoOut, "rWUTcKdkUzQ", sceVideoOutGetEventData);
+    LIB_FUNCTION(libSceVideoOut, "Mt4QHHkxkOc", sceVideoOutGetEventCount);
+    LIB_FUNCTION(libSceVideoOut, "DYhhWbJSeRg", sceVideoOutColorSettingsSetGamma);
+    LIB_FUNCTION(libSceVideoOut, "pv9CI5VC+R0", sceVideoOutAdjustColor);
+    LIB_FUNCTION(libSceVideoOut, "-Ozn0F1AFRg", sceVideoOutDeleteFlipEvent);
+    LIB_FUNCTION(libSceVideoOut, "oNOQn3knW6s", sceVideoOutDeleteVblankEvent);
+    LIB_FUNCTION(libSceVideoOut, "pjkDsgxli6c", sceVideoOutModeSetAny_);
+    LIB_FUNCTION(libSceVideoOut, "N1bEoJ4SRw4", sceVideoOutConfigureOutputMode_);
+    LIB_FUNCTION(libSceVideoOut, "MTxxrOCeSig", sceVideoOutSetWindowModeMargins);
+    LIB_FUNCTION(libSceVideoOut, "IOdgHlCGU-k", sceVideoOutSubmitChangeBufferAttribute);
 }
 
 } // namespace Libraries::VideoOut

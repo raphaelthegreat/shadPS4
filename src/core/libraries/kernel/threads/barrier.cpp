@@ -113,35 +113,32 @@ s32 PS4_SYSV_ABI posix_pthread_barrierattr_setpshared(PthreadBarrierAttrT* attr,
     return 0;
 }
 
-void RegisterBarrier(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("ZsXLFtd2jqQ", "libkernel", 1, "libkernel", posix_pthread_barrier_init);
-    LIB_FUNCTION("CawZgCYqXWk", "libkernel", 1, "libkernel", posix_pthread_barrier_wait);
-    LIB_FUNCTION("+Pqub9HZCPo", "libkernel", 1, "libkernel", posix_pthread_barrier_destroy);
-    LIB_FUNCTION("4nqCnLJSvck", "libkernel", 1, "libkernel", posix_pthread_barrierattr_init);
-    LIB_FUNCTION("AsCQCYTbe80", "libkernel", 1, "libkernel", posix_pthread_barrierattr_destroy);
-    LIB_FUNCTION("a5JZMyjFV68", "libkernel", 1, "libkernel", posix_pthread_barrierattr_getpshared);
-    LIB_FUNCTION("jqrGJJxFhmU", "libkernel", 1, "libkernel", posix_pthread_barrierattr_setpshared);
+void RegisterBarrier(HleModuleDefinition& module) {
+    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
+    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
+    LIB_FUNCTION(libkernel, "ZsXLFtd2jqQ", posix_pthread_barrier_init);
+    LIB_FUNCTION(libkernel, "CawZgCYqXWk", posix_pthread_barrier_wait);
+    LIB_FUNCTION(libkernel, "+Pqub9HZCPo", posix_pthread_barrier_destroy);
+    LIB_FUNCTION(libkernel, "4nqCnLJSvck", posix_pthread_barrierattr_init);
+    LIB_FUNCTION(libkernel, "AsCQCYTbe80", posix_pthread_barrierattr_destroy);
+    LIB_FUNCTION(libkernel, "a5JZMyjFV68", posix_pthread_barrierattr_getpshared);
+    LIB_FUNCTION(libkernel, "jqrGJJxFhmU", posix_pthread_barrierattr_setpshared);
 
-    LIB_FUNCTION("ZsXLFtd2jqQ", "libScePosix", 1, "libkernel", posix_pthread_barrier_init);
-    LIB_FUNCTION("CawZgCYqXWk", "libScePosix", 1, "libkernel", posix_pthread_barrier_wait);
-    LIB_FUNCTION("+Pqub9HZCPo", "libScePosix", 1, "libkernel", posix_pthread_barrier_destroy);
-    LIB_FUNCTION("4nqCnLJSvck", "libScePosix", 1, "libkernel", posix_pthread_barrierattr_init);
-    LIB_FUNCTION("AsCQCYTbe80", "libScePosix", 1, "libkernel", posix_pthread_barrierattr_destroy);
-    LIB_FUNCTION("a5JZMyjFV68", "libScePosix", 1, "libkernel",
-                 posix_pthread_barrierattr_getpshared);
-    LIB_FUNCTION("jqrGJJxFhmU", "libScePosix", 1, "libkernel",
-                 posix_pthread_barrierattr_setpshared);
+    LIB_FUNCTION(libScePosix, "ZsXLFtd2jqQ", posix_pthread_barrier_init);
+    LIB_FUNCTION(libScePosix, "CawZgCYqXWk", posix_pthread_barrier_wait);
+    LIB_FUNCTION(libScePosix, "+Pqub9HZCPo", posix_pthread_barrier_destroy);
+    LIB_FUNCTION(libScePosix, "4nqCnLJSvck", posix_pthread_barrierattr_init);
+    LIB_FUNCTION(libScePosix, "AsCQCYTbe80", posix_pthread_barrierattr_destroy);
+    LIB_FUNCTION(libScePosix, "a5JZMyjFV68", posix_pthread_barrierattr_getpshared);
+    LIB_FUNCTION(libScePosix, "jqrGJJxFhmU", posix_pthread_barrierattr_setpshared);
 
-    LIB_FUNCTION("5dgOEPsEGqw", "libkernel", 1, "libkernel", ORBIS(scePthreadBarrierInit));
-    LIB_FUNCTION("t9vVyTglqHQ", "libkernel", 1, "libkernel", scePthreadBarrierWait);
-    LIB_FUNCTION("HudB2Jv2MPY", "libkernel", 1, "libkernel", ORBIS(posix_pthread_barrier_destroy));
-    LIB_FUNCTION("SDkV9xhINKI", "libkernel", 1, "libkernel", ORBIS(posix_pthread_barrierattr_init));
-    LIB_FUNCTION("oT-j4DqJHY8", "libkernel", 1, "libkernel",
-                 ORBIS(posix_pthread_barrierattr_destroy));
-    LIB_FUNCTION("SkutDtgqJ9g", "libkernel", 1, "libkernel",
-                 ORBIS(posix_pthread_barrierattr_getpshared));
-    LIB_FUNCTION("NpfpcLf5PYM", "libkernel", 1, "libkernel",
-                 ORBIS(posix_pthread_barrierattr_setpshared));
+    ORBIS_FUNCTION(libkernel, "5dgOEPsEGqw", scePthreadBarrierInit);
+    LIB_FUNCTION(libkernel, "t9vVyTglqHQ", scePthreadBarrierWait);
+    ORBIS_FUNCTION(libkernel, "HudB2Jv2MPY", posix_pthread_barrier_destroy);
+    ORBIS_FUNCTION(libkernel, "SDkV9xhINKI", posix_pthread_barrierattr_init);
+    ORBIS_FUNCTION(libkernel, "oT-j4DqJHY8", posix_pthread_barrierattr_destroy);
+    ORBIS_FUNCTION(libkernel, "SkutDtgqJ9g", posix_pthread_barrierattr_getpshared);
+    ORBIS_FUNCTION(libkernel, "NpfpcLf5PYM", posix_pthread_barrierattr_setpshared);
 }
 
 } // namespace Libraries::Kernel

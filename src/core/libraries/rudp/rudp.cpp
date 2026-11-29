@@ -178,41 +178,42 @@ s32 PS4_SYSV_ABI sceRudpWrite() {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("uQiK7fjU6y8", "libSceRudp", 1, "libSceRudp", sceRudpAccept);
-    LIB_FUNCTION("J-6d0WTjzMc", "libSceRudp", 1, "libSceRudp", sceRudpActivate);
-    LIB_FUNCTION("l4SLBpKUDK4", "libSceRudp", 1, "libSceRudp", sceRudpBind);
-    LIB_FUNCTION("CAbbX6BuQZ0", "libSceRudp", 1, "libSceRudp", sceRudpCreateContext);
-    LIB_FUNCTION("6PBNpsgyaxw", "libSceRudp", 1, "libSceRudp", sceRudpEnableInternalIOThread);
-    LIB_FUNCTION("fJ51weR1WAI", "libSceRudp", 1, "libSceRudp", sceRudpEnableInternalIOThread2);
-    LIB_FUNCTION("3hBvwqEwqj8", "libSceRudp", 1, "libSceRudp", sceRudpEnd);
-    LIB_FUNCTION("Ms0cLK8sTtE", "libSceRudp", 1, "libSceRudp", sceRudpFlush);
-    LIB_FUNCTION("wIJsiqY+BMk", "libSceRudp", 1, "libSceRudp", sceRudpGetContextStatus);
-    LIB_FUNCTION("2G7-vVz9SIg", "libSceRudp", 1, "libSceRudp", sceRudpGetLocalInfo);
-    LIB_FUNCTION("vfrL8gPlm2Y", "libSceRudp", 1, "libSceRudp", sceRudpGetMaxSegmentSize);
-    LIB_FUNCTION("Px0miD2LuW0", "libSceRudp", 1, "libSceRudp", sceRudpGetNumberOfPacketsToRead);
-    LIB_FUNCTION("mCQIhSmCP6o", "libSceRudp", 1, "libSceRudp", sceRudpGetOption);
-    LIB_FUNCTION("Qignjmfgha0", "libSceRudp", 1, "libSceRudp", sceRudpGetRemoteInfo);
-    LIB_FUNCTION("sAZqO2+5Qqo", "libSceRudp", 1, "libSceRudp", sceRudpGetSizeReadable);
-    LIB_FUNCTION("fRc1ahQppR4", "libSceRudp", 1, "libSceRudp", sceRudpGetSizeWritable);
-    LIB_FUNCTION("i3STzxuwPx0", "libSceRudp", 1, "libSceRudp", sceRudpGetStatus);
-    LIB_FUNCTION("amuBfI-AQc4", "libSceRudp", 1, "libSceRudp", sceRudpInit);
-    LIB_FUNCTION("szEVu+edXV4", "libSceRudp", 1, "libSceRudp", sceRudpInitiate);
-    LIB_FUNCTION("tYVWcWDnctE", "libSceRudp", 1, "libSceRudp", sceRudpListen);
-    LIB_FUNCTION("+BJ9svDmjYs", "libSceRudp", 1, "libSceRudp", sceRudpNetFlush);
-    LIB_FUNCTION("vPzJldDSxXc", "libSceRudp", 1, "libSceRudp", sceRudpNetReceived);
-    LIB_FUNCTION("yzeXuww-UWg", "libSceRudp", 1, "libSceRudp", sceRudpPollCancel);
-    LIB_FUNCTION("haMpc7TFx0A", "libSceRudp", 1, "libSceRudp", sceRudpPollControl);
-    LIB_FUNCTION("MVbmLASjn5M", "libSceRudp", 1, "libSceRudp", sceRudpPollCreate);
-    LIB_FUNCTION("LjwbHpEeW0A", "libSceRudp", 1, "libSceRudp", sceRudpPollDestroy);
-    LIB_FUNCTION("M6ggviwXpLs", "libSceRudp", 1, "libSceRudp", sceRudpPollWait);
-    LIB_FUNCTION("9U9m1YH0ScQ", "libSceRudp", 1, "libSceRudp", sceRudpProcessEvents);
-    LIB_FUNCTION("rZqWV3eXgOA", "libSceRudp", 1, "libSceRudp", sceRudpRead);
-    LIB_FUNCTION("SUEVes8gvmw", "libSceRudp", 1, "libSceRudp", sceRudpSetEventHandler);
-    LIB_FUNCTION("beAsSTVWVPQ", "libSceRudp", 1, "libSceRudp", sceRudpSetMaxSegmentSize);
-    LIB_FUNCTION("0yzYdZf0IwE", "libSceRudp", 1, "libSceRudp", sceRudpSetOption);
-    LIB_FUNCTION("OMYRTU0uc4w", "libSceRudp", 1, "libSceRudp", sceRudpTerminate);
-    LIB_FUNCTION("KaPL3fbTLCA", "libSceRudp", 1, "libSceRudp", sceRudpWrite);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceRudp = module.AddLibrary("libSceRudp", 1, "libSceRudp");
+    LIB_FUNCTION(libSceRudp, "uQiK7fjU6y8", sceRudpAccept);
+    LIB_FUNCTION(libSceRudp, "J-6d0WTjzMc", sceRudpActivate);
+    LIB_FUNCTION(libSceRudp, "l4SLBpKUDK4", sceRudpBind);
+    LIB_FUNCTION(libSceRudp, "CAbbX6BuQZ0", sceRudpCreateContext);
+    LIB_FUNCTION(libSceRudp, "6PBNpsgyaxw", sceRudpEnableInternalIOThread);
+    LIB_FUNCTION(libSceRudp, "fJ51weR1WAI", sceRudpEnableInternalIOThread2);
+    LIB_FUNCTION(libSceRudp, "3hBvwqEwqj8", sceRudpEnd);
+    LIB_FUNCTION(libSceRudp, "Ms0cLK8sTtE", sceRudpFlush);
+    LIB_FUNCTION(libSceRudp, "wIJsiqY+BMk", sceRudpGetContextStatus);
+    LIB_FUNCTION(libSceRudp, "2G7-vVz9SIg", sceRudpGetLocalInfo);
+    LIB_FUNCTION(libSceRudp, "vfrL8gPlm2Y", sceRudpGetMaxSegmentSize);
+    LIB_FUNCTION(libSceRudp, "Px0miD2LuW0", sceRudpGetNumberOfPacketsToRead);
+    LIB_FUNCTION(libSceRudp, "mCQIhSmCP6o", sceRudpGetOption);
+    LIB_FUNCTION(libSceRudp, "Qignjmfgha0", sceRudpGetRemoteInfo);
+    LIB_FUNCTION(libSceRudp, "sAZqO2+5Qqo", sceRudpGetSizeReadable);
+    LIB_FUNCTION(libSceRudp, "fRc1ahQppR4", sceRudpGetSizeWritable);
+    LIB_FUNCTION(libSceRudp, "i3STzxuwPx0", sceRudpGetStatus);
+    LIB_FUNCTION(libSceRudp, "amuBfI-AQc4", sceRudpInit);
+    LIB_FUNCTION(libSceRudp, "szEVu+edXV4", sceRudpInitiate);
+    LIB_FUNCTION(libSceRudp, "tYVWcWDnctE", sceRudpListen);
+    LIB_FUNCTION(libSceRudp, "+BJ9svDmjYs", sceRudpNetFlush);
+    LIB_FUNCTION(libSceRudp, "vPzJldDSxXc", sceRudpNetReceived);
+    LIB_FUNCTION(libSceRudp, "yzeXuww-UWg", sceRudpPollCancel);
+    LIB_FUNCTION(libSceRudp, "haMpc7TFx0A", sceRudpPollControl);
+    LIB_FUNCTION(libSceRudp, "MVbmLASjn5M", sceRudpPollCreate);
+    LIB_FUNCTION(libSceRudp, "LjwbHpEeW0A", sceRudpPollDestroy);
+    LIB_FUNCTION(libSceRudp, "M6ggviwXpLs", sceRudpPollWait);
+    LIB_FUNCTION(libSceRudp, "9U9m1YH0ScQ", sceRudpProcessEvents);
+    LIB_FUNCTION(libSceRudp, "rZqWV3eXgOA", sceRudpRead);
+    LIB_FUNCTION(libSceRudp, "SUEVes8gvmw", sceRudpSetEventHandler);
+    LIB_FUNCTION(libSceRudp, "beAsSTVWVPQ", sceRudpSetMaxSegmentSize);
+    LIB_FUNCTION(libSceRudp, "0yzYdZf0IwE", sceRudpSetOption);
+    LIB_FUNCTION(libSceRudp, "OMYRTU0uc4w", sceRudpTerminate);
+    LIB_FUNCTION(libSceRudp, "KaPL3fbTLCA", sceRudpWrite);
 };
 
 } // namespace Libraries::Rudp

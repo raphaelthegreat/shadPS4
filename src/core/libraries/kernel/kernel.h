@@ -5,10 +5,10 @@
 
 #include "common/types.h"
 #include "core/libraries/kernel/orbis_error.h"
-#include "core/linker.h"
+#include "core/memory/dynlib.h"
 
-namespace Core::Loader {
-class SymbolsResolver;
+namespace Libraries {
+struct HleModuleDefinition;
 }
 
 namespace Libraries::Kernel {
@@ -19,24 +19,6 @@ void SetPosixErrno(s32 e);
 s32 NativeToPosixErrno(s32 const e);
 s32* PS4_SYSV_ABI __Error();
 const char* PS4_SYSV_ABI sceKernelGetFsSandboxRandomWord();
-
-extern Core::EntryParams entry_params;
-
-template <auto f>
-struct OrbisWrapperImpl;
-
-template <class R, class... Args, PS4_SYSV_ABI R (*f)(Args...)>
-struct OrbisWrapperImpl<f> {
-    static R PS4_SYSV_ABI wrap(Args... args) {
-        u32 ret = f(args...);
-        if (ret != 0) {
-            ret += ORBIS_KERNEL_ERROR_UNKNOWN;
-        }
-        return ret;
-    }
-};
-
-#define ORBIS(func) (Libraries::Kernel::OrbisWrapperImpl<func>::wrap)
 
 #define CURRENT_FIRMWARE_VERSION 0x14020001
 
@@ -152,7 +134,7 @@ struct OrbisKernelAppInfo {
     OrbisKernelTitleWorkaround title_workaround;
 };
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym);
+void RegisterLib(HleModuleDefinition& module);
 
 s32 PS4_SYSV_ABI posix_sysctl(const s32* name, u32 namelen, void* oldp, size_t* oldlenp,
                               const void* newp, size_t newlen);

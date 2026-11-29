@@ -58,15 +58,12 @@ s32 PS4_SYSV_ABI sceNpHasEAAccessSubscription(UserService::OrbisUserServiceUserI
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("pMxXhNozUX8", "libSceNpPartner001", 1, "libSceNpPartner001",
-                 sceNpEAAccessTerminate);
-    LIB_FUNCTION("pQfYTZHznMc", "libSceNpPartner001", 1, "libSceNpPartner001",
-                 sceNpHasEAAccessSubscriptionAbortRequest);
-    LIB_FUNCTION("7CxI50-xlCk", "libSceNpPartner001", 1, "libSceNpPartner001",
-                 sceNpEAAccessInitialize);
-    LIB_FUNCTION("+OnbUs1CV0M", "libSceNpPartner001", 1, "libSceNpPartner001",
-                 sceNpHasEAAccessSubscription);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceNpPartner001 = module.AddLibrary("libSceNpPartner001", 1, "libSceNpPartner001");
+    LIB_FUNCTION(libSceNpPartner001, "pMxXhNozUX8", sceNpEAAccessTerminate);
+    LIB_FUNCTION(libSceNpPartner001, "pQfYTZHznMc", sceNpHasEAAccessSubscriptionAbortRequest);
+    LIB_FUNCTION(libSceNpPartner001, "7CxI50-xlCk", sceNpEAAccessInitialize);
+    LIB_FUNCTION(libSceNpPartner001, "+OnbUs1CV0M", sceNpHasEAAccessSubscription);
 };
 
 } // namespace Libraries::Np::NpPartner

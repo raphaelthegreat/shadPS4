@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2024 shadPS4 Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <cstring>
 #include "common/assert.h"
 #include "common/logging/log.h"
 #include "core/libraries/error_codes.h"
@@ -60,16 +61,17 @@ const char* PS4_SYSV_ABI internal_strchr(const char* str, int c) {
     return std::strchr(str, c);
 }
 
-void RegisterlibSceLibcInternalStr(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("5Xa2ACNECdo", "libSceLibcInternal", 1, "libSceLibcInternal", internal_strcpy_s);
-    LIB_FUNCTION("K+gcnFFJKVc", "libSceLibcInternal", 1, "libSceLibcInternal", internal_strcat_s);
-    LIB_FUNCTION("Ovb2dSJOAuE", "libSceLibcInternal", 1, "libSceLibcInternal", internal_strcmp);
-    LIB_FUNCTION("aesyjrHVWy4", "libSceLibcInternal", 1, "libSceLibcInternal", internal_strncmp);
-    LIB_FUNCTION("j4ViWNHEgww", "libSceLibcInternal", 1, "libSceLibcInternal", internal_strlen);
-    LIB_FUNCTION("6sJWiWSRuqk", "libSceLibcInternal", 1, "libSceLibcInternal", internal_strncpy);
-    LIB_FUNCTION("YNzNkJzYqEg", "libSceLibcInternal", 1, "libSceLibcInternal", internal_strncpy_s);
-    LIB_FUNCTION("Ls4tzzhimqQ", "libSceLibcInternal", 1, "libSceLibcInternal", internal_strcat);
-    LIB_FUNCTION("ob5xAW4ln-0", "libSceLibcInternal", 1, "libSceLibcInternal", internal_strchr);
+void RegisterlibSceLibcInternalStr(HleModuleDefinition& module) {
+    auto& libSceLibcInternal = module.AddLibrary("libSceLibcInternal", 1, "libSceLibcInternal");
+    LIB_FUNCTION(libSceLibcInternal, "5Xa2ACNECdo", internal_strcpy_s);
+    LIB_FUNCTION(libSceLibcInternal, "K+gcnFFJKVc", internal_strcat_s);
+    LIB_FUNCTION(libSceLibcInternal, "Ovb2dSJOAuE", internal_strcmp);
+    LIB_FUNCTION(libSceLibcInternal, "aesyjrHVWy4", internal_strncmp);
+    LIB_FUNCTION(libSceLibcInternal, "j4ViWNHEgww", internal_strlen);
+    LIB_FUNCTION(libSceLibcInternal, "6sJWiWSRuqk", internal_strncpy);
+    LIB_FUNCTION(libSceLibcInternal, "YNzNkJzYqEg", internal_strncpy_s);
+    LIB_FUNCTION(libSceLibcInternal, "Ls4tzzhimqQ", internal_strcat);
+    LIB_FUNCTION(libSceLibcInternal, "ob5xAW4ln-0", internal_strchr);
 }
 
 } // namespace Libraries::LibcInternal

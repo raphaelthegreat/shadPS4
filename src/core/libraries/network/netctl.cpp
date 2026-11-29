@@ -618,139 +618,111 @@ int PS4_SYSV_ABI sceNetCtlApRpUnregisterCallback() {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("XtClSOC1xcU", "libSceNetBwe", 1, "libSceNetCtl", sceNetBweCheckCallbackIpcInt);
-    LIB_FUNCTION("YALqoY4aeY0", "libSceNetBwe", 1, "libSceNetCtl", sceNetBweClearEventIpcInt);
-    LIB_FUNCTION("ouyROWhGUbM", "libSceNetBwe", 1, "libSceNetCtl",
-                 sceNetBweFinishInternetConnectionTestIpcInt);
-    LIB_FUNCTION("G4vltQ0Vs+0", "libSceNetBwe", 1, "libSceNetCtl", sceNetBweGetInfoIpcInt);
-    LIB_FUNCTION("GqETL5+INhU", "libSceNetBwe", 1, "libSceNetCtl", sceNetBweRegisterCallbackIpcInt);
-    LIB_FUNCTION("mEUt-phGd5E", "libSceNetBwe", 1, "libSceNetCtl",
-                 sceNetBweSetInternetConnectionTestResultIpcInt);
-    LIB_FUNCTION("pQLJV5SEAqk", "libSceNetBwe", 1, "libSceNetCtl",
-                 sceNetBweStartInternetConnectionTestBandwidthTestIpcInt);
-    LIB_FUNCTION("c+aYh130SV0", "libSceNetBwe", 1, "libSceNetCtl",
-                 sceNetBweStartInternetConnectionTestIpcInt);
-    LIB_FUNCTION("0lViPaTB-R8", "libSceNetBwe", 1, "libSceNetCtl",
-                 sceNetBweUnregisterCallbackIpcInt);
-    LIB_FUNCTION("Jy1EO5GdlcM", "libSceNetCtlV6", 1, "libSceNetCtl", sceNetCtlGetInfoV6);
-    LIB_FUNCTION("H5yARg37U5g", "libSceNetCtlV6", 1, "libSceNetCtl", sceNetCtlGetResultV6);
-    LIB_FUNCTION("+lxqIKeU9UY", "libSceNetCtlV6", 1, "libSceNetCtl", sceNetCtlGetStateV6);
-    LIB_FUNCTION("1NE9OWdBIww", "libSceNetCtlV6", 1, "libSceNetCtl", sceNetCtlRegisterCallbackV6);
-    LIB_FUNCTION("hIUVeUNxAwc", "libSceNetCtlV6", 1, "libSceNetCtl", sceNetCtlUnregisterCallbackV6);
-    LIB_FUNCTION("iQw3iQPhvUQ", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlCheckCallback);
-    LIB_FUNCTION("UF6H6+kjyQs", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlCheckCallbackForLibIpcInt);
-    LIB_FUNCTION("vv6g8zoanL4", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlClearEventForLibIpcInt);
-    LIB_FUNCTION("8OJ86vFucfo", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlClearEventIpcInt);
-    LIB_FUNCTION("HCD46HVTyQg", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlConnectConfIpcInt);
-    LIB_FUNCTION("ID+Gq3Ddzbg", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlConnectIpcInt);
-    LIB_FUNCTION("aPpic8K75YA", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlConnectWithRetryIpcInt);
-    LIB_FUNCTION("9y4IcsJdTCc", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlDisableBandwidthManagementIpcInt);
-    LIB_FUNCTION("qOefcpoSs0k", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlDisconnectIpcInt);
-    LIB_FUNCTION("x9bSmRSE+hc", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlEnableBandwidthManagementIpcInt);
-    LIB_FUNCTION("eCUIlA2t5CE", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetBandwidthInfoIpcInt);
-    LIB_FUNCTION("2EfjPXVPk3s", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetEtherLinkMode);
-    LIB_FUNCTION("teuK4QnJTGg", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetIfStat);
-    LIB_FUNCTION("obuxdTiwkF8", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetInfo);
-    LIB_FUNCTION("xstcTqAhTys", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetInfoIpcInt);
-    LIB_FUNCTION("Jy1EO5GdlcM", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetInfoV6);
-    LIB_FUNCTION("arAQRFlwqaA", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetInfoV6IpcInt);
-    LIB_FUNCTION("JO4yuTuMoKI", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetNatInfo);
-    LIB_FUNCTION("x+cnsAxKSHo", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetNatInfoIpcInt);
-    LIB_FUNCTION("hhTsdv99azU", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlGetNetEvConfigInfoIpcInt);
-    LIB_FUNCTION("0cBgduPRR+M", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetResult);
-    LIB_FUNCTION("NEtnusbZyAs", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetResultIpcInt);
-    LIB_FUNCTION("H5yARg37U5g", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetResultV6);
-    LIB_FUNCTION("vdsTa93atXY", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetResultV6IpcInt);
-    LIB_FUNCTION("wP0Ab2maR1Y", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlGetScanInfoBssidForSsidListScanIpcInt);
-    LIB_FUNCTION("Wn-+887Lt2s", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetScanInfoBssidIpcInt);
-    LIB_FUNCTION("FEdkOG1VbQo", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlGetScanInfoByBssidIpcInt);
-    LIB_FUNCTION("irV8voIAHDw", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlGetScanInfoForSsidListScanIpcInt);
-    LIB_FUNCTION("L97eAHI0xxs", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlGetScanInfoForSsidScanIpcInt);
-    LIB_FUNCTION("uBPlr0lbuiI", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetState);
-    LIB_FUNCTION("JXlI9EZVjf4", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetState2IpcInt);
-    LIB_FUNCTION("gvnJPMkSoAY", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetStateIpcInt);
-    LIB_FUNCTION("+lxqIKeU9UY", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetStateV6);
-    LIB_FUNCTION("O8Fk4w5MWss", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetStateV6IpcInt);
-    LIB_FUNCTION("BXW9b3R1Nw4", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlGetWifiType);
-    LIB_FUNCTION("gky0+oaNM4k", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlInit);
-    LIB_FUNCTION("YtAnCkTR0K4", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlIsBandwidthManagementEnabledIpcInt);
-    LIB_FUNCTION("UJ+Z7Q+4ck0", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlRegisterCallback);
-    LIB_FUNCTION("WRvDk2syatE", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlRegisterCallbackForLibIpcInt);
-    LIB_FUNCTION("rqkh2kXvLSw", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlRegisterCallbackIpcInt);
-    LIB_FUNCTION("1NE9OWdBIww", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlRegisterCallbackV6);
-    LIB_FUNCTION("ipqlpcIqRsQ", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlRegisterCallbackV6IpcInt);
-    LIB_FUNCTION("reIsHryCDx4", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlScanIpcInt);
-    LIB_FUNCTION("LJYiiIS4HB0", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlSetErrorNotificationEnabledIpcInt);
-    LIB_FUNCTION("DjuqqqV08Nk", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlSetStunWithPaddingFlagIpcInt);
-    LIB_FUNCTION("Z4wwCFiBELQ", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlTerm);
-    LIB_FUNCTION("Rqm2OnZMCz0", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlUnregisterCallback);
-    LIB_FUNCTION("urWaUWkEGZg", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlUnregisterCallbackForLibIpcInt);
-    LIB_FUNCTION("by9cbB7JGJE", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlUnregisterCallbackIpcInt);
-    LIB_FUNCTION("hIUVeUNxAwc", "libSceNetCtl", 1, "libSceNetCtl", sceNetCtlUnregisterCallbackV6);
-    LIB_FUNCTION("Hjxpy28aID8", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlUnregisterCallbackV6IpcInt);
-    LIB_FUNCTION("1HSvkN9oxO4", "libSceNetCtl", 1, "libSceNetCtl",
-                 sceNetCtlUnsetStunWithPaddingFlagIpcInt);
-    LIB_FUNCTION("2Ny2lzU3o9w", "libSceNetCtl", 1, "libSceNetCtl", Func_D8DCB6973537A3DC);
-    LIB_FUNCTION("u5oqtlIP+Fw", "libSceNetCtlForNpToolkit", 1, "libSceNetCtl",
-                 sceNetCtlCheckCallbackForNpToolkit);
-    LIB_FUNCTION("saYB0b2ZWtI", "libSceNetCtlForNpToolkit", 1, "libSceNetCtl",
-                 sceNetCtlClearEventForNpToolkit);
-    LIB_FUNCTION("wIsKy+TfeLs", "libSceNetCtlForNpToolkit", 1, "libSceNetCtl",
-                 sceNetCtlRegisterCallbackForNpToolkit);
-    LIB_FUNCTION("2oUqKR5odGc", "libSceNetCtlForNpToolkit", 1, "libSceNetCtl",
-                 sceNetCtlUnregisterCallbackForNpToolkit);
-    LIB_FUNCTION("19Ec7WkMFfQ", "libSceNetCtlAp", 1, "libSceNetCtl", sceNetCtlApCheckCallback);
-    LIB_FUNCTION("meFMaDpdsVI", "libSceNetCtlAp", 1, "libSceNetCtl", sceNetCtlApClearEvent);
-    LIB_FUNCTION("hfkLVdXmfnU", "libSceNetCtlAp", 1, "libSceNetCtl", sceNetCtlApGetConnectInfo);
-    LIB_FUNCTION("LXADzTIzM9I", "libSceNetCtlAp", 1, "libSceNetCtl", sceNetCtlApGetInfo);
-    LIB_FUNCTION("4jkLJc954+Q", "libSceNetCtlAp", 1, "libSceNetCtl", sceNetCtlApGetResult);
-    LIB_FUNCTION("AKZOzsb9whc", "libSceNetCtlAp", 1, "libSceNetCtl", sceNetCtlApGetState);
-    LIB_FUNCTION("FdN+edNRtiw", "libSceNetCtlAp", 1, "libSceNetCtl", sceNetCtlApInit);
-    LIB_FUNCTION("pmjobSVHuY0", "libSceNetCtlAp", 1, "libSceNetCtl", sceNetCtlApRegisterCallback);
-    LIB_FUNCTION("r-pOyN6AhsM", "libSceNetCtlAp", 1, "libSceNetCtl", sceNetCtlApStop);
-    LIB_FUNCTION("cv5Y2efOTeg", "libSceNetCtlAp", 1, "libSceNetCtl", sceNetCtlApTerm);
-    LIB_FUNCTION("NpTcFtaQ-0E", "libSceNetCtlAp", 1, "libSceNetCtl", sceNetCtlApUnregisterCallback);
-    LIB_FUNCTION("R-4a9Yh4tG8", "libSceNetCtlApIpcInt", 1, "libSceNetCtl",
-                 sceNetCtlApAppInitWpaKey);
-    LIB_FUNCTION("5oLJoOVBbGU", "libSceNetCtlApIpcInt", 1, "libSceNetCtl",
-                 sceNetCtlApAppInitWpaKeyForQa);
-    LIB_FUNCTION("YtTwZ3pa4aQ", "libSceNetCtlApIpcInt", 1, "libSceNetCtl",
-                 sceNetCtlApAppStartWithRetry);
-    LIB_FUNCTION("sgWeDrEt24U", "libSceNetCtlApIpcInt", 1, "libSceNetCtl",
-                 sceNetCtlApAppStartWithRetryPid);
-    LIB_FUNCTION("amqSGH8l--s", "libSceNetCtlApIpcInt", 1, "libSceNetCtl", sceNetCtlApRestart);
-    LIB_FUNCTION("DufQZgH5ISc", "libSceNetCtlApIpcInt", 1, "libSceNetCtl",
-                 sceNetCtlApRpCheckCallback);
-    LIB_FUNCTION("qhZbOi+2qLY", "libSceNetCtlApIpcInt", 1, "libSceNetCtl", sceNetCtlApRpClearEvent);
-    LIB_FUNCTION("VQl16Q+qXeY", "libSceNetCtlApIpcInt", 1, "libSceNetCtl", sceNetCtlApRpGetInfo);
-    LIB_FUNCTION("3pxwYqHzGcw", "libSceNetCtlApIpcInt", 1, "libSceNetCtl", sceNetCtlApRpGetResult);
-    LIB_FUNCTION("LEn8FGztKWc", "libSceNetCtlApIpcInt", 1, "libSceNetCtl", sceNetCtlApRpGetState);
-    LIB_FUNCTION("ofGsK+xoAaM", "libSceNetCtlApIpcInt", 1, "libSceNetCtl",
-                 sceNetCtlApRpRegisterCallback);
-    LIB_FUNCTION("mjFgpqNavHg", "libSceNetCtlApIpcInt", 1, "libSceNetCtl", sceNetCtlApRpStart);
-    LIB_FUNCTION("HMvaHoZWsn8", "libSceNetCtlApIpcInt", 1, "libSceNetCtl", sceNetCtlApRpStartConf);
-    LIB_FUNCTION("9Dxg7XSlr2s", "libSceNetCtlApIpcInt", 1, "libSceNetCtl",
-                 sceNetCtlApRpStartWithRetry);
-    LIB_FUNCTION("6uvAl4RlEyk", "libSceNetCtlApIpcInt", 1, "libSceNetCtl", sceNetCtlApRpStop);
-    LIB_FUNCTION("8eyH37Ns8tk", "libSceNetCtlApIpcInt", 1, "libSceNetCtl",
-                 sceNetCtlApRpUnregisterCallback);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceNetBwe = module.AddLibrary("libSceNetBwe", 1, "libSceNetCtl");
+    auto& libSceNetCtlV6 = module.AddLibrary("libSceNetCtlV6", 1, "libSceNetCtl");
+    auto& libSceNetCtl = module.AddLibrary("libSceNetCtl", 1, "libSceNetCtl");
+    auto& libSceNetCtlForNpToolkit = module.AddLibrary("libSceNetCtlForNpToolkit", 1, "libSceNetCtl");
+    auto& libSceNetCtlAp = module.AddLibrary("libSceNetCtlAp", 1, "libSceNetCtl");
+    auto& libSceNetCtlApIpcInt = module.AddLibrary("libSceNetCtlApIpcInt", 1, "libSceNetCtl");
+    LIB_FUNCTION(libSceNetBwe, "XtClSOC1xcU", sceNetBweCheckCallbackIpcInt);
+    LIB_FUNCTION(libSceNetBwe, "YALqoY4aeY0", sceNetBweClearEventIpcInt);
+    LIB_FUNCTION(libSceNetBwe, "ouyROWhGUbM", sceNetBweFinishInternetConnectionTestIpcInt);
+    LIB_FUNCTION(libSceNetBwe, "G4vltQ0Vs+0", sceNetBweGetInfoIpcInt);
+    LIB_FUNCTION(libSceNetBwe, "GqETL5+INhU", sceNetBweRegisterCallbackIpcInt);
+    LIB_FUNCTION(libSceNetBwe, "mEUt-phGd5E", sceNetBweSetInternetConnectionTestResultIpcInt);
+    LIB_FUNCTION(libSceNetBwe, "pQLJV5SEAqk", sceNetBweStartInternetConnectionTestBandwidthTestIpcInt);
+    LIB_FUNCTION(libSceNetBwe, "c+aYh130SV0", sceNetBweStartInternetConnectionTestIpcInt);
+    LIB_FUNCTION(libSceNetBwe, "0lViPaTB-R8", sceNetBweUnregisterCallbackIpcInt);
+    LIB_FUNCTION(libSceNetCtlV6, "Jy1EO5GdlcM", sceNetCtlGetInfoV6);
+    LIB_FUNCTION(libSceNetCtlV6, "H5yARg37U5g", sceNetCtlGetResultV6);
+    LIB_FUNCTION(libSceNetCtlV6, "+lxqIKeU9UY", sceNetCtlGetStateV6);
+    LIB_FUNCTION(libSceNetCtlV6, "1NE9OWdBIww", sceNetCtlRegisterCallbackV6);
+    LIB_FUNCTION(libSceNetCtlV6, "hIUVeUNxAwc", sceNetCtlUnregisterCallbackV6);
+    LIB_FUNCTION(libSceNetCtl, "iQw3iQPhvUQ", sceNetCtlCheckCallback);
+    LIB_FUNCTION(libSceNetCtl, "UF6H6+kjyQs", sceNetCtlCheckCallbackForLibIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "vv6g8zoanL4", sceNetCtlClearEventForLibIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "8OJ86vFucfo", sceNetCtlClearEventIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "HCD46HVTyQg", sceNetCtlConnectConfIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "ID+Gq3Ddzbg", sceNetCtlConnectIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "aPpic8K75YA", sceNetCtlConnectWithRetryIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "9y4IcsJdTCc", sceNetCtlDisableBandwidthManagementIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "qOefcpoSs0k", sceNetCtlDisconnectIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "x9bSmRSE+hc", sceNetCtlEnableBandwidthManagementIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "eCUIlA2t5CE", sceNetCtlGetBandwidthInfoIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "2EfjPXVPk3s", sceNetCtlGetEtherLinkMode);
+    LIB_FUNCTION(libSceNetCtl, "teuK4QnJTGg", sceNetCtlGetIfStat);
+    LIB_FUNCTION(libSceNetCtl, "obuxdTiwkF8", sceNetCtlGetInfo);
+    LIB_FUNCTION(libSceNetCtl, "xstcTqAhTys", sceNetCtlGetInfoIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "Jy1EO5GdlcM", sceNetCtlGetInfoV6);
+    LIB_FUNCTION(libSceNetCtl, "arAQRFlwqaA", sceNetCtlGetInfoV6IpcInt);
+    LIB_FUNCTION(libSceNetCtl, "JO4yuTuMoKI", sceNetCtlGetNatInfo);
+    LIB_FUNCTION(libSceNetCtl, "x+cnsAxKSHo", sceNetCtlGetNatInfoIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "hhTsdv99azU", sceNetCtlGetNetEvConfigInfoIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "0cBgduPRR+M", sceNetCtlGetResult);
+    LIB_FUNCTION(libSceNetCtl, "NEtnusbZyAs", sceNetCtlGetResultIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "H5yARg37U5g", sceNetCtlGetResultV6);
+    LIB_FUNCTION(libSceNetCtl, "vdsTa93atXY", sceNetCtlGetResultV6IpcInt);
+    LIB_FUNCTION(libSceNetCtl, "wP0Ab2maR1Y", sceNetCtlGetScanInfoBssidForSsidListScanIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "Wn-+887Lt2s", sceNetCtlGetScanInfoBssidIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "FEdkOG1VbQo", sceNetCtlGetScanInfoByBssidIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "irV8voIAHDw", sceNetCtlGetScanInfoForSsidListScanIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "L97eAHI0xxs", sceNetCtlGetScanInfoForSsidScanIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "uBPlr0lbuiI", sceNetCtlGetState);
+    LIB_FUNCTION(libSceNetCtl, "JXlI9EZVjf4", sceNetCtlGetState2IpcInt);
+    LIB_FUNCTION(libSceNetCtl, "gvnJPMkSoAY", sceNetCtlGetStateIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "+lxqIKeU9UY", sceNetCtlGetStateV6);
+    LIB_FUNCTION(libSceNetCtl, "O8Fk4w5MWss", sceNetCtlGetStateV6IpcInt);
+    LIB_FUNCTION(libSceNetCtl, "BXW9b3R1Nw4", sceNetCtlGetWifiType);
+    LIB_FUNCTION(libSceNetCtl, "gky0+oaNM4k", sceNetCtlInit);
+    LIB_FUNCTION(libSceNetCtl, "YtAnCkTR0K4", sceNetCtlIsBandwidthManagementEnabledIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "UJ+Z7Q+4ck0", sceNetCtlRegisterCallback);
+    LIB_FUNCTION(libSceNetCtl, "WRvDk2syatE", sceNetCtlRegisterCallbackForLibIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "rqkh2kXvLSw", sceNetCtlRegisterCallbackIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "1NE9OWdBIww", sceNetCtlRegisterCallbackV6);
+    LIB_FUNCTION(libSceNetCtl, "ipqlpcIqRsQ", sceNetCtlRegisterCallbackV6IpcInt);
+    LIB_FUNCTION(libSceNetCtl, "reIsHryCDx4", sceNetCtlScanIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "LJYiiIS4HB0", sceNetCtlSetErrorNotificationEnabledIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "DjuqqqV08Nk", sceNetCtlSetStunWithPaddingFlagIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "Z4wwCFiBELQ", sceNetCtlTerm);
+    LIB_FUNCTION(libSceNetCtl, "Rqm2OnZMCz0", sceNetCtlUnregisterCallback);
+    LIB_FUNCTION(libSceNetCtl, "urWaUWkEGZg", sceNetCtlUnregisterCallbackForLibIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "by9cbB7JGJE", sceNetCtlUnregisterCallbackIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "hIUVeUNxAwc", sceNetCtlUnregisterCallbackV6);
+    LIB_FUNCTION(libSceNetCtl, "Hjxpy28aID8", sceNetCtlUnregisterCallbackV6IpcInt);
+    LIB_FUNCTION(libSceNetCtl, "1HSvkN9oxO4", sceNetCtlUnsetStunWithPaddingFlagIpcInt);
+    LIB_FUNCTION(libSceNetCtl, "2Ny2lzU3o9w", Func_D8DCB6973537A3DC);
+    LIB_FUNCTION(libSceNetCtlForNpToolkit, "u5oqtlIP+Fw", sceNetCtlCheckCallbackForNpToolkit);
+    LIB_FUNCTION(libSceNetCtlForNpToolkit, "saYB0b2ZWtI", sceNetCtlClearEventForNpToolkit);
+    LIB_FUNCTION(libSceNetCtlForNpToolkit, "wIsKy+TfeLs", sceNetCtlRegisterCallbackForNpToolkit);
+    LIB_FUNCTION(libSceNetCtlForNpToolkit, "2oUqKR5odGc", sceNetCtlUnregisterCallbackForNpToolkit);
+    LIB_FUNCTION(libSceNetCtlAp, "19Ec7WkMFfQ", sceNetCtlApCheckCallback);
+    LIB_FUNCTION(libSceNetCtlAp, "meFMaDpdsVI", sceNetCtlApClearEvent);
+    LIB_FUNCTION(libSceNetCtlAp, "hfkLVdXmfnU", sceNetCtlApGetConnectInfo);
+    LIB_FUNCTION(libSceNetCtlAp, "LXADzTIzM9I", sceNetCtlApGetInfo);
+    LIB_FUNCTION(libSceNetCtlAp, "4jkLJc954+Q", sceNetCtlApGetResult);
+    LIB_FUNCTION(libSceNetCtlAp, "AKZOzsb9whc", sceNetCtlApGetState);
+    LIB_FUNCTION(libSceNetCtlAp, "FdN+edNRtiw", sceNetCtlApInit);
+    LIB_FUNCTION(libSceNetCtlAp, "pmjobSVHuY0", sceNetCtlApRegisterCallback);
+    LIB_FUNCTION(libSceNetCtlAp, "r-pOyN6AhsM", sceNetCtlApStop);
+    LIB_FUNCTION(libSceNetCtlAp, "cv5Y2efOTeg", sceNetCtlApTerm);
+    LIB_FUNCTION(libSceNetCtlAp, "NpTcFtaQ-0E", sceNetCtlApUnregisterCallback);
+    LIB_FUNCTION(libSceNetCtlApIpcInt, "R-4a9Yh4tG8", sceNetCtlApAppInitWpaKey);
+    LIB_FUNCTION(libSceNetCtlApIpcInt, "5oLJoOVBbGU", sceNetCtlApAppInitWpaKeyForQa);
+    LIB_FUNCTION(libSceNetCtlApIpcInt, "YtTwZ3pa4aQ", sceNetCtlApAppStartWithRetry);
+    LIB_FUNCTION(libSceNetCtlApIpcInt, "sgWeDrEt24U", sceNetCtlApAppStartWithRetryPid);
+    LIB_FUNCTION(libSceNetCtlApIpcInt, "amqSGH8l--s", sceNetCtlApRestart);
+    LIB_FUNCTION(libSceNetCtlApIpcInt, "DufQZgH5ISc", sceNetCtlApRpCheckCallback);
+    LIB_FUNCTION(libSceNetCtlApIpcInt, "qhZbOi+2qLY", sceNetCtlApRpClearEvent);
+    LIB_FUNCTION(libSceNetCtlApIpcInt, "VQl16Q+qXeY", sceNetCtlApRpGetInfo);
+    LIB_FUNCTION(libSceNetCtlApIpcInt, "3pxwYqHzGcw", sceNetCtlApRpGetResult);
+    LIB_FUNCTION(libSceNetCtlApIpcInt, "LEn8FGztKWc", sceNetCtlApRpGetState);
+    LIB_FUNCTION(libSceNetCtlApIpcInt, "ofGsK+xoAaM", sceNetCtlApRpRegisterCallback);
+    LIB_FUNCTION(libSceNetCtlApIpcInt, "mjFgpqNavHg", sceNetCtlApRpStart);
+    LIB_FUNCTION(libSceNetCtlApIpcInt, "HMvaHoZWsn8", sceNetCtlApRpStartConf);
+    LIB_FUNCTION(libSceNetCtlApIpcInt, "9Dxg7XSlr2s", sceNetCtlApRpStartWithRetry);
+    LIB_FUNCTION(libSceNetCtlApIpcInt, "6uvAl4RlEyk", sceNetCtlApRpStop);
+    LIB_FUNCTION(libSceNetCtlApIpcInt, "8eyH37Ns8tk", sceNetCtlApRpUnregisterCallback);
 };
 
 } // namespace Libraries::NetCtl

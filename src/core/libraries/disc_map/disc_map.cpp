@@ -34,12 +34,13 @@ int PS4_SYSV_ABI Func_E7EBCE96E92F91F8() {
     return ORBIS_DISC_MAP_ERROR_NO_BITMAP_INFO;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("fl1eoDnwQ4s", "libSceDiscMap", 1, "libSceDiscMap", sceDiscMapGetPackageSize);
-    LIB_FUNCTION("lbQKqsERhtE", "libSceDiscMap", 1, "libSceDiscMap", sceDiscMapIsRequestOnHDD);
-    LIB_FUNCTION("fJgP+wqifno", "libSceDiscMap", 1, "libSceDiscMap", Func_7C980FFB0AA27E7A);
-    LIB_FUNCTION("ioKMruft1ek", "libSceDiscMap", 1, "libSceDiscMap", Func_8A828CAEE7EDD5E9);
-    LIB_FUNCTION("5+vOlukvkfg", "libSceDiscMap", 1, "libSceDiscMap", Func_E7EBCE96E92F91F8);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceDiscMap = module.AddLibrary("libSceDiscMap", 1, "libSceDiscMap");
+    LIB_FUNCTION(libSceDiscMap, "fl1eoDnwQ4s", sceDiscMapGetPackageSize);
+    LIB_FUNCTION(libSceDiscMap, "lbQKqsERhtE", sceDiscMapIsRequestOnHDD);
+    LIB_FUNCTION(libSceDiscMap, "fJgP+wqifno", Func_7C980FFB0AA27E7A);
+    LIB_FUNCTION(libSceDiscMap, "ioKMruft1ek", Func_8A828CAEE7EDD5E9);
+    LIB_FUNCTION(libSceDiscMap, "5+vOlukvkfg", Func_E7EBCE96E92F91F8);
 };
 
 } // namespace Libraries::DiscMap

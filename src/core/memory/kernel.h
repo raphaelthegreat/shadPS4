@@ -56,6 +56,11 @@ public:
         return impl;
     }
 
+    void SetSdkVersion(u32 version) {
+        sdk_version = version;
+        vm_map.SetSdkVersion(version);
+    }
+
     Blockpool& GetBlockpool() {
         return blockpool;
     }

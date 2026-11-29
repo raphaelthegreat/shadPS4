@@ -298,76 +298,67 @@ int PS4_SYSV_ABI posix_pthread_rwlockattr_setpshared(PthreadRwlockAttrT* rwlocka
     return 0;
 }
 
-void RegisterRwlock(Core::Loader::SymbolsResolver* sym) {
+void RegisterRwlock(HleModuleDefinition& module) {
+    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
+    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
     ASSERT_MSG(sceKernelGetCompiledSdkVersion(&sdk_version) == 0, "Failed to get SDK version");
 
     // Posix-Kernel
-    LIB_FUNCTION("1471ajPzxh0", "libkernel", 1, "libkernel", posix_pthread_rwlock_destroy);
-    LIB_FUNCTION("ytQULN-nhL4", "libkernel", 1, "libkernel", posix_pthread_rwlock_init);
-    LIB_FUNCTION("iGjsr1WAtI0", "libkernel", 1, "libkernel", posix_pthread_rwlock_rdlock);
-    LIB_FUNCTION("lb8lnYo-o7k", "libkernel", 1, "libkernel", posix_pthread_rwlock_timedrdlock);
-    LIB_FUNCTION("9zklzAl9CGM", "libkernel", 1, "libkernel", posix_pthread_rwlock_timedwrlock);
-    LIB_FUNCTION("SFxTMOfuCkE", "libkernel", 1, "libkernel", posix_pthread_rwlock_tryrdlock);
-    LIB_FUNCTION("XhWHn6P5R7U", "libkernel", 1, "libkernel", posix_pthread_rwlock_trywrlock);
-    LIB_FUNCTION("EgmLo6EWgso", "libkernel", 1, "libkernel", posix_pthread_rwlock_unlock);
-    LIB_FUNCTION("sIlRvQqsN2Y", "libkernel", 1, "libkernel", posix_pthread_rwlock_wrlock);
-    LIB_FUNCTION("qsdmgXjqSgk", "libkernel", 1, "libkernel", posix_pthread_rwlockattr_destroy);
-    LIB_FUNCTION("VqEMuCv-qHY", "libkernel", 1, "libkernel", posix_pthread_rwlockattr_getpshared);
-    LIB_FUNCTION("l+bG5fsYkhg", "libkernel", 1, "libkernel", posix_pthread_rwlockattr_gettype_np);
-    LIB_FUNCTION("xFebsA4YsFI", "libkernel", 1, "libkernel", posix_pthread_rwlockattr_init);
-    LIB_FUNCTION("OuKg+kRDD7U", "libkernel", 1, "libkernel", posix_pthread_rwlockattr_setpshared);
-    LIB_FUNCTION("8NuOHiTr1Vw", "libkernel", 1, "libkernel", posix_pthread_rwlockattr_settype_np);
-    LIB_FUNCTION("dYv-+If2GPk", "libkernel", 1, "libkernel",
-                 posix_pthread_rwlock_reltimedrdlock_np);
-    LIB_FUNCTION("RRnSj8h8VR4", "libkernel", 1, "libkernel",
-                 posix_pthread_rwlock_reltimedwrlock_np);
-    LIB_FUNCTION("Uwxgnsi3xeM", "libkernel", 1, "libkernel", posix_pthread_rwlock_setname_np);
+    LIB_FUNCTION(libkernel, "1471ajPzxh0", posix_pthread_rwlock_destroy);
+    LIB_FUNCTION(libkernel, "ytQULN-nhL4", posix_pthread_rwlock_init);
+    LIB_FUNCTION(libkernel, "iGjsr1WAtI0", posix_pthread_rwlock_rdlock);
+    LIB_FUNCTION(libkernel, "lb8lnYo-o7k", posix_pthread_rwlock_timedrdlock);
+    LIB_FUNCTION(libkernel, "9zklzAl9CGM", posix_pthread_rwlock_timedwrlock);
+    LIB_FUNCTION(libkernel, "SFxTMOfuCkE", posix_pthread_rwlock_tryrdlock);
+    LIB_FUNCTION(libkernel, "XhWHn6P5R7U", posix_pthread_rwlock_trywrlock);
+    LIB_FUNCTION(libkernel, "EgmLo6EWgso", posix_pthread_rwlock_unlock);
+    LIB_FUNCTION(libkernel, "sIlRvQqsN2Y", posix_pthread_rwlock_wrlock);
+    LIB_FUNCTION(libkernel, "qsdmgXjqSgk", posix_pthread_rwlockattr_destroy);
+    LIB_FUNCTION(libkernel, "VqEMuCv-qHY", posix_pthread_rwlockattr_getpshared);
+    LIB_FUNCTION(libkernel, "l+bG5fsYkhg", posix_pthread_rwlockattr_gettype_np);
+    LIB_FUNCTION(libkernel, "xFebsA4YsFI", posix_pthread_rwlockattr_init);
+    LIB_FUNCTION(libkernel, "OuKg+kRDD7U", posix_pthread_rwlockattr_setpshared);
+    LIB_FUNCTION(libkernel, "8NuOHiTr1Vw", posix_pthread_rwlockattr_settype_np);
+    LIB_FUNCTION(libkernel, "dYv-+If2GPk", posix_pthread_rwlock_reltimedrdlock_np);
+    LIB_FUNCTION(libkernel, "RRnSj8h8VR4", posix_pthread_rwlock_reltimedwrlock_np);
+    LIB_FUNCTION(libkernel, "Uwxgnsi3xeM", posix_pthread_rwlock_setname_np);
 
     // Posix
-    LIB_FUNCTION("1471ajPzxh0", "libScePosix", 1, "libkernel", posix_pthread_rwlock_destroy);
-    LIB_FUNCTION("ytQULN-nhL4", "libScePosix", 1, "libkernel", posix_pthread_rwlock_init);
-    LIB_FUNCTION("iGjsr1WAtI0", "libScePosix", 1, "libkernel", posix_pthread_rwlock_rdlock);
-    LIB_FUNCTION("lb8lnYo-o7k", "libScePosix", 1, "libkernel", posix_pthread_rwlock_timedrdlock);
-    LIB_FUNCTION("9zklzAl9CGM", "libScePosix", 1, "libkernel", posix_pthread_rwlock_timedwrlock);
-    LIB_FUNCTION("SFxTMOfuCkE", "libScePosix", 1, "libkernel", posix_pthread_rwlock_tryrdlock);
-    LIB_FUNCTION("XhWHn6P5R7U", "libScePosix", 1, "libkernel", posix_pthread_rwlock_trywrlock);
-    LIB_FUNCTION("EgmLo6EWgso", "libScePosix", 1, "libkernel", posix_pthread_rwlock_unlock);
-    LIB_FUNCTION("sIlRvQqsN2Y", "libScePosix", 1, "libkernel", posix_pthread_rwlock_wrlock);
-    LIB_FUNCTION("qsdmgXjqSgk", "libScePosix", 1, "libkernel", posix_pthread_rwlockattr_destroy);
-    LIB_FUNCTION("VqEMuCv-qHY", "libScePosix", 1, "libkernel", posix_pthread_rwlockattr_getpshared);
-    LIB_FUNCTION("l+bG5fsYkhg", "libScePosix", 1, "libkernel", posix_pthread_rwlockattr_gettype_np);
-    LIB_FUNCTION("xFebsA4YsFI", "libScePosix", 1, "libkernel", posix_pthread_rwlockattr_init);
-    LIB_FUNCTION("OuKg+kRDD7U", "libScePosix", 1, "libkernel", posix_pthread_rwlockattr_setpshared);
-    LIB_FUNCTION("8NuOHiTr1Vw", "libScePosix", 1, "libkernel", posix_pthread_rwlockattr_settype_np);
-    LIB_FUNCTION("dYv-+If2GPk", "libScePosix", 1, "libkernel",
-                 posix_pthread_rwlock_reltimedrdlock_np);
-    LIB_FUNCTION("RRnSj8h8VR4", "libScePosix", 1, "libkernel",
-                 posix_pthread_rwlock_reltimedwrlock_np);
-    LIB_FUNCTION("Uwxgnsi3xeM", "libScePosix", 1, "libkernel", posix_pthread_rwlock_setname_np);
+    LIB_FUNCTION(libScePosix, "1471ajPzxh0", posix_pthread_rwlock_destroy);
+    LIB_FUNCTION(libScePosix, "ytQULN-nhL4", posix_pthread_rwlock_init);
+    LIB_FUNCTION(libScePosix, "iGjsr1WAtI0", posix_pthread_rwlock_rdlock);
+    LIB_FUNCTION(libScePosix, "lb8lnYo-o7k", posix_pthread_rwlock_timedrdlock);
+    LIB_FUNCTION(libScePosix, "9zklzAl9CGM", posix_pthread_rwlock_timedwrlock);
+    LIB_FUNCTION(libScePosix, "SFxTMOfuCkE", posix_pthread_rwlock_tryrdlock);
+    LIB_FUNCTION(libScePosix, "XhWHn6P5R7U", posix_pthread_rwlock_trywrlock);
+    LIB_FUNCTION(libScePosix, "EgmLo6EWgso", posix_pthread_rwlock_unlock);
+    LIB_FUNCTION(libScePosix, "sIlRvQqsN2Y", posix_pthread_rwlock_wrlock);
+    LIB_FUNCTION(libScePosix, "qsdmgXjqSgk", posix_pthread_rwlockattr_destroy);
+    LIB_FUNCTION(libScePosix, "VqEMuCv-qHY", posix_pthread_rwlockattr_getpshared);
+    LIB_FUNCTION(libScePosix, "l+bG5fsYkhg", posix_pthread_rwlockattr_gettype_np);
+    LIB_FUNCTION(libScePosix, "xFebsA4YsFI", posix_pthread_rwlockattr_init);
+    LIB_FUNCTION(libScePosix, "OuKg+kRDD7U", posix_pthread_rwlockattr_setpshared);
+    LIB_FUNCTION(libScePosix, "8NuOHiTr1Vw", posix_pthread_rwlockattr_settype_np);
+    LIB_FUNCTION(libScePosix, "dYv-+If2GPk", posix_pthread_rwlock_reltimedrdlock_np);
+    LIB_FUNCTION(libScePosix, "RRnSj8h8VR4", posix_pthread_rwlock_reltimedwrlock_np);
+    LIB_FUNCTION(libScePosix, "Uwxgnsi3xeM", posix_pthread_rwlock_setname_np);
 
     // Orbis
-    LIB_FUNCTION("i2ifZ3fS2fo", "libkernel", 1, "libkernel",
-                 ORBIS(posix_pthread_rwlockattr_destroy));
-    LIB_FUNCTION("LcOZBHGqbFk", "libkernel", 1, "libkernel",
-                 ORBIS(posix_pthread_rwlockattr_getpshared));
-    LIB_FUNCTION("Kyls1ChFyrc", "libkernel", 1, "libkernel",
-                 ORBIS(posix_pthread_rwlockattr_gettype_np));
-    LIB_FUNCTION("yOfGg-I1ZII", "libkernel", 1, "libkernel", ORBIS(posix_pthread_rwlockattr_init));
-    LIB_FUNCTION("-ZvQH18j10c", "libkernel", 1, "libkernel",
-                 ORBIS(posix_pthread_rwlockattr_setpshared));
-    LIB_FUNCTION("h-OifiouBd8", "libkernel", 1, "libkernel",
-                 ORBIS(posix_pthread_rwlockattr_settype_np));
-    LIB_FUNCTION("BB+kb08Tl9A", "libkernel", 1, "libkernel", ORBIS(posix_pthread_rwlock_destroy));
-    LIB_FUNCTION("6ULAa0fq4jA", "libkernel", 1, "libkernel", ORBIS(posix_pthread_rwlock_init));
-    LIB_FUNCTION("Ox9i0c7L5w0", "libkernel", 1, "libkernel", ORBIS(posix_pthread_rwlock_rdlock));
-    LIB_FUNCTION("iPtZRWICjrM", "libkernel", 1, "libkernel",
-                 ORBIS(posix_pthread_rwlock_reltimedrdlock_np));
-    LIB_FUNCTION("adh--6nIqTk", "libkernel", 1, "libkernel",
-                 ORBIS(posix_pthread_rwlock_reltimedwrlock_np));
-    LIB_FUNCTION("XD3mDeybCnk", "libkernel", 1, "libkernel", ORBIS(posix_pthread_rwlock_tryrdlock));
-    LIB_FUNCTION("bIHoZCTomsI", "libkernel", 1, "libkernel", ORBIS(posix_pthread_rwlock_trywrlock));
-    LIB_FUNCTION("+L98PIbGttk", "libkernel", 1, "libkernel", ORBIS(posix_pthread_rwlock_unlock));
-    LIB_FUNCTION("mqdNorrB+gI", "libkernel", 1, "libkernel", ORBIS(posix_pthread_rwlock_wrlock));
+    ORBIS_FUNCTION(libkernel, "i2ifZ3fS2fo", posix_pthread_rwlockattr_destroy);
+    ORBIS_FUNCTION(libkernel, "LcOZBHGqbFk", posix_pthread_rwlockattr_getpshared);
+    ORBIS_FUNCTION(libkernel, "Kyls1ChFyrc", posix_pthread_rwlockattr_gettype_np);
+    ORBIS_FUNCTION(libkernel, "yOfGg-I1ZII", posix_pthread_rwlockattr_init);
+    ORBIS_FUNCTION(libkernel, "-ZvQH18j10c", posix_pthread_rwlockattr_setpshared);
+    ORBIS_FUNCTION(libkernel, "h-OifiouBd8", posix_pthread_rwlockattr_settype_np);
+    ORBIS_FUNCTION(libkernel, "BB+kb08Tl9A", posix_pthread_rwlock_destroy);
+    ORBIS_FUNCTION(libkernel, "6ULAa0fq4jA", posix_pthread_rwlock_init);
+    ORBIS_FUNCTION(libkernel, "Ox9i0c7L5w0", posix_pthread_rwlock_rdlock);
+    ORBIS_FUNCTION(libkernel, "iPtZRWICjrM", posix_pthread_rwlock_reltimedrdlock_np);
+    ORBIS_FUNCTION(libkernel, "adh--6nIqTk", posix_pthread_rwlock_reltimedwrlock_np);
+    ORBIS_FUNCTION(libkernel, "XD3mDeybCnk", posix_pthread_rwlock_tryrdlock);
+    ORBIS_FUNCTION(libkernel, "bIHoZCTomsI", posix_pthread_rwlock_trywrlock);
+    ORBIS_FUNCTION(libkernel, "+L98PIbGttk", posix_pthread_rwlock_unlock);
+    ORBIS_FUNCTION(libkernel, "mqdNorrB+gI", posix_pthread_rwlock_wrlock);
 }
 
 } // namespace Libraries::Kernel

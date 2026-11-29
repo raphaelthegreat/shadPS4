@@ -6,10 +6,10 @@
 #include <functional>
 #include "common/polyfill_thread.h"
 #include "core/libraries/kernel/threads/pthread.h"
-#include "core/tls.h"
+#include "core/libraries/libs.h"
 
-namespace Core::Loader {
-class SymbolsResolver;
+namespace Libraries {
+struct HleModuleDefinition;
 }
 
 namespace Libraries::Kernel {
@@ -66,7 +66,10 @@ int PS4_SYSV_ABI posix_pthread_create_name_np(PthreadT* thread, const PthreadAtt
                                               PthreadEntryFunc start_routine, void* arg,
                                               const char* name);
 
-void RegisterThreads(Core::Loader::SymbolsResolver* sym);
+void RegisterThreads(HleModuleDefinition& module);
+void InitializePrimaryThread(Core::NativeThread& native_thread, VAddr stack_start,
+                             size_t stack_size);
+void InitializePrimaryThreadTls();
 
 class Thread {
 public:

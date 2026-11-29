@@ -20,7 +20,6 @@
 #include "core/file_format/rif.h"
 #include "core/file_sys/fs.h"
 #include "core/libraries/libs.h"
-#include "core/loader/symbols_resolver.h"
 #include "np_entitlement_access.h"
 #include "np_entitlement_access_error.h"
 
@@ -504,52 +503,31 @@ int PS4_SYSV_ABI sceNpEntitlementAccessAbortRequest(u32 request_id) {
     return ORBIS_OK;
 }
 
-void RegisterLib(Core::Loader::SymbolsResolver* sym) {
-    LIB_FUNCTION("AS45QoYHjc4", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess", dummy);
-    LIB_FUNCTION("jO8DM8oyego", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessInitialize);
-    LIB_FUNCTION("lPDO62PpJIA", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessGetSkuFlag);
-    LIB_FUNCTION("TFyU+KFBv54", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessGetAddcontEntitlementInfoList);
-    LIB_FUNCTION("xddD23+8TfQ", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessGetAddcontEntitlementInfo);
-    LIB_FUNCTION("5LiMEPuW0DQ", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessGetEntitlementKey);
-    LIB_FUNCTION("IQtb-TaIjSM", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessGenerateTransactionId);
-    LIB_FUNCTION("1c2E1ghXt90", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessRequestConsumeEntitlement);
-    LIB_FUNCTION("eOxGbG3sPb0", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessRequestConsumeUnifiedEntitlement);
-    LIB_FUNCTION("Aqae0TjLvQU", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessRequestConsumeServiceEntitlement);
-    LIB_FUNCTION("69u+XqsoNd0", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessPollConsumeEntitlement);
-    LIB_FUNCTION("RU6hHrrzpfc", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessRequestConsumableEntitlementInfo);
-    LIB_FUNCTION("41q4BQrLOyM", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessPollConsumableEntitlementInfo);
-    LIB_FUNCTION("jautSRs4OdQ", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessRequestUnifiedEntitlementInfo);
-    LIB_FUNCTION("M4XlLFnzQaQ", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessPollUnifiedEntitlementInfo);
-    LIB_FUNCTION("uCZf2L27th8", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessRequestUnifiedEntitlementInfoList);
-    LIB_FUNCTION("nAEqawEZG5s", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessPollUnifiedEntitlementInfoList);
-    LIB_FUNCTION("M8icY9OwkKs", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessRequestServiceEntitlementInfo);
-    LIB_FUNCTION("ShGBFuoSSsQ", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessPollServiceEntitlementInfo);
-    LIB_FUNCTION("brbRxzr7qyI", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessRequestServiceEntitlementInfoList);
-    LIB_FUNCTION("aFv8qms6XTM", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessPollServiceEntitlementInfoList);
-    LIB_FUNCTION("Z0eQj8m7XA8", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessDeleteRequest);
-    LIB_FUNCTION("HFcQl9TMcFQ", "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
-                 sceNpEntitlementAccessAbortRequest);
+void RegisterLib(HleModuleDefinition& module) {
+    auto& libSceNpEntitlementAccess = module.AddLibrary("libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess");
+    LIB_FUNCTION(libSceNpEntitlementAccess, "AS45QoYHjc4", dummy);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "jO8DM8oyego", sceNpEntitlementAccessInitialize);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "lPDO62PpJIA", sceNpEntitlementAccessGetSkuFlag);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "TFyU+KFBv54", sceNpEntitlementAccessGetAddcontEntitlementInfoList);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "xddD23+8TfQ", sceNpEntitlementAccessGetAddcontEntitlementInfo);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "5LiMEPuW0DQ", sceNpEntitlementAccessGetEntitlementKey);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "IQtb-TaIjSM", sceNpEntitlementAccessGenerateTransactionId);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "1c2E1ghXt90", sceNpEntitlementAccessRequestConsumeEntitlement);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "eOxGbG3sPb0", sceNpEntitlementAccessRequestConsumeUnifiedEntitlement);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "Aqae0TjLvQU", sceNpEntitlementAccessRequestConsumeServiceEntitlement);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "69u+XqsoNd0", sceNpEntitlementAccessPollConsumeEntitlement);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "RU6hHrrzpfc", sceNpEntitlementAccessRequestConsumableEntitlementInfo);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "41q4BQrLOyM", sceNpEntitlementAccessPollConsumableEntitlementInfo);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "jautSRs4OdQ", sceNpEntitlementAccessRequestUnifiedEntitlementInfo);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "M4XlLFnzQaQ", sceNpEntitlementAccessPollUnifiedEntitlementInfo);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "uCZf2L27th8", sceNpEntitlementAccessRequestUnifiedEntitlementInfoList);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "nAEqawEZG5s", sceNpEntitlementAccessPollUnifiedEntitlementInfoList);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "M8icY9OwkKs", sceNpEntitlementAccessRequestServiceEntitlementInfo);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "ShGBFuoSSsQ", sceNpEntitlementAccessPollServiceEntitlementInfo);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "brbRxzr7qyI", sceNpEntitlementAccessRequestServiceEntitlementInfoList);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "aFv8qms6XTM", sceNpEntitlementAccessPollServiceEntitlementInfoList);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "Z0eQj8m7XA8", sceNpEntitlementAccessDeleteRequest);
+    LIB_FUNCTION(libSceNpEntitlementAccess, "HFcQl9TMcFQ", sceNpEntitlementAccessAbortRequest);
 }
 
 } // namespace Libraries::Np::NpEntitlementAccess
