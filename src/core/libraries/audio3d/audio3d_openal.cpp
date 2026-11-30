@@ -310,7 +310,7 @@ static void ResetObjectSpatialLocked(Port& port, ObjectState& obj) {
 }
 
 static void SpatialUpdateVolumeLocked(Port& port) {
-    const u64 now = Kernel::sceKernelGetProcessTime();
+    const u64 now = Core::GetGuestProcessTime();
     if (now - port.last_volume_check_us < SPATIAL_VOLUME_CHECK_INTERVAL_US) {
         return;
     }
@@ -2211,47 +2211,46 @@ s32 PS4_SYSV_ABI sceAudio3dStrError() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceAudio3d = module.AddLibrary("libSceAudio3d", 1, "libSceAudio3d");
 
-
-    LIB_FUNCTION(libSceAudio3d, "pZlOm1aF3aA", sceAudio3dAudioOutClose);
-    LIB_FUNCTION(libSceAudio3d, "ucEsi62soTo", sceAudio3dAudioOutOpen);
-    LIB_FUNCTION(libSceAudio3d, "7NYEzJ9SJbM", sceAudio3dAudioOutOutput);
-    LIB_FUNCTION(libSceAudio3d, "HbxYY27lK6E", sceAudio3dAudioOutOutputs);
-    LIB_FUNCTION(libSceAudio3d, "9tEwE0GV0qo", sceAudio3dBedWrite);
-    LIB_FUNCTION(libSceAudio3d, "xH4Q9UILL3o", sceAudio3dBedWrite2);
-    LIB_FUNCTION(libSceAudio3d, "lvWMW6vEqFU", sceAudio3dCreateSpeakerArray);
-    LIB_FUNCTION(libSceAudio3d, "8hm6YdoQgwg", sceAudio3dDeleteSpeakerArray);
-    LIB_FUNCTION(libSceAudio3d, "Im+jOoa5WAI", sceAudio3dGetDefaultOpenParameters);
-    LIB_FUNCTION(libSceAudio3d, "kEqqyDkmgdI", sceAudio3dGetSpeakerArrayMemorySize);
-    LIB_FUNCTION(libSceAudio3d, "-R1DukFq7Dk", sceAudio3dGetSpeakerArrayMixCoefficients);
-    LIB_FUNCTION(libSceAudio3d, "-Re+pCWvwjQ", sceAudio3dGetSpeakerArrayMixCoefficients2);
-    LIB_FUNCTION(libSceAudio3d, "UmCvjSmuZIw", sceAudio3dInitialize);
-    LIB_FUNCTION(libSceAudio3d, "jO2tec4dJ2M", sceAudio3dObjectReserve);
-    LIB_FUNCTION(libSceAudio3d, "V1FBFpNIAzk", sceAudio3dObjectSetAttribute);
-    LIB_FUNCTION(libSceAudio3d, "4uyHN9q4ZeU", sceAudio3dObjectSetAttributes);
-    LIB_FUNCTION(libSceAudio3d, "1HXxo-+1qCw", sceAudio3dObjectUnreserve);
-    LIB_FUNCTION(libSceAudio3d, "lw0qrdSjZt8", sceAudio3dPortAdvance);
-    LIB_FUNCTION(libSceAudio3d, "OyVqOeVNtSk", sceAudio3dPortClose);
-    LIB_FUNCTION(libSceAudio3d, "UHFOgVNz0kk", sceAudio3dPortCreate);
-    LIB_FUNCTION(libSceAudio3d, "Mw9mRQtWepY", sceAudio3dPortDestroy);
-    LIB_FUNCTION(libSceAudio3d, "ZOGrxWLgQzE", sceAudio3dPortFlush);
-    LIB_FUNCTION(libSceAudio3d, "uJ0VhGcxCTQ", sceAudio3dPortFreeState);
-    LIB_FUNCTION(libSceAudio3d, "9ZA23Ia46Po", sceAudio3dPortGetAttributesSupported);
-    LIB_FUNCTION(libSceAudio3d, "SEggctIeTcI", sceAudio3dPortGetList);
-    LIB_FUNCTION(libSceAudio3d, "flPcUaXVXcw", sceAudio3dPortGetParameters);
-    LIB_FUNCTION(libSceAudio3d, "YaaDbDwKpFM", sceAudio3dPortGetQueueLevel);
-    LIB_FUNCTION(libSceAudio3d, "CKHlRW2E9dA", sceAudio3dPortGetState);
-    LIB_FUNCTION(libSceAudio3d, "iRX6GJs9tvE", sceAudio3dPortGetStatus);
-    LIB_FUNCTION(libSceAudio3d, "XeDDK0xJWQA", sceAudio3dPortOpen);
-    LIB_FUNCTION(libSceAudio3d, "VEVhZ9qd4ZY", sceAudio3dPortPush);
-    LIB_FUNCTION(libSceAudio3d, "-pzYDZozm+M", sceAudio3dPortQueryDebug);
-    LIB_FUNCTION(libSceAudio3d, "Yq9bfUQ0uJg", sceAudio3dPortSetAttribute);
-    LIB_FUNCTION(libSceAudio3d, "QfNXBrKZeI0", sceAudio3dReportRegisterHandler);
-    LIB_FUNCTION(libSceAudio3d, "psv2gbihC1A", sceAudio3dReportUnregisterHandler);
-    LIB_FUNCTION(libSceAudio3d, "yEYXcbAGK14", sceAudio3dSetGpuRenderer);
-    LIB_FUNCTION(libSceAudio3d, "Aacl5qkRU6U", sceAudio3dStrError);
-    LIB_FUNCTION(libSceAudio3d, "WW1TS2iz5yc", sceAudio3dTerminate);
+    module.AddExports("libSceAudio3d", 1, "libSceAudio3d",
+                      Hle::Export::Func<&sceAudio3dAudioOutClose, "pZlOm1aF3aA">,
+                      Hle::Export::Func<&sceAudio3dAudioOutOpen, "ucEsi62soTo">,
+                      Hle::Export::Func<&sceAudio3dAudioOutOutput, "7NYEzJ9SJbM">,
+                      Hle::Export::Func<&sceAudio3dAudioOutOutputs, "HbxYY27lK6E">,
+                      Hle::Export::Func<&sceAudio3dBedWrite, "9tEwE0GV0qo">,
+                      Hle::Export::Func<&sceAudio3dBedWrite2, "xH4Q9UILL3o">,
+                      Hle::Export::Func<&sceAudio3dCreateSpeakerArray, "lvWMW6vEqFU">,
+                      Hle::Export::Func<&sceAudio3dDeleteSpeakerArray, "8hm6YdoQgwg">,
+                      Hle::Export::Func<&sceAudio3dGetDefaultOpenParameters, "Im+jOoa5WAI">,
+                      Hle::Export::Func<&sceAudio3dGetSpeakerArrayMemorySize, "kEqqyDkmgdI">,
+                      Hle::Export::Func<&sceAudio3dGetSpeakerArrayMixCoefficients, "-R1DukFq7Dk">,
+                      Hle::Export::Func<&sceAudio3dGetSpeakerArrayMixCoefficients2, "-Re+pCWvwjQ">,
+                      Hle::Export::Func<&sceAudio3dInitialize, "UmCvjSmuZIw">,
+                      Hle::Export::Func<&sceAudio3dObjectReserve, "jO2tec4dJ2M">,
+                      Hle::Export::Func<&sceAudio3dObjectSetAttribute, "V1FBFpNIAzk">,
+                      Hle::Export::Func<&sceAudio3dObjectSetAttributes, "4uyHN9q4ZeU">,
+                      Hle::Export::Func<&sceAudio3dObjectUnreserve, "1HXxo-+1qCw">,
+                      Hle::Export::Func<&sceAudio3dPortAdvance, "lw0qrdSjZt8">,
+                      Hle::Export::Func<&sceAudio3dPortClose, "OyVqOeVNtSk">,
+                      Hle::Export::Func<&sceAudio3dPortCreate, "UHFOgVNz0kk">,
+                      Hle::Export::Func<&sceAudio3dPortDestroy, "Mw9mRQtWepY">,
+                      Hle::Export::Func<&sceAudio3dPortFlush, "ZOGrxWLgQzE">,
+                      Hle::Export::Func<&sceAudio3dPortFreeState, "uJ0VhGcxCTQ">,
+                      Hle::Export::Func<&sceAudio3dPortGetAttributesSupported, "9ZA23Ia46Po">,
+                      Hle::Export::Func<&sceAudio3dPortGetList, "SEggctIeTcI">,
+                      Hle::Export::Func<&sceAudio3dPortGetParameters, "flPcUaXVXcw">,
+                      Hle::Export::Func<&sceAudio3dPortGetQueueLevel, "YaaDbDwKpFM">,
+                      Hle::Export::Func<&sceAudio3dPortGetState, "CKHlRW2E9dA">,
+                      Hle::Export::Func<&sceAudio3dPortGetStatus, "iRX6GJs9tvE">,
+                      Hle::Export::Func<&sceAudio3dPortOpen, "XeDDK0xJWQA">,
+                      Hle::Export::Func<&sceAudio3dPortPush, "VEVhZ9qd4ZY">,
+                      Hle::Export::Func<&sceAudio3dPortQueryDebug, "-pzYDZozm+M">,
+                      Hle::Export::Func<&sceAudio3dPortSetAttribute, "Yq9bfUQ0uJg">,
+                      Hle::Export::Func<&sceAudio3dReportRegisterHandler, "QfNXBrKZeI0">,
+                      Hle::Export::Func<&sceAudio3dReportUnregisterHandler, "psv2gbihC1A">,
+                      Hle::Export::Func<&sceAudio3dSetGpuRenderer, "yEYXcbAGK14">,
+                      Hle::Export::Func<&sceAudio3dStrError, "Aacl5qkRU6U">,
+                      Hle::Export::Func<&sceAudio3dTerminate, "WW1TS2iz5yc">);
 }
 
 } // namespace Libraries::Audio3dOpenAL

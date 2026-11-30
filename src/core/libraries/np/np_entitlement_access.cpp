@@ -504,30 +504,31 @@ int PS4_SYSV_ABI sceNpEntitlementAccessAbortRequest(u32 request_id) {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceNpEntitlementAccess = module.AddLibrary("libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess");
-    LIB_FUNCTION(libSceNpEntitlementAccess, "AS45QoYHjc4", dummy);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "jO8DM8oyego", sceNpEntitlementAccessInitialize);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "lPDO62PpJIA", sceNpEntitlementAccessGetSkuFlag);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "TFyU+KFBv54", sceNpEntitlementAccessGetAddcontEntitlementInfoList);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "xddD23+8TfQ", sceNpEntitlementAccessGetAddcontEntitlementInfo);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "5LiMEPuW0DQ", sceNpEntitlementAccessGetEntitlementKey);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "IQtb-TaIjSM", sceNpEntitlementAccessGenerateTransactionId);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "1c2E1ghXt90", sceNpEntitlementAccessRequestConsumeEntitlement);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "eOxGbG3sPb0", sceNpEntitlementAccessRequestConsumeUnifiedEntitlement);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "Aqae0TjLvQU", sceNpEntitlementAccessRequestConsumeServiceEntitlement);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "69u+XqsoNd0", sceNpEntitlementAccessPollConsumeEntitlement);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "RU6hHrrzpfc", sceNpEntitlementAccessRequestConsumableEntitlementInfo);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "41q4BQrLOyM", sceNpEntitlementAccessPollConsumableEntitlementInfo);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "jautSRs4OdQ", sceNpEntitlementAccessRequestUnifiedEntitlementInfo);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "M4XlLFnzQaQ", sceNpEntitlementAccessPollUnifiedEntitlementInfo);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "uCZf2L27th8", sceNpEntitlementAccessRequestUnifiedEntitlementInfoList);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "nAEqawEZG5s", sceNpEntitlementAccessPollUnifiedEntitlementInfoList);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "M8icY9OwkKs", sceNpEntitlementAccessRequestServiceEntitlementInfo);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "ShGBFuoSSsQ", sceNpEntitlementAccessPollServiceEntitlementInfo);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "brbRxzr7qyI", sceNpEntitlementAccessRequestServiceEntitlementInfoList);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "aFv8qms6XTM", sceNpEntitlementAccessPollServiceEntitlementInfoList);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "Z0eQj8m7XA8", sceNpEntitlementAccessDeleteRequest);
-    LIB_FUNCTION(libSceNpEntitlementAccess, "HFcQl9TMcFQ", sceNpEntitlementAccessAbortRequest);
+    module.AddExports(
+        "libSceNpEntitlementAccess", 1, "libSceNpEntitlementAccess",
+        Hle::Export::Func<&dummy, "AS45QoYHjc4">,
+        Hle::Export::Func<&sceNpEntitlementAccessInitialize, "jO8DM8oyego">,
+        Hle::Export::Func<&sceNpEntitlementAccessGetSkuFlag, "lPDO62PpJIA">,
+        Hle::Export::Func<&sceNpEntitlementAccessGetAddcontEntitlementInfoList, "TFyU+KFBv54">,
+        Hle::Export::Func<&sceNpEntitlementAccessGetAddcontEntitlementInfo, "xddD23+8TfQ">,
+        Hle::Export::Func<&sceNpEntitlementAccessGetEntitlementKey, "5LiMEPuW0DQ">,
+        Hle::Export::Func<&sceNpEntitlementAccessGenerateTransactionId, "IQtb-TaIjSM">,
+        Hle::Export::Func<&sceNpEntitlementAccessRequestConsumeEntitlement, "1c2E1ghXt90">,
+        Hle::Export::Func<&sceNpEntitlementAccessRequestConsumeUnifiedEntitlement, "eOxGbG3sPb0">,
+        Hle::Export::Func<&sceNpEntitlementAccessRequestConsumeServiceEntitlement, "Aqae0TjLvQU">,
+        Hle::Export::Func<&sceNpEntitlementAccessPollConsumeEntitlement, "69u+XqsoNd0">,
+        Hle::Export::Func<&sceNpEntitlementAccessRequestConsumableEntitlementInfo, "RU6hHrrzpfc">,
+        Hle::Export::Func<&sceNpEntitlementAccessPollConsumableEntitlementInfo, "41q4BQrLOyM">,
+        Hle::Export::Func<&sceNpEntitlementAccessRequestUnifiedEntitlementInfo, "jautSRs4OdQ">,
+        Hle::Export::Func<&sceNpEntitlementAccessPollUnifiedEntitlementInfo, "M4XlLFnzQaQ">,
+        Hle::Export::Func<&sceNpEntitlementAccessRequestUnifiedEntitlementInfoList, "uCZf2L27th8">,
+        Hle::Export::Func<&sceNpEntitlementAccessPollUnifiedEntitlementInfoList, "nAEqawEZG5s">,
+        Hle::Export::Func<&sceNpEntitlementAccessRequestServiceEntitlementInfo, "M8icY9OwkKs">,
+        Hle::Export::Func<&sceNpEntitlementAccessPollServiceEntitlementInfo, "ShGBFuoSSsQ">,
+        Hle::Export::Func<&sceNpEntitlementAccessRequestServiceEntitlementInfoList, "brbRxzr7qyI">,
+        Hle::Export::Func<&sceNpEntitlementAccessPollServiceEntitlementInfoList, "aFv8qms6XTM">,
+        Hle::Export::Func<&sceNpEntitlementAccessDeleteRequest, "Z0eQj8m7XA8">,
+        Hle::Export::Func<&sceNpEntitlementAccessAbortRequest, "HFcQl9TMcFQ">);
 }
 
 } // namespace Libraries::Np::NpEntitlementAccess

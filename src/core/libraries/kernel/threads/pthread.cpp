@@ -26,12 +26,11 @@
 #include "core/signals.h"
 
 #if defined(ARCH_X86_64) || defined(__arm64__) || defined(__aarch64__)
-extern "C" void* PS4_SYSV_ABI _runOnAnotherStack(void* arg, void* func,
-                                                 void* stackp, void* stackl,
+extern "C" void* PS4_SYSV_ABI _runOnAnotherStack(void* arg, void* func, void* stackp, void* stackl,
                                                  void* stackb) asm("_runOnAnotherStack");
 #else
 void* PS4_SYSV_ABI _runOnAnotherStack(void* arg, void* func, void* stackp, void* stackl,
-                                     void* stackb) {
+                                      void* stackb) {
     (void)arg;
     (void)func;
     (void)stackp;
@@ -286,8 +285,8 @@ static void* RunThread(void* arg) {
     /* Run the current thread's start routine with argument: */
     auto* const stack =
         (void*)(((size_t)curthread->attr.stackaddr_attr + curthread->attr.stacksize_attr) & (~15));
-    auto* const stack_base = static_cast<char*>(curthread->attr.stackaddr_attr) +
-                             curthread->attr.stacksize_attr;
+    auto* const stack_base =
+        static_cast<char*>(curthread->attr.stackaddr_attr) + curthread->attr.stacksize_attr;
     void* ret = _runOnAnotherStack(curthread->arg, (void*)curthread->start_routine, stack,
                                    curthread->attr.stackaddr_attr, stack_base);
 
@@ -1089,8 +1088,8 @@ bool Pthread::DispatchSignal(s32 sig, Siginfo* info, Ucontext* context) {
         auto* stack = reinterpret_cast<void*>(
             (reinterpret_cast<uintptr_t>(sigaltstack.ss_sp) + sigaltstack.ss_size) & (~15ull));
         auto* stack_base = static_cast<char*>(sigaltstack.ss_sp) + sigaltstack.ss_size;
-        _runOnAnotherStack(&arg, reinterpret_cast<void*>(CallbackWrapper), stack,
-                           sigaltstack.ss_sp, stack_base);
+        _runOnAnotherStack(&arg, reinterpret_cast<void*>(CallbackWrapper), stack, sigaltstack.ss_sp,
+                           stack_base);
 
         sigaltstack.ss_flags &= ~POSIX_SS_ONSTACK;
     } else {
@@ -1452,102 +1451,108 @@ int PS4_SYSV_ABI posix_pthread_resume_np(PthreadT thread) {
 }
 
 void RegisterThread(HleModuleDefinition& module) {
-    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
-    auto& libkernel_psmkit = module.AddLibrary("libkernel_psmkit", 1, "libkernel");
+    module.AddLibrary("libScePosix", 1, "libkernel");
+    module.AddLibrary("libkernel", 1, "libkernel");
+    module.AddLibrary("libkernel_psmkit", 1, "libkernel");
 #ifndef _WIN32
     InstallPthreadCancelSignalHandler();
 #endif
 
     // Posix
-    LIB_FUNCTION(libScePosix, "Z4QosVuAsA0", posix_pthread_once);
-    LIB_FUNCTION(libScePosix, "7Xl257M4VNI", posix_pthread_equal);
-    LIB_FUNCTION(libScePosix, "CBNtXOoef-E", posix_sched_get_priority_max);
-    LIB_FUNCTION(libScePosix, "m0iS6jNsXds", posix_sched_get_priority_min);
-    LIB_FUNCTION(libScePosix, "EotR8a3ASf4", posix_pthread_self);
-    LIB_FUNCTION(libScePosix, "B5GmVDKwpn0", posix_pthread_yield);
-    LIB_FUNCTION(libScePosix, "+U1R4WtXvoc", posix_pthread_detach);
-    LIB_FUNCTION(libScePosix, "FJrT5LuUBAU", posix_pthread_exit);
-    LIB_FUNCTION(libScePosix, "h9CcP3J0oVM", posix_pthread_join);
-    LIB_FUNCTION(libScePosix, "PkS44IGrDkM", posix_pthread_timedjoin_np);
-    LIB_FUNCTION(libScePosix, "OxhIB8LB-PQ", posix_pthread_create);
-    LIB_FUNCTION(libScePosix, "Jmi+9w9u0E4", posix_pthread_create_name_np);
-    LIB_FUNCTION(libScePosix, "0D4-FVvEikw", posix_pthread_cancel);
-    LIB_FUNCTION(libScePosix, "lZzFeSxPl08", posix_pthread_setcancelstate);
-    LIB_FUNCTION(libScePosix, "2dEhvvjlq30", posix_pthread_setcanceltype);
-    LIB_FUNCTION(libScePosix, "nYBrkGDqxh8", posix_pthread_testcancel);
-    LIB_FUNCTION(libScePosix, "a2P9wYGeZvc", posix_pthread_setprio);
-    LIB_FUNCTION(libScePosix, "9vyP6Z7bqzc", posix_pthread_rename_np);
-    LIB_FUNCTION(libScePosix, "FIs3-UQT9sg", posix_pthread_getschedparam);
-    LIB_FUNCTION(libScePosix, "Xs9hdiD7sAA", posix_pthread_setschedparam);
-    LIB_FUNCTION(libScePosix, "6XG4B33N09g", sched_yield);
-    LIB_FUNCTION(libScePosix, "HoLVWNanBBc", posix_getpid);
+    module.AddExports("libScePosix", 1, "libkernel",
+                      Hle::Export::Func<&posix_pthread_once, "Z4QosVuAsA0">,
+                      Hle::Export::Func<&posix_pthread_equal, "7Xl257M4VNI">,
+                      Hle::Export::Func<&posix_sched_get_priority_max, "CBNtXOoef-E">,
+                      Hle::Export::Func<&posix_sched_get_priority_min, "m0iS6jNsXds">,
+                      Hle::Export::Func<&posix_pthread_self, "EotR8a3ASf4">,
+                      Hle::Export::Func<&posix_pthread_yield, "B5GmVDKwpn0">,
+                      Hle::Export::Func<&posix_pthread_detach, "+U1R4WtXvoc">,
+                      Hle::Export::Func<&posix_pthread_exit, "FJrT5LuUBAU">,
+                      Hle::Export::Func<&posix_pthread_join, "h9CcP3J0oVM">,
+                      Hle::Export::Func<&posix_pthread_timedjoin_np, "PkS44IGrDkM">,
+                      Hle::Export::Func<&posix_pthread_create, "OxhIB8LB-PQ">,
+                      Hle::Export::Func<&posix_pthread_create_name_np, "Jmi+9w9u0E4">,
+                      Hle::Export::Func<&posix_pthread_cancel, "0D4-FVvEikw">,
+                      Hle::Export::Func<&posix_pthread_setcancelstate, "lZzFeSxPl08">,
+                      Hle::Export::Func<&posix_pthread_setcanceltype, "2dEhvvjlq30">,
+                      Hle::Export::Func<&posix_pthread_testcancel, "nYBrkGDqxh8">,
+                      Hle::Export::Func<&posix_pthread_setprio, "a2P9wYGeZvc">,
+                      Hle::Export::Func<&posix_pthread_rename_np, "9vyP6Z7bqzc">,
+                      Hle::Export::Func<&posix_pthread_getschedparam, "FIs3-UQT9sg">,
+                      Hle::Export::Func<&posix_pthread_setschedparam, "Xs9hdiD7sAA">,
+                      Hle::Export::Func<&sched_yield, "6XG4B33N09g">,
+                      Hle::Export::Func<&posix_getpid, "HoLVWNanBBc">);
 
     // Posix-Kernel
-    LIB_FUNCTION(libkernel, "Z4QosVuAsA0", posix_pthread_once);
-    LIB_FUNCTION(libkernel, "EotR8a3ASf4", posix_pthread_self);
-    LIB_FUNCTION(libkernel, "OxhIB8LB-PQ", posix_pthread_create);
-    LIB_FUNCTION(libkernel, "Jmi+9w9u0E4", posix_pthread_create_name_np);
-    LIB_FUNCTION(libkernel, "0D4-FVvEikw", posix_pthread_cancel);
-    LIB_FUNCTION(libkernel, "lZzFeSxPl08", posix_pthread_setcancelstate);
-    LIB_FUNCTION(libkernel, "2dEhvvjlq30", posix_pthread_setcanceltype);
-    LIB_FUNCTION(libkernel, "nYBrkGDqxh8", posix_pthread_testcancel);
-    LIB_FUNCTION(libkernel, "CBNtXOoef-E", posix_sched_get_priority_max);
-    LIB_FUNCTION(libkernel, "m0iS6jNsXds", posix_sched_get_priority_min);
-    LIB_FUNCTION(libkernel, "Xs9hdiD7sAA", posix_pthread_setschedparam);
-    LIB_FUNCTION(libkernel, "9vyP6Z7bqzc", posix_pthread_rename_np);
-    LIB_FUNCTION(libkernel, "+U1R4WtXvoc", posix_pthread_detach);
-    LIB_FUNCTION(libkernel, "7Xl257M4VNI", posix_pthread_equal);
-    LIB_FUNCTION(libkernel, "h9CcP3J0oVM", posix_pthread_join);
-    LIB_FUNCTION(libkernel, "FJrT5LuUBAU", posix_pthread_exit);
-    LIB_FUNCTION(libkernel, "PkS44IGrDkM", posix_pthread_timedjoin_np);
-    LIB_FUNCTION(libkernel, "Jb2uGFMr688", posix_pthread_getaffinity_np);
-    LIB_FUNCTION(libkernel, "5KWrg7-ZqvE", posix_pthread_setaffinity_np);
-    LIB_FUNCTION(libkernel, "3eqs37G74-s", posix_pthread_getthreadid_np);
-    LIB_FUNCTION(libkernel, "9vyP6Z7bqzc", posix_pthread_rename_np);
-    LIB_FUNCTION(libkernel, "FIs3-UQT9sg", posix_pthread_getschedparam);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&posix_pthread_once, "Z4QosVuAsA0">,
+                      Hle::Export::Func<&posix_pthread_self, "EotR8a3ASf4">,
+                      Hle::Export::Func<&posix_pthread_create, "OxhIB8LB-PQ">,
+                      Hle::Export::Func<&posix_pthread_create_name_np, "Jmi+9w9u0E4">,
+                      Hle::Export::Func<&posix_pthread_cancel, "0D4-FVvEikw">,
+                      Hle::Export::Func<&posix_pthread_setcancelstate, "lZzFeSxPl08">,
+                      Hle::Export::Func<&posix_pthread_setcanceltype, "2dEhvvjlq30">,
+                      Hle::Export::Func<&posix_pthread_testcancel, "nYBrkGDqxh8">,
+                      Hle::Export::Func<&posix_sched_get_priority_max, "CBNtXOoef-E">,
+                      Hle::Export::Func<&posix_sched_get_priority_min, "m0iS6jNsXds">,
+                      Hle::Export::Func<&posix_pthread_setschedparam, "Xs9hdiD7sAA">,
+                      Hle::Export::Func<&posix_pthread_rename_np, "9vyP6Z7bqzc">,
+                      Hle::Export::Func<&posix_pthread_detach, "+U1R4WtXvoc">,
+                      Hle::Export::Func<&posix_pthread_equal, "7Xl257M4VNI">,
+                      Hle::Export::Func<&posix_pthread_join, "h9CcP3J0oVM">,
+                      Hle::Export::Func<&posix_pthread_exit, "FJrT5LuUBAU">,
+                      Hle::Export::Func<&posix_pthread_timedjoin_np, "PkS44IGrDkM">,
+                      Hle::Export::Func<&posix_pthread_getaffinity_np, "Jb2uGFMr688">,
+                      Hle::Export::Func<&posix_pthread_setaffinity_np, "5KWrg7-ZqvE">,
+                      Hle::Export::Func<&posix_pthread_getthreadid_np, "3eqs37G74-s">,
+                      Hle::Export::Func<&posix_pthread_rename_np, "9vyP6Z7bqzc">,
+                      Hle::Export::Func<&posix_pthread_getschedparam, "FIs3-UQT9sg">);
 
     // Orbis
-    ORBIS_FUNCTION(libkernel, "14bOACANTBo", posix_pthread_once);
-    ORBIS_FUNCTION(libkernel, "GBUY7ywdULE", posix_pthread_rename_np);
-    ORBIS_FUNCTION(libkernel, "6UgtwV+0zb4", posix_pthread_create_name_np);
-    ORBIS_FUNCTION(libkernel, "4qGrR6eoP9Y", posix_pthread_detach);
-    ORBIS_FUNCTION(libkernel, "onNY9Byn-W8", posix_pthread_join);
-    ORBIS_FUNCTION(libkernel, "P41kTWUS3EI", posix_pthread_getschedparam);
-    ORBIS_FUNCTION(libkernel, "oIRFTjoILbg", posix_pthread_setschedparam);
-    ORBIS_FUNCTION(libkernel, "How7B8Oet6k", posix_pthread_getname_np);
-    LIB_FUNCTION(libkernel, "9HzfhdtESio", posix_pthread_getname_np);
-    LIB_FUNCTION(libkernel, "3kg7rT0NQIs", posix_pthread_exit);
-    LIB_FUNCTION(libkernel, "aI+OeCz8xrQ", posix_pthread_self);
-    LIB_FUNCTION(libkernel, "qBDmpCyGssE", scePthreadCancel);
-    LIB_FUNCTION(libkernel, "OAmWq+OHSjw", scePthreadSetcancelstate);
-    LIB_FUNCTION(libkernel, "sCJd99Phct0", scePthreadSetcanceltype);
-    LIB_FUNCTION(libkernel, "LapIb799SSE", scePthreadTestcancel);
-    LIB_FUNCTION(libkernel, "oxMp8uPqa+U", posix_pthread_set_name_np);
-    LIB_FUNCTION(libkernel, "3PtV6p3QNX4", posix_pthread_equal);
-    LIB_FUNCTION(libkernel, "T72hz6ffq08", posix_pthread_yield);
-    LIB_FUNCTION(libkernel, "EI-5-jlq2dE", posix_pthread_getthreadid_np);
-    LIB_FUNCTION(libkernel, "1tKyG7RlMJo", scePthreadGetprio);
-    ORBIS_FUNCTION(libkernel, "W0Hpm2X0uPE", posix_pthread_setprio);
-    LIB_FUNCTION(libkernel, "rNhWz+lvOMU", _sceKernelSetThreadDtors);
-    LIB_FUNCTION(libkernel, "6XG4B33N09g", sched_yield);
-    LIB_FUNCTION(libkernel, "HoLVWNanBBc", posix_getpid);
-    ORBIS_FUNCTION(libkernel, "rcrVFJsQWRY", scePthreadGetaffinity);
-    ORBIS_FUNCTION(libkernel, "bt3CTBKmGyI", scePthreadSetaffinity);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Orbis<&posix_pthread_once, "14bOACANTBo">,
+                      Hle::Export::Orbis<&posix_pthread_rename_np, "GBUY7ywdULE">,
+                      Hle::Export::Orbis<&posix_pthread_create_name_np, "6UgtwV+0zb4">,
+                      Hle::Export::Orbis<&posix_pthread_detach, "4qGrR6eoP9Y">,
+                      Hle::Export::Orbis<&posix_pthread_join, "onNY9Byn-W8">,
+                      Hle::Export::Orbis<&posix_pthread_getschedparam, "P41kTWUS3EI">,
+                      Hle::Export::Orbis<&posix_pthread_setschedparam, "oIRFTjoILbg">,
+                      Hle::Export::Orbis<&posix_pthread_getname_np, "How7B8Oet6k">,
+                      Hle::Export::Func<&posix_pthread_getname_np, "9HzfhdtESio">,
+                      Hle::Export::Func<&posix_pthread_exit, "3kg7rT0NQIs">,
+                      Hle::Export::Func<&posix_pthread_self, "aI+OeCz8xrQ">,
+                      Hle::Export::Func<&scePthreadCancel, "qBDmpCyGssE">,
+                      Hle::Export::Func<&scePthreadSetcancelstate, "OAmWq+OHSjw">,
+                      Hle::Export::Func<&scePthreadSetcanceltype, "sCJd99Phct0">,
+                      Hle::Export::Func<&scePthreadTestcancel, "LapIb799SSE">,
+                      Hle::Export::Func<&posix_pthread_set_name_np, "oxMp8uPqa+U">,
+                      Hle::Export::Func<&posix_pthread_equal, "3PtV6p3QNX4">,
+                      Hle::Export::Func<&posix_pthread_yield, "T72hz6ffq08">,
+                      Hle::Export::Func<&posix_pthread_getthreadid_np, "EI-5-jlq2dE">,
+                      Hle::Export::Func<&scePthreadGetprio, "1tKyG7RlMJo">,
+                      Hle::Export::Orbis<&posix_pthread_setprio, "W0Hpm2X0uPE">,
+                      Hle::Export::Func<&_sceKernelSetThreadDtors, "rNhWz+lvOMU">,
+                      Hle::Export::Func<&sched_yield, "6XG4B33N09g">,
+                      Hle::Export::Func<&posix_getpid, "HoLVWNanBBc">,
+                      Hle::Export::Orbis<&scePthreadGetaffinity, "rcrVFJsQWRY">,
+                      Hle::Export::Orbis<&scePthreadSetaffinity, "bt3CTBKmGyI">);
 
     // User Context & Suspend/Resume
-    LIB_FUNCTION(libkernel, "cfjAjVTFG6A", posix_pthread_suspend_user_context_np);
-    LIB_FUNCTION(libkernel_psmkit, "cfjAjVTFG6A", posix_pthread_suspend_user_context_np);
-    LIB_FUNCTION(libkernel, "QRdE7dBfNks", posix_pthread_resume_user_context_np);
-    LIB_FUNCTION(libkernel_psmkit, "QRdE7dBfNks", posix_pthread_resume_user_context_np);
-    LIB_FUNCTION(libkernel, "YkGOXpJEtO8", posix_pthread_get_user_context_np);
-    LIB_FUNCTION(libkernel_psmkit, "YkGOXpJEtO8", posix_pthread_get_user_context_np);
-    LIB_FUNCTION(libkernel, "el9stmu6290", posix_pthread_set_user_context_np);
-    LIB_FUNCTION(libkernel_psmkit, "el9stmu6290", posix_pthread_set_user_context_np);
-    LIB_FUNCTION(libkernel, "4e9dMKt+UYA", posix_pthread_suspend_np);
-    LIB_FUNCTION(libkernel_psmkit, "4e9dMKt+UYA", posix_pthread_suspend_np);
-    LIB_FUNCTION(libkernel, "BYM3L--ojzI", posix_pthread_resume_np);
-    LIB_FUNCTION(libkernel_psmkit, "BYM3L--ojzI", posix_pthread_resume_np);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&posix_pthread_suspend_user_context_np, "cfjAjVTFG6A">,
+                      Hle::Export::Func<&posix_pthread_resume_user_context_np, "QRdE7dBfNks">,
+                      Hle::Export::Func<&posix_pthread_get_user_context_np, "YkGOXpJEtO8">,
+                      Hle::Export::Func<&posix_pthread_set_user_context_np, "el9stmu6290">,
+                      Hle::Export::Func<&posix_pthread_suspend_np, "4e9dMKt+UYA">,
+                      Hle::Export::Func<&posix_pthread_resume_np, "BYM3L--ojzI">);
+
+    module.AddExports("libkernel_psmkit", 1, "libkernel",
+                      Hle::Export::Func<&posix_pthread_suspend_user_context_np, "cfjAjVTFG6A">,
+                      Hle::Export::Func<&posix_pthread_resume_user_context_np, "QRdE7dBfNks">,
+                      Hle::Export::Func<&posix_pthread_get_user_context_np, "YkGOXpJEtO8">,
+                      Hle::Export::Func<&posix_pthread_set_user_context_np, "el9stmu6290">,
+                      Hle::Export::Func<&posix_pthread_suspend_np, "4e9dMKt+UYA">,
+                      Hle::Export::Func<&posix_pthread_resume_np, "BYM3L--ojzI">);
 }
 
 } // namespace Libraries::Kernel

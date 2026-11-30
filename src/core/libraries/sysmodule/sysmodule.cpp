@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <mutex>
+#include "core/libraries/sysmodule/libkernel_imports.h"
 
 #include "common/elf_info.h"
 #include "common/logging/log.h"
@@ -15,6 +16,8 @@
 #include "core/memory/dynlib.h"
 
 namespace Libraries::SysModule {
+
+const LibkernelImports* g_libkernel{};
 
 static std::mutex g_mutex{};
 
@@ -31,7 +34,7 @@ s32 PS4_SYSV_ABI sceSysmoduleGetModuleHandleInternal(OrbisSysModuleInternal id, 
 s32 PS4_SYSV_ABI sceSysmoduleGetModuleInfoForUnwind(VAddr addr, s32 flags,
                                                     Kernel::OrbisModuleInfoForUnwind* info) {
     LOG_TRACE(Lib_SysModule, "sceSysmoduleGetModuleInfoForUnwind called");
-    s32 res = Kernel::sceKernelGetModuleInfoForUnwind(addr, flags, info);
+    s32 res = g_libkernel->sceKernelGetModuleInfoForUnwind(addr, flags, info);
     if (res != ORBIS_OK) {
         return res;
     }
@@ -85,7 +88,7 @@ s32 PS4_SYSV_ABI sceSysmoduleLoadModule(OrbisSysModule id) {
 
     if (result == ORBIS_KERNEL_ERROR_ESTART) {
         s32 sdk_ver = 0;
-        result = Kernel::sceKernelGetCompiledSdkVersion(&sdk_ver);
+        result = g_libkernel->sceKernelGetCompiledSdkVersion(&sdk_ver);
         if (sdk_ver < Common::ElfInfo::FW_1150 || result != ORBIS_OK) {
             return ORBIS_KERNEL_ERROR_EINVAL;
         } else {
@@ -170,23 +173,25 @@ s32 PS4_SYSV_ABI sceSysmoduleUnloadModuleInternalWithArg() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceSysmodule = module.AddLibrary("libSceSysmodule", 1, "libSceSysmodule");
-    LIB_FUNCTION(libSceSysmodule, "D8cuU4d72xM", sceSysmoduleGetModuleHandleInternal);
-    LIB_FUNCTION(libSceSysmodule, "4fU5yvOkVG4", sceSysmoduleGetModuleInfoForUnwind);
-    LIB_FUNCTION(libSceSysmodule, "ctfO7dQ7geg", sceSysmoduleIsCalledFromSysModule);
-    LIB_FUNCTION(libSceSysmodule, "no6T3EfiS3E", sceSysmoduleIsCameraPreloaded);
-    LIB_FUNCTION(libSceSysmodule, "fMP5NHUOaMk", sceSysmoduleIsLoaded);
-    LIB_FUNCTION(libSceSysmodule, "ynFKQ5bfGks", sceSysmoduleIsLoadedInternal);
-    LIB_FUNCTION(libSceSysmodule, "g8cM39EUZ6o", sceSysmoduleLoadModule);
-    LIB_FUNCTION(libSceSysmodule, "CU8m+Qs+HN4", sceSysmoduleLoadModuleByNameInternal);
-    LIB_FUNCTION(libSceSysmodule, "39iV5E1HoCk", sceSysmoduleLoadModuleInternal);
-    LIB_FUNCTION(libSceSysmodule, "hHrGoGoNf+s", sceSysmoduleLoadModuleInternalWithArg);
-    LIB_FUNCTION(libSceSysmodule, "lZ6RvVl0vo0", sceSysmoduleMapLibcForLibkernel);
-    LIB_FUNCTION(libSceSysmodule, "DOO+zuW1lrE", sceSysmodulePreloadModuleForLibkernel);
-    LIB_FUNCTION(libSceSysmodule, "eR2bZFAAU0Q", sceSysmoduleUnloadModule);
-    LIB_FUNCTION(libSceSysmodule, "vpTHmA6Knvg", sceSysmoduleUnloadModuleByNameInternal);
-    LIB_FUNCTION(libSceSysmodule, "vXZhrtJxkGc", sceSysmoduleUnloadModuleInternal);
-    LIB_FUNCTION(libSceSysmodule, "aKa6YfBKZs4", sceSysmoduleUnloadModuleInternalWithArg);
+    g_libkernel = &module.AddImports<LibkernelImports>("libkernel", "libkernel", 1);
+
+    module.AddExports("libSceSysmodule", 1, "libSceSysmodule",
+                      Hle::Export::Func<&sceSysmoduleGetModuleHandleInternal, "D8cuU4d72xM">,
+                      Hle::Export::Func<&sceSysmoduleGetModuleInfoForUnwind, "4fU5yvOkVG4">,
+                      Hle::Export::Func<&sceSysmoduleIsCalledFromSysModule, "ctfO7dQ7geg">,
+                      Hle::Export::Func<&sceSysmoduleIsCameraPreloaded, "no6T3EfiS3E">,
+                      Hle::Export::Func<&sceSysmoduleIsLoaded, "fMP5NHUOaMk">,
+                      Hle::Export::Func<&sceSysmoduleIsLoadedInternal, "ynFKQ5bfGks">,
+                      Hle::Export::Func<&sceSysmoduleLoadModule, "g8cM39EUZ6o">,
+                      Hle::Export::Func<&sceSysmoduleLoadModuleByNameInternal, "CU8m+Qs+HN4">,
+                      Hle::Export::Func<&sceSysmoduleLoadModuleInternal, "39iV5E1HoCk">,
+                      Hle::Export::Func<&sceSysmoduleLoadModuleInternalWithArg, "hHrGoGoNf+s">,
+                      Hle::Export::Func<&sceSysmoduleMapLibcForLibkernel, "lZ6RvVl0vo0">,
+                      Hle::Export::Func<&sceSysmodulePreloadModuleForLibkernel, "DOO+zuW1lrE">,
+                      Hle::Export::Func<&sceSysmoduleUnloadModule, "eR2bZFAAU0Q">,
+                      Hle::Export::Func<&sceSysmoduleUnloadModuleByNameInternal, "vpTHmA6Knvg">,
+                      Hle::Export::Func<&sceSysmoduleUnloadModuleInternal, "vXZhrtJxkGc">,
+                      Hle::Export::Func<&sceSysmoduleUnloadModuleInternalWithArg, "aKa6YfBKZs4">);
 };
 
 } // namespace Libraries::SysModule

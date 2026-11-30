@@ -166,18 +166,18 @@ s32 PS4_SYSV_ABI sceNpCommerceShowPsStoreIcon(s32 pos) {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceNpCommerce = module.AddLibrary("libSceNpCommerce", 1, "libSceNpCommerce");
-    LIB_FUNCTION(libSceNpCommerce, "NU3ckGHMFXo", sceNpCommerceDialogClose);
-    LIB_FUNCTION(libSceNpCommerce, "r42bWcQbtZY", sceNpCommerceDialogGetResult);
-    LIB_FUNCTION(libSceNpCommerce, "CCbC+lqqvF0", sceNpCommerceDialogGetStatus);
-    LIB_FUNCTION(libSceNpCommerce, "0aR2aWmQal4", sceNpCommerceDialogInitialize);
-    LIB_FUNCTION(libSceNpCommerce, "9ZiLXAGG5rg", sceNpCommerceDialogInitializeInternal);
-    LIB_FUNCTION(libSceNpCommerce, "DfSCDRA3EjY", sceNpCommerceDialogOpen);
-    LIB_FUNCTION(libSceNpCommerce, "m-I92Ab50W8", sceNpCommerceDialogTerminate);
-    LIB_FUNCTION(libSceNpCommerce, "LR5cwFMMCVE", sceNpCommerceDialogUpdateStatus);
-    LIB_FUNCTION(libSceNpCommerce, "dsqCVsNM0Zg", sceNpCommerceHidePsStoreIcon);
-    LIB_FUNCTION(libSceNpCommerce, "uKTDW8hk-ts", sceNpCommerceSetPsStoreIconLayout);
-    LIB_FUNCTION(libSceNpCommerce, "DHmwsa6S8Tc", sceNpCommerceShowPsStoreIcon);
+    module.AddExports("libSceNpCommerce", 1, "libSceNpCommerce",
+                      Hle::Export::Func<&sceNpCommerceDialogClose, "NU3ckGHMFXo">,
+                      Hle::Export::Func<&sceNpCommerceDialogGetResult, "r42bWcQbtZY">,
+                      Hle::Export::Func<&sceNpCommerceDialogGetStatus, "CCbC+lqqvF0">,
+                      Hle::Export::Func<&sceNpCommerceDialogInitialize, "0aR2aWmQal4">,
+                      Hle::Export::Func<&sceNpCommerceDialogInitializeInternal, "9ZiLXAGG5rg">,
+                      Hle::Export::Func<&sceNpCommerceDialogOpen, "DfSCDRA3EjY">,
+                      Hle::Export::Func<&sceNpCommerceDialogTerminate, "m-I92Ab50W8">,
+                      Hle::Export::Func<&sceNpCommerceDialogUpdateStatus, "LR5cwFMMCVE">,
+                      Hle::Export::Func<&sceNpCommerceHidePsStoreIcon, "dsqCVsNM0Zg">,
+                      Hle::Export::Func<&sceNpCommerceSetPsStoreIconLayout, "uKTDW8hk-ts">,
+                      Hle::Export::Func<&sceNpCommerceShowPsStoreIcon, "DHmwsa6S8Tc">);
 };
 
 } // namespace Libraries::Np::NpCommerce

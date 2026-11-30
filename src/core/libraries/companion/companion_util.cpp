@@ -56,12 +56,12 @@ s32 PS4_SYSV_ABI sceCompanionUtilTerminate() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceCompanionUtil = module.AddLibrary("libSceCompanionUtil", 1, "libSceCompanionUtil");
-    LIB_FUNCTION(libSceCompanionUtil, "cE5Msy11WhU", sceCompanionUtilGetEvent);
-    LIB_FUNCTION(libSceCompanionUtil, "MaVrz79mT5o", sceCompanionUtilGetRemoteOskEvent);
-    LIB_FUNCTION(libSceCompanionUtil, "xb1xlIhf0QY", sceCompanionUtilInitialize);
-    LIB_FUNCTION(libSceCompanionUtil, "IPN-FRSrafk", sceCompanionUtilOptParamInitialize);
-    LIB_FUNCTION(libSceCompanionUtil, "H1fYQd5lFAI", sceCompanionUtilTerminate);
+    module.AddExports("libSceCompanionUtil", 1, "libSceCompanionUtil",
+                      Hle::Export::Func<&sceCompanionUtilGetEvent, "cE5Msy11WhU">,
+                      Hle::Export::Func<&sceCompanionUtilGetRemoteOskEvent, "MaVrz79mT5o">,
+                      Hle::Export::Func<&sceCompanionUtilInitialize, "xb1xlIhf0QY">,
+                      Hle::Export::Func<&sceCompanionUtilOptParamInitialize, "IPN-FRSrafk">,
+                      Hle::Export::Func<&sceCompanionUtilTerminate, "H1fYQd5lFAI">);
 };
 
 } // namespace Libraries::CompanionUtil

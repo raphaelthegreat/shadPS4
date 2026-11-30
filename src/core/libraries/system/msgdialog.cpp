@@ -150,17 +150,17 @@ Status PS4_SYSV_ABI sceMsgDialogUpdateStatus() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceMsgDialog = module.AddLibrary("libSceMsgDialog", 1, "libSceMsgDialog");
-    LIB_FUNCTION(libSceMsgDialog, "HTrcDKlFKuM", sceMsgDialogClose);
-    LIB_FUNCTION(libSceMsgDialog, "Lr8ovHH9l6A", sceMsgDialogGetResult);
-    LIB_FUNCTION(libSceMsgDialog, "CWVW78Qc3fI", sceMsgDialogGetStatus);
-    LIB_FUNCTION(libSceMsgDialog, "lDqxaY1UbEo", sceMsgDialogInitialize);
-    LIB_FUNCTION(libSceMsgDialog, "b06Hh0DPEaE", sceMsgDialogOpen);
-    LIB_FUNCTION(libSceMsgDialog, "Gc5k1qcK4fs", sceMsgDialogProgressBarInc);
-    LIB_FUNCTION(libSceMsgDialog, "6H-71OdrpXM", sceMsgDialogProgressBarSetMsg);
-    LIB_FUNCTION(libSceMsgDialog, "wTpfglkmv34", sceMsgDialogProgressBarSetValue);
-    LIB_FUNCTION(libSceMsgDialog, "ePw-kqZmelo", sceMsgDialogTerminate);
-    LIB_FUNCTION(libSceMsgDialog, "6fIC3XKt2k0", sceMsgDialogUpdateStatus);
+    module.AddExports("libSceMsgDialog", 1, "libSceMsgDialog",
+                      Hle::Export::Func<&sceMsgDialogClose, "HTrcDKlFKuM">,
+                      Hle::Export::Func<&sceMsgDialogGetResult, "Lr8ovHH9l6A">,
+                      Hle::Export::Func<&sceMsgDialogGetStatus, "CWVW78Qc3fI">,
+                      Hle::Export::Func<&sceMsgDialogInitialize, "lDqxaY1UbEo">,
+                      Hle::Export::Func<&sceMsgDialogOpen, "b06Hh0DPEaE">,
+                      Hle::Export::Func<&sceMsgDialogProgressBarInc, "Gc5k1qcK4fs">,
+                      Hle::Export::Func<&sceMsgDialogProgressBarSetMsg, "6H-71OdrpXM">,
+                      Hle::Export::Func<&sceMsgDialogProgressBarSetValue, "wTpfglkmv34">,
+                      Hle::Export::Func<&sceMsgDialogTerminate, "ePw-kqZmelo">,
+                      Hle::Export::Func<&sceMsgDialogUpdateStatus, "6fIC3XKt2k0">);
 };
 
 } // namespace Libraries::MsgDialog

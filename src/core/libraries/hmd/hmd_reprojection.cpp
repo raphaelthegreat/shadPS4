@@ -176,42 +176,44 @@ s32 PS4_SYSV_ABI Func_B9A6FA0735EC7E49() {
 }
 
 void RegisterReprojection(HleModuleDefinition& module) {
-    auto& libsceHmdReprojectionMultilayer = module.AddLibrary("libsceHmdReprojectionMultilayer", 1, "libSceHmd");
-    auto& libSceHmd = module.AddLibrary("libSceHmd", 1, "libSceHmd");
-    LIB_FUNCTION(libsceHmdReprojectionMultilayer, "8gH1aLgty5I", sceHmdReprojectionStartMultilayer);
-    LIB_FUNCTION(libSceHmd, "NTIbBpSH9ik", sceHmdReprojectionAddDisplayBuffer);
-    LIB_FUNCTION(libSceHmd, "94+Ggm38KCg", sceHmdReprojectionClearUserEventEnd);
-    LIB_FUNCTION(libSceHmd, "mdyFbaJj66M", sceHmdReprojectionClearUserEventStart);
-    LIB_FUNCTION(libSceHmd, "MdV0akauNow", sceHmdReprojectionDebugGetLastInfo);
-    LIB_FUNCTION(libSceHmd, "ymiwVjPB5+k", sceHmdReprojectionDebugGetLastInfoMultilayer);
-    LIB_FUNCTION(libSceHmd, "ZrV5YIqD09I", sceHmdReprojectionFinalize);
-    LIB_FUNCTION(libSceHmd, "utHD2Ab-Ixo", sceHmdReprojectionFinalizeCapture);
-    LIB_FUNCTION(libSceHmd, "OuygGEWkins", sceHmdReprojectionInitialize);
-    LIB_FUNCTION(libSceHmd, "BTrQnC6fcAk", sceHmdReprojectionInitializeCapture);
-    LIB_FUNCTION(libSceHmd, "TkcANcGM0s8", sceHmdReprojectionQueryGarlicBuffAlign);
-    LIB_FUNCTION(libSceHmd, "z0KtN1vqF2E", sceHmdReprojectionQueryGarlicBuffSize);
-    LIB_FUNCTION(libSceHmd, "IWybWbR-xvA", sceHmdReprojectionQueryOnionBuffAlign);
-    LIB_FUNCTION(libSceHmd, "kLUAkN6a1e8", sceHmdReprojectionQueryOnionBuffSize);
-    LIB_FUNCTION(libSceHmd, "6CRWGc-evO4", sceHmdReprojectionSetCallback);
-    LIB_FUNCTION(libSceHmd, "E+dPfjeQLHI", sceHmdReprojectionSetDisplayBuffers);
-    LIB_FUNCTION(libSceHmd, "LjdLRysHU6Y", sceHmdReprojectionSetOutputMinColor);
-    LIB_FUNCTION(libSceHmd, "knyIhlkpLgE", sceHmdReprojectionSetUserEventEnd);
-    LIB_FUNCTION(libSceHmd, "7as0CjXW1B8", sceHmdReprojectionSetUserEventStart);
-    LIB_FUNCTION(libSceHmd, "dntZTJ7meIU", sceHmdReprojectionStart);
-    LIB_FUNCTION(libSceHmd, "q3e8+nEguyE", sceHmdReprojectionStart2dVr);
-    LIB_FUNCTION(libSceHmd, "RrvyU1pjb9A", sceHmdReprojectionStartCapture);
-    LIB_FUNCTION(libSceHmd, "XZ5QUzb4ae0", sceHmdReprojectionStartLiveCapture);
-    LIB_FUNCTION(libSceHmd, "8gH1aLgty5I", sceHmdReprojectionStartMultilayer);
-    LIB_FUNCTION(libSceHmd, "gqAG7JYeE7A", sceHmdReprojectionStartMultilayer2);
-    LIB_FUNCTION(libSceHmd, "3JyuejcNhC0", sceHmdReprojectionStartWideNear);
-    LIB_FUNCTION(libSceHmd, "mKa8scOc4-k", sceHmdReprojectionStartWideNearWithOverlay);
-    LIB_FUNCTION(libSceHmd, "kcldQ7zLYQQ", sceHmdReprojectionStartWithOverlay);
-    LIB_FUNCTION(libSceHmd, "vzMEkwBQciM", sceHmdReprojectionStop);
-    LIB_FUNCTION(libSceHmd, "F7Sndm5teWw", sceHmdReprojectionStopCapture);
-    LIB_FUNCTION(libSceHmd, "PAa6cUL5bR4", sceHmdReprojectionStopLiveCapture);
-    LIB_FUNCTION(libSceHmd, "0wnZViigP9o", sceHmdReprojectionUnsetCallback);
-    LIB_FUNCTION(libSceHmd, "iGNNpDDjcwo", sceHmdReprojectionUnsetDisplayBuffers);
-    LIB_FUNCTION(libSceHmd, "oxoDINgOrZk", Func_A31A0320D80EAD99);
-    LIB_FUNCTION(libSceHmd, "uab6BzXsfkk", Func_B9A6FA0735EC7E49);
+    module.AddExports("libsceHmdReprojectionMultilayer", 1, "libSceHmd",
+                      Hle::Export::Func<&sceHmdReprojectionStartMultilayer, "8gH1aLgty5I">);
+
+    module.AddExports(
+        "libSceHmd", 1, "libSceHmd",
+        Hle::Export::Func<&sceHmdReprojectionAddDisplayBuffer, "NTIbBpSH9ik">,
+        Hle::Export::Func<&sceHmdReprojectionClearUserEventEnd, "94+Ggm38KCg">,
+        Hle::Export::Func<&sceHmdReprojectionClearUserEventStart, "mdyFbaJj66M">,
+        Hle::Export::Func<&sceHmdReprojectionDebugGetLastInfo, "MdV0akauNow">,
+        Hle::Export::Func<&sceHmdReprojectionDebugGetLastInfoMultilayer, "ymiwVjPB5+k">,
+        Hle::Export::Func<&sceHmdReprojectionFinalize, "ZrV5YIqD09I">,
+        Hle::Export::Func<&sceHmdReprojectionFinalizeCapture, "utHD2Ab-Ixo">,
+        Hle::Export::Func<&sceHmdReprojectionInitialize, "OuygGEWkins">,
+        Hle::Export::Func<&sceHmdReprojectionInitializeCapture, "BTrQnC6fcAk">,
+        Hle::Export::Func<&sceHmdReprojectionQueryGarlicBuffAlign, "TkcANcGM0s8">,
+        Hle::Export::Func<&sceHmdReprojectionQueryGarlicBuffSize, "z0KtN1vqF2E">,
+        Hle::Export::Func<&sceHmdReprojectionQueryOnionBuffAlign, "IWybWbR-xvA">,
+        Hle::Export::Func<&sceHmdReprojectionQueryOnionBuffSize, "kLUAkN6a1e8">,
+        Hle::Export::Func<&sceHmdReprojectionSetCallback, "6CRWGc-evO4">,
+        Hle::Export::Func<&sceHmdReprojectionSetDisplayBuffers, "E+dPfjeQLHI">,
+        Hle::Export::Func<&sceHmdReprojectionSetOutputMinColor, "LjdLRysHU6Y">,
+        Hle::Export::Func<&sceHmdReprojectionSetUserEventEnd, "knyIhlkpLgE">,
+        Hle::Export::Func<&sceHmdReprojectionSetUserEventStart, "7as0CjXW1B8">,
+        Hle::Export::Func<&sceHmdReprojectionStart, "dntZTJ7meIU">,
+        Hle::Export::Func<&sceHmdReprojectionStart2dVr, "q3e8+nEguyE">,
+        Hle::Export::Func<&sceHmdReprojectionStartCapture, "RrvyU1pjb9A">,
+        Hle::Export::Func<&sceHmdReprojectionStartLiveCapture, "XZ5QUzb4ae0">,
+        Hle::Export::Func<&sceHmdReprojectionStartMultilayer, "8gH1aLgty5I">,
+        Hle::Export::Func<&sceHmdReprojectionStartMultilayer2, "gqAG7JYeE7A">,
+        Hle::Export::Func<&sceHmdReprojectionStartWideNear, "3JyuejcNhC0">,
+        Hle::Export::Func<&sceHmdReprojectionStartWideNearWithOverlay, "mKa8scOc4-k">,
+        Hle::Export::Func<&sceHmdReprojectionStartWithOverlay, "kcldQ7zLYQQ">,
+        Hle::Export::Func<&sceHmdReprojectionStop, "vzMEkwBQciM">,
+        Hle::Export::Func<&sceHmdReprojectionStopCapture, "F7Sndm5teWw">,
+        Hle::Export::Func<&sceHmdReprojectionStopLiveCapture, "PAa6cUL5bR4">,
+        Hle::Export::Func<&sceHmdReprojectionUnsetCallback, "0wnZViigP9o">,
+        Hle::Export::Func<&sceHmdReprojectionUnsetDisplayBuffers, "iGNNpDDjcwo">,
+        Hle::Export::Func<&Func_A31A0320D80EAD99, "oxoDINgOrZk">,
+        Hle::Export::Func<&Func_B9A6FA0735EC7E49, "uab6BzXsfkk">);
 }
 } // namespace Libraries::Hmd

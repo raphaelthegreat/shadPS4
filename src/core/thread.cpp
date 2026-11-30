@@ -22,8 +22,8 @@
 namespace Core {
 
 extern "C" void* PS4_SYSV_ABI _runOnAnotherStack(void* arg, void* func, void* stack_pointer,
-                                                  void* stack_limit, void* stack_base)
-    asm("_runOnAnotherStack");
+                                                 void* stack_limit,
+                                                 void* stack_base) asm("_runOnAnotherStack");
 
 namespace {
 
@@ -80,7 +80,8 @@ int NativeThread::Create(ThreadFunc func, void* arg, const NativeStack* stack) {
         }
         return ret;
 #else
-        native_handle = CreateThread(nullptr, 0, StartOnGuestStack, start, CREATE_SUSPENDED, nullptr);
+        native_handle =
+            CreateThread(nullptr, 0, StartOnGuestStack, start, CREATE_SUSPENDED, nullptr);
         if (native_handle == nullptr) {
             const int ret = GetLastError();
             delete start;

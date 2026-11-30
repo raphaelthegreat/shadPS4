@@ -198,11 +198,11 @@ s32 PS4_SYSV_ABI sceJpegEncQueryMemorySize(const OrbisJpegEncCreateParam* param)
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceJpegEnc = module.AddLibrary("libSceJpegEnc", 1, "libSceJpegEnc");
-    LIB_FUNCTION(libSceJpegEnc, "K+rocojkr-I", sceJpegEncCreate);
-    LIB_FUNCTION(libSceJpegEnc, "j1LyMdaM+C0", sceJpegEncDelete);
-    LIB_FUNCTION(libSceJpegEnc, "QbrU0cUghEM", sceJpegEncEncode);
-    LIB_FUNCTION(libSceJpegEnc, "o6ZgXfFdWXQ", sceJpegEncQueryMemorySize);
+    module.AddExports("libSceJpegEnc", 1, "libSceJpegEnc",
+                      Hle::Export::Func<&sceJpegEncCreate, "K+rocojkr-I">,
+                      Hle::Export::Func<&sceJpegEncDelete, "j1LyMdaM+C0">,
+                      Hle::Export::Func<&sceJpegEncEncode, "QbrU0cUghEM">,
+                      Hle::Export::Func<&sceJpegEncQueryMemorySize, "o6ZgXfFdWXQ">);
 }
 
 } // namespace Libraries::JpegEnc

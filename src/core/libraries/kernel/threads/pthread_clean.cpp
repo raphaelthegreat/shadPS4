@@ -42,15 +42,15 @@ void PS4_SYSV_ABI posix_pthread_cleanup_pop(int execute) {
 }
 
 void RegisterPthreadClean(HleModuleDefinition& module) {
-    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
     // Posix
-    LIB_FUNCTION(libScePosix, "4ZeZWcMsAV0", posix_pthread_cleanup_push);
-    LIB_FUNCTION(libScePosix, "RVxb0Ssa5t0", posix_pthread_cleanup_pop);
+    module.AddExports("libScePosix", 1, "libkernel",
+                      Hle::Export::Func<&posix_pthread_cleanup_push, "4ZeZWcMsAV0">,
+                      Hle::Export::Func<&posix_pthread_cleanup_pop, "RVxb0Ssa5t0">);
 
     // Posix-Kernel
-    LIB_FUNCTION(libkernel, "1xvtUVx1-Sg", __pthread_cleanup_push_imp);
-    LIB_FUNCTION(libkernel, "iWsFlYMf3Kw", posix_pthread_cleanup_pop);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&__pthread_cleanup_push_imp, "1xvtUVx1-Sg">,
+                      Hle::Export::Func<&posix_pthread_cleanup_pop, "iWsFlYMf3Kw">);
 }
 
 } // namespace Libraries::Kernel

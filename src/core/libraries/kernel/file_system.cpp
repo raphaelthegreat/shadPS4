@@ -2748,143 +2748,134 @@ s32 PS4_SYSV_ABI posix_select(s32 nfds, GuestFdSet* readfds, GuestFdSet* writefd
 }
 
 void RegisterFileSystem(HleModuleDefinition& module) {
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
-    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
-    auto& libkernel_psmkit = module.AddLibrary("libkernel_psmkit", 1, "libkernel");
-    LIB_FUNCTION(libkernel, "6c3rCVE-fTU", open);
-    LIB_FUNCTION(libScePosix, "wuCroIGjt2g", posix_open);
-    LIB_FUNCTION(libkernel, "wuCroIGjt2g", posix_open);
-    LIB_FUNCTION(libkernel, "1G3lF1Gg1k8", sceKernelOpen);
-    LIB_FUNCTION(libkernel, "NNtFaKJbPt0", close);
-    LIB_FUNCTION(libScePosix, "bY-PO6JhzhQ", posix_close);
-    LIB_FUNCTION(libkernel, "bY-PO6JhzhQ", posix_close);
-    LIB_FUNCTION(libkernel, "UK2Tl2DWUns", sceKernelClose);
-    LIB_FUNCTION(libkernel, "FxVZqBAA7ks", write);
-    LIB_FUNCTION(libScePosix, "FN4gaPmuFV8", posix_write);
-    LIB_FUNCTION(libkernel, "FN4gaPmuFV8", posix_write);
-    LIB_FUNCTION(libkernel, "4wSze92BhLI", sceKernelWrite);
-    LIB_FUNCTION(libkernel, "+WRlkKjZvag", readv);
-    LIB_FUNCTION(libkernel, "I7ImcLds-uU", readv);
-    LIB_FUNCTION(libkernel, "QqxBetgJH+g", sceKernelReadv);
-    LIB_FUNCTION(libkernel, "YSHRBRLn2pI", writev);
-    LIB_FUNCTION(libkernel, "Z2aKdxzS4KE", writev);
-    LIB_FUNCTION(libkernel, "kAt6VDbHmro", sceKernelWritev);
-    LIB_FUNCTION(libScePosix, "Oy6IpwgtYOk", posix_lseek);
-    LIB_FUNCTION(libkernel, "Oy6IpwgtYOk", posix_lseek);
-    LIB_FUNCTION(libkernel, "oib76F-12fk", sceKernelLseek);
-    LIB_FUNCTION(libkernel, "DRuBt2pvICk", read);
-    LIB_FUNCTION(libScePosix, "AqBioC2vF3I", posix_read);
-    LIB_FUNCTION(libkernel, "AqBioC2vF3I", posix_read);
-    LIB_FUNCTION(libkernel, "Cg4srZ6TKbU", sceKernelRead);
-    LIB_FUNCTION(libScePosix, "JGMio+21L4c", posix_mkdir);
-    LIB_FUNCTION(libkernel, "JGMio+21L4c", posix_mkdir);
-    LIB_FUNCTION(libkernel, "1-LFLmRFxxM", sceKernelMkdir);
-    LIB_FUNCTION(libScePosix, "c7ZnT7V1B98", posix_rmdir);
-    LIB_FUNCTION(libkernel, "c7ZnT7V1B98", posix_rmdir);
-    LIB_FUNCTION(libkernel, "naInUjYt3so", sceKernelRmdir);
-    LIB_FUNCTION(libkernel_psmkit, "8vE6Z6VEYyk", posix_access);
-    LIB_FUNCTION(libkernel, "6mMQ1MSPW-Q", posix_chdir);
-    LIB_FUNCTION(libkernel_psmkit, "6mMQ1MSPW-Q", posix_chdir);
-    LIB_FUNCTION(libkernel, "DRGXpDDh8Ng", posix_lstat);
-    LIB_FUNCTION(libkernel_psmkit, "DRGXpDDh8Ng", posix_lstat);
-    LIB_FUNCTION(libScePosix, "E6ao34wPw+U", posix_stat);
-    LIB_FUNCTION(libkernel, "E6ao34wPw+U", posix_stat);
-    LIB_FUNCTION(libkernel, "eV9wAD2riIA", sceKernelStat);
-    LIB_FUNCTION(libkernel, "uWyW3v98sU4", sceKernelCheckReachability);
-    LIB_FUNCTION(libScePosix, "mqQMh1zPPT8", posix_fstat);
-    LIB_FUNCTION(libkernel, "mqQMh1zPPT8", posix_fstat);
-    LIB_FUNCTION(libkernel, "A0O5kF5x4LQ", posix_fstat);
-    LIB_FUNCTION(libkernel, "kBwCPsYX-m4", sceKernelFstat);
-    LIB_FUNCTION(libkernel, "ih4CD9-gghM", posix_ftruncate);
-    LIB_FUNCTION(libScePosix, "ih4CD9-gghM", posix_ftruncate);
-    LIB_FUNCTION(libkernel, "VW3TVZiM4-E", sceKernelFtruncate);
-    LIB_FUNCTION(libkernel, "ayrtszI7GBg", posix_truncate);
-    LIB_FUNCTION(libScePosix, "ayrtszI7GBg", posix_truncate);
-    LIB_FUNCTION(libkernel, "WlyEA-sLDf0", sceKernelTruncate);
-    LIB_FUNCTION(libkernel, "z0dtnPxYgtg", posix_chmod);
-    LIB_FUNCTION(libScePosix, "z0dtnPxYgtg", posix_chmod);
-    LIB_FUNCTION(libkernel, "fgIsQ10xYVA", sceKernelChmod);
-    LIB_FUNCTION(libkernel, "n01yNbQO5W4", posix_fchmod);
-    LIB_FUNCTION(libScePosix, "n01yNbQO5W4", posix_fchmod);
-    LIB_FUNCTION(libkernel, "UtszJWHrDcA", sceKernelFchmod);
-    LIB_FUNCTION(libkernel, "GDuV00CHrUg", posix_utimes);
-    LIB_FUNCTION(libScePosix, "GDuV00CHrUg", posix_utimes);
-    LIB_FUNCTION(libkernel, "0Cq8ipKr9n0", sceKernelUtimes);
-    LIB_FUNCTION(libkernel, "+0EDo7YzcoU", posix_futimes);
-    LIB_FUNCTION(libScePosix, "+0EDo7YzcoU", posix_futimes);
-    LIB_FUNCTION(libkernel, "NLq2b1jOaN0", sceKernelFutimes);
-    LIB_FUNCTION(libScePosix, "NN01qLRhiqU", posix_rename);
-    LIB_FUNCTION(libkernel, "NN01qLRhiqU", posix_rename);
-    LIB_FUNCTION(libkernel, "52NcYU9+lEo", sceKernelRename);
-    LIB_FUNCTION(libkernel, "ZaRzaapAZwM", posix_preadv);
-    LIB_FUNCTION(libkernel, "yTj62I7kw4s", sceKernelPreadv);
-    LIB_FUNCTION(libScePosix, "ezv-RSBNKqI", posix_pread);
-    LIB_FUNCTION(libkernel, "ezv-RSBNKqI", posix_pread);
-    LIB_FUNCTION(libkernel, "+r3rMFwItV4", sceKernelPread);
-    LIB_FUNCTION(libScePosix, "juWbTNM+8hw", posix_fsync);
-    LIB_FUNCTION(libkernel, "juWbTNM+8hw", posix_fsync);
-    LIB_FUNCTION(libkernel, "fTx66l5iWIA", sceKernelFsync);
-    LIB_FUNCTION(libkernel, "KIbJFQ0I1Cg", posix_fdatasync);
-    LIB_FUNCTION(libScePosix, "KIbJFQ0I1Cg", posix_fdatasync);
-    LIB_FUNCTION(libkernel, "30Rh4ixbKy4", sceKernelFdatasync);
-    LIB_FUNCTION(libkernel, "Y2OqwJQ3lr8", posix_sync);
-    LIB_FUNCTION(libScePosix, "Y2OqwJQ3lr8", posix_sync);
-    LIB_FUNCTION(libkernel, "uvT2iYBBnkY", sceKernelSync);
-    LIB_FUNCTION(libkernel, "j2AIqSqJP0w", sceKernelGetdents);
-    LIB_FUNCTION(libkernel, "sfKygSjIbI8", getdirentries);
-    LIB_FUNCTION(libkernel, "f09KvIPy-QY", getdirentries);
-    LIB_FUNCTION(libkernel, "2G6i6hMIUUY", posix_getdents);
-    LIB_FUNCTION(libkernel, "taRWhTJFTgE", sceKernelGetdirentries);
-    LIB_FUNCTION(libkernel, "C2kJ-byS5rM", posix_pwrite);
-    LIB_FUNCTION(libScePosix, "C2kJ-byS5rM", posix_pwrite);
-    LIB_FUNCTION(libScePosix, "FCcmRZhWtOk", posix_pwritev);
-    LIB_FUNCTION(libkernel, "FCcmRZhWtOk", posix_pwritev);
-    LIB_FUNCTION(libkernel, "nKWi-N2HBV4", sceKernelPwrite);
-    LIB_FUNCTION(libkernel, "mBd4AfLP+u8", sceKernelPwritev);
-    LIB_FUNCTION(libkernel, "VAzswvTOCzI", posix_unlink);
-    LIB_FUNCTION(libScePosix, "VAzswvTOCzI", posix_unlink);
-    LIB_FUNCTION(libkernel, "9eMlfusH4sU", posix_flock);
-    LIB_FUNCTION(libScePosix, "9eMlfusH4sU", posix_flock);
-    LIB_FUNCTION(libkernel, "YDg-SQj66AQ", sceKernelFlock);
-    LIB_FUNCTION(libkernel, "AUXVxWeJU-A", sceKernelUnlink);
-    LIB_FUNCTION(libScePosix, "T8fER+tIGgk", posix_select);
-    LIB_FUNCTION(libkernel, "T8fER+tIGgk", posix_select);
-    LIB_FUNCTION(libkernel, "8nY19bKoiZk", posix_fcntl);
-    LIB_FUNCTION(libScePosix, "8nY19bKoiZk", posix_fcntl);
-    LIB_FUNCTION(libkernel, "t0fXUzq61Z4", posix_fcntl);
-    LIB_FUNCTION(libScePosix, "t0fXUzq61Z4", posix_fcntl);
-    LIB_FUNCTION(libkernel, "SoZkxZkCHaw", sceKernelFcntl);
-    LIB_FUNCTION(libkernel, "iiQjzvfWDq0", posix_dup);
-    LIB_FUNCTION(libScePosix, "iiQjzvfWDq0", posix_dup);
-    LIB_FUNCTION(libkernel, "wdUufa9g-D8", posix_dup2);
-    LIB_FUNCTION(libScePosix, "wdUufa9g-D8", posix_dup2);
-    LIB_FUNCTION(libkernel, "W8f1adVl+48", posix_dup2);
+    module.AddExports(
+        "libkernel", 1, "libkernel", Hle::Export::Func<&open, "6c3rCVE-fTU">,
+        Hle::Export::Func<&posix_open, "wuCroIGjt2g">,
+        Hle::Export::Func<&sceKernelOpen, "1G3lF1Gg1k8">, Hle::Export::Func<&close, "NNtFaKJbPt0">,
+        Hle::Export::Func<&posix_close, "bY-PO6JhzhQ">,
+        Hle::Export::Func<&sceKernelClose, "UK2Tl2DWUns">, Hle::Export::Func<&write, "FxVZqBAA7ks">,
+        Hle::Export::Func<&posix_write, "FN4gaPmuFV8">,
+        Hle::Export::Func<&sceKernelWrite, "4wSze92BhLI">, Hle::Export::Func<&readv, "+WRlkKjZvag">,
+        Hle::Export::Func<&readv, "I7ImcLds-uU">, Hle::Export::Func<&sceKernelReadv, "QqxBetgJH+g">,
+        Hle::Export::Func<&writev, "YSHRBRLn2pI">, Hle::Export::Func<&writev, "Z2aKdxzS4KE">,
+        Hle::Export::Func<&sceKernelWritev, "kAt6VDbHmro">,
+        Hle::Export::Func<&posix_lseek, "Oy6IpwgtYOk">,
+        Hle::Export::Func<&sceKernelLseek, "oib76F-12fk">, Hle::Export::Func<&read, "DRuBt2pvICk">,
+        Hle::Export::Func<&posix_read, "AqBioC2vF3I">,
+        Hle::Export::Func<&sceKernelRead, "Cg4srZ6TKbU">,
+        Hle::Export::Func<&posix_mkdir, "JGMio+21L4c">,
+        Hle::Export::Func<&sceKernelMkdir, "1-LFLmRFxxM">,
+        Hle::Export::Func<&posix_rmdir, "c7ZnT7V1B98">,
+        Hle::Export::Func<&sceKernelRmdir, "naInUjYt3so">,
+        Hle::Export::Func<&posix_chdir, "6mMQ1MSPW-Q">,
+        Hle::Export::Func<&posix_lstat, "DRGXpDDh8Ng">,
+        Hle::Export::Func<&posix_stat, "E6ao34wPw+U">,
+        Hle::Export::Func<&sceKernelStat, "eV9wAD2riIA">,
+        Hle::Export::Func<&sceKernelCheckReachability, "uWyW3v98sU4">,
+        Hle::Export::Func<&posix_fstat, "mqQMh1zPPT8">,
+        Hle::Export::Func<&posix_fstat, "A0O5kF5x4LQ">,
+        Hle::Export::Func<&sceKernelFstat, "kBwCPsYX-m4">,
+        Hle::Export::Func<&posix_ftruncate, "ih4CD9-gghM">,
+        Hle::Export::Func<&sceKernelFtruncate, "VW3TVZiM4-E">,
+        Hle::Export::Func<&posix_truncate, "ayrtszI7GBg">,
+        Hle::Export::Func<&sceKernelTruncate, "WlyEA-sLDf0">,
+        Hle::Export::Func<&posix_chmod, "z0dtnPxYgtg">,
+        Hle::Export::Func<&sceKernelChmod, "fgIsQ10xYVA">,
+        Hle::Export::Func<&posix_fchmod, "n01yNbQO5W4">,
+        Hle::Export::Func<&sceKernelFchmod, "UtszJWHrDcA">,
+        Hle::Export::Func<&posix_utimes, "GDuV00CHrUg">,
+        Hle::Export::Func<&sceKernelUtimes, "0Cq8ipKr9n0">,
+        Hle::Export::Func<&posix_futimes, "+0EDo7YzcoU">,
+        Hle::Export::Func<&sceKernelFutimes, "NLq2b1jOaN0">,
+        Hle::Export::Func<&posix_rename, "NN01qLRhiqU">,
+        Hle::Export::Func<&sceKernelRename, "52NcYU9+lEo">,
+        Hle::Export::Func<&posix_preadv, "ZaRzaapAZwM">,
+        Hle::Export::Func<&sceKernelPreadv, "yTj62I7kw4s">,
+        Hle::Export::Func<&posix_pread, "ezv-RSBNKqI">,
+        Hle::Export::Func<&sceKernelPread, "+r3rMFwItV4">,
+        Hle::Export::Func<&posix_fsync, "juWbTNM+8hw">,
+        Hle::Export::Func<&sceKernelFsync, "fTx66l5iWIA">,
+        Hle::Export::Func<&posix_fdatasync, "KIbJFQ0I1Cg">,
+        Hle::Export::Func<&sceKernelFdatasync, "30Rh4ixbKy4">,
+        Hle::Export::Func<&posix_sync, "Y2OqwJQ3lr8">,
+        Hle::Export::Func<&sceKernelSync, "uvT2iYBBnkY">,
+        Hle::Export::Func<&sceKernelGetdents, "j2AIqSqJP0w">,
+        Hle::Export::Func<&getdirentries, "sfKygSjIbI8">,
+        Hle::Export::Func<&getdirentries, "f09KvIPy-QY">,
+        Hle::Export::Func<&posix_getdents, "2G6i6hMIUUY">,
+        Hle::Export::Func<&sceKernelGetdirentries, "taRWhTJFTgE">,
+        Hle::Export::Func<&posix_pwrite, "C2kJ-byS5rM">,
+        Hle::Export::Func<&posix_pwritev, "FCcmRZhWtOk">,
+        Hle::Export::Func<&sceKernelPwrite, "nKWi-N2HBV4">);
 
-    LIB_FUNCTION(libkernel, "bGVEgWXy6dg", posix_openat);
-    LIB_FUNCTION(libScePosix, "bGVEgWXy6dg", posix_openat);
-    LIB_FUNCTION(libkernel, "A8Yk5AhNDck", posix_openat);
-    LIB_FUNCTION(libScePosix, "A8Yk5AhNDck", posix_openat);
+    module.AddExports(
+        "libkernel", 1, "libkernel", Hle::Export::Func<&sceKernelPwritev, "mBd4AfLP+u8">,
+        Hle::Export::Func<&posix_unlink, "VAzswvTOCzI">,
+        Hle::Export::Func<&posix_flock, "9eMlfusH4sU">,
+        Hle::Export::Func<&sceKernelFlock, "YDg-SQj66AQ">,
+        Hle::Export::Func<&sceKernelUnlink, "AUXVxWeJU-A">,
+        Hle::Export::Func<&posix_select, "T8fER+tIGgk">,
+        Hle::Export::Func<&posix_fcntl, "8nY19bKoiZk">,
+        Hle::Export::Func<&posix_fcntl, "t0fXUzq61Z4">,
+        Hle::Export::Func<&sceKernelFcntl, "SoZkxZkCHaw">,
+        Hle::Export::Func<&posix_dup, "iiQjzvfWDq0">, Hle::Export::Func<&posix_dup2, "wdUufa9g-D8">,
+        Hle::Export::Func<&posix_dup2, "W8f1adVl+48">,
+        Hle::Export::Func<&posix_openat, "bGVEgWXy6dg">,
+        Hle::Export::Func<&posix_openat, "A8Yk5AhNDck">,
+        Hle::Export::Func<&posix_creat, "5AMS0IntU8I">,
+        Hle::Export::Func<&posix_pipe, "-Jp7F+pXxNg">,
+        Hle::Export::Func<&posix_fpathconf, "cZq1zIzFN7s">,
+        Hle::Export::Func<&posix_fpathconf, "FKPT9p58MAQ">,
+        Hle::Export::Func<&posix_pathconf, "oc98+zOImus">,
+        Hle::Export::Func<&posix_fstatfs, "17Mfe1B3X6U">,
+        Hle::Export::Func<&posix_fstatfs, "+rWFNYiNaEM">,
+        Hle::Export::Func<&posix_statfs, "ngZnQWyUvGI">);
 
-    LIB_FUNCTION(libkernel, "5AMS0IntU8I", posix_creat);
-    LIB_FUNCTION(libScePosix, "5AMS0IntU8I", posix_creat);
+    module.AddExports("libScePosix", 1, "libkernel", Hle::Export::Func<&posix_open, "wuCroIGjt2g">,
+                      Hle::Export::Func<&posix_close, "bY-PO6JhzhQ">,
+                      Hle::Export::Func<&posix_write, "FN4gaPmuFV8">,
+                      Hle::Export::Func<&posix_lseek, "Oy6IpwgtYOk">,
+                      Hle::Export::Func<&posix_read, "AqBioC2vF3I">,
+                      Hle::Export::Func<&posix_mkdir, "JGMio+21L4c">,
+                      Hle::Export::Func<&posix_rmdir, "c7ZnT7V1B98">,
+                      Hle::Export::Func<&posix_stat, "E6ao34wPw+U">,
+                      Hle::Export::Func<&posix_fstat, "mqQMh1zPPT8">,
+                      Hle::Export::Func<&posix_ftruncate, "ih4CD9-gghM">,
+                      Hle::Export::Func<&posix_truncate, "ayrtszI7GBg">,
+                      Hle::Export::Func<&posix_chmod, "z0dtnPxYgtg">,
+                      Hle::Export::Func<&posix_fchmod, "n01yNbQO5W4">,
+                      Hle::Export::Func<&posix_utimes, "GDuV00CHrUg">,
+                      Hle::Export::Func<&posix_futimes, "+0EDo7YzcoU">,
+                      Hle::Export::Func<&posix_rename, "NN01qLRhiqU">,
+                      Hle::Export::Func<&posix_pread, "ezv-RSBNKqI">,
+                      Hle::Export::Func<&posix_fsync, "juWbTNM+8hw">,
+                      Hle::Export::Func<&posix_fdatasync, "KIbJFQ0I1Cg">,
+                      Hle::Export::Func<&posix_sync, "Y2OqwJQ3lr8">,
+                      Hle::Export::Func<&posix_pwrite, "C2kJ-byS5rM">,
+                      Hle::Export::Func<&posix_pwritev, "FCcmRZhWtOk">,
+                      Hle::Export::Func<&posix_unlink, "VAzswvTOCzI">,
+                      Hle::Export::Func<&posix_flock, "9eMlfusH4sU">,
+                      Hle::Export::Func<&posix_select, "T8fER+tIGgk">,
+                      Hle::Export::Func<&posix_fcntl, "8nY19bKoiZk">,
+                      Hle::Export::Func<&posix_fcntl, "t0fXUzq61Z4">,
+                      Hle::Export::Func<&posix_dup, "iiQjzvfWDq0">,
+                      Hle::Export::Func<&posix_dup2, "wdUufa9g-D8">,
+                      Hle::Export::Func<&posix_openat, "bGVEgWXy6dg">,
+                      Hle::Export::Func<&posix_openat, "A8Yk5AhNDck">,
+                      Hle::Export::Func<&posix_creat, "5AMS0IntU8I">,
+                      Hle::Export::Func<&posix_pipe, "-Jp7F+pXxNg">,
+                      Hle::Export::Func<&posix_fpathconf, "cZq1zIzFN7s">,
+                      Hle::Export::Func<&posix_fpathconf, "FKPT9p58MAQ">,
+                      Hle::Export::Func<&posix_pathconf, "oc98+zOImus">,
+                      Hle::Export::Func<&posix_fstatfs, "17Mfe1B3X6U">,
+                      Hle::Export::Func<&posix_fstatfs, "+rWFNYiNaEM">,
+                      Hle::Export::Func<&posix_statfs, "ngZnQWyUvGI">);
 
-    LIB_FUNCTION(libkernel, "-Jp7F+pXxNg", posix_pipe);
-    LIB_FUNCTION(libkernel_psmkit, "-Jp7F+pXxNg", posix_pipe);
-    LIB_FUNCTION(libScePosix, "-Jp7F+pXxNg", posix_pipe);
-
-    LIB_FUNCTION(libkernel, "cZq1zIzFN7s", posix_fpathconf);
-    LIB_FUNCTION(libScePosix, "cZq1zIzFN7s", posix_fpathconf);
-    LIB_FUNCTION(libkernel, "FKPT9p58MAQ", posix_fpathconf);
-    LIB_FUNCTION(libScePosix, "FKPT9p58MAQ", posix_fpathconf);
-    LIB_FUNCTION(libkernel, "oc98+zOImus", posix_pathconf);
-    LIB_FUNCTION(libScePosix, "oc98+zOImus", posix_pathconf);
-
-    LIB_FUNCTION(libkernel, "17Mfe1B3X6U", posix_fstatfs);
-    LIB_FUNCTION(libScePosix, "17Mfe1B3X6U", posix_fstatfs);
-    LIB_FUNCTION(libkernel, "+rWFNYiNaEM", posix_fstatfs);
-    LIB_FUNCTION(libScePosix, "+rWFNYiNaEM", posix_fstatfs);
-    LIB_FUNCTION(libkernel, "ngZnQWyUvGI", posix_statfs);
-    LIB_FUNCTION(libScePosix, "ngZnQWyUvGI", posix_statfs);
+    module.AddExports("libkernel_psmkit", 1, "libkernel",
+                      Hle::Export::Func<&posix_access, "8vE6Z6VEYyk">,
+                      Hle::Export::Func<&posix_chdir, "6mMQ1MSPW-Q">,
+                      Hle::Export::Func<&posix_lstat, "DRGXpDDh8Ng">,
+                      Hle::Export::Func<&posix_pipe, "-Jp7F+pXxNg">);
 }
 
 } // namespace Libraries::Kernel

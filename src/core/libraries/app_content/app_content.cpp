@@ -693,53 +693,56 @@ int PS4_SYSV_ABI sceAppContentGetDownloadedStoreCountry() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceAppContent = module.AddLibrary("libSceAppContent", 1, "libSceAppContentUtil");
-    auto& libSceAppContentPft = module.AddLibrary("libSceAppContentPft", 1, "libSceAppContent");
-    auto& libSceAppContentBundle = module.AddLibrary("libSceAppContentBundle", 1, "libSceAppContent");
-    auto& libSceAppContentIro = module.AddLibrary("libSceAppContentIro", 1, "libSceAppContent");
-    auto& libSceAppContentSc = module.AddLibrary("libSceAppContentSc", 1, "libSceAppContent");
-    ASSERT_MSG(Libraries::Kernel::sceKernelGetCompiledSdkVersion(&sdk_ver) == 0,
-               "Failed to get SDK version");
+    sdk_ver = Core::GetGuestCompiledSdkVersion();
 
+    module.AddExports(
+        "libSceAppContent", 1, "libSceAppContentUtil", Hle::Export::Func<&_Z5dummyv, "AS45QoYHjc4">,
+        Hle::Export::Func<&sceAppContentAddcontDelete, "ZiATpP9gEkA">,
+        Hle::Export::Func<&sceAppContentAddcontEnqueueDownload, "7gxh+5QubhY">,
+        Hle::Export::Func<&sceAppContentAddcontEnqueueDownloadSp, "TVM-aYIsG9k">,
+        Hle::Export::Func<&sceAppContentAddcontMount, "VANhIWcqYak">,
+        Hle::Export::Func<&sceAppContentAddcontShrink, "D3H+cjfzzFY">,
+        Hle::Export::Func<&sceAppContentAddcontUnmount, "3rHWaV-1KC4">,
+        Hle::Export::Func<&sceAppContentAppParamGetInt, "99b82IKXpH4">,
+        Hle::Export::Func<&sceAppContentAppParamGetString, "+OlXCu8qxUk">,
+        Hle::Export::Func<&sceAppContentDownload0Expand, "gpGZDB4ZlrI">,
+        Hle::Export::Func<&sceAppContentDownload0Shrink, "S5eMvWnbbXg">,
+        Hle::Export::Func<&sceAppContentDownload1Expand, "B5gVeVurdUA">,
+        Hle::Export::Func<&sceAppContentDownload1Shrink, "kUeYucqnb7o">,
+        Hle::Export::Func<&sceAppContentDownloadDataFormat, "CN7EbEV7MFU">,
+        Hle::Export::Func<&sceAppContentDownloadDataGetAvailableSpaceKb, "Gl6w5i0JokY">,
+        Hle::Export::Func<&sceAppContentGetAddcontDownloadProgress, "5bvvbUSiFs4">,
+        Hle::Export::Func<&sceAppContentGetAddcontInfo, "m47juOmH0VE">,
+        Hle::Export::Func<&sceAppContentGetAddcontInfoList, "xnd8BJzAxmk">,
+        Hle::Export::Func<&sceAppContentGetEntitlementKey, "XTWR0UXvcgs">,
+        Hle::Export::Func<&sceAppContentGetRegion, "74-1x3lyZK8">,
+        Hle::Export::Func<&sceAppContentInitialize, "R9lA82OraNs">,
+        Hle::Export::Func<&sceAppContentRequestPatchInstall, "bVtF7v2uqT0">,
+        Hle::Export::Func<&sceAppContentSmallSharedDataFormat, "9Gq5rOkWzNU">,
+        Hle::Export::Func<&sceAppContentSmallSharedDataGetAvailableSpaceKb, "xhb-r8etmAA">,
+        Hle::Export::Func<&sceAppContentSmallSharedDataMount, "QuApZnMo9MM">,
+        Hle::Export::Func<&sceAppContentSmallSharedDataUnmount, "EqMtBHWu-5M">,
+        Hle::Export::Func<&sceAppContentTemporaryDataFormat, "a5N7lAG0y2Q">,
+        Hle::Export::Func<&sceAppContentTemporaryDataGetAvailableSpaceKb, "SaKib2Ug0yI">,
+        Hle::Export::Func<&sceAppContentTemporaryDataMount, "7bOLX66Iz-U">,
+        Hle::Export::Func<&sceAppContentTemporaryDataMount2, "buYbeLOGWmA">,
+        Hle::Export::Func<&sceAppContentTemporaryDataUnmount, "bcolXMmp6qQ">);
 
-    LIB_FUNCTION(libSceAppContent, "AS45QoYHjc4", _Z5dummyv);
-    LIB_FUNCTION(libSceAppContent, "ZiATpP9gEkA", sceAppContentAddcontDelete);
-    LIB_FUNCTION(libSceAppContent, "7gxh+5QubhY", sceAppContentAddcontEnqueueDownload);
-    LIB_FUNCTION(libSceAppContent, "TVM-aYIsG9k", sceAppContentAddcontEnqueueDownloadSp);
-    LIB_FUNCTION(libSceAppContent, "VANhIWcqYak", sceAppContentAddcontMount);
-    LIB_FUNCTION(libSceAppContent, "D3H+cjfzzFY", sceAppContentAddcontShrink);
-    LIB_FUNCTION(libSceAppContent, "3rHWaV-1KC4", sceAppContentAddcontUnmount);
-    LIB_FUNCTION(libSceAppContent, "99b82IKXpH4", sceAppContentAppParamGetInt);
-    LIB_FUNCTION(libSceAppContent, "+OlXCu8qxUk", sceAppContentAppParamGetString);
-    LIB_FUNCTION(libSceAppContent, "gpGZDB4ZlrI", sceAppContentDownload0Expand);
-    LIB_FUNCTION(libSceAppContent, "S5eMvWnbbXg", sceAppContentDownload0Shrink);
-    LIB_FUNCTION(libSceAppContent, "B5gVeVurdUA", sceAppContentDownload1Expand);
-    LIB_FUNCTION(libSceAppContent, "kUeYucqnb7o", sceAppContentDownload1Shrink);
-    LIB_FUNCTION(libSceAppContent, "CN7EbEV7MFU", sceAppContentDownloadDataFormat);
-    LIB_FUNCTION(libSceAppContent, "Gl6w5i0JokY", sceAppContentDownloadDataGetAvailableSpaceKb);
-    LIB_FUNCTION(libSceAppContent, "5bvvbUSiFs4", sceAppContentGetAddcontDownloadProgress);
-    LIB_FUNCTION(libSceAppContent, "m47juOmH0VE", sceAppContentGetAddcontInfo);
-    LIB_FUNCTION(libSceAppContent, "xnd8BJzAxmk", sceAppContentGetAddcontInfoList);
-    LIB_FUNCTION(libSceAppContent, "XTWR0UXvcgs", sceAppContentGetEntitlementKey);
-    LIB_FUNCTION(libSceAppContent, "74-1x3lyZK8", sceAppContentGetRegion);
-    LIB_FUNCTION(libSceAppContent, "R9lA82OraNs", sceAppContentInitialize);
-    LIB_FUNCTION(libSceAppContent, "bVtF7v2uqT0", sceAppContentRequestPatchInstall);
-    LIB_FUNCTION(libSceAppContent, "9Gq5rOkWzNU", sceAppContentSmallSharedDataFormat);
-    LIB_FUNCTION(libSceAppContent, "xhb-r8etmAA", sceAppContentSmallSharedDataGetAvailableSpaceKb);
-    LIB_FUNCTION(libSceAppContent, "QuApZnMo9MM", sceAppContentSmallSharedDataMount);
-    LIB_FUNCTION(libSceAppContent, "EqMtBHWu-5M", sceAppContentSmallSharedDataUnmount);
-    LIB_FUNCTION(libSceAppContent, "a5N7lAG0y2Q", sceAppContentTemporaryDataFormat);
-    LIB_FUNCTION(libSceAppContent, "SaKib2Ug0yI", sceAppContentTemporaryDataGetAvailableSpaceKb);
-    LIB_FUNCTION(libSceAppContent, "7bOLX66Iz-U", sceAppContentTemporaryDataMount);
-    LIB_FUNCTION(libSceAppContent, "buYbeLOGWmA", sceAppContentTemporaryDataMount2);
-    LIB_FUNCTION(libSceAppContent, "bcolXMmp6qQ", sceAppContentTemporaryDataUnmount);
-    LIB_FUNCTION(libSceAppContentPft, "xmhnAoxN3Wk", sceAppContentGetPftFlag);
-    LIB_FUNCTION(libSceAppContentBundle, "xZo2-418Wdo", Func_C59A36FF8D7C59DA);
-    LIB_FUNCTION(libSceAppContentIro, "kJmjt81mXKQ", sceAppContentAddcontEnqueueDownloadByEntitlementId);
-    LIB_FUNCTION(libSceAppContentIro, "efX3lrPwdKA", sceAppContentAddcontMountByEntitlementId);
-    LIB_FUNCTION(libSceAppContentIro, "z9hgjLd1SGA", sceAppContentGetAddcontInfoByEntitlementId);
-    LIB_FUNCTION(libSceAppContentIro, "3wUaDTGmjcQ", sceAppContentGetAddcontInfoListByIroTag);
-    LIB_FUNCTION(libSceAppContentSc, "TCqT7kPuGx0", sceAppContentGetDownloadedStoreCountry);
+    module.AddExports("libSceAppContentPft", 1, "libSceAppContent",
+                      Hle::Export::Func<&sceAppContentGetPftFlag, "xmhnAoxN3Wk">);
+
+    module.AddExports("libSceAppContentBundle", 1, "libSceAppContent",
+                      Hle::Export::Func<&Func_C59A36FF8D7C59DA, "xZo2-418Wdo">);
+
+    module.AddExports(
+        "libSceAppContentIro", 1, "libSceAppContent",
+        Hle::Export::Func<&sceAppContentAddcontEnqueueDownloadByEntitlementId, "kJmjt81mXKQ">,
+        Hle::Export::Func<&sceAppContentAddcontMountByEntitlementId, "efX3lrPwdKA">,
+        Hle::Export::Func<&sceAppContentGetAddcontInfoByEntitlementId, "z9hgjLd1SGA">,
+        Hle::Export::Func<&sceAppContentGetAddcontInfoListByIroTag, "3wUaDTGmjcQ">);
+
+    module.AddExports("libSceAppContentSc", 1, "libSceAppContent",
+                      Hle::Export::Func<&sceAppContentGetDownloadedStoreCountry, "TCqT7kPuGx0">);
 };
 
 } // namespace Libraries::AppContent

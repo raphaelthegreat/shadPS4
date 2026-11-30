@@ -794,7 +794,7 @@ bool AcquireLibraryLock(FontLibOpaque* lib, u32& out_prev_lock_word) {
             return false;
         }
         if (static_cast<s32>(lock_word) < 0) {
-            Libraries::Kernel::sceKernelUsleep(0x1e);
+            Core::SleepGuestHost(0x1e);
             continue;
         }
 
@@ -805,7 +805,7 @@ bool AcquireLibraryLock(FontLibOpaque* lib, u32& out_prev_lock_word) {
             out_prev_lock_word = lock_word;
             return true;
         }
-        Libraries::Kernel::sceKernelUsleep(0x1e);
+        Core::SleepGuestHost(0x1e);
     }
 }
 

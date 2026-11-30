@@ -116,33 +116,33 @@ float PS4_SYSV_ABI internal_log10f(float x) {
 }
 
 void RegisterlibSceLibcInternalMath(HleModuleDefinition& module) {
-    auto& libSceLibcInternal = module.AddLibrary("libSceLibcInternal", 1, "libSceLibcInternal");
-    LIB_FUNCTION(libSceLibcInternal, "H8ya2H00jbI", internal_sin);
-    LIB_FUNCTION(libSceLibcInternal, "Q4rRL34CEeE", internal_sinf);
-    LIB_FUNCTION(libSceLibcInternal, "2WE3BTYVwKM", internal_cos);
-    LIB_FUNCTION(libSceLibcInternal, "-P6FNMzk2Kc", internal_cosf);
-    LIB_FUNCTION(libSceLibcInternal, "jMB7EFyu30Y", internal_sincos);
-    LIB_FUNCTION(libSceLibcInternal, "pztV4AF18iI", internal_sincosf);
-    LIB_FUNCTION(libSceLibcInternal, "T7uyNqP7vQA", internal_tan);
-    LIB_FUNCTION(libSceLibcInternal, "ZE6RNL+eLbk", internal_tanf);
-    LIB_FUNCTION(libSceLibcInternal, "7Ly52zaL44Q", internal_asin);
-    LIB_FUNCTION(libSceLibcInternal, "GZWjF-YIFFk", internal_asinf);
-    LIB_FUNCTION(libSceLibcInternal, "JBcgYuW8lPU", internal_acos);
-    LIB_FUNCTION(libSceLibcInternal, "QI-x0SL8jhw", internal_acosf);
-    LIB_FUNCTION(libSceLibcInternal, "OXmauLdQ8kY", internal_atan);
-    LIB_FUNCTION(libSceLibcInternal, "weDug8QD-lE", internal_atanf);
-    LIB_FUNCTION(libSceLibcInternal, "HUbZmOnT-Dg", internal_atan2);
-    LIB_FUNCTION(libSceLibcInternal, "EH-x713A99c", internal_atan2f);
-    LIB_FUNCTION(libSceLibcInternal, "NVadfnzQhHQ", internal_exp);
-    LIB_FUNCTION(libSceLibcInternal, "8zsu04XNsZ4", internal_expf);
-    LIB_FUNCTION(libSceLibcInternal, "dnaeGXbjP6E", internal_exp2);
-    LIB_FUNCTION(libSceLibcInternal, "wuAQt-j+p4o", internal_exp2f);
-    LIB_FUNCTION(libSceLibcInternal, "9LCjpWyQ5Zc", internal_pow);
-    LIB_FUNCTION(libSceLibcInternal, "1D0H2KNjshE", internal_powf);
-    LIB_FUNCTION(libSceLibcInternal, "rtV7-jWC6Yg", internal_log);
-    LIB_FUNCTION(libSceLibcInternal, "RQXLbdT2lc4", internal_logf);
-    LIB_FUNCTION(libSceLibcInternal, "WuMbPBKN1TU", internal_log10);
-    LIB_FUNCTION(libSceLibcInternal, "lhpd6Wk6ccs", internal_log10f);
+    module.AddExports("libSceLibcInternal", 1, "libSceLibcInternal",
+                      Hle::Export::Func<&internal_sin, "H8ya2H00jbI">,
+                      Hle::Export::Func<&internal_sinf, "Q4rRL34CEeE">,
+                      Hle::Export::Func<&internal_cos, "2WE3BTYVwKM">,
+                      Hle::Export::Func<&internal_cosf, "-P6FNMzk2Kc">,
+                      Hle::Export::Func<&internal_sincos, "jMB7EFyu30Y">,
+                      Hle::Export::Func<&internal_sincosf, "pztV4AF18iI">,
+                      Hle::Export::Func<&internal_tan, "T7uyNqP7vQA">,
+                      Hle::Export::Func<&internal_tanf, "ZE6RNL+eLbk">,
+                      Hle::Export::Func<&internal_asin, "7Ly52zaL44Q">,
+                      Hle::Export::Func<&internal_asinf, "GZWjF-YIFFk">,
+                      Hle::Export::Func<&internal_acos, "JBcgYuW8lPU">,
+                      Hle::Export::Func<&internal_acosf, "QI-x0SL8jhw">,
+                      Hle::Export::Func<&internal_atan, "OXmauLdQ8kY">,
+                      Hle::Export::Func<&internal_atanf, "weDug8QD-lE">,
+                      Hle::Export::Func<&internal_atan2, "HUbZmOnT-Dg">,
+                      Hle::Export::Func<&internal_atan2f, "EH-x713A99c">,
+                      Hle::Export::Func<&internal_exp, "NVadfnzQhHQ">,
+                      Hle::Export::Func<&internal_expf, "8zsu04XNsZ4">,
+                      Hle::Export::Func<&internal_exp2, "dnaeGXbjP6E">,
+                      Hle::Export::Func<&internal_exp2f, "wuAQt-j+p4o">,
+                      Hle::Export::Func<&internal_pow, "9LCjpWyQ5Zc">,
+                      Hle::Export::Func<&internal_powf, "1D0H2KNjshE">,
+                      Hle::Export::Func<&internal_log, "rtV7-jWC6Yg">,
+                      Hle::Export::Func<&internal_logf, "RQXLbdT2lc4">,
+                      Hle::Export::Func<&internal_log10, "WuMbPBKN1TU">,
+                      Hle::Export::Func<&internal_log10f, "lhpd6Wk6ccs">);
 }
 
 } // namespace Libraries::LibcInternal

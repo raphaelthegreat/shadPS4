@@ -339,23 +339,22 @@ s32 PS4_SYSV_ABI sceVideodec2CreateHevcDecoder(
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceVideodec2 = module.AddLibrary("libSceVideodec2", 1, "libSceVideodec2");
-    LIB_FUNCTION(libSceVideodec2, "RnDibcGCPKw", sceVideodec2QueryComputeMemoryInfo);
-    LIB_FUNCTION(libSceVideodec2, "eD+X2SmxUt4", sceVideodec2AllocateComputeQueue);
-    LIB_FUNCTION(libSceVideodec2, "UvtA3FAiF4Y", sceVideodec2ReleaseComputeQueue);
-
-    LIB_FUNCTION(libSceVideodec2, "qqMCwlULR+E", sceVideodec2QueryDecoderMemoryInfo);
-    LIB_FUNCTION(libSceVideodec2, "krChT8KBUDU", sceVideodec2QueryHevcDecoderMemoryInfo);
-    LIB_FUNCTION(libSceVideodec2, "CNNRoRYd8XI", sceVideodec2CreateDecoder);
-    LIB_FUNCTION(libSceVideodec2, "pu4kxXkYz3E", sceVideodec2CreateHevcDecoder);
-    LIB_FUNCTION(libSceVideodec2, "jwImxXRGSKA", sceVideodec2DeleteDecoder);
-    LIB_FUNCTION(libSceVideodec2, "852F5+q6+iM", sceVideodec2Decode);
-    LIB_FUNCTION(libSceVideodec2, "l1hXwscLuCY", sceVideodec2Flush);
-    LIB_FUNCTION(libSceVideodec2, "wJXikG6QFN8", sceVideodec2Reset);
-    LIB_FUNCTION(libSceVideodec2, "NtXRa3dRzU0", sceVideodec2GetPictureInfo);
-    LIB_FUNCTION(libSceVideodec2, "kjrLbcyhEiw", sceVideodec2GetAvcPictureInfo);
-    LIB_FUNCTION(libSceVideodec2, "7M+1UFqWOAI", sceVideodec2GetHevcPictureInfo);
-    LIB_FUNCTION(libSceVideodec2, "hIIZXUsMeI8", sceVideodec2MapDirectMemory);
+    module.AddExports("libSceVideodec2", 1, "libSceVideodec2",
+                      Hle::Export::Func<&sceVideodec2QueryComputeMemoryInfo, "RnDibcGCPKw">,
+                      Hle::Export::Func<&sceVideodec2AllocateComputeQueue, "eD+X2SmxUt4">,
+                      Hle::Export::Func<&sceVideodec2ReleaseComputeQueue, "UvtA3FAiF4Y">,
+                      Hle::Export::Func<&sceVideodec2QueryDecoderMemoryInfo, "qqMCwlULR+E">,
+                      Hle::Export::Func<&sceVideodec2QueryHevcDecoderMemoryInfo, "krChT8KBUDU">,
+                      Hle::Export::Func<&sceVideodec2CreateDecoder, "CNNRoRYd8XI">,
+                      Hle::Export::Func<&sceVideodec2CreateHevcDecoder, "pu4kxXkYz3E">,
+                      Hle::Export::Func<&sceVideodec2DeleteDecoder, "jwImxXRGSKA">,
+                      Hle::Export::Func<&sceVideodec2Decode, "852F5+q6+iM">,
+                      Hle::Export::Func<&sceVideodec2Flush, "l1hXwscLuCY">,
+                      Hle::Export::Func<&sceVideodec2Reset, "wJXikG6QFN8">,
+                      Hle::Export::Func<&sceVideodec2GetPictureInfo, "NtXRa3dRzU0">,
+                      Hle::Export::Func<&sceVideodec2GetAvcPictureInfo, "kjrLbcyhEiw">,
+                      Hle::Export::Func<&sceVideodec2GetHevcPictureInfo, "7M+1UFqWOAI">,
+                      Hle::Export::Func<&sceVideodec2MapDirectMemory, "hIIZXUsMeI8">);
 }
 
 } // namespace Libraries::Videodec2

@@ -243,6 +243,7 @@ struct LibraryInfo {
     u64 hle_metadata_size{};
     Libraries::HleModuleInit hle_dt_init{};
     Libraries::HleProcessEntry hle_process_entry{};
+    const Libraries::HleModuleDefinition* hle_definition{};
     VAddr proc_param_virtual_addr{};
     u64 proc_param_size{};
     VAddr module_param_virtual_addr{};
@@ -332,6 +333,7 @@ public:
     s32 LoadRelocate(bool startup = false);
     s32 LoadHleModule(const Libraries::HleModuleDefinition& definition, LibraryInfo*& object,
                       bool& needs_init, u32 flags);
+    s32 BindHleModuleImports(const Libraries::HleModuleDefinition& definition);
     s32 LoadPrx(const std::filesystem::path& path, LibraryInfo*& obj, bool& needs_init, u32 flags);
     LibraryInfo* GetLibByAddr(VAddr address, u32 segment_flags);
     LibraryInfo* FindObjByHandle(s32 handle);
@@ -392,6 +394,7 @@ private:
                                    u32 flags, s32& error);
     s32 AssignStaticTls(LibraryInfo& object);
     LibraryInfo* CreateHleModule(const Libraries::HleModuleDefinition& definition, s32& error);
+    s32 BindHleImports(const Libraries::HleModuleDefinition* definition);
     s32 RelocNonPlt(LibraryInfo& obj, std::vector<RelocationWrite>* undo);
     s32 RelocJmpSlots(LibraryInfo& obj, std::vector<RelocationWrite>* undo);
     bool SymLookGlobal(SymLook& req, DoneList& done);

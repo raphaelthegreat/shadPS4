@@ -23,8 +23,8 @@ s32 PS4_SYSV_ABI sceRandomGetRandomNumber(u8* buf, std::size_t size) {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceRandom = module.AddLibrary("libSceRandom", 1, "libSceRandom");
-    LIB_FUNCTION(libSceRandom, "PI7jIZj4pcE", sceRandomGetRandomNumber);
+    module.AddExports("libSceRandom", 1, "libSceRandom",
+                      Hle::Export::Func<&sceRandomGetRandomNumber, "PI7jIZj4pcE">);
 };
 
 } // namespace Libraries::Random

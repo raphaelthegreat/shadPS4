@@ -1615,94 +1615,97 @@ int PS4_SYSV_ABI Func_FA7A2DD770447552() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceNpTrophy = module.AddLibrary("libSceNpTrophy", 1, "libSceNpTrophy");
-    LIB_FUNCTION(libSceNpTrophy, "aTnHs7W-9Uk", sceNpTrophyAbortHandle);
-    LIB_FUNCTION(libSceNpTrophy, "cqGkYAN-gRw", sceNpTrophyCaptureScreenshot);
-    LIB_FUNCTION(libSceNpTrophy, "lhE4XS9OJXs", sceNpTrophyConfigGetTrophyDetails);
-    LIB_FUNCTION(libSceNpTrophy, "qJ3IvrOoXg0", sceNpTrophyConfigGetTrophyFlagArray);
-    LIB_FUNCTION(libSceNpTrophy, "zDjF2G+6tI0", sceNpTrophyConfigGetTrophyGroupArray);
-    LIB_FUNCTION(libSceNpTrophy, "7Kh86vJqtxw", sceNpTrophyConfigGetTrophyGroupDetails);
-    LIB_FUNCTION(libSceNpTrophy, "ndLeNWExeZE", sceNpTrophyConfigGetTrophySetInfo);
-    LIB_FUNCTION(libSceNpTrophy, "6EOfS5SDgoo", sceNpTrophyConfigGetTrophySetInfoInGroup);
-    LIB_FUNCTION(libSceNpTrophy, "MW5ygoZqEBs", sceNpTrophyConfigGetTrophySetVersion);
-    LIB_FUNCTION(libSceNpTrophy, "3tWKpNKn5+I", sceNpTrophyConfigGetTrophyTitleDetails);
-    LIB_FUNCTION(libSceNpTrophy, "iqYfxC12sak", sceNpTrophyConfigHasGroupFeature);
-    LIB_FUNCTION(libSceNpTrophy, "XbkjbobZlCY", sceNpTrophyCreateContext);
-    LIB_FUNCTION(libSceNpTrophy, "q7U6tEAQf7c", sceNpTrophyCreateHandle);
-    LIB_FUNCTION(libSceNpTrophy, "E1Wrwd07Lr8", sceNpTrophyDestroyContext);
-    LIB_FUNCTION(libSceNpTrophy, "GNcF4oidY0Y", sceNpTrophyDestroyHandle);
-    LIB_FUNCTION(libSceNpTrophy, "HLwz1fRIycA", sceNpTrophyGetGameIcon);
-    LIB_FUNCTION(libSceNpTrophy, "YYP3f2W09og", sceNpTrophyGetGameInfo);
-    LIB_FUNCTION(libSceNpTrophy, "w4uMPmErD4I", sceNpTrophyGetGroupIcon);
-    LIB_FUNCTION(libSceNpTrophy, "wTUwGfspKic", sceNpTrophyGetGroupInfo);
-    LIB_FUNCTION(libSceNpTrophy, "eBL+l6HG9xk", sceNpTrophyGetTrophyIcon);
-    LIB_FUNCTION(libSceNpTrophy, "qqUVGDgQBm0", sceNpTrophyGetTrophyInfo);
-    LIB_FUNCTION(libSceNpTrophy, "LHuSmO3SLd8", sceNpTrophyGetTrophyUnlockState);
-    LIB_FUNCTION(libSceNpTrophy, "Ht6MNTl-je4", sceNpTrophyGroupArrayGetNum);
-    LIB_FUNCTION(libSceNpTrophy, "u9plkqa2e0k", sceNpTrophyIntAbortHandle);
-    LIB_FUNCTION(libSceNpTrophy, "pE5yhroy9m0", sceNpTrophyIntCheckNetSyncTitles);
-    LIB_FUNCTION(libSceNpTrophy, "edPIOFpEAvU", sceNpTrophyIntCreateHandle);
-    LIB_FUNCTION(libSceNpTrophy, "DSh3EXpqAQ4", sceNpTrophyIntDestroyHandle);
-    LIB_FUNCTION(libSceNpTrophy, "sng98qULzPA", sceNpTrophyIntGetLocalTrophySummary);
-    LIB_FUNCTION(libSceNpTrophy, "t3CQzag7-zs", sceNpTrophyIntGetProgress);
-    LIB_FUNCTION(libSceNpTrophy, "jF-mCgGuvbQ", sceNpTrophyIntGetRunningTitle);
-    LIB_FUNCTION(libSceNpTrophy, "PeAyBjC5kp8", sceNpTrophyIntGetRunningTitles);
-    LIB_FUNCTION(libSceNpTrophy, "PEo09Dkqv0o", sceNpTrophyIntGetTrpIconByUri);
-    LIB_FUNCTION(libSceNpTrophy, "kF9zjnlAzIA", sceNpTrophyIntNetSyncTitle);
-    LIB_FUNCTION(libSceNpTrophy, "UXiyfabxFNQ", sceNpTrophyIntNetSyncTitles);
-    LIB_FUNCTION(libSceNpTrophy, "hvdThnVvwdY", sceNpTrophyNumInfoGetTotal);
-    LIB_FUNCTION(libSceNpTrophy, "TJCAxto9SEU", sceNpTrophyRegisterContext);
-    LIB_FUNCTION(libSceNpTrophy, "ITUmvpBPaG0", sceNpTrophySetInfoGetTrophyFlagArray);
-    LIB_FUNCTION(libSceNpTrophy, "BSoSgiMVHnY", sceNpTrophySetInfoGetTrophyNum);
-    LIB_FUNCTION(libSceNpTrophy, "d9jpdPz5f-8", sceNpTrophyShowTrophyList);
-    LIB_FUNCTION(libSceNpTrophy, "JzJdh-JLtu0", sceNpTrophySystemAbortHandle);
-    LIB_FUNCTION(libSceNpTrophy, "z8RCP536GOM", sceNpTrophySystemBuildGroupIconUri);
-    LIB_FUNCTION(libSceNpTrophy, "Rd2FBOQE094", sceNpTrophySystemBuildNetTrophyIconUri);
-    LIB_FUNCTION(libSceNpTrophy, "Q182x0rT75I", sceNpTrophySystemBuildTitleIconUri);
-    LIB_FUNCTION(libSceNpTrophy, "lGnm5Kg-zpA", sceNpTrophySystemBuildTrophyIconUri);
-    LIB_FUNCTION(libSceNpTrophy, "20wAMbXP-u0", sceNpTrophySystemCheckNetSyncTitles);
-    LIB_FUNCTION(libSceNpTrophy, "sKGFFY59ksY", sceNpTrophySystemCheckRecoveryRequired);
-    LIB_FUNCTION(libSceNpTrophy, "JMSapEtDH9Q", sceNpTrophySystemCloseStorage);
-    LIB_FUNCTION(libSceNpTrophy, "dk27olS4CEE", sceNpTrophySystemCreateContext);
-    LIB_FUNCTION(libSceNpTrophy, "cBzXEdzVzvs", sceNpTrophySystemCreateHandle);
-    LIB_FUNCTION(libSceNpTrophy, "8aLlLHKP+No", sceNpTrophySystemDbgCtl);
-    LIB_FUNCTION(libSceNpTrophy, "NobVwD8qcQY", sceNpTrophySystemDebugLockTrophy);
-    LIB_FUNCTION(libSceNpTrophy, "yXJlgXljItk", sceNpTrophySystemDebugUnlockTrophy);
-    LIB_FUNCTION(libSceNpTrophy, "U0TOSinfuvw", sceNpTrophySystemDestroyContext);
-    LIB_FUNCTION(libSceNpTrophy, "-LC9hudmD+Y", sceNpTrophySystemDestroyHandle);
-    LIB_FUNCTION(libSceNpTrophy, "q6eAMucXIEM", sceNpTrophySystemDestroyTrophyConfig);
-    LIB_FUNCTION(libSceNpTrophy, "WdCUUJLQodM", sceNpTrophySystemGetDbgParam);
-    LIB_FUNCTION(libSceNpTrophy, "4QYFwC7tn4U", sceNpTrophySystemGetDbgParamInt);
-    LIB_FUNCTION(libSceNpTrophy, "OcllHFFcQkI", sceNpTrophySystemGetGroupIcon);
-    LIB_FUNCTION(libSceNpTrophy, "tQ3tXfVZreU", sceNpTrophySystemGetLocalTrophySummary);
-    LIB_FUNCTION(libSceNpTrophy, "g0dxBNTspC0", sceNpTrophySystemGetNextTitleFileEntryStatus);
-    LIB_FUNCTION(libSceNpTrophy, "sJSDnJRJHhI", sceNpTrophySystemGetProgress);
-    LIB_FUNCTION(libSceNpTrophy, "X47s4AamPGg", sceNpTrophySystemGetTitleFileStatus);
-    LIB_FUNCTION(libSceNpTrophy, "7WPj4KCF3D8", sceNpTrophySystemGetTitleIcon);
-    LIB_FUNCTION(libSceNpTrophy, "pzL+aAk0tQA", sceNpTrophySystemGetTitleSyncStatus);
-    LIB_FUNCTION(libSceNpTrophy, "Ro4sI9xgYl4", sceNpTrophySystemGetTrophyConfig);
-    LIB_FUNCTION(libSceNpTrophy, "7+OR1TU5QOA", sceNpTrophySystemGetTrophyData);
-    LIB_FUNCTION(libSceNpTrophy, "aXhvf2OmbiE", sceNpTrophySystemGetTrophyGroupData);
-    LIB_FUNCTION(libSceNpTrophy, "Rkt0bVyaa4Y", sceNpTrophySystemGetTrophyIcon);
-    LIB_FUNCTION(libSceNpTrophy, "nXr5Rho8Bqk", sceNpTrophySystemGetTrophyTitleData);
-    LIB_FUNCTION(libSceNpTrophy, "eV1rtLr+eys", sceNpTrophySystemGetTrophyTitleIds);
-    LIB_FUNCTION(libSceNpTrophy, "SsGLKTfWfm0", sceNpTrophySystemGetUserFileInfo);
-    LIB_FUNCTION(libSceNpTrophy, "XqLLsvl48kA", sceNpTrophySystemGetUserFileStatus);
-    LIB_FUNCTION(libSceNpTrophy, "-qjm2fFE64M", sceNpTrophySystemIsServerAvailable);
-    LIB_FUNCTION(libSceNpTrophy, "50BvYYzPTsY", sceNpTrophySystemNetSyncTitle);
-    LIB_FUNCTION(libSceNpTrophy, "yDJ-r-8f4S4", sceNpTrophySystemNetSyncTitles);
-    LIB_FUNCTION(libSceNpTrophy, "mWtsnHY8JZg", sceNpTrophySystemOpenStorage);
-    LIB_FUNCTION(libSceNpTrophy, "tAxnXpzDgFw", sceNpTrophySystemPerformRecovery);
-    LIB_FUNCTION(libSceNpTrophy, "tV18n8OcheI", sceNpTrophySystemRemoveAll);
-    LIB_FUNCTION(libSceNpTrophy, "kV4DP0OTMNo", sceNpTrophySystemRemoveTitleData);
-    LIB_FUNCTION(libSceNpTrophy, "lZSZoN8BstI", sceNpTrophySystemRemoveUserData);
-    LIB_FUNCTION(libSceNpTrophy, "nytN-3-pdvI", sceNpTrophySystemSetDbgParam);
-    LIB_FUNCTION(libSceNpTrophy, "JsRnDKRzvRw", sceNpTrophySystemSetDbgParamInt);
-    LIB_FUNCTION(libSceNpTrophy, "28xmRUFao68", sceNpTrophyUnlockTrophy);
-    LIB_FUNCTION(libSceNpTrophy, "FJZW2oHUHFk", Func_149656DA81D41C59);
-    LIB_FUNCTION(libSceNpTrophy, "n4AHGHb-pfY", Func_9F80071876FFA5F6);
-    LIB_FUNCTION(libSceNpTrophy, "+O9vU1CpGZA", Func_F8EF6F5350A91990);
-    LIB_FUNCTION(libSceNpTrophy, "+not13BEdVI", Func_FA7A2DD770447552);
+    module.AddExports(
+        "libSceNpTrophy", 1, "libSceNpTrophy",
+        Hle::Export::Func<&sceNpTrophyAbortHandle, "aTnHs7W-9Uk">,
+        Hle::Export::Func<&sceNpTrophyCaptureScreenshot, "cqGkYAN-gRw">,
+        Hle::Export::Func<&sceNpTrophyConfigGetTrophyDetails, "lhE4XS9OJXs">,
+        Hle::Export::Func<&sceNpTrophyConfigGetTrophyFlagArray, "qJ3IvrOoXg0">,
+        Hle::Export::Func<&sceNpTrophyConfigGetTrophyGroupArray, "zDjF2G+6tI0">,
+        Hle::Export::Func<&sceNpTrophyConfigGetTrophyGroupDetails, "7Kh86vJqtxw">,
+        Hle::Export::Func<&sceNpTrophyConfigGetTrophySetInfo, "ndLeNWExeZE">,
+        Hle::Export::Func<&sceNpTrophyConfigGetTrophySetInfoInGroup, "6EOfS5SDgoo">,
+        Hle::Export::Func<&sceNpTrophyConfigGetTrophySetVersion, "MW5ygoZqEBs">,
+        Hle::Export::Func<&sceNpTrophyConfigGetTrophyTitleDetails, "3tWKpNKn5+I">,
+        Hle::Export::Func<&sceNpTrophyConfigHasGroupFeature, "iqYfxC12sak">,
+        Hle::Export::Func<&sceNpTrophyCreateContext, "XbkjbobZlCY">,
+        Hle::Export::Func<&sceNpTrophyCreateHandle, "q7U6tEAQf7c">,
+        Hle::Export::Func<&sceNpTrophyDestroyContext, "E1Wrwd07Lr8">,
+        Hle::Export::Func<&sceNpTrophyDestroyHandle, "GNcF4oidY0Y">,
+        Hle::Export::Func<&sceNpTrophyGetGameIcon, "HLwz1fRIycA">,
+        Hle::Export::Func<&sceNpTrophyGetGameInfo, "YYP3f2W09og">,
+        Hle::Export::Func<&sceNpTrophyGetGroupIcon, "w4uMPmErD4I">,
+        Hle::Export::Func<&sceNpTrophyGetGroupInfo, "wTUwGfspKic">,
+        Hle::Export::Func<&sceNpTrophyGetTrophyIcon, "eBL+l6HG9xk">,
+        Hle::Export::Func<&sceNpTrophyGetTrophyInfo, "qqUVGDgQBm0">,
+        Hle::Export::Func<&sceNpTrophyGetTrophyUnlockState, "LHuSmO3SLd8">,
+        Hle::Export::Func<&sceNpTrophyGroupArrayGetNum, "Ht6MNTl-je4">,
+        Hle::Export::Func<&sceNpTrophyIntAbortHandle, "u9plkqa2e0k">,
+        Hle::Export::Func<&sceNpTrophyIntCheckNetSyncTitles, "pE5yhroy9m0">,
+        Hle::Export::Func<&sceNpTrophyIntCreateHandle, "edPIOFpEAvU">,
+        Hle::Export::Func<&sceNpTrophyIntDestroyHandle, "DSh3EXpqAQ4">,
+        Hle::Export::Func<&sceNpTrophyIntGetLocalTrophySummary, "sng98qULzPA">,
+        Hle::Export::Func<&sceNpTrophyIntGetProgress, "t3CQzag7-zs">,
+        Hle::Export::Func<&sceNpTrophyIntGetRunningTitle, "jF-mCgGuvbQ">,
+        Hle::Export::Func<&sceNpTrophyIntGetRunningTitles, "PeAyBjC5kp8">,
+        Hle::Export::Func<&sceNpTrophyIntGetTrpIconByUri, "PEo09Dkqv0o">,
+        Hle::Export::Func<&sceNpTrophyIntNetSyncTitle, "kF9zjnlAzIA">,
+        Hle::Export::Func<&sceNpTrophyIntNetSyncTitles, "UXiyfabxFNQ">,
+        Hle::Export::Func<&sceNpTrophyNumInfoGetTotal, "hvdThnVvwdY">,
+        Hle::Export::Func<&sceNpTrophyRegisterContext, "TJCAxto9SEU">,
+        Hle::Export::Func<&sceNpTrophySetInfoGetTrophyFlagArray, "ITUmvpBPaG0">,
+        Hle::Export::Func<&sceNpTrophySetInfoGetTrophyNum, "BSoSgiMVHnY">,
+        Hle::Export::Func<&sceNpTrophyShowTrophyList, "d9jpdPz5f-8">,
+        Hle::Export::Func<&sceNpTrophySystemAbortHandle, "JzJdh-JLtu0">,
+        Hle::Export::Func<&sceNpTrophySystemBuildGroupIconUri, "z8RCP536GOM">,
+        Hle::Export::Func<&sceNpTrophySystemBuildNetTrophyIconUri, "Rd2FBOQE094">,
+        Hle::Export::Func<&sceNpTrophySystemBuildTitleIconUri, "Q182x0rT75I">,
+        Hle::Export::Func<&sceNpTrophySystemBuildTrophyIconUri, "lGnm5Kg-zpA">,
+        Hle::Export::Func<&sceNpTrophySystemCheckNetSyncTitles, "20wAMbXP-u0">,
+        Hle::Export::Func<&sceNpTrophySystemCheckRecoveryRequired, "sKGFFY59ksY">,
+        Hle::Export::Func<&sceNpTrophySystemCloseStorage, "JMSapEtDH9Q">,
+        Hle::Export::Func<&sceNpTrophySystemCreateContext, "dk27olS4CEE">,
+        Hle::Export::Func<&sceNpTrophySystemCreateHandle, "cBzXEdzVzvs">,
+        Hle::Export::Func<&sceNpTrophySystemDbgCtl, "8aLlLHKP+No">,
+        Hle::Export::Func<&sceNpTrophySystemDebugLockTrophy, "NobVwD8qcQY">,
+        Hle::Export::Func<&sceNpTrophySystemDebugUnlockTrophy, "yXJlgXljItk">,
+        Hle::Export::Func<&sceNpTrophySystemDestroyContext, "U0TOSinfuvw">,
+        Hle::Export::Func<&sceNpTrophySystemDestroyHandle, "-LC9hudmD+Y">,
+        Hle::Export::Func<&sceNpTrophySystemDestroyTrophyConfig, "q6eAMucXIEM">,
+        Hle::Export::Func<&sceNpTrophySystemGetDbgParam, "WdCUUJLQodM">,
+        Hle::Export::Func<&sceNpTrophySystemGetDbgParamInt, "4QYFwC7tn4U">,
+        Hle::Export::Func<&sceNpTrophySystemGetGroupIcon, "OcllHFFcQkI">,
+        Hle::Export::Func<&sceNpTrophySystemGetLocalTrophySummary, "tQ3tXfVZreU">,
+        Hle::Export::Func<&sceNpTrophySystemGetNextTitleFileEntryStatus, "g0dxBNTspC0">,
+        Hle::Export::Func<&sceNpTrophySystemGetProgress, "sJSDnJRJHhI">,
+        Hle::Export::Func<&sceNpTrophySystemGetTitleFileStatus, "X47s4AamPGg">,
+        Hle::Export::Func<&sceNpTrophySystemGetTitleIcon, "7WPj4KCF3D8">,
+        Hle::Export::Func<&sceNpTrophySystemGetTitleSyncStatus, "pzL+aAk0tQA">);
+
+    module.AddExports("libSceNpTrophy", 1, "libSceNpTrophy",
+                      Hle::Export::Func<&sceNpTrophySystemGetTrophyConfig, "Ro4sI9xgYl4">,
+                      Hle::Export::Func<&sceNpTrophySystemGetTrophyData, "7+OR1TU5QOA">,
+                      Hle::Export::Func<&sceNpTrophySystemGetTrophyGroupData, "aXhvf2OmbiE">,
+                      Hle::Export::Func<&sceNpTrophySystemGetTrophyIcon, "Rkt0bVyaa4Y">,
+                      Hle::Export::Func<&sceNpTrophySystemGetTrophyTitleData, "nXr5Rho8Bqk">,
+                      Hle::Export::Func<&sceNpTrophySystemGetTrophyTitleIds, "eV1rtLr+eys">,
+                      Hle::Export::Func<&sceNpTrophySystemGetUserFileInfo, "SsGLKTfWfm0">,
+                      Hle::Export::Func<&sceNpTrophySystemGetUserFileStatus, "XqLLsvl48kA">,
+                      Hle::Export::Func<&sceNpTrophySystemIsServerAvailable, "-qjm2fFE64M">,
+                      Hle::Export::Func<&sceNpTrophySystemNetSyncTitle, "50BvYYzPTsY">,
+                      Hle::Export::Func<&sceNpTrophySystemNetSyncTitles, "yDJ-r-8f4S4">,
+                      Hle::Export::Func<&sceNpTrophySystemOpenStorage, "mWtsnHY8JZg">,
+                      Hle::Export::Func<&sceNpTrophySystemPerformRecovery, "tAxnXpzDgFw">,
+                      Hle::Export::Func<&sceNpTrophySystemRemoveAll, "tV18n8OcheI">,
+                      Hle::Export::Func<&sceNpTrophySystemRemoveTitleData, "kV4DP0OTMNo">,
+                      Hle::Export::Func<&sceNpTrophySystemRemoveUserData, "lZSZoN8BstI">,
+                      Hle::Export::Func<&sceNpTrophySystemSetDbgParam, "nytN-3-pdvI">,
+                      Hle::Export::Func<&sceNpTrophySystemSetDbgParamInt, "JsRnDKRzvRw">,
+                      Hle::Export::Func<&sceNpTrophyUnlockTrophy, "28xmRUFao68">,
+                      Hle::Export::Func<&Func_149656DA81D41C59, "FJZW2oHUHFk">,
+                      Hle::Export::Func<&Func_9F80071876FFA5F6, "n4AHGHb-pfY">,
+                      Hle::Export::Func<&Func_F8EF6F5350A91990, "+O9vU1CpGZA">,
+                      Hle::Export::Func<&Func_FA7A2DD770447552, "+not13BEdVI">);
 };
 
 } // namespace Libraries::Np::NpTrophy

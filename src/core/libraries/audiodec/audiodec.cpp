@@ -507,16 +507,16 @@ s32 PS4_SYSV_ABI sceAudiodecDecode2WithPriority(s32 handle, OrbisAudiodecCtrl* c
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceAudiodec = module.AddLibrary("libSceAudiodec", 1, "libSceAudiodec");
-    LIB_FUNCTION(libSceAudiodec, "VjhsmxpcezI", sceAudiodecInitLibrary);
-    LIB_FUNCTION(libSceAudiodec, "h5jSB2QIDV0", sceAudiodecTermLibrary);
-    LIB_FUNCTION(libSceAudiodec, "O3f1sLMWRvs", sceAudiodecCreateDecoder);
-    LIB_FUNCTION(libSceAudiodec, "Tp+ZEy69mLk", sceAudiodecDeleteDecoder);
-    LIB_FUNCTION(libSceAudiodec, "6Vf9WTLDoss", sceAudiodecClearContext);
-    LIB_FUNCTION(libSceAudiodec, "KHXHMDLkILw", sceAudiodecDecode);
-    LIB_FUNCTION(libSceAudiodec, "+eFOGH-2A8M", sceAudiodecDecode2);
-    LIB_FUNCTION(libSceAudiodec, "VUMO2kAbo7w", sceAudiodecDecodeWithPriority);
-    LIB_FUNCTION(libSceAudiodec, "S4per83VASY", sceAudiodecDecode2WithPriority);
+    module.AddExports("libSceAudiodec", 1, "libSceAudiodec",
+                      Hle::Export::Func<&sceAudiodecInitLibrary, "VjhsmxpcezI">,
+                      Hle::Export::Func<&sceAudiodecTermLibrary, "h5jSB2QIDV0">,
+                      Hle::Export::Func<&sceAudiodecCreateDecoder, "O3f1sLMWRvs">,
+                      Hle::Export::Func<&sceAudiodecDeleteDecoder, "Tp+ZEy69mLk">,
+                      Hle::Export::Func<&sceAudiodecClearContext, "6Vf9WTLDoss">,
+                      Hle::Export::Func<&sceAudiodecDecode, "KHXHMDLkILw">,
+                      Hle::Export::Func<&sceAudiodecDecode2, "+eFOGH-2A8M">,
+                      Hle::Export::Func<&sceAudiodecDecodeWithPriority, "VUMO2kAbo7w">,
+                      Hle::Export::Func<&sceAudiodecDecode2WithPriority, "S4per83VASY">);
 }
 
 } // namespace Libraries::Audiodec

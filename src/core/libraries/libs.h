@@ -14,48 +14,11 @@
 #include <utility>
 #include <vector>
 
-#include "common/scope_exit.h"
+#include <boost/pfr/core.hpp>
+
+#include "common/assert.h"
 #include "common/types.h"
-#include "core/libraries/kernel/orbis_error.h"
-
-namespace Core {
-
-/// Return address of the most recent guest call into an HLE function on this thread.
-inline thread_local VAddr g_guest_caller_address{};
-
-template <auto f, bool posix_to_orbis = false>
-struct HostCallWrapperImpl;
-
-template <class ReturnType, class... Args, PS4_SYSV_ABI ReturnType (*func)(Args...),
-          bool posix_to_orbis>
-struct HostCallWrapperImpl<func, posix_to_orbis> {
-    static ReturnType PS4_SYSV_ABI wrap(Args... args) {
-        const VAddr previous_caller = g_guest_caller_address;
-        g_guest_caller_address = reinterpret_cast<VAddr>(__builtin_return_address(0));
-        SCOPE_EXIT {
-            g_guest_caller_address = previous_caller;
-        };
-
-        if constexpr (std::is_void_v<ReturnType>) {
-            func(args...);
-        } else {
-            const ReturnType result = func(args...);
-            if constexpr (posix_to_orbis) {
-                static_assert(std::is_integral_v<ReturnType>,
-                              "POSIX-to-Orbis conversion requires an integer result");
-                if (result != 0) {
-                    return static_cast<ReturnType>(static_cast<u32>(result) +
-                                                   ORBIS_KERNEL_ERROR_UNKNOWN);
-                }
-            }
-            return result;
-        }
-    }
-};
-
-} // namespace Core
-
-#define HOST_CALL(function) (&::Core::HostCallWrapperImpl<&function>::wrap)
+#include "core/libraries/host_call.h"
 
 namespace Libraries {
 
@@ -72,15 +35,104 @@ struct HleExport {
     HleExportType type{HleExportType::Function};
 };
 
+struct HleImport {
+    std::string_view nid;
+    VAddr* target{};
+    HleExportType type{HleExportType::Function};
+};
+
+namespace Hle {
+
+template <size_t N>
+struct NidString {
+    char value[N]{};
+
+    constexpr NidString(const char (&nid)[N]) {
+        std::copy_n(nid, N, value);
+    }
+};
+
+namespace Import {
+
+template <auto Signature, NidString Nid>
+struct Func;
+
+template <typename Return, typename... Args, PS4_SYSV_ABI Return (*Signature)(Args...),
+          NidString Nid>
+struct Func<Signature, Nid> {
+    static constexpr auto nid = Nid;
+    static constexpr auto type = HleExportType::Function;
+    VAddr target{};
+
+    Return operator()(Args... args) const {
+        ASSERT(target != 0);
+        const auto previous_target = Core::g_host_import_target;
+        Core::g_host_import_target = target;
+        SCOPE_EXIT {
+            Core::g_host_import_target = previous_target;
+        };
+        return reinterpret_cast<decltype(Signature)>(target)(std::forward<Args>(args)...);
+    }
+};
+
+template <typename T, NidString Nid>
+struct Obj {
+    static constexpr auto nid = Nid;
+    static constexpr auto type = HleExportType::Object;
+    VAddr target{};
+
+    T& Get() const {
+        ASSERT(target != 0);
+        return *reinterpret_cast<T*>(target);
+    }
+};
+
+} // namespace Import
+
+namespace Export {
+
+template <auto Function, NidString Nid, bool PosixToOrbis>
+struct FunctionExport {
+    static void AppendTo(std::vector<HleExport>& exports) {
+        exports.emplace_back(Nid.value, HleFunctionAddress<Function, PosixToOrbis>(),
+                             HleExportType::Function);
+    }
+};
+
+template <auto Function, NidString Nid>
+inline constexpr FunctionExport<Function, Nid, false> Func{};
+
+template <auto Function, NidString Nid>
+inline constexpr FunctionExport<Function, Nid, true> Orbis{};
+
+template <auto Object, NidString Nid>
+struct ObjectExport {
+    static void AppendTo(std::vector<HleExport>& exports) {
+        exports.emplace_back(Nid.value, reinterpret_cast<VAddr>(Object), HleExportType::Object);
+    }
+};
+
+template <auto Object, NidString Nid>
+inline constexpr ObjectExport<Object, Nid> Obj{};
+
+} // namespace Export
+} // namespace Hle
+
+struct HleImportTable {
+    using Bind = s32 (*)(void*, HleImport);
+
+    std::string module;
+    std::string library;
+    u16 version;
+    std::unique_ptr<void, void (*)(void*)> storage;
+    s32 (*bind)(void* storage, void* context, Bind resolve);
+};
+
 struct HleLibraryDefinition {
     std::string name;
     std::string module;
     u16 version{1};
     std::vector<HleExport> exports;
-
-    void Add(HleExport export_record) {
-        exports.push_back(export_record);
-    }
 };
 
 using HleProcessEntry = void (*)(VAddr stack_base);
@@ -92,6 +144,41 @@ struct HleModuleDefinition {
     std::deque<HleLibraryDefinition> libraries;
     HleModuleInit dt_init{};
     HleProcessEntry entry{};
+    std::vector<HleImportTable> imports;
+    mutable bool imports_bound{};
+
+    template <typename Table>
+    Table& AddImports(std::string_view module, std::string_view library, u16 version) {
+        auto table = std::make_unique<Table>();
+        auto& result = *table;
+        imports.push_back({
+            .module = std::string{module},
+            .library = std::string{library},
+            .version = version,
+            .storage = {table.release(),
+                        +[](void* storage) { delete static_cast<Table*>(storage); }},
+            .bind =
+                +[](void* storage, void* context, HleImportTable::Bind resolve) {
+                    auto& table = *static_cast<Table*>(storage);
+                    s32 error{};
+                    boost::pfr::for_each_field(table, [&](auto& slot) {
+                        if (error == 0) {
+                            using Slot = std::remove_reference_t<decltype(slot)>;
+                            error = resolve(context, {Slot::nid.value, &slot.target, Slot::type});
+                        }
+                    });
+                    return error;
+                },
+        });
+        return result;
+    }
+
+    template <typename... Exports>
+    void AddExports(std::string_view library, u16 version, std::string_view module, Exports...) {
+        auto& exports = AddLibrary(library, version, module).exports;
+        exports.reserve(exports.size() + sizeof...(Exports));
+        (Exports::AppendTo(exports), ...);
+    }
 
     HleLibraryDefinition& AddLibrary(std::string_view name, u16 version, std::string_view module) {
         const auto it = std::ranges::find_if(libraries, [&](const auto& library) {
@@ -134,14 +221,13 @@ public:
             name.remove_suffix(Extension.size());
         }
         std::scoped_lock lock{m_mutex};
-        const auto it = std::ranges::find_if(
-            m_modules, [&](const auto& module) {
-                auto registered_name = module->name;
-                if (registered_name.ends_with(Extension)) {
-                    registered_name.remove_suffix(Extension.size());
-                }
-                return registered_name == name;
-            });
+        const auto it = std::ranges::find_if(m_modules, [&](const auto& module) {
+            auto registered_name = module->name;
+            if (registered_name.ends_with(Extension)) {
+                registered_name.remove_suffix(Extension.size());
+            }
+            return registered_name == name;
+        });
         if (it == m_modules.end()) {
             return nullptr;
         }
@@ -156,21 +242,3 @@ private:
 void InitHLELibs(HleModuleRegistry& hle_modules);
 
 } // namespace Libraries
-
-template <auto function, bool posix_to_orbis = false>
-u64 HleFunctionAddress() {
-    using Wrapper = Core::HostCallWrapperImpl<function, posix_to_orbis>;
-    return reinterpret_cast<u64>(&Wrapper::wrap);
-}
-
-#define LIB_FUNCTION(library, nid, function)                                                       \
-    library.Add(Libraries::HleExport{nid, HleFunctionAddress<function>(),                          \
-                                     Libraries::HleExportType::Function})
-
-#define ORBIS_FUNCTION(library, nid, function)                                                     \
-    library.Add(Libraries::HleExport{nid, HleFunctionAddress<function, true>(),                    \
-                                     Libraries::HleExportType::Function})
-
-#define LIB_OBJ(library, nid, obj)                                                                 \
-    library.Add(                                                                                   \
-        Libraries::HleExport{nid, reinterpret_cast<u64>(obj), Libraries::HleExportType::Object})

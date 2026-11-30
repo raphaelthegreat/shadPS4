@@ -147,21 +147,21 @@ int PS4_SYSV_ABI sceMouseSetProcessPrivilege() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceMouse = module.AddLibrary("libSceMouse", 1, "libSceMouse");
-    LIB_FUNCTION(libSceMouse, "cAnT0Rw-IwU", sceMouseClose);
-    LIB_FUNCTION(libSceMouse, "Ymyy1HSSJLQ", sceMouseConnectPort);
-    LIB_FUNCTION(libSceMouse, "BRXOoXQtb+k", sceMouseDebugGetDeviceId);
-    LIB_FUNCTION(libSceMouse, "WiGKINCZWkc", sceMouseDeviceOpen);
-    LIB_FUNCTION(libSceMouse, "eDQTFHbgeTU", sceMouseDisconnectDevice);
-    LIB_FUNCTION(libSceMouse, "jJP1vYMEPd4", sceMouseDisconnectPort);
-    LIB_FUNCTION(libSceMouse, "QA9Qupz3Zjw", sceMouseGetDeviceInfo);
-    LIB_FUNCTION(libSceMouse, "Qs0wWulgl7U", sceMouseInit);
-    LIB_FUNCTION(libSceMouse, "1FeceR5YhAo", sceMouseMbusInit);
-    LIB_FUNCTION(libSceMouse, "RaqxZIf6DvE", sceMouseOpen);
-    LIB_FUNCTION(libSceMouse, "x8qnXqh-tiM", sceMouseRead);
-    LIB_FUNCTION(libSceMouse, "crkFfp-cmFo", sceMouseSetHandType);
-    LIB_FUNCTION(libSceMouse, "ghLUU2Z5Lcg", sceMouseSetPointerSpeed);
-    LIB_FUNCTION(libSceMouse, "6aANndpS0Wo", sceMouseSetProcessPrivilege);
+    module.AddExports("libSceMouse", 1, "libSceMouse",
+                      Hle::Export::Func<&sceMouseClose, "cAnT0Rw-IwU">,
+                      Hle::Export::Func<&sceMouseConnectPort, "Ymyy1HSSJLQ">,
+                      Hle::Export::Func<&sceMouseDebugGetDeviceId, "BRXOoXQtb+k">,
+                      Hle::Export::Func<&sceMouseDeviceOpen, "WiGKINCZWkc">,
+                      Hle::Export::Func<&sceMouseDisconnectDevice, "eDQTFHbgeTU">,
+                      Hle::Export::Func<&sceMouseDisconnectPort, "jJP1vYMEPd4">,
+                      Hle::Export::Func<&sceMouseGetDeviceInfo, "QA9Qupz3Zjw">,
+                      Hle::Export::Func<&sceMouseInit, "Qs0wWulgl7U">,
+                      Hle::Export::Func<&sceMouseMbusInit, "1FeceR5YhAo">,
+                      Hle::Export::Func<&sceMouseOpen, "RaqxZIf6DvE">,
+                      Hle::Export::Func<&sceMouseRead, "x8qnXqh-tiM">,
+                      Hle::Export::Func<&sceMouseSetHandType, "crkFfp-cmFo">,
+                      Hle::Export::Func<&sceMouseSetPointerSpeed, "ghLUU2Z5Lcg">,
+                      Hle::Export::Func<&sceMouseSetProcessPrivilege, "6aANndpS0Wo">);
 };
 
 } // namespace Libraries::Mouse

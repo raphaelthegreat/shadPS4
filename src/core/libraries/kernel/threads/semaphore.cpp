@@ -537,45 +537,47 @@ s32 PS4_SYSV_ABI scePthreadSemGetvalue(PthreadSem** sem, s32* sval) {
 }
 
 void RegisterSemaphore(HleModuleDefinition& module) {
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
-    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
+    module.AddLibrary("libkernel", 1, "libkernel");
+    module.AddLibrary("libScePosix", 1, "libkernel");
     orbis_sems.ResizeDestructive(MAX_ORBIS_SEMAPHORES);
 
     // Orbis
-    LIB_FUNCTION(libkernel, "188x57JYp0g", sceKernelCreateSema);
-    LIB_FUNCTION(libkernel, "Zxa0VhQVTsk", sceKernelWaitSema);
-    LIB_FUNCTION(libkernel, "4czppHBiriw", sceKernelSignalSema);
-    LIB_FUNCTION(libkernel, "12wOHk8ywb0", sceKernelPollSema);
-    LIB_FUNCTION(libkernel, "4DM06U2BNEY", sceKernelCancelSema);
-    LIB_FUNCTION(libkernel, "R1Jvn8bSCW8", sceKernelDeleteSema);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&sceKernelCreateSema, "188x57JYp0g">,
+                      Hle::Export::Func<&sceKernelWaitSema, "Zxa0VhQVTsk">,
+                      Hle::Export::Func<&sceKernelSignalSema, "4czppHBiriw">,
+                      Hle::Export::Func<&sceKernelPollSema, "12wOHk8ywb0">,
+                      Hle::Export::Func<&sceKernelCancelSema, "4DM06U2BNEY">,
+                      Hle::Export::Func<&sceKernelDeleteSema, "R1Jvn8bSCW8">);
 
     // Posix
-    LIB_FUNCTION(libScePosix, "pDuPEf3m4fI", posix_sem_init);
-    LIB_FUNCTION(libScePosix, "cDW233RAwWo", posix_sem_destroy);
-    LIB_FUNCTION(libScePosix, "YCV5dGGBcCo", posix_sem_wait);
-    LIB_FUNCTION(libScePosix, "WBWzsRifCEA", posix_sem_trywait);
-    LIB_FUNCTION(libScePosix, "w5IHyvahg-o", posix_sem_timedwait);
-    LIB_FUNCTION(libScePosix, "4SbrhCozqQU", posix_sem_reltimedwait_np);
-    LIB_FUNCTION(libScePosix, "IKP8typ0QUk", posix_sem_post);
-    LIB_FUNCTION(libScePosix, "Bq+LRV-N6Hk", posix_sem_getvalue);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&posix_sem_init, "pDuPEf3m4fI">,
+                      Hle::Export::Func<&posix_sem_destroy, "cDW233RAwWo">,
+                      Hle::Export::Func<&posix_sem_wait, "YCV5dGGBcCo">,
+                      Hle::Export::Func<&posix_sem_trywait, "WBWzsRifCEA">,
+                      Hle::Export::Func<&posix_sem_timedwait, "w5IHyvahg-o">,
+                      Hle::Export::Func<&posix_sem_reltimedwait_np, "4SbrhCozqQU">,
+                      Hle::Export::Func<&posix_sem_post, "IKP8typ0QUk">,
+                      Hle::Export::Func<&posix_sem_getvalue, "Bq+LRV-N6Hk">,
+                      Hle::Export::Func<&posix_sem_setname, "-wUggz2S5yk">,
+                      Hle::Export::Func<&scePthreadSemInit, "GEnUkDZoUwY">,
+                      Hle::Export::Func<&scePthreadSemDestroy, "Vwc+L05e6oE">,
+                      Hle::Export::Func<&scePthreadSemWait, "C36iRE0F5sE">,
+                      Hle::Export::Func<&scePthreadSemTrywait, "H2a+IN9TP0E">,
+                      Hle::Export::Func<&scePthreadSemTimedwait, "fjN6NQHhK8k">,
+                      Hle::Export::Func<&scePthreadSemPost, "aishVAiFaYM">,
+                      Hle::Export::Func<&scePthreadSemGetvalue, "DjpBvGlaWbQ">);
 
-    LIB_FUNCTION(libkernel, "pDuPEf3m4fI", posix_sem_init);
-    LIB_FUNCTION(libkernel, "cDW233RAwWo", posix_sem_destroy);
-    LIB_FUNCTION(libkernel, "YCV5dGGBcCo", posix_sem_wait);
-    LIB_FUNCTION(libkernel, "WBWzsRifCEA", posix_sem_trywait);
-    LIB_FUNCTION(libkernel, "w5IHyvahg-o", posix_sem_timedwait);
-    LIB_FUNCTION(libkernel, "4SbrhCozqQU", posix_sem_reltimedwait_np);
-    LIB_FUNCTION(libkernel, "IKP8typ0QUk", posix_sem_post);
-    LIB_FUNCTION(libkernel, "Bq+LRV-N6Hk", posix_sem_getvalue);
-    LIB_FUNCTION(libkernel, "-wUggz2S5yk", posix_sem_setname);
-
-    LIB_FUNCTION(libkernel, "GEnUkDZoUwY", scePthreadSemInit);
-    LIB_FUNCTION(libkernel, "Vwc+L05e6oE", scePthreadSemDestroy);
-    LIB_FUNCTION(libkernel, "C36iRE0F5sE", scePthreadSemWait);
-    LIB_FUNCTION(libkernel, "H2a+IN9TP0E", scePthreadSemTrywait);
-    LIB_FUNCTION(libkernel, "fjN6NQHhK8k", scePthreadSemTimedwait);
-    LIB_FUNCTION(libkernel, "aishVAiFaYM", scePthreadSemPost);
-    LIB_FUNCTION(libkernel, "DjpBvGlaWbQ", scePthreadSemGetvalue);
+    module.AddExports("libScePosix", 1, "libkernel",
+                      Hle::Export::Func<&posix_sem_init, "pDuPEf3m4fI">,
+                      Hle::Export::Func<&posix_sem_destroy, "cDW233RAwWo">,
+                      Hle::Export::Func<&posix_sem_wait, "YCV5dGGBcCo">,
+                      Hle::Export::Func<&posix_sem_trywait, "WBWzsRifCEA">,
+                      Hle::Export::Func<&posix_sem_timedwait, "w5IHyvahg-o">,
+                      Hle::Export::Func<&posix_sem_reltimedwait_np, "4SbrhCozqQU">,
+                      Hle::Export::Func<&posix_sem_post, "IKP8typ0QUk">,
+                      Hle::Export::Func<&posix_sem_getvalue, "Bq+LRV-N6Hk">);
 }
 
 } // namespace Libraries::Kernel

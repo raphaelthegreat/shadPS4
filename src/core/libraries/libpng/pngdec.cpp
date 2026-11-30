@@ -262,15 +262,16 @@ s32 PS4_SYSV_ABI scePngDecQueryMemorySize(const OrbisPngDecCreateParam* param) {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libScePngDec = module.AddLibrary("libScePngDec", 1, "libScePngDec");
-    auto& libScePngDec_jvm = module.AddLibrary("libScePngDec_jvm", 1, "libScePngDec");
-    LIB_FUNCTION(libScePngDec, "m0uW+8pFyaw", scePngDecCreate);
-    LIB_FUNCTION(libScePngDec, "WC216DD3El4", scePngDecDecode);
-    LIB_FUNCTION(libScePngDec, "cJ--1xAbj-I", scePngDecDecodeWithInputControl);
-    LIB_FUNCTION(libScePngDec, "QbD+eENEwo8", scePngDecDelete);
-    LIB_FUNCTION(libScePngDec, "U6h4e5JRPaQ", scePngDecParseHeader);
-    LIB_FUNCTION(libScePngDec, "-6srIGbLTIU", scePngDecQueryMemorySize);
-    LIB_FUNCTION(libScePngDec_jvm, "cJ--1xAbj-I", scePngDecDecodeWithInputControl);
+    module.AddExports("libScePngDec", 1, "libScePngDec",
+                      Hle::Export::Func<&scePngDecCreate, "m0uW+8pFyaw">,
+                      Hle::Export::Func<&scePngDecDecode, "WC216DD3El4">,
+                      Hle::Export::Func<&scePngDecDecodeWithInputControl, "cJ--1xAbj-I">,
+                      Hle::Export::Func<&scePngDecDelete, "QbD+eENEwo8">,
+                      Hle::Export::Func<&scePngDecParseHeader, "U6h4e5JRPaQ">,
+                      Hle::Export::Func<&scePngDecQueryMemorySize, "-6srIGbLTIU">);
+
+    module.AddExports("libScePngDec_jvm", 1, "libScePngDec",
+                      Hle::Export::Func<&scePngDecDecodeWithInputControl, "cJ--1xAbj-I">);
 };
 
 } // namespace Libraries::PngDec

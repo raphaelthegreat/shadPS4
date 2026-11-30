@@ -181,42 +181,42 @@ s32 PS4_SYSV_ABI sceRazorCpuWriteBookmark() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceRazorCpu = module.AddLibrary("libSceRazorCpu", 1, "libSceRazorCpu");
-    LIB_FUNCTION(libSceRazorCpu, "JFzLJBlYIJE", sceRazorCpuBeginLogicalFileAccess);
-    LIB_FUNCTION(libSceRazorCpu, "SfRTRZ1Sh+U", sceRazorCpuDisableFiberUserMarkers);
-    LIB_FUNCTION(libSceRazorCpu, "gVioM9cbiDs", sceRazorCpuEndLogicalFileAccess);
-    LIB_FUNCTION(libSceRazorCpu, "G90IIOtgFQ0", sceRazorCpuFiberLogNameChange);
-    LIB_FUNCTION(libSceRazorCpu, "PAytDtFGpqY", sceRazorCpuFiberSwitch);
-    LIB_FUNCTION(libSceRazorCpu, "sPhrQD31ClM", sceRazorCpuFlushOccurred);
-    LIB_FUNCTION(libSceRazorCpu, "B782NptkGUc", sceRazorCpuGetDataTagStorageSize);
-    LIB_FUNCTION(libSceRazorCpu, "EH9Au2RlSrE", sceRazorCpuGpuMarkerSync);
-    LIB_FUNCTION(libSceRazorCpu, "A7oRMdaOJP8", sceRazorCpuInitDataTags);
-    LIB_FUNCTION(libSceRazorCpu, "NFwh-J-BrI0", sceRazorCpuInitializeGpuMarkerContext);
-    LIB_FUNCTION(libSceRazorCpu, "ElNyedXaa4o", sceRazorCpuInitializeInternal);
-    LIB_FUNCTION(libSceRazorCpu, "EboejOQvLL4", sceRazorCpuIsCapturing);
-    LIB_FUNCTION(libSceRazorCpu, "dnEdyY4+klQ", sceRazorCpuJobManagerDispatch);
-    LIB_FUNCTION(libSceRazorCpu, "KP+TBWGHlgs", sceRazorCpuJobManagerJob);
-    LIB_FUNCTION(libSceRazorCpu, "9FowWFMEIM8", sceRazorCpuJobManagerSequence);
-    LIB_FUNCTION(libSceRazorCpu, "XCuZoBSVFG8", sceRazorCpuNamedSync);
-    LIB_FUNCTION(libSceRazorCpu, "njGikRrxkC0", sceRazorCpuPlotValue);
-    LIB_FUNCTION(libSceRazorCpu, "YpkGsMXP3ew", sceRazorCpuPopMarker);
-    LIB_FUNCTION(libSceRazorCpu, "zw+celG7zSI", sceRazorCpuPushMarker);
-    LIB_FUNCTION(libSceRazorCpu, "uZrOwuNJX-M", sceRazorCpuPushMarkerStatic);
-    LIB_FUNCTION(libSceRazorCpu, "D0yUjM33QqU", sceRazorCpuResizeTaggedBuffer);
-    LIB_FUNCTION(libSceRazorCpu, "jqYWaTfgZs0", sceRazorCpuSetPopMarkerCallback);
-    LIB_FUNCTION(libSceRazorCpu, "DJsHcEb94n0", sceRazorCpuSetPushMarkerCallback);
-    LIB_FUNCTION(libSceRazorCpu, "EZtqozPTS4M", sceRazorCpuSetPushMarkerStaticCallback);
-    LIB_FUNCTION(libSceRazorCpu, "emklx7RK-LY", sceRazorCpuShutdownDataTags);
-    LIB_FUNCTION(libSceRazorCpu, "TIytAjYeaik", sceRazorCpuStartCaptureInternal);
-    LIB_FUNCTION(libSceRazorCpu, "jWpkVWdMrsM", sceRazorCpuStopCaptureInternal);
-    LIB_FUNCTION(libSceRazorCpu, "Ax7NjOzctIM", sceRazorCpuSync);
-    LIB_FUNCTION(libSceRazorCpu, "we3oTKSPSTw", sceRazorCpuTagArray);
-    LIB_FUNCTION(libSceRazorCpu, "vyjdThnQfQQ", sceRazorCpuTagBuffer);
-    LIB_FUNCTION(libSceRazorCpu, "0yNHPIkVTmw", sceRazorCpuUnTagBuffer);
-    LIB_FUNCTION(libSceRazorCpu, "Crha9LvwvJM", sceRazorCpuWorkloadRunBegin);
-    LIB_FUNCTION(libSceRazorCpu, "q1GxBfGHO0s", sceRazorCpuWorkloadRunEnd);
-    LIB_FUNCTION(libSceRazorCpu, "6rUvx-6QmYc", sceRazorCpuWorkloadSubmit);
-    LIB_FUNCTION(libSceRazorCpu, "G3brhegfyNg", sceRazorCpuWriteBookmark);
+    module.AddExports("libSceRazorCpu", 1, "libSceRazorCpu",
+                      Hle::Export::Func<&sceRazorCpuBeginLogicalFileAccess, "JFzLJBlYIJE">,
+                      Hle::Export::Func<&sceRazorCpuDisableFiberUserMarkers, "SfRTRZ1Sh+U">,
+                      Hle::Export::Func<&sceRazorCpuEndLogicalFileAccess, "gVioM9cbiDs">,
+                      Hle::Export::Func<&sceRazorCpuFiberLogNameChange, "G90IIOtgFQ0">,
+                      Hle::Export::Func<&sceRazorCpuFiberSwitch, "PAytDtFGpqY">,
+                      Hle::Export::Func<&sceRazorCpuFlushOccurred, "sPhrQD31ClM">,
+                      Hle::Export::Func<&sceRazorCpuGetDataTagStorageSize, "B782NptkGUc">,
+                      Hle::Export::Func<&sceRazorCpuGpuMarkerSync, "EH9Au2RlSrE">,
+                      Hle::Export::Func<&sceRazorCpuInitDataTags, "A7oRMdaOJP8">,
+                      Hle::Export::Func<&sceRazorCpuInitializeGpuMarkerContext, "NFwh-J-BrI0">,
+                      Hle::Export::Func<&sceRazorCpuInitializeInternal, "ElNyedXaa4o">,
+                      Hle::Export::Func<&sceRazorCpuIsCapturing, "EboejOQvLL4">,
+                      Hle::Export::Func<&sceRazorCpuJobManagerDispatch, "dnEdyY4+klQ">,
+                      Hle::Export::Func<&sceRazorCpuJobManagerJob, "KP+TBWGHlgs">,
+                      Hle::Export::Func<&sceRazorCpuJobManagerSequence, "9FowWFMEIM8">,
+                      Hle::Export::Func<&sceRazorCpuNamedSync, "XCuZoBSVFG8">,
+                      Hle::Export::Func<&sceRazorCpuPlotValue, "njGikRrxkC0">,
+                      Hle::Export::Func<&sceRazorCpuPopMarker, "YpkGsMXP3ew">,
+                      Hle::Export::Func<&sceRazorCpuPushMarker, "zw+celG7zSI">,
+                      Hle::Export::Func<&sceRazorCpuPushMarkerStatic, "uZrOwuNJX-M">,
+                      Hle::Export::Func<&sceRazorCpuResizeTaggedBuffer, "D0yUjM33QqU">,
+                      Hle::Export::Func<&sceRazorCpuSetPopMarkerCallback, "jqYWaTfgZs0">,
+                      Hle::Export::Func<&sceRazorCpuSetPushMarkerCallback, "DJsHcEb94n0">,
+                      Hle::Export::Func<&sceRazorCpuSetPushMarkerStaticCallback, "EZtqozPTS4M">,
+                      Hle::Export::Func<&sceRazorCpuShutdownDataTags, "emklx7RK-LY">,
+                      Hle::Export::Func<&sceRazorCpuStartCaptureInternal, "TIytAjYeaik">,
+                      Hle::Export::Func<&sceRazorCpuStopCaptureInternal, "jWpkVWdMrsM">,
+                      Hle::Export::Func<&sceRazorCpuSync, "Ax7NjOzctIM">,
+                      Hle::Export::Func<&sceRazorCpuTagArray, "we3oTKSPSTw">,
+                      Hle::Export::Func<&sceRazorCpuTagBuffer, "vyjdThnQfQQ">,
+                      Hle::Export::Func<&sceRazorCpuUnTagBuffer, "0yNHPIkVTmw">,
+                      Hle::Export::Func<&sceRazorCpuWorkloadRunBegin, "Crha9LvwvJM">,
+                      Hle::Export::Func<&sceRazorCpuWorkloadRunEnd, "q1GxBfGHO0s">,
+                      Hle::Export::Func<&sceRazorCpuWorkloadSubmit, "6rUvx-6QmYc">,
+                      Hle::Export::Func<&sceRazorCpuWriteBookmark, "G3brhegfyNg">);
 }
 
 } // namespace Libraries::RazorCpu

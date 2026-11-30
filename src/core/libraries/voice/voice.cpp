@@ -590,37 +590,37 @@ s32 PS4_SYSV_ABI sceVoiceWriteToIPort(u32 port_id, const void* data, u32* size, 
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceVoice = module.AddLibrary("libSceVoice", 1, "libSceVoice");
-    LIB_FUNCTION(libSceVoice, "oV9GAdJ23Gw", sceVoiceConnectIPortToOPort);
-    LIB_FUNCTION(libSceVoice, "nXpje5yNpaE", sceVoiceCreatePort);
-    LIB_FUNCTION(libSceVoice, "b7kJI+nx2hg", sceVoiceDeletePort);
-    LIB_FUNCTION(libSceVoice, "ajVj3QG2um4", sceVoiceDisconnectIPortFromOPort);
-    LIB_FUNCTION(libSceVoice, "Oo0S5PH7FIQ", sceVoiceEnd);
-    LIB_FUNCTION(libSceVoice, "cJLufzou6bc", sceVoiceGetBitRate);
-    LIB_FUNCTION(libSceVoice, "Pc4z1QjForU", sceVoiceGetMuteFlag);
-    LIB_FUNCTION(libSceVoice, "elcxZTEfHZM", sceVoiceGetPortAttr);
-    LIB_FUNCTION(libSceVoice, "CrLqDwWLoXM", sceVoiceGetPortInfo);
-    LIB_FUNCTION(libSceVoice, "Z6QV6j7igvE", sceVoiceGetResourceInfo);
-    LIB_FUNCTION(libSceVoice, "jjkCjneOYSs", sceVoiceGetVolume);
-    LIB_FUNCTION(libSceVoice, "9TrhuGzberQ", sceVoiceInit);
-    LIB_FUNCTION(libSceVoice, "IPHvnM5+g04", sceVoiceInitHQ);
-    LIB_FUNCTION(libSceVoice, "x0slGBQW+wY", sceVoicePausePort);
-    LIB_FUNCTION(libSceVoice, "Dinob0yMRl8", sceVoicePausePortAll);
-    LIB_FUNCTION(libSceVoice, "cQ6DGsQEjV4", sceVoiceReadFromOPort);
-    LIB_FUNCTION(libSceVoice, "udAxvCePkUs", sceVoiceResetPort);
-    LIB_FUNCTION(libSceVoice, "gAgN+HkiEzY", sceVoiceResumePort);
-    LIB_FUNCTION(libSceVoice, "jbkJFmOZ9U0", sceVoiceResumePortAll);
-    LIB_FUNCTION(libSceVoice, "TexwmOHQsDg", sceVoiceSetBitRate);
-    LIB_FUNCTION(libSceVoice, "gwUynkEgNFY", sceVoiceSetMuteFlag);
-    LIB_FUNCTION(libSceVoice, "oUha0S-Ij9Q", sceVoiceSetMuteFlagAll);
-    LIB_FUNCTION(libSceVoice, "clyKUyi3RYU", sceVoiceSetThreadsParams);
-    LIB_FUNCTION(libSceVoice, "QBFoAIjJoXQ", sceVoiceSetVolume);
-    LIB_FUNCTION(libSceVoice, "54phPH2LZls", sceVoiceStart);
-    LIB_FUNCTION(libSceVoice, "Ao2YNSA7-Qo", sceVoiceStop);
-    LIB_FUNCTION(libSceVoice, "jSZNP7xJrcw", sceVoiceUpdatePort);
-    LIB_FUNCTION(libSceVoice, "hg9T73LlRiU", sceVoiceVADAdjustment);
-    LIB_FUNCTION(libSceVoice, "wFeAxEeEi-8", sceVoiceVADSetVersion);
-    LIB_FUNCTION(libSceVoice, "YeJl6yDlhW0", sceVoiceWriteToIPort);
+    module.AddExports("libSceVoice", 1, "libSceVoice",
+                      Hle::Export::Func<&sceVoiceConnectIPortToOPort, "oV9GAdJ23Gw">,
+                      Hle::Export::Func<&sceVoiceCreatePort, "nXpje5yNpaE">,
+                      Hle::Export::Func<&sceVoiceDeletePort, "b7kJI+nx2hg">,
+                      Hle::Export::Func<&sceVoiceDisconnectIPortFromOPort, "ajVj3QG2um4">,
+                      Hle::Export::Func<&sceVoiceEnd, "Oo0S5PH7FIQ">,
+                      Hle::Export::Func<&sceVoiceGetBitRate, "cJLufzou6bc">,
+                      Hle::Export::Func<&sceVoiceGetMuteFlag, "Pc4z1QjForU">,
+                      Hle::Export::Func<&sceVoiceGetPortAttr, "elcxZTEfHZM">,
+                      Hle::Export::Func<&sceVoiceGetPortInfo, "CrLqDwWLoXM">,
+                      Hle::Export::Func<&sceVoiceGetResourceInfo, "Z6QV6j7igvE">,
+                      Hle::Export::Func<&sceVoiceGetVolume, "jjkCjneOYSs">,
+                      Hle::Export::Func<&sceVoiceInit, "9TrhuGzberQ">,
+                      Hle::Export::Func<&sceVoiceInitHQ, "IPHvnM5+g04">,
+                      Hle::Export::Func<&sceVoicePausePort, "x0slGBQW+wY">,
+                      Hle::Export::Func<&sceVoicePausePortAll, "Dinob0yMRl8">,
+                      Hle::Export::Func<&sceVoiceReadFromOPort, "cQ6DGsQEjV4">,
+                      Hle::Export::Func<&sceVoiceResetPort, "udAxvCePkUs">,
+                      Hle::Export::Func<&sceVoiceResumePort, "gAgN+HkiEzY">,
+                      Hle::Export::Func<&sceVoiceResumePortAll, "jbkJFmOZ9U0">,
+                      Hle::Export::Func<&sceVoiceSetBitRate, "TexwmOHQsDg">,
+                      Hle::Export::Func<&sceVoiceSetMuteFlag, "gwUynkEgNFY">,
+                      Hle::Export::Func<&sceVoiceSetMuteFlagAll, "oUha0S-Ij9Q">,
+                      Hle::Export::Func<&sceVoiceSetThreadsParams, "clyKUyi3RYU">,
+                      Hle::Export::Func<&sceVoiceSetVolume, "QBFoAIjJoXQ">,
+                      Hle::Export::Func<&sceVoiceStart, "54phPH2LZls">,
+                      Hle::Export::Func<&sceVoiceStop, "Ao2YNSA7-Qo">,
+                      Hle::Export::Func<&sceVoiceUpdatePort, "jSZNP7xJrcw">,
+                      Hle::Export::Func<&sceVoiceVADAdjustment, "hg9T73LlRiU">,
+                      Hle::Export::Func<&sceVoiceVADSetVersion, "wFeAxEeEi-8">,
+                      Hle::Export::Func<&sceVoiceWriteToIPort, "YeJl6yDlhW0">);
 };
 
 } // namespace Libraries::Voice

@@ -435,16 +435,16 @@ int PS4_SYSV_ABI sceKernelWaitEventFlag(OrbisKernelEventFlag ef, u64 bitPattern,
 }
 
 void RegisterKernelEventFlag(HleModuleDefinition& module) {
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
-    LIB_FUNCTION(libkernel, "PZku4ZrXJqg", sceKernelCancelEventFlag);
-    LIB_FUNCTION(libkernel, "7uhBFWRAS60", sceKernelClearEventFlag);
-    LIB_FUNCTION(libkernel, "s9-RaxukuzQ", sceKernelCloseEventFlag);
-    LIB_FUNCTION(libkernel, "BpFoboUJoZU", sceKernelCreateEventFlag);
-    LIB_FUNCTION(libkernel, "8mql9OcQnd4", sceKernelDeleteEventFlag);
-    LIB_FUNCTION(libkernel, "1vDaenmJtyA", sceKernelOpenEventFlag);
-    LIB_FUNCTION(libkernel, "9lvj5DjHZiA", sceKernelPollEventFlag);
-    LIB_FUNCTION(libkernel, "IOnSvHzqu6A", sceKernelSetEventFlag);
-    LIB_FUNCTION(libkernel, "JTvBflhYazQ", sceKernelWaitEventFlag);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&sceKernelCancelEventFlag, "PZku4ZrXJqg">,
+                      Hle::Export::Func<&sceKernelClearEventFlag, "7uhBFWRAS60">,
+                      Hle::Export::Func<&sceKernelCloseEventFlag, "s9-RaxukuzQ">,
+                      Hle::Export::Func<&sceKernelCreateEventFlag, "BpFoboUJoZU">,
+                      Hle::Export::Func<&sceKernelDeleteEventFlag, "8mql9OcQnd4">,
+                      Hle::Export::Func<&sceKernelOpenEventFlag, "1vDaenmJtyA">,
+                      Hle::Export::Func<&sceKernelPollEventFlag, "9lvj5DjHZiA">,
+                      Hle::Export::Func<&sceKernelSetEventFlag, "IOnSvHzqu6A">,
+                      Hle::Export::Func<&sceKernelWaitEventFlag, "JTvBflhYazQ">);
 }
 
 } // namespace Libraries::Kernel

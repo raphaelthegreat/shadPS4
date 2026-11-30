@@ -250,35 +250,37 @@ s32 PS4_SYSV_ABI sceAvPlayerVprintf(const char* format, va_list args) {
     return ORBIS_OK;
 }
 
+void RegisterAvplayerStateImports(HleModuleDefinition& module);
+
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceAvPlayer = module.AddLibrary("libSceAvPlayer", 1, "libSceAvPlayer");
-    LIB_FUNCTION(libSceAvPlayer, "KMcEa+rHsIo", sceAvPlayerAddSource);
-    LIB_FUNCTION(libSceAvPlayer, "x8uvuFOPZhU", sceAvPlayerAddSourceEx);
-    LIB_FUNCTION(libSceAvPlayer, "buMCiJftcfw", sceAvPlayerChangeStream);
-    LIB_FUNCTION(libSceAvPlayer, "NkJwDzKmIlw", sceAvPlayerClose);
-    LIB_FUNCTION(libSceAvPlayer, "wwM99gjFf1Y", sceAvPlayerCurrentTime);
-    LIB_FUNCTION(libSceAvPlayer, "BOVKAzRmuTQ", sceAvPlayerDisableStream);
-    LIB_FUNCTION(libSceAvPlayer, "ODJK2sn9w4A", sceAvPlayerEnableStream);
-    LIB_FUNCTION(libSceAvPlayer, "Wnp1OVcrZgk", sceAvPlayerGetAudioData);
-    LIB_FUNCTION(libSceAvPlayer, "d8FcbzfAdQw", sceAvPlayerGetStreamInfo);
-    LIB_FUNCTION(libSceAvPlayer, "o3+RWnHViSg", sceAvPlayerGetVideoData);
-    LIB_FUNCTION(libSceAvPlayer, "JdksQu8pNdQ", sceAvPlayerGetVideoDataEx);
-    LIB_FUNCTION(libSceAvPlayer, "aS66RI0gGgo", sceAvPlayerInit);
-    LIB_FUNCTION(libSceAvPlayer, "o9eWRkSL+M4", sceAvPlayerInitEx);
-    LIB_FUNCTION(libSceAvPlayer, "UbQoYawOsfY", sceAvPlayerIsActive);
-    LIB_FUNCTION(libSceAvPlayer, "XC9wM+xULz8", sceAvPlayerJumpToTime);
-    LIB_FUNCTION(libSceAvPlayer, "9y5v+fGN4Wk", sceAvPlayerPause);
-    LIB_FUNCTION(libSceAvPlayer, "HD1YKVU26-M", sceAvPlayerPostInit);
-    // LIB_FUNCTION(libSceAvPlayer, "agig-iDRrTE", sceAvPlayerPrintf);
-    LIB_FUNCTION(libSceAvPlayer, "w5moABNwnRY", sceAvPlayerResume);
-    LIB_FUNCTION(libSceAvPlayer, "k-q+xOxdc3E", sceAvPlayerSetAvSyncMode);
-    LIB_FUNCTION(libSceAvPlayer, "eBTreZ84JFY", sceAvPlayerSetLogCallback);
-    LIB_FUNCTION(libSceAvPlayer, "OVths0xGfho", sceAvPlayerSetLooping);
-    LIB_FUNCTION(libSceAvPlayer, "av8Z++94rs0", sceAvPlayerSetTrickSpeed);
-    LIB_FUNCTION(libSceAvPlayer, "ET4Gr-Uu07s", sceAvPlayerStart);
-    LIB_FUNCTION(libSceAvPlayer, "ZC17w3vB5Lo", sceAvPlayerStop);
-    LIB_FUNCTION(libSceAvPlayer, "hdTyRzCXQeQ", sceAvPlayerStreamCount);
-    LIB_FUNCTION(libSceAvPlayer, "yN7Jhuv8g24", sceAvPlayerVprintf);
+    RegisterAvplayerStateImports(module);
+    module.AddExports("libSceAvPlayer", 1, "libSceAvPlayer",
+                      Hle::Export::Func<&sceAvPlayerAddSource, "KMcEa+rHsIo">,
+                      Hle::Export::Func<&sceAvPlayerAddSourceEx, "x8uvuFOPZhU">,
+                      Hle::Export::Func<&sceAvPlayerChangeStream, "buMCiJftcfw">,
+                      Hle::Export::Func<&sceAvPlayerClose, "NkJwDzKmIlw">,
+                      Hle::Export::Func<&sceAvPlayerCurrentTime, "wwM99gjFf1Y">,
+                      Hle::Export::Func<&sceAvPlayerDisableStream, "BOVKAzRmuTQ">,
+                      Hle::Export::Func<&sceAvPlayerEnableStream, "ODJK2sn9w4A">,
+                      Hle::Export::Func<&sceAvPlayerGetAudioData, "Wnp1OVcrZgk">,
+                      Hle::Export::Func<&sceAvPlayerGetStreamInfo, "d8FcbzfAdQw">,
+                      Hle::Export::Func<&sceAvPlayerGetVideoData, "o3+RWnHViSg">,
+                      Hle::Export::Func<&sceAvPlayerGetVideoDataEx, "JdksQu8pNdQ">,
+                      Hle::Export::Func<&sceAvPlayerInit, "aS66RI0gGgo">,
+                      Hle::Export::Func<&sceAvPlayerInitEx, "o9eWRkSL+M4">,
+                      Hle::Export::Func<&sceAvPlayerIsActive, "UbQoYawOsfY">,
+                      Hle::Export::Func<&sceAvPlayerJumpToTime, "XC9wM+xULz8">,
+                      Hle::Export::Func<&sceAvPlayerPause, "9y5v+fGN4Wk">,
+                      Hle::Export::Func<&sceAvPlayerPostInit, "HD1YKVU26-M">,
+                      Hle::Export::Func<&sceAvPlayerResume, "w5moABNwnRY">,
+                      Hle::Export::Func<&sceAvPlayerSetAvSyncMode, "k-q+xOxdc3E">,
+                      Hle::Export::Func<&sceAvPlayerSetLogCallback, "eBTreZ84JFY">,
+                      Hle::Export::Func<&sceAvPlayerSetLooping, "OVths0xGfho">,
+                      Hle::Export::Func<&sceAvPlayerSetTrickSpeed, "av8Z++94rs0">,
+                      Hle::Export::Func<&sceAvPlayerStart, "ET4Gr-Uu07s">,
+                      Hle::Export::Func<&sceAvPlayerStop, "ZC17w3vB5Lo">,
+                      Hle::Export::Func<&sceAvPlayerStreamCount, "hdTyRzCXQeQ">,
+                      Hle::Export::Func<&sceAvPlayerVprintf, "yN7Jhuv8g24">);
 };
 
 } // namespace Libraries::AvPlayer

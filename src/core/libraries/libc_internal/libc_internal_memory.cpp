@@ -7,6 +7,7 @@
 #include <memory>
 #include <mutex>
 #include <unordered_map>
+#include "core/libraries/libc_internal/libkernel_imports.h"
 
 #include "common/alignment.h"
 #include "common/assert.h"
@@ -182,7 +183,7 @@ void* PS4_SYSV_ABI sceLibcMspaceCreate(const char* name, void* base, size_t size
     } else {
         const u64 map_size = Common::AlignUp(size, MspaceMapGranularity);
         VAddr addr = 0;
-        if (map_size == 0 || Libraries::Kernel::sceKernelMapNamedFlexibleMemory(
+        if (map_size == 0 || g_libkernel->sceKernelMapNamedFlexibleMemory(
                                  &addr, map_size, MspaceProt, 0, name) != ORBIS_OK) {
             LOG_ERROR(Lib_LibcInternal, "failed to map {:#x} bytes", map_size);
             return nullptr;
@@ -217,7 +218,7 @@ s32 PS4_SYSV_ABI sceLibcMspaceDestroy(void* handle) {
         g_mspaces.erase(it);
     }
     if (mspace->owns_memory) {
-        Libraries::Kernel::sceKernelMunmap(reinterpret_cast<VAddr>(mspace->base), mspace->size);
+        g_libkernel->sceKernelMunmap(reinterpret_cast<VAddr>(mspace->base), mspace->size);
     }
     return 0;
 }
@@ -363,29 +364,28 @@ void PS4_SYSV_ABI sceLibcHeapGetTraceInfo(HeapInfoInfo* info) {
 }
 
 void RegisterlibSceLibcInternalMemory(HleModuleDefinition& module) {
-    auto& libSceLibcInternal = module.AddLibrary("libSceLibcInternal", 1, "libSceLibcInternal");
-    auto& libSceLibcInternalExt = module.AddLibrary("libSceLibcInternalExt", 1, "libSceLibcInternal");
 
-    LIB_FUNCTION(libSceLibcInternal, "NFLs+dRJGNg", internal_memcpy_s);
-    LIB_FUNCTION(libSceLibcInternal, "Q3VBxCXhUHs", internal_memcpy);
-    LIB_FUNCTION(libSceLibcInternal, "+P6FRGH4LfA", internal_memmove);
-    LIB_FUNCTION(libSceLibcInternal, "8zTFvBIAIN8", internal_memset);
-    LIB_FUNCTION(libSceLibcInternal, "DfivPArhucg", internal_memcmp);
+    module.AddExports("libSceLibcInternal", 1, "libSceLibcInternal",
+                      Hle::Export::Func<&internal_memcpy_s, "NFLs+dRJGNg">,
+                      Hle::Export::Func<&internal_memcpy, "Q3VBxCXhUHs">,
+                      Hle::Export::Func<&internal_memmove, "+P6FRGH4LfA">,
+                      Hle::Export::Func<&internal_memset, "8zTFvBIAIN8">,
+                      Hle::Export::Func<&internal_memcmp, "DfivPArhucg">,
+                      Hle::Export::Func<&sceLibcMspaceCreate, "-hn1tcVHq5Q">,
+                      Hle::Export::Func<&sceLibcMspaceDestroy, "W6SiVSiCDtI">,
+                      Hle::Export::Func<&sceLibcMspaceMalloc, "OJjm-QOIHlI">,
+                      Hle::Export::Func<&sceLibcMspaceFree, "Vla-Z+eXlxo">,
+                      Hle::Export::Func<&sceLibcMspaceCalloc, "LYo3GhIlB38">,
+                      Hle::Export::Func<&sceLibcMspaceRealloc, "gigoVHZvVPE">,
+                      Hle::Export::Func<&sceLibcMspaceMemalign, "iF1iQHzxBJU">,
+                      Hle::Export::Func<&sceLibcMspacePosixMemalign, "qWESlyXMI3E">,
+                      Hle::Export::Func<&sceLibcMspaceMallocUsableSize, "fEoW6BJsPt4">,
+                      Hle::Export::Func<&sceLibcMspaceMallocStats, "mfHdJTIvhuo">,
+                      Hle::Export::Func<&sceLibcMspaceMallocStats, "k04jLXu3+Ic">,
+                      Hle::Export::Func<&sceLibcMspaceIsHeapEmpty, "pzUa7KEoydw">);
 
-    LIB_FUNCTION(libSceLibcInternalExt, "NWtTN10cJzE", sceLibcHeapGetTraceInfo);
-
-    LIB_FUNCTION(libSceLibcInternal, "-hn1tcVHq5Q", sceLibcMspaceCreate);
-    LIB_FUNCTION(libSceLibcInternal, "W6SiVSiCDtI", sceLibcMspaceDestroy);
-    LIB_FUNCTION(libSceLibcInternal, "OJjm-QOIHlI", sceLibcMspaceMalloc);
-    LIB_FUNCTION(libSceLibcInternal, "Vla-Z+eXlxo", sceLibcMspaceFree);
-    LIB_FUNCTION(libSceLibcInternal, "LYo3GhIlB38", sceLibcMspaceCalloc);
-    LIB_FUNCTION(libSceLibcInternal, "gigoVHZvVPE", sceLibcMspaceRealloc);
-    LIB_FUNCTION(libSceLibcInternal, "iF1iQHzxBJU", sceLibcMspaceMemalign);
-    LIB_FUNCTION(libSceLibcInternal, "qWESlyXMI3E", sceLibcMspacePosixMemalign);
-    LIB_FUNCTION(libSceLibcInternal, "fEoW6BJsPt4", sceLibcMspaceMallocUsableSize);
-    LIB_FUNCTION(libSceLibcInternal, "mfHdJTIvhuo", sceLibcMspaceMallocStats);
-    LIB_FUNCTION(libSceLibcInternal, "k04jLXu3+Ic", sceLibcMspaceMallocStats);
-    LIB_FUNCTION(libSceLibcInternal, "pzUa7KEoydw", sceLibcMspaceIsHeapEmpty);
+    module.AddExports("libSceLibcInternalExt", 1, "libSceLibcInternal",
+                      Hle::Export::Func<&sceLibcHeapGetTraceInfo, "NWtTN10cJzE">);
 }
 
 } // namespace Libraries::LibcInternal

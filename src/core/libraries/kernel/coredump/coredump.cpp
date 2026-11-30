@@ -48,12 +48,13 @@ s32 PS4_SYSV_ABI sceCoredumpUnregisterCoredumpHandler() {
 }
 
 void RegisterCoredump(HleModuleDefinition& module) {
-    auto& libSceCoredump = module.AddLibrary("libSceCoredump", 1, "libkernel");
+    module.AddLibrary("libSceCoredump", 1, "libkernel");
     ASSERT_MSG(sceKernelGetCompiledSdkVersion(&g_sdk_ver) == ORBIS_OK,
                "Failed to retrieve SDK version");
 
-    LIB_FUNCTION(libSceCoredump, "8zLSfEfW5AU", sceCoredumpRegisterCoredumpHandler);
-    LIB_FUNCTION(libSceCoredump, "fFkhOgztiCA", sceCoredumpUnregisterCoredumpHandler);
+    module.AddExports("libSceCoredump", 1, "libkernel",
+                      Hle::Export::Func<&sceCoredumpRegisterCoredumpHandler, "8zLSfEfW5AU">,
+                      Hle::Export::Func<&sceCoredumpUnregisterCoredumpHandler, "fFkhOgztiCA">);
 }
 
 } // namespace Libraries::Kernel

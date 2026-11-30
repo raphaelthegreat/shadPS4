@@ -19,6 +19,15 @@ static constexpr std::array<float, 2> MAX_Y_POSITIONS = {2160.0f, 1080.0f};
 
 namespace Libraries::ImeDialog {
 
+struct LibkernelImports {
+    Hle::Import::Func<&Kernel::sceKernelGetCompiledSdkVersion, "WB66evu8bsU">
+        sceKernelGetCompiledSdkVersion;
+    Hle::Import::Func<&Kernel::sceKernelGetSystemSwVersion, "Mv1zUObHvXI">
+        sceKernelGetSystemSwVersion;
+};
+
+static const LibkernelImports* g_libkernel{};
+
 static OrbisImeDialogStatus g_ime_dlg_status = OrbisImeDialogStatus::None;
 static OrbisImeDialogResult g_ime_dlg_result{};
 static ImeDialogState g_ime_dlg_state{};
@@ -278,14 +287,14 @@ static u32 GetCompiledSdkVersion() {
     if (!g_ime_dlg_sw_version_cached) {
         Libraries::Kernel::SwVersionStruct sw{};
         sw.struct_size = sizeof(sw);
-        if (Libraries::Kernel::sceKernelGetSystemSwVersion(&sw) == ORBIS_OK) {
+        if (g_libkernel->sceKernelGetSystemSwVersion(&sw) == ORBIS_OK) {
             g_ime_dlg_sw_version_hex = sw.hex_representation;
         }
         g_ime_dlg_sw_version_cached = true;
     }
 
     s32 ver = 0;
-    if (Libraries::Kernel::sceKernelGetCompiledSdkVersion(&ver) != ORBIS_OK) {
+    if (g_libkernel->sceKernelGetCompiledSdkVersion(&ver) != ORBIS_OK) {
         return 0;
     }
     return static_cast<u32>(ver);
@@ -1359,22 +1368,24 @@ Error PS4_SYSV_ABI sceImeDialogTerm() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceImeDialog = module.AddLibrary("libSceImeDialog", 1, "libSceImeDialog");
-    LIB_FUNCTION(libSceImeDialog, "oBmw4xrmfKs", sceImeDialogAbort);
-    LIB_FUNCTION(libSceImeDialog, "bX4H+sxPI-o", sceImeDialogForceClose);
-    LIB_FUNCTION(libSceImeDialog, "UFcyYDf+e88", sceImeDialogForTestFunction);
-    LIB_FUNCTION(libSceImeDialog, "fy6ntM25pEc", sceImeDialogGetCurrentStarState);
-    LIB_FUNCTION(libSceImeDialog, "8jqzzPioYl8", sceImeDialogGetPanelPositionAndForm);
-    LIB_FUNCTION(libSceImeDialog, "wqsJvRXwl58", sceImeDialogGetPanelSize);
-    LIB_FUNCTION(libSceImeDialog, "CRD+jSErEJQ", sceImeDialogGetPanelSizeExtended);
-    LIB_FUNCTION(libSceImeDialog, "x01jxu+vxlc", sceImeDialogGetResult);
-    LIB_FUNCTION(libSceImeDialog, "IADmD4tScBY", sceImeDialogGetStatus);
-    LIB_FUNCTION(libSceImeDialog, "NUeBrN7hzf0", sceImeDialogInit);
-    LIB_FUNCTION(libSceImeDialog, "KR6QDasuKco", sceImeDialogInitInternal);
-    LIB_FUNCTION(libSceImeDialog, "oe92cnJQ9HE", sceImeDialogInitInternal2);
-    LIB_FUNCTION(libSceImeDialog, "IoKIpNf9EK0", sceImeDialogInitInternal3);
-    LIB_FUNCTION(libSceImeDialog, "-2WqB87KKGg", sceImeDialogSetPanelPosition);
-    LIB_FUNCTION(libSceImeDialog, "gyTyVn+bXMw", sceImeDialogTerm);
+    g_libkernel = &module.AddImports<LibkernelImports>("libkernel", "libkernel", 1);
+
+    module.AddExports("libSceImeDialog", 1, "libSceImeDialog",
+                      Hle::Export::Func<&sceImeDialogAbort, "oBmw4xrmfKs">,
+                      Hle::Export::Func<&sceImeDialogForceClose, "bX4H+sxPI-o">,
+                      Hle::Export::Func<&sceImeDialogForTestFunction, "UFcyYDf+e88">,
+                      Hle::Export::Func<&sceImeDialogGetCurrentStarState, "fy6ntM25pEc">,
+                      Hle::Export::Func<&sceImeDialogGetPanelPositionAndForm, "8jqzzPioYl8">,
+                      Hle::Export::Func<&sceImeDialogGetPanelSize, "wqsJvRXwl58">,
+                      Hle::Export::Func<&sceImeDialogGetPanelSizeExtended, "CRD+jSErEJQ">,
+                      Hle::Export::Func<&sceImeDialogGetResult, "x01jxu+vxlc">,
+                      Hle::Export::Func<&sceImeDialogGetStatus, "IADmD4tScBY">,
+                      Hle::Export::Func<&sceImeDialogInit, "NUeBrN7hzf0">,
+                      Hle::Export::Func<&sceImeDialogInitInternal, "KR6QDasuKco">,
+                      Hle::Export::Func<&sceImeDialogInitInternal2, "oe92cnJQ9HE">,
+                      Hle::Export::Func<&sceImeDialogInitInternal3, "IoKIpNf9EK0">,
+                      Hle::Export::Func<&sceImeDialogSetPanelPosition, "-2WqB87KKGg">,
+                      Hle::Export::Func<&sceImeDialogTerm, "gyTyVn+bXMw">);
 };
 
 } // namespace Libraries::ImeDialog

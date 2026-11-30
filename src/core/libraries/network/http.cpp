@@ -41,6 +41,13 @@
 
 namespace Libraries::Http {
 
+struct LibkernelImports {
+    Hle::Import::Func<&Kernel::sceKernelGetCompiledSdkVersion, "WB66evu8bsU">
+        sceKernelGetCompiledSdkVersion;
+};
+
+static const LibkernelImports* g_libkernel{};
+
 enum class HttpRequestState {
     Created,
     Sending,
@@ -2690,7 +2697,7 @@ int PS4_SYSV_ABI sceHttpSetResolveTimeOut(int id, u32 usec) {
         return ORBIS_HTTP_ERROR_BEFORE_INIT;
     }
     s32 sdk_ver = Common::ElfInfo::FW_100;
-    ::Libraries::Kernel::sceKernelGetCompiledSdkVersion(&sdk_ver);
+    g_libkernel->sceKernelGetCompiledSdkVersion(&sdk_ver);
     if (sdk_ver >= Common::ElfInfo::FW_170 && usec <= 999999u) {
         LOG_ERROR(Lib_Http, "Invalid usec={} (sdk_ver={:#x})", usec, sdk_ver);
         return ORBIS_HTTP_ERROR_INVALID_VALUE;
@@ -4331,122 +4338,126 @@ int PS4_SYSV_ABI sceHttpUriUnescape(char* out, u64* require, u64 prepare, const 
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceHttp = module.AddLibrary("libSceHttp", 1, "libSceHttp");
-    LIB_FUNCTION(libSceHttp, "hvG6GfBMXg8", sceHttpAbortRequest);
-    LIB_FUNCTION(libSceHttp, "JKl06ZIAl6A", sceHttpAbortRequestForce);
-    LIB_FUNCTION(libSceHttp, "sWQiqKvYTVA", sceHttpAbortWaitRequest);
-    LIB_FUNCTION(libSceHttp, "mNan6QSnpeY", sceHttpAddCookie);
-    LIB_FUNCTION(libSceHttp, "JM58a21mtrQ", sceHttpAddQuery);
-    LIB_FUNCTION(libSceHttp, "EY28T2bkN7k", sceHttpAddRequestHeader);
-    LIB_FUNCTION(libSceHttp, "lGAjftanhFs", sceHttpAddRequestHeaderRaw);
-    LIB_FUNCTION(libSceHttp, "Y1DCjN-s2BA", sceHttpAuthCacheExport);
-    LIB_FUNCTION(libSceHttp, "zzB0StvRab4", sceHttpAuthCacheFlush);
-    LIB_FUNCTION(libSceHttp, "wF0KcxK20BE", sceHttpAuthCacheImport);
-    LIB_FUNCTION(libSceHttp, "A7n9nNg7NBg", sceHttpCacheRedirectedConnectionEnabled);
-    LIB_FUNCTION(libSceHttp, "nOkViL17ZOo", sceHttpCookieExport);
-    LIB_FUNCTION(libSceHttp, "seCvUt91WHY", sceHttpCookieFlush);
-    LIB_FUNCTION(libSceHttp, "pFnXDxo3aog", sceHttpCookieImport);
-    LIB_FUNCTION(libSceHttp, "Kiwv9r4IZCc", sceHttpCreateConnection);
-    LIB_FUNCTION(libSceHttp, "qgxDBjorUxs", sceHttpCreateConnectionWithURL);
-    LIB_FUNCTION(libSceHttp, "6381dWF+xsQ", sceHttpCreateEpoll);
-    LIB_FUNCTION(libSceHttp, "tsGVru3hCe8", sceHttpCreateRequest);
-    LIB_FUNCTION(libSceHttp, "rGNm+FjIXKk", sceHttpCreateRequest2);
-    LIB_FUNCTION(libSceHttp, "Aeu5wVKkF9w", sceHttpCreateRequestWithURL);
-    LIB_FUNCTION(libSceHttp, "Cnp77podkCU", sceHttpCreateRequestWithURL2);
-    LIB_FUNCTION(libSceHttp, "0gYjPTR-6cY", sceHttpCreateTemplate);
-    LIB_FUNCTION(libSceHttp, "Lffcxao-QMM", sceHttpDbgEnableProfile);
-    LIB_FUNCTION(libSceHttp, "6gyx-I0Oob4", sceHttpDbgGetConnectionStat);
-    LIB_FUNCTION(libSceHttp, "fzzBpJjm9Kw", sceHttpDbgGetRequestStat);
-    LIB_FUNCTION(libSceHttp, "VmqSnjZ5mE4", sceHttpDbgSetPrintf);
-    LIB_FUNCTION(libSceHttp, "KJtUHtp6y0U", sceHttpDbgShowConnectionStat);
-    LIB_FUNCTION(libSceHttp, "oEuPssSYskA", sceHttpDbgShowMemoryPoolStat);
-    LIB_FUNCTION(libSceHttp, "L2gM3qptqHs", sceHttpDbgShowRequestStat);
-    LIB_FUNCTION(libSceHttp, "pxBsD-X9eH0", sceHttpDbgShowStat);
-    LIB_FUNCTION(libSceHttp, "P6A3ytpsiYc", sceHttpDeleteConnection);
-    LIB_FUNCTION(libSceHttp, "qe7oZ+v4PWA", sceHttpDeleteRequest);
-    LIB_FUNCTION(libSceHttp, "4I8vEpuEhZ8", sceHttpDeleteTemplate);
-    LIB_FUNCTION(libSceHttp, "wYhXVfS2Et4", sceHttpDestroyEpoll);
-    LIB_FUNCTION(libSceHttp, "1rpZqxdMRwQ", sceHttpGetAcceptEncodingGZIPEnabled);
-    LIB_FUNCTION(libSceHttp, "aCYPMSUIaP8", sceHttpGetAllResponseHeaders);
-    LIB_FUNCTION(libSceHttp, "9m8EcOGzcIQ", sceHttpGetAuthEnabled);
-    LIB_FUNCTION(libSceHttp, "mmLexUbtnfY", sceHttpGetAutoRedirect);
-    LIB_FUNCTION(libSceHttp, "L-DwVoHXLtU", sceHttpGetConnectionStat);
-    LIB_FUNCTION(libSceHttp, "+G+UsJpeXPc", sceHttpGetCookie);
-    LIB_FUNCTION(libSceHttp, "iSZjWw1TGiA", sceHttpGetCookieEnabled);
-    LIB_FUNCTION(libSceHttp, "xkymWiGdMiI", sceHttpGetCookieStats);
-    LIB_FUNCTION(libSceHttp, "7j9VcwnrZo4", sceHttpGetEpoll);
-    LIB_FUNCTION(libSceHttp, "IQOP6McWJcY", sceHttpGetEpollId);
-    LIB_FUNCTION(libSceHttp, "0onIrKx9NIE", sceHttpGetLastErrno);
-    LIB_FUNCTION(libSceHttp, "16sMmVuOvgU", sceHttpGetMemoryPoolStats);
-    LIB_FUNCTION(libSceHttp, "Wq4RNB3snSQ", sceHttpGetNonblock);
-    LIB_FUNCTION(libSceHttp, "hkcfqAl+82w", sceHttpGetRegisteredCtxIds);
-    LIB_FUNCTION(libSceHttp, "yuO2H2Uvnos", sceHttpGetResponseContentLength);
-    LIB_FUNCTION(libSceHttp, "0a2TBNfE3BU", sceHttpGetStatusCode);
-    LIB_FUNCTION(libSceHttp, "A9cVMUtEp4Y", sceHttpInit);
-    LIB_FUNCTION(libSceHttp, "hPTXo3bICzI", sceHttpParseResponseHeader);
-    LIB_FUNCTION(libSceHttp, "Qq8SfuJJJqE", sceHttpParseStatusLine);
-    LIB_FUNCTION(libSceHttp, "P5pdoykPYTk", sceHttpReadData);
-    LIB_FUNCTION(libSceHttp, "u05NnI+P+KY", sceHttpRedirectCacheFlush);
-    LIB_FUNCTION(libSceHttp, "zNGh-zoQTD0", sceHttpRemoveRequestHeader);
-    LIB_FUNCTION(libSceHttp, "4fgkfVeVsGU", sceHttpRequestGetAllHeaders);
-    LIB_FUNCTION(libSceHttp, "mSQCxzWTwVI", sceHttpsDisableOption);
-    LIB_FUNCTION(libSceHttp, "zJYi5br6ZiQ", sceHttpsDisableOptionPrivate);
-    LIB_FUNCTION(libSceHttp, "f42K37mm5RM", sceHttpsEnableOption);
-    LIB_FUNCTION(libSceHttp, "I4+4hKttt1w", sceHttpsEnableOptionPrivate);
-    LIB_FUNCTION(libSceHttp, "1e2BNwI-XzE", sceHttpSendRequest);
-    LIB_FUNCTION(libSceHttp, "HRX1iyDoKR8", sceHttpSetAcceptEncodingGZIPEnabled);
-    LIB_FUNCTION(libSceHttp, "qFg2SuyTJJY", sceHttpSetAuthEnabled);
-    LIB_FUNCTION(libSceHttp, "jf4TB2nUO40", sceHttpSetAuthInfoCallback);
-    LIB_FUNCTION(libSceHttp, "T-mGo9f3Pu4", sceHttpSetAutoRedirect);
-    LIB_FUNCTION(libSceHttp, "PDxS48xGQLs", sceHttpSetChunkedTransferEnabled);
-    LIB_FUNCTION(libSceHttp, "0S9tTH0uqTU", sceHttpSetConnectTimeOut);
-    LIB_FUNCTION(libSceHttp, "XNUoD2B9a6A", sceHttpSetCookieEnabled);
-    LIB_FUNCTION(libSceHttp, "pM--+kIeW-8", sceHttpSetCookieMaxNum);
-    LIB_FUNCTION(libSceHttp, "Kp6juCJUJGQ", sceHttpSetCookieMaxNumPerDomain);
-    LIB_FUNCTION(libSceHttp, "7Y4364GBras", sceHttpSetCookieMaxSize);
-    LIB_FUNCTION(libSceHttp, "Kh6bS2HQKbo", sceHttpSetCookieRecvCallback);
-    LIB_FUNCTION(libSceHttp, "GnVDzYfy-KI", sceHttpSetCookieSendCallback);
-    LIB_FUNCTION(libSceHttp, "pHc3bxUzivU", sceHttpSetCookieTotalMaxSize);
-    LIB_FUNCTION(libSceHttp, "8kzIXsRy1bY", sceHttpSetDefaultAcceptEncodingGZIPEnabled);
-    LIB_FUNCTION(libSceHttp, "22buO-UufJY", sceHttpSetDelayBuildRequestEnabled);
-    LIB_FUNCTION(libSceHttp, "-xm7kZQNpHI", sceHttpSetEpoll);
-    LIB_FUNCTION(libSceHttp, "LG1YW1Uhkgo", sceHttpSetEpollId);
-    LIB_FUNCTION(libSceHttp, "pk0AuomQM1o", sceHttpSetHttp09Enabled);
-    LIB_FUNCTION(libSceHttp, "i9mhafzkEi8", sceHttpSetInflateGZIPEnabled);
-    LIB_FUNCTION(libSceHttp, "s2-NPIvz+iA", sceHttpSetNonblock);
-    LIB_FUNCTION(libSceHttp, "gZ9TpeFQ7Gk", sceHttpSetPolicyOption);
-    LIB_FUNCTION(libSceHttp, "2NeZnMEP3-0", sceHttpSetPriorityOption);
-    LIB_FUNCTION(libSceHttp, "i+quCZCL+D8", sceHttpSetProxy);
-    LIB_FUNCTION(libSceHttp, "mMcB2XIDoV4", sceHttpSetRecvBlockSize);
-    LIB_FUNCTION(libSceHttp, "yigr4V0-HTM", sceHttpSetRecvTimeOut);
-    LIB_FUNCTION(libSceHttp, "h9wmFZX4i-4", sceHttpSetRedirectCallback);
-    LIB_FUNCTION(libSceHttp, "PTiFIUxCpJc", sceHttpSetRequestContentLength);
-    LIB_FUNCTION(libSceHttp, "vO4B-42ef-k", sceHttpSetRequestStatusCallback);
-    LIB_FUNCTION(libSceHttp, "K1d1LqZRQHQ", sceHttpSetResolveRetry);
-    LIB_FUNCTION(libSceHttp, "Tc-hAYDKtQc", sceHttpSetResolveTimeOut);
-    LIB_FUNCTION(libSceHttp, "a4VsZ4oqn68", sceHttpSetResponseHeaderMaxSize);
-    LIB_FUNCTION(libSceHttp, "xegFfZKBVlw", sceHttpSetSendTimeOut);
-    LIB_FUNCTION(libSceHttp, "POJ0azHZX3w", sceHttpSetSocketCreationCallback);
-    LIB_FUNCTION(libSceHttp, "7WcNoAI9Zcw", sceHttpsFreeCaList);
-    LIB_FUNCTION(libSceHttp, "gcUjwU3fa0M", sceHttpsGetCaList);
-    LIB_FUNCTION(libSceHttp, "JBN6N-EY+3M", sceHttpsGetSslError);
-    LIB_FUNCTION(libSceHttp, "DK+GoXCNT04", sceHttpsLoadCert);
-    LIB_FUNCTION(libSceHttp, "jUjp+yqMNdQ", sceHttpsSetMinSslVersion);
-    LIB_FUNCTION(libSceHttp, "htyBOoWeS58", sceHttpsSetSslCallback);
-    LIB_FUNCTION(libSceHttp, "U5ExQGyyx9s", sceHttpsSetSslVersion);
-    LIB_FUNCTION(libSceHttp, "zXqcE0fizz0", sceHttpsUnloadCert);
-    LIB_FUNCTION(libSceHttp, "Ik-KpLTlf7Q", sceHttpTerm);
-    LIB_FUNCTION(libSceHttp, "V-noPEjSB8c", sceHttpTryGetNonblock);
-    LIB_FUNCTION(libSceHttp, "fmOs6MzCRqk", sceHttpTrySetNonblock);
-    LIB_FUNCTION(libSceHttp, "59tL1AQBb8U", sceHttpUnsetEpoll);
-    LIB_FUNCTION(libSceHttp, "5LZA+KPISVA", sceHttpUriBuild);
-    LIB_FUNCTION(libSceHttp, "CR-l-yI-o7o", sceHttpUriCopy);
-    LIB_FUNCTION(libSceHttp, "YuOW3dDAKYc", sceHttpUriEscape);
-    LIB_FUNCTION(libSceHttp, "3lgQ5Qk42ok", sceHttpUriMerge);
-    LIB_FUNCTION(libSceHttp, "IWalAn-guFs", sceHttpUriParse);
-    LIB_FUNCTION(libSceHttp, "mUU363n4yc0", sceHttpUriSweepPath);
-    LIB_FUNCTION(libSceHttp, "thTS+57zoLM", sceHttpUriUnescape);
-    LIB_FUNCTION(libSceHttp, "qISjDHrxONc", sceHttpWaitRequest);
+    g_libkernel = &module.AddImports<LibkernelImports>("libkernel", "libkernel", 1);
+
+    module.AddExports("libSceHttp", 1, "libSceHttp",
+                      Hle::Export::Func<&sceHttpAbortRequest, "hvG6GfBMXg8">,
+                      Hle::Export::Func<&sceHttpAbortRequestForce, "JKl06ZIAl6A">,
+                      Hle::Export::Func<&sceHttpAbortWaitRequest, "sWQiqKvYTVA">,
+                      Hle::Export::Func<&sceHttpAddCookie, "mNan6QSnpeY">,
+                      Hle::Export::Func<&sceHttpAddQuery, "JM58a21mtrQ">,
+                      Hle::Export::Func<&sceHttpAddRequestHeader, "EY28T2bkN7k">,
+                      Hle::Export::Func<&sceHttpAddRequestHeaderRaw, "lGAjftanhFs">,
+                      Hle::Export::Func<&sceHttpAuthCacheExport, "Y1DCjN-s2BA">,
+                      Hle::Export::Func<&sceHttpAuthCacheFlush, "zzB0StvRab4">,
+                      Hle::Export::Func<&sceHttpAuthCacheImport, "wF0KcxK20BE">,
+                      Hle::Export::Func<&sceHttpCacheRedirectedConnectionEnabled, "A7n9nNg7NBg">,
+                      Hle::Export::Func<&sceHttpCookieExport, "nOkViL17ZOo">,
+                      Hle::Export::Func<&sceHttpCookieFlush, "seCvUt91WHY">,
+                      Hle::Export::Func<&sceHttpCookieImport, "pFnXDxo3aog">,
+                      Hle::Export::Func<&sceHttpCreateConnection, "Kiwv9r4IZCc">,
+                      Hle::Export::Func<&sceHttpCreateConnectionWithURL, "qgxDBjorUxs">,
+                      Hle::Export::Func<&sceHttpCreateEpoll, "6381dWF+xsQ">,
+                      Hle::Export::Func<&sceHttpCreateRequest, "tsGVru3hCe8">,
+                      Hle::Export::Func<&sceHttpCreateRequest2, "rGNm+FjIXKk">,
+                      Hle::Export::Func<&sceHttpCreateRequestWithURL, "Aeu5wVKkF9w">,
+                      Hle::Export::Func<&sceHttpCreateRequestWithURL2, "Cnp77podkCU">,
+                      Hle::Export::Func<&sceHttpCreateTemplate, "0gYjPTR-6cY">,
+                      Hle::Export::Func<&sceHttpDbgEnableProfile, "Lffcxao-QMM">,
+                      Hle::Export::Func<&sceHttpDbgGetConnectionStat, "6gyx-I0Oob4">,
+                      Hle::Export::Func<&sceHttpDbgGetRequestStat, "fzzBpJjm9Kw">,
+                      Hle::Export::Func<&sceHttpDbgSetPrintf, "VmqSnjZ5mE4">,
+                      Hle::Export::Func<&sceHttpDbgShowConnectionStat, "KJtUHtp6y0U">,
+                      Hle::Export::Func<&sceHttpDbgShowMemoryPoolStat, "oEuPssSYskA">,
+                      Hle::Export::Func<&sceHttpDbgShowRequestStat, "L2gM3qptqHs">,
+                      Hle::Export::Func<&sceHttpDbgShowStat, "pxBsD-X9eH0">,
+                      Hle::Export::Func<&sceHttpDeleteConnection, "P6A3ytpsiYc">,
+                      Hle::Export::Func<&sceHttpDeleteRequest, "qe7oZ+v4PWA">,
+                      Hle::Export::Func<&sceHttpDeleteTemplate, "4I8vEpuEhZ8">,
+                      Hle::Export::Func<&sceHttpDestroyEpoll, "wYhXVfS2Et4">,
+                      Hle::Export::Func<&sceHttpGetAcceptEncodingGZIPEnabled, "1rpZqxdMRwQ">,
+                      Hle::Export::Func<&sceHttpGetAllResponseHeaders, "aCYPMSUIaP8">,
+                      Hle::Export::Func<&sceHttpGetAuthEnabled, "9m8EcOGzcIQ">,
+                      Hle::Export::Func<&sceHttpGetAutoRedirect, "mmLexUbtnfY">,
+                      Hle::Export::Func<&sceHttpGetConnectionStat, "L-DwVoHXLtU">,
+                      Hle::Export::Func<&sceHttpGetCookie, "+G+UsJpeXPc">,
+                      Hle::Export::Func<&sceHttpGetCookieEnabled, "iSZjWw1TGiA">,
+                      Hle::Export::Func<&sceHttpGetCookieStats, "xkymWiGdMiI">,
+                      Hle::Export::Func<&sceHttpGetEpoll, "7j9VcwnrZo4">,
+                      Hle::Export::Func<&sceHttpGetEpollId, "IQOP6McWJcY">,
+                      Hle::Export::Func<&sceHttpGetLastErrno, "0onIrKx9NIE">,
+                      Hle::Export::Func<&sceHttpGetMemoryPoolStats, "16sMmVuOvgU">,
+                      Hle::Export::Func<&sceHttpGetNonblock, "Wq4RNB3snSQ">,
+                      Hle::Export::Func<&sceHttpGetRegisteredCtxIds, "hkcfqAl+82w">,
+                      Hle::Export::Func<&sceHttpGetResponseContentLength, "yuO2H2Uvnos">,
+                      Hle::Export::Func<&sceHttpGetStatusCode, "0a2TBNfE3BU">,
+                      Hle::Export::Func<&sceHttpInit, "A9cVMUtEp4Y">,
+                      Hle::Export::Func<&sceHttpParseResponseHeader, "hPTXo3bICzI">,
+                      Hle::Export::Func<&sceHttpParseStatusLine, "Qq8SfuJJJqE">,
+                      Hle::Export::Func<&sceHttpReadData, "P5pdoykPYTk">,
+                      Hle::Export::Func<&sceHttpRedirectCacheFlush, "u05NnI+P+KY">,
+                      Hle::Export::Func<&sceHttpRemoveRequestHeader, "zNGh-zoQTD0">,
+                      Hle::Export::Func<&sceHttpRequestGetAllHeaders, "4fgkfVeVsGU">,
+                      Hle::Export::Func<&sceHttpsDisableOption, "mSQCxzWTwVI">,
+                      Hle::Export::Func<&sceHttpsDisableOptionPrivate, "zJYi5br6ZiQ">,
+                      Hle::Export::Func<&sceHttpsEnableOption, "f42K37mm5RM">,
+                      Hle::Export::Func<&sceHttpsEnableOptionPrivate, "I4+4hKttt1w">,
+                      Hle::Export::Func<&sceHttpSendRequest, "1e2BNwI-XzE">,
+                      Hle::Export::Func<&sceHttpSetAcceptEncodingGZIPEnabled, "HRX1iyDoKR8">,
+                      Hle::Export::Func<&sceHttpSetAuthEnabled, "qFg2SuyTJJY">);
+
+    module.AddExports("libSceHttp", 1, "libSceHttp",
+                      Hle::Export::Func<&sceHttpSetAuthInfoCallback, "jf4TB2nUO40">,
+                      Hle::Export::Func<&sceHttpSetAutoRedirect, "T-mGo9f3Pu4">,
+                      Hle::Export::Func<&sceHttpSetChunkedTransferEnabled, "PDxS48xGQLs">,
+                      Hle::Export::Func<&sceHttpSetConnectTimeOut, "0S9tTH0uqTU">,
+                      Hle::Export::Func<&sceHttpSetCookieEnabled, "XNUoD2B9a6A">,
+                      Hle::Export::Func<&sceHttpSetCookieMaxNum, "pM--+kIeW-8">,
+                      Hle::Export::Func<&sceHttpSetCookieMaxNumPerDomain, "Kp6juCJUJGQ">,
+                      Hle::Export::Func<&sceHttpSetCookieMaxSize, "7Y4364GBras">,
+                      Hle::Export::Func<&sceHttpSetCookieRecvCallback, "Kh6bS2HQKbo">,
+                      Hle::Export::Func<&sceHttpSetCookieSendCallback, "GnVDzYfy-KI">,
+                      Hle::Export::Func<&sceHttpSetCookieTotalMaxSize, "pHc3bxUzivU">,
+                      Hle::Export::Func<&sceHttpSetDefaultAcceptEncodingGZIPEnabled, "8kzIXsRy1bY">,
+                      Hle::Export::Func<&sceHttpSetDelayBuildRequestEnabled, "22buO-UufJY">,
+                      Hle::Export::Func<&sceHttpSetEpoll, "-xm7kZQNpHI">,
+                      Hle::Export::Func<&sceHttpSetEpollId, "LG1YW1Uhkgo">,
+                      Hle::Export::Func<&sceHttpSetHttp09Enabled, "pk0AuomQM1o">,
+                      Hle::Export::Func<&sceHttpSetInflateGZIPEnabled, "i9mhafzkEi8">,
+                      Hle::Export::Func<&sceHttpSetNonblock, "s2-NPIvz+iA">,
+                      Hle::Export::Func<&sceHttpSetPolicyOption, "gZ9TpeFQ7Gk">,
+                      Hle::Export::Func<&sceHttpSetPriorityOption, "2NeZnMEP3-0">,
+                      Hle::Export::Func<&sceHttpSetProxy, "i+quCZCL+D8">,
+                      Hle::Export::Func<&sceHttpSetRecvBlockSize, "mMcB2XIDoV4">,
+                      Hle::Export::Func<&sceHttpSetRecvTimeOut, "yigr4V0-HTM">,
+                      Hle::Export::Func<&sceHttpSetRedirectCallback, "h9wmFZX4i-4">,
+                      Hle::Export::Func<&sceHttpSetRequestContentLength, "PTiFIUxCpJc">,
+                      Hle::Export::Func<&sceHttpSetRequestStatusCallback, "vO4B-42ef-k">,
+                      Hle::Export::Func<&sceHttpSetResolveRetry, "K1d1LqZRQHQ">,
+                      Hle::Export::Func<&sceHttpSetResolveTimeOut, "Tc-hAYDKtQc">,
+                      Hle::Export::Func<&sceHttpSetResponseHeaderMaxSize, "a4VsZ4oqn68">,
+                      Hle::Export::Func<&sceHttpSetSendTimeOut, "xegFfZKBVlw">,
+                      Hle::Export::Func<&sceHttpSetSocketCreationCallback, "POJ0azHZX3w">,
+                      Hle::Export::Func<&sceHttpsFreeCaList, "7WcNoAI9Zcw">,
+                      Hle::Export::Func<&sceHttpsGetCaList, "gcUjwU3fa0M">,
+                      Hle::Export::Func<&sceHttpsGetSslError, "JBN6N-EY+3M">,
+                      Hle::Export::Func<&sceHttpsLoadCert, "DK+GoXCNT04">,
+                      Hle::Export::Func<&sceHttpsSetMinSslVersion, "jUjp+yqMNdQ">,
+                      Hle::Export::Func<&sceHttpsSetSslCallback, "htyBOoWeS58">,
+                      Hle::Export::Func<&sceHttpsSetSslVersion, "U5ExQGyyx9s">,
+                      Hle::Export::Func<&sceHttpsUnloadCert, "zXqcE0fizz0">,
+                      Hle::Export::Func<&sceHttpTerm, "Ik-KpLTlf7Q">,
+                      Hle::Export::Func<&sceHttpTryGetNonblock, "V-noPEjSB8c">,
+                      Hle::Export::Func<&sceHttpTrySetNonblock, "fmOs6MzCRqk">,
+                      Hle::Export::Func<&sceHttpUnsetEpoll, "59tL1AQBb8U">,
+                      Hle::Export::Func<&sceHttpUriBuild, "5LZA+KPISVA">,
+                      Hle::Export::Func<&sceHttpUriCopy, "CR-l-yI-o7o">,
+                      Hle::Export::Func<&sceHttpUriEscape, "YuOW3dDAKYc">,
+                      Hle::Export::Func<&sceHttpUriMerge, "3lgQ5Qk42ok">,
+                      Hle::Export::Func<&sceHttpUriParse, "IWalAn-guFs">,
+                      Hle::Export::Func<&sceHttpUriSweepPath, "mUU363n4yc0">,
+                      Hle::Export::Func<&sceHttpUriUnescape, "thTS+57zoLM">,
+                      Hle::Export::Func<&sceHttpWaitRequest, "qISjDHrxONc">);
 };
 
 } // namespace Libraries::Http

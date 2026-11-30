@@ -616,26 +616,23 @@ s32 PS4_SYSV_ABI sceFiberSwitch(OrbisFiber* fiber, u64 arg_on_run_to, u64* arg_o
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceFiber = module.AddLibrary("libSceFiber", 1, "libSceFiber");
-    LIB_FUNCTION(libSceFiber, "hVYD7Ou2pCQ", sceFiberInitialize);
-    LIB_FUNCTION(libSceFiber, "7+OJIpko9RY", sceFiberInitializeImpl); // _sceFiberInitializeWithInternalOptionImpl
-    LIB_FUNCTION(libSceFiber, "asjUJJ+aa8s", sceFiberOptParamInitialize);
-    LIB_FUNCTION(libSceFiber, "JeNX5F-NzQU", sceFiberFinalize);
-
-    LIB_FUNCTION(libSceFiber, "a0LLrZWac0M", sceFiberRun);
-    LIB_FUNCTION(libSceFiber, "PFT2S-tJ7Uk", sceFiberSwitch);
-    LIB_FUNCTION(libSceFiber, "p+zLIOg27zU", sceFiberGetSelf);
-    LIB_FUNCTION(libSceFiber, "B0ZX2hx9DMw", sceFiberReturnToThread);
-
-    LIB_FUNCTION(libSceFiber, "avfGJ94g36Q", sceFiberRunImpl); // _sceFiberAttachContextAndRun
-    LIB_FUNCTION(libSceFiber, "ZqhZFuzKT6U", sceFiberSwitchImpl); // _sceFiberAttachContextAndSwitch
-
-    LIB_FUNCTION(libSceFiber, "uq2Y5BFz0PE", sceFiberGetInfo);
-    LIB_FUNCTION(libSceFiber, "Lcqty+QNWFc", sceFiberStartContextSizeCheck);
-    LIB_FUNCTION(libSceFiber, "Kj4nXMpnM8Y", sceFiberStopContextSizeCheck);
-    LIB_FUNCTION(libSceFiber, "JzyT91ucGDc", sceFiberRename);
-
-    LIB_FUNCTION(libSceFiber, "0dy4JtMUcMQ", sceFiberGetThreadFramePointerAddress);
+    module.AddExports(
+        "libSceFiber", 1, "libSceFiber", Hle::Export::Func<&sceFiberInitialize, "hVYD7Ou2pCQ">,
+        Hle::Export::Func<&sceFiberInitializeImpl,
+                          "7+OJIpko9RY">, // _sceFiberInitializeWithInternalOptionImpl
+        Hle::Export::Func<&sceFiberOptParamInitialize, "asjUJJ+aa8s">,
+        Hle::Export::Func<&sceFiberFinalize, "JeNX5F-NzQU">,
+        Hle::Export::Func<&sceFiberRun, "a0LLrZWac0M">,
+        Hle::Export::Func<&sceFiberSwitch, "PFT2S-tJ7Uk">,
+        Hle::Export::Func<&sceFiberGetSelf, "p+zLIOg27zU">,
+        Hle::Export::Func<&sceFiberReturnToThread, "B0ZX2hx9DMw">,
+        Hle::Export::Func<&sceFiberRunImpl, "avfGJ94g36Q">,    // _sceFiberAttachContextAndRun
+        Hle::Export::Func<&sceFiberSwitchImpl, "ZqhZFuzKT6U">, // _sceFiberAttachContextAndSwitch
+        Hle::Export::Func<&sceFiberGetInfo, "uq2Y5BFz0PE">,
+        Hle::Export::Func<&sceFiberStartContextSizeCheck, "Lcqty+QNWFc">,
+        Hle::Export::Func<&sceFiberStopContextSizeCheck, "Kj4nXMpnM8Y">,
+        Hle::Export::Func<&sceFiberRename, "JzyT91ucGDc">,
+        Hle::Export::Func<&sceFiberGetThreadFramePointerAddress, "0dy4JtMUcMQ">);
 }
 
 } // namespace Libraries::Fiber

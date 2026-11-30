@@ -42,6 +42,16 @@
 
 namespace Libraries::Net {
 
+struct LibkernelImports {
+    Hle::Import::Func<&Kernel::posix_pthread_create_name_np, "Jmi+9w9u0E4">
+        posix_pthread_create_name_np;
+    Hle::Import::Func<&Kernel::posix_pthread_exit, "FJrT5LuUBAU"> posix_pthread_exit;
+    Hle::Import::Func<&Kernel::posix_pthread_join, "h9CcP3J0oVM"> posix_pthread_join;
+    Hle::Import::Func<&Kernel::sceKernelUsleep, "1jfXLRVzisc"> sceKernelUsleep;
+};
+
+static const LibkernelImports* g_libkernel{};
+
 namespace {
 
 using Host::Error;
@@ -1748,7 +1758,7 @@ s32 PS4_SYSV_ABI sceNetGetStatisticsInfoInternal() {
 // Process time in microseconds. No return value, a null pointer is ignored.
 void PS4_SYSV_ABI sceNetGetSystemTime(u64* out) {
     if (out != nullptr) {
-        *out = Kernel::sceKernelGetProcessTime();
+        *out = Core::GetGuestProcessTime();
     }
 }
 
@@ -2747,7 +2757,7 @@ void* PS4_SYSV_ABI NetThreadEntry(void* p) {
     const auto* param = static_cast<const OrbisNetThreadParam*>(p);
     param->entry(param->arg);
     if ((param->flags & 1) != 0) {
-        Kernel::posix_pthread_exit(nullptr);
+        g_libkernel->posix_pthread_exit(nullptr);
     }
     return nullptr;
 }
@@ -2768,7 +2778,7 @@ s32 PS4_SYSV_ABI sceNetThreadCreate(Kernel::PthreadT* thread, void* param, const
     }
     Kernel::PthreadT created = nullptr;
     const int e =
-        Kernel::posix_pthread_create_name_np(&created, nullptr, NetThreadEntry, param, name);
+        g_libkernel->posix_pthread_create_name_np(&created, nullptr, NetThreadEntry, param, name);
     if (e != 0) {
         LOG_ERROR(Lib_Net, "thread '{}' not created: {}", name != nullptr ? name : "", e);
         return ThreadReturn(ORBIS_KERNEL_ERROR_UNKNOWN + e);
@@ -2780,11 +2790,11 @@ s32 PS4_SYSV_ABI sceNetThreadCreate(Kernel::PthreadT* thread, void* param, const
 }
 
 void PS4_SYSV_ABI sceNetThreadExit() {
-    Kernel::posix_pthread_exit(nullptr);
+    g_libkernel->posix_pthread_exit(nullptr);
 }
 
 s32 PS4_SYSV_ABI sceNetThreadJoin(Kernel::PthreadT thread) {
-    const int e = Kernel::posix_pthread_join(thread, nullptr);
+    const int e = g_libkernel->posix_pthread_join(thread, nullptr);
     return e == 0 ? ORBIS_OK : ThreadReturn(ORBIS_KERNEL_ERROR_UNKNOWN + e);
 }
 
@@ -2792,7 +2802,7 @@ s32 PS4_SYSV_ABI sceNetUsleep(s32 microseconds) {
     if (microseconds < 0) {
         return SetErrno(ORBIS_NET_EINVAL);
     }
-    return Kernel::sceKernelUsleep(static_cast<u32>(microseconds));
+    return g_libkernel->sceKernelUsleep(static_cast<u32>(microseconds));
 }
 
 s32 PS4_SYSV_ABI Func_0E707A589F751C68() {
@@ -2826,227 +2836,236 @@ void SetSystemHooks(SystemHooks hooks) {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceNet = module.AddLibrary("libSceNet", 1, "libSceNet");
-    auto& libSceNetDebug = module.AddLibrary("libSceNetDebug", 1, "libSceNet");
-    LIB_OBJ(libSceNet, "ZRAJo-A-ukc", &g_in6addr_any);
-    LIB_OBJ(libSceNet, "XCuA-GqjA-k", &g_in6addr_loopback);
-    LIB_OBJ(libSceNet, "VZgoeBxPXUQ", &g_sce_net_dummy);
-    LIB_OBJ(libSceNet, "GAtITrgxKDE", &g_sce_net_in6addr_any);
-    LIB_OBJ(libSceNet, "84MgU4MMTLQ", &g_sce_net_in6addr_linklocal_allnodes);
-    LIB_OBJ(libSceNet, "2uSWyOKYc1M", &g_sce_net_in6addr_linklocal_allrouters);
-    LIB_OBJ(libSceNet, "P3AeWBvPrkg", &g_sce_net_in6addr_loopback);
-    LIB_OBJ(libSceNet, "PgNI+j4zxzM", &g_sce_net_in6addr_nodelocal_allnodes);
-    LIB_FUNCTION(libSceNet, "PIWqhn9oSxc", sceNetAccept);
-    LIB_FUNCTION(libSceNet, "BTUvkWzrP68", sceNetAddrConfig6GetInfo);
-    LIB_FUNCTION(libSceNet, "3qG7UJy2Fq8", sceNetAddrConfig6Start);
-    LIB_FUNCTION(libSceNet, "P+0ePpDfUAQ", sceNetAddrConfig6Stop);
-    LIB_FUNCTION(libSceNet, "PcdLABhYga4", sceNetAllocateAllRouteInfo);
-    LIB_FUNCTION(libSceNet, "xHq87H78dho", sceNetBandwidthControlGetDataTraffic);
-    LIB_FUNCTION(libSceNet, "c8IRpl4L74I", sceNetBandwidthControlGetDefaultParam);
-    LIB_FUNCTION(libSceNet, "b9Ft65tqvLk", sceNetBandwidthControlGetIfParam);
-    LIB_FUNCTION(libSceNet, "PDkapOwggRw", sceNetBandwidthControlGetPolicy);
-    LIB_FUNCTION(libSceNet, "P4zZXE7bpsA", sceNetBandwidthControlSetDefaultParam);
-    LIB_FUNCTION(libSceNet, "g4DKkzV2qC4", sceNetBandwidthControlSetIfParam);
-    LIB_FUNCTION(libSceNet, "7Z1hhsEmkQU", sceNetBandwidthControlSetPolicy);
-    LIB_FUNCTION(libSceNet, "bErx49PgxyY", sceNetBind);
-    LIB_FUNCTION(libSceNet, "eyLyLJrdEOU", sceNetClearDnsCache);
-    LIB_FUNCTION(libSceNet, "Ea2NaVMQNO8", sceNetConfigAddArp);
-    LIB_FUNCTION(libSceNet, "0g0qIuPN3ZQ", sceNetConfigAddArpWithInterface);
-    LIB_FUNCTION(libSceNet, "ge7g15Sqhks", sceNetConfigAddIfaddr);
-    LIB_FUNCTION(libSceNet, "FDHr4Iz7dQU", sceNetConfigAddMRoute);
-    LIB_FUNCTION(libSceNet, "Cyjl1yzi1qY", sceNetConfigAddRoute);
-    LIB_FUNCTION(libSceNet, "Bu+L5r1lKRg", sceNetConfigAddRoute6);
-    LIB_FUNCTION(libSceNet, "wIGold7Lro0", sceNetConfigAddRouteWithInterface);
-    LIB_FUNCTION(libSceNet, "MzA1YrRE6rA", sceNetConfigCleanUpAllInterfaces);
-    LIB_FUNCTION(libSceNet, "HJt+4x-CnY0", sceNetConfigDelArp);
-    LIB_FUNCTION(libSceNet, "xTcttXJ3Utg", sceNetConfigDelArpWithInterface);
-    LIB_FUNCTION(libSceNet, "RuVwHEW6dM4", sceNetConfigDelDefaultRoute);
-    LIB_FUNCTION(libSceNet, "UMlVCy7RX1s", sceNetConfigDelDefaultRoute6);
-    LIB_FUNCTION(libSceNet, "0239JNsI6PE", sceNetConfigDelIfaddr);
-    LIB_FUNCTION(libSceNet, "hvCXMwd45oc", sceNetConfigDelIfaddr6);
-    LIB_FUNCTION(libSceNet, "5Yl1uuh5i-A", sceNetConfigDelMRoute);
-    LIB_FUNCTION(libSceNet, "QO7+2E3cD-U", sceNetConfigDelRoute);
-    LIB_FUNCTION(libSceNet, "4wDGvfhmkmk", sceNetConfigDelRoute6);
-    LIB_FUNCTION(libSceNet, "3WzWV86AJ3w", sceNetConfigDownInterface);
-    LIB_FUNCTION(libSceNet, "mOUkgTaSkJU", sceNetConfigEtherGetLinkMode);
-    LIB_FUNCTION(libSceNet, "pF3Vy1iZ5bs", sceNetConfigEtherPostPlugInOutEvent);
-    LIB_FUNCTION(libSceNet, "QltDK6wWqF0", sceNetConfigEtherSetLinkMode);
-    LIB_FUNCTION(libSceNet, "18KNgSvYx+Y", sceNetConfigFlushRoute);
-    LIB_FUNCTION(libSceNet, "lFJb+BlPK1c", sceNetConfigGetDefaultRoute);
-    LIB_FUNCTION(libSceNet, "mCLdiNIKtW0", sceNetConfigGetDefaultRoute6);
-    LIB_FUNCTION(libSceNet, "ejwa0hWWhDs", sceNetConfigGetIfaddr);
-    LIB_FUNCTION(libSceNet, "FU6NK4RHQVE", sceNetConfigGetIfaddr6);
-    LIB_FUNCTION(libSceNet, "vbZLomImmEE", sceNetConfigRoutingShowRoutingConfig);
-    LIB_FUNCTION(libSceNet, "a6sS6iSE0IA", sceNetConfigRoutingShowtCtlVar);
-    LIB_FUNCTION(libSceNet, "eszLdtIMfQE", sceNetConfigRoutingStart);
-    LIB_FUNCTION(libSceNet, "toi8xxcSfJ0", sceNetConfigRoutingStop);
-    LIB_FUNCTION(libSceNet, "EAl7xvi7nXg", sceNetConfigSetDefaultRoute);
-    LIB_FUNCTION(libSceNet, "4zLOHbt3UFk", sceNetConfigSetDefaultRoute6);
-    LIB_FUNCTION(libSceNet, "yaVAdLDxUj0", sceNetConfigSetDefaultScope);
-    LIB_FUNCTION(libSceNet, "8Kh+1eidI3c", sceNetConfigSetIfaddr);
-    LIB_FUNCTION(libSceNet, "QJbV3vfBQ8Q", sceNetConfigSetIfaddr6);
-    LIB_FUNCTION(libSceNet, "POrSEl8zySw", sceNetConfigSetIfaddr6WithFlags);
-    LIB_FUNCTION(libSceNet, "0sesmAYH3Lk", sceNetConfigSetIfFlags);
-    LIB_FUNCTION(libSceNet, "uNTluLfYgS8", sceNetConfigSetIfLinkLocalAddr6);
-    LIB_FUNCTION(libSceNet, "s31rYkpIMMQ", sceNetConfigSetIfmtu);
-    LIB_FUNCTION(libSceNet, "tvdzQkm+UaY", sceNetConfigUnsetIfFlags);
-    LIB_FUNCTION(libSceNet, "oGEBX0eXGFs", sceNetConfigUpInterface);
-    LIB_FUNCTION(libSceNet, "6HNbayHPL7c", sceNetConfigUpInterfaceWithFlags);
-    LIB_FUNCTION(libSceNet, "6A6EweB3Dto", sceNetConfigWlanAdhocClearWakeOnWlan);
-    LIB_FUNCTION(libSceNet, "ZLdJyQJUMkM", sceNetConfigWlanAdhocCreate);
-    LIB_FUNCTION(libSceNet, "Yr3UeApLWTY", sceNetConfigWlanAdhocGetWakeOnWlanInfo);
-    LIB_FUNCTION(libSceNet, "Xma8yHmV+TQ", sceNetConfigWlanAdhocJoin);
-    LIB_FUNCTION(libSceNet, "K4o48GTNbSc", sceNetConfigWlanAdhocLeave);
-    LIB_FUNCTION(libSceNet, "ZvKgNrrLCCQ", sceNetConfigWlanAdhocPspEmuClearWakeOnWlan);
-    LIB_FUNCTION(libSceNet, "1j4DZ5dXbeQ", sceNetConfigWlanAdhocPspEmuGetWakeOnWlanInfo);
-    LIB_FUNCTION(libSceNet, "C-+JPjaEhdA", sceNetConfigWlanAdhocPspEmuSetWakeOnWlan);
-    LIB_FUNCTION(libSceNet, "7xYdUWg1WdY", sceNetConfigWlanAdhocScanJoin);
-    LIB_FUNCTION(libSceNet, "Q7ee2Uav5f8", sceNetConfigWlanAdhocSetExtInfoElement);
-    LIB_FUNCTION(libSceNet, "xaOTiuxIQNY", sceNetConfigWlanAdhocSetWakeOnWlan);
-    LIB_FUNCTION(libSceNet, "QlRJWya+dtE", sceNetConfigWlanApStart);
-    LIB_FUNCTION(libSceNet, "6uYcvVjH7Ms", sceNetConfigWlanApStop);
-    LIB_FUNCTION(libSceNet, "MDbg-oAj8Aw", sceNetConfigWlanBackgroundScanQuery);
-    LIB_FUNCTION(libSceNet, "cMA8f6jI6s0", sceNetConfigWlanBackgroundScanStart);
-    LIB_FUNCTION(libSceNet, "3T5aIe-7L84", sceNetConfigWlanBackgroundScanStop);
-    LIB_FUNCTION(libSceNet, "+3KMyS93TOs", sceNetConfigWlanDiagGetDeviceInfo);
-    LIB_FUNCTION(libSceNet, "9oiOWQ5FMws", sceNetConfigWlanDiagSetAntenna);
-    LIB_FUNCTION(libSceNet, "fHr45B97n0U", sceNetConfigWlanDiagSetTxFixedRate);
-    LIB_FUNCTION(libSceNet, "PNDDxnqqtk4", sceNetConfigWlanGetDeviceConfig);
-    LIB_FUNCTION(libSceNet, "Pkx0lwWVzmQ", sceNetConfigWlanInfraGetRssiInfo);
-    LIB_FUNCTION(libSceNet, "IkBCxG+o4Nk", sceNetConfigWlanInfraLeave);
-    LIB_FUNCTION(libSceNet, "273-I-zD8+8", sceNetConfigWlanInfraScanJoin);
-    LIB_FUNCTION(libSceNet, "-Mi5hNiWC4c", sceNetConfigWlanScan);
-    LIB_FUNCTION(libSceNet, "U1q6DrPbY6k", sceNetConfigWlanSetDeviceConfig);
-    LIB_FUNCTION(libSceNet, "OXXX4mUk3uk", sceNetConnect);
-    LIB_FUNCTION(libSceNet, "lDTIbqNs0ps", sceNetControl);
-    LIB_FUNCTION(libSceNet, "Q6T-zIblNqk", sceNetDhcpdStart);
-    LIB_FUNCTION(libSceNet, "xwWm8jzrpeM", sceNetDhcpdStop);
-    LIB_FUNCTION(libSceNet, "KhQxhlEslo0", sceNetDhcpGetAutoipInfo);
-    LIB_FUNCTION(libSceNet, "ix4LWXd12F0", sceNetDhcpGetInfo);
-    LIB_FUNCTION(libSceNet, "DrZuCQDnm3w", sceNetDhcpGetInfoEx);
-    LIB_FUNCTION(libSceNet, "Wzv6dngR-DQ", sceNetDhcpStart);
-    LIB_FUNCTION(libSceNet, "6AN7OlSMWk0", sceNetDhcpStop);
-    LIB_FUNCTION(libSceNet, "+ezgWao0wo8", sceNetDumpAbort);
-    LIB_FUNCTION(libSceNet, "bghgkeLKq1Q", sceNetDumpCreate);
-    LIB_FUNCTION(libSceNet, "xZ54Il-u1vs", sceNetDumpDestroy);
-    LIB_FUNCTION(libSceNet, "YWTpt45PxbI", sceNetDumpRead);
-    LIB_FUNCTION(libSceNet, "TwjkDIPdZ1Q", sceNetDuplicateIpStart);
-    LIB_FUNCTION(libSceNet, "QCbvCx9HL30", sceNetDuplicateIpStop);
-    LIB_FUNCTION(libSceNet, "w21YgGGNtBk", sceNetEpollAbort);
-    LIB_FUNCTION(libSceNet, "ZVw46bsasAk", sceNetEpollControl);
-    LIB_FUNCTION(libSceNet, "SF47kB2MNTo", sceNetEpollCreate);
-    LIB_FUNCTION(libSceNet, "Inp1lfL+Jdw", sceNetEpollDestroy);
-    LIB_FUNCTION(libSceNet, "drjIbDbA7UQ", sceNetEpollWait);
-    LIB_FUNCTION(libSceNet, "HQOwnfMGipQ", sceNetErrnoLoc);
-    LIB_FUNCTION(libSceNet, "v6M4txecCuo", sceNetEtherNtostr);
-    LIB_FUNCTION(libSceNet, "b-bFZvNV59I", sceNetEtherStrton);
-    LIB_FUNCTION(libSceNet, "cWGGXoeZUzA", sceNetEventCallbackCreate);
-    LIB_FUNCTION(libSceNet, "jzP0MoZpYnI", sceNetEventCallbackDestroy);
-    LIB_FUNCTION(libSceNet, "tB3BB8AsrjU", sceNetEventCallbackGetError);
-    LIB_FUNCTION(libSceNet, "5isaotjMWlA", sceNetEventCallbackWaitCB);
-    LIB_FUNCTION(libSceNet, "2ee14ktE1lw", sceNetFreeAllRouteInfo);
-    LIB_FUNCTION(libSceNet, "q8j9OSdnN1Y", sceNetGetArpInfo);
-    LIB_FUNCTION(libSceNet, "wmoIm94hqik", sceNetGetDns6Info);
-    LIB_FUNCTION(libSceNet, "nCL0NyZsd5A", sceNetGetDnsInfo);
-    LIB_FUNCTION(libSceNet, "HoV-GJyx7YY", sceNetGetIfList);
-    LIB_FUNCTION(libSceNet, "ahiOMqoYYMc", sceNetGetIfListOnce);
-    LIB_FUNCTION(libSceNet, "0MT2l3uIX7c", sceNetGetIfName);
-    LIB_FUNCTION(libSceNet, "5lrSEHdqyos", sceNetGetIfnameNumList);
-    LIB_FUNCTION(libSceNet, "6Oc0bLsIYe0", sceNetGetMacAddress);
-    LIB_FUNCTION(libSceNet, "rMyh97BU5pY", sceNetGetMemoryPoolStats);
-    LIB_FUNCTION(libSceNet, "+S-2-jlpaBo", sceNetGetNameToIndex);
-    LIB_FUNCTION(libSceNet, "TCkRD0DWNLg", sceNetGetpeername);
-    LIB_FUNCTION(libSceNet, "G3O2j9f5z00", sceNetGetRandom);
-    LIB_FUNCTION(libSceNet, "6Nx1hIQL9h8", sceNetGetRouteInfo);
-    LIB_FUNCTION(libSceNet, "hLuXdjHnhiI", sceNetGetSockInfo);
-    LIB_FUNCTION(libSceNet, "Cidi9Y65mP8", sceNetGetSockInfo6);
-    LIB_FUNCTION(libSceNet, "hoOAofhhRvE", sceNetGetsockname);
-    LIB_FUNCTION(libSceNet, "xphrZusl78E", sceNetGetsockopt);
-    LIB_FUNCTION(libSceNet, "GA5ZDaLtUBE", sceNetGetStatisticsInfo);
-    LIB_FUNCTION(libSceNet, "9mIcUExH34w", sceNetGetStatisticsInfoInternal);
-    LIB_FUNCTION(libSceNet, "p2vxsE2U3RQ", sceNetGetSystemTime);
-    LIB_FUNCTION(libSceNet, "9T2pDF2Ryqg", sceNetHtonl);
-    LIB_FUNCTION(libSceNet, "3CHi1K1wsCQ", sceNetHtonll);
-    LIB_FUNCTION(libSceNet, "iWQWrwiSt8A", sceNetHtons);
-    LIB_FUNCTION(libSceNet, "9vA2aW+CHuA", sceNetInetNtop);
-    LIB_FUNCTION(libSceNet, "Eh+Vqkrrc00", sceNetInetNtopWithScopeId);
-    LIB_FUNCTION(libSceNet, "8Kcp5d-q1Uo", sceNetInetPton);
-    LIB_FUNCTION(libSceNet, "Xn2TA2QhxHc", sceNetInetPtonEx);
-    LIB_FUNCTION(libSceNet, "b+LixqREH6A", sceNetInetPtonWithScopeId);
-    LIB_FUNCTION(libSceNet, "cYW1ISGlOmo", sceNetInfoDumpStart);
-    LIB_FUNCTION(libSceNet, "XfV-XBCuhDo", sceNetInfoDumpStop);
-    LIB_FUNCTION(libSceNet, "Nlev7Lg8k3A", sceNetInit);
-    LIB_FUNCTION(libSceNet, "6MojQ8uFHEI", sceNetInitParam);
-    LIB_FUNCTION(libSceNet, "ghqRRVQxqKo", sceNetIoctl);
-    LIB_FUNCTION(libSceNet, "kOj1HiAGE54", sceNetListen);
-    LIB_FUNCTION(libSceNet, "HKIa-WH0AZ4", sceNetMemoryAllocate);
-    LIB_FUNCTION(libSceNet, "221fvqVs+sQ", sceNetMemoryFree);
-    LIB_FUNCTION(libSceNet, "pQGpHYopAIY", sceNetNtohl);
-    LIB_FUNCTION(libSceNet, "tOrRi-v3AOM", sceNetNtohll);
-    LIB_FUNCTION(libSceNet, "Rbvt+5Y2iEw", sceNetNtohs);
-    LIB_FUNCTION(libSceNet, "dgJBaeJnGpo", sceNetPoolCreate);
-    LIB_FUNCTION(libSceNet, "K7RlrTkI-mw", sceNetPoolDestroy);
-    LIB_FUNCTION(libSceNet, "QGOqGPnk5a4", sceNetPppoeStart);
-    LIB_FUNCTION(libSceNet, "FIV95WE1EuE", sceNetPppoeStop);
-    LIB_FUNCTION(libSceNet, "9wO9XrMsNhc", sceNetRecv);
-    LIB_FUNCTION(libSceNet, "304ooNZxWDY", sceNetRecvfrom);
-    LIB_FUNCTION(libSceNet, "wvuUDv0jrMI", sceNetRecvmsg);
-    LIB_FUNCTION(libSceNet, "AzqoBha7js4", sceNetResolverAbort);
-    LIB_FUNCTION(libSceNet, "JQk8ck8vnPY", sceNetResolverConnect);
-    LIB_FUNCTION(libSceNet, "bonnMiDoOZg", sceNetResolverConnectAbort);
-    LIB_FUNCTION(libSceNet, "V5q6gvEJpw4", sceNetResolverConnectCreate);
-    LIB_FUNCTION(libSceNet, "QFPjG6rqeZg", sceNetResolverConnectDestroy);
-    LIB_FUNCTION(libSceNet, "C4UgDHHPvdw", sceNetResolverCreate);
-    LIB_FUNCTION(libSceNet, "kJlYH5uMAWI", sceNetResolverDestroy);
-    LIB_FUNCTION(libSceNet, "J5i3hiLJMPk", sceNetResolverGetError);
-    LIB_FUNCTION(libSceNet, "Apb4YDxKsRI", sceNetResolverStartAton);
-    LIB_FUNCTION(libSceNet, "zvzWA5IZMsg", sceNetResolverStartAton6);
-    LIB_FUNCTION(libSceNet, "Nd91WaWmG2w", sceNetResolverStartNtoa);
-    LIB_FUNCTION(libSceNet, "zl35YNs9jnI", sceNetResolverStartNtoa6);
-    LIB_FUNCTION(libSceNet, "RCCY01Xd+58", sceNetResolverStartNtoaMultipleRecords);
-    LIB_FUNCTION(libSceNet, "sT4nBQKUPqM", sceNetResolverStartNtoaMultipleRecordsEx);
-    LIB_FUNCTION(libSceNet, "beRjXBn-z+o", sceNetSend);
-    LIB_FUNCTION(libSceNet, "2eKbgcboJso", sceNetSendmsg);
-    LIB_FUNCTION(libSceNet, "gvD1greCu0A", sceNetSendto);
-    LIB_FUNCTION(libSceNet, "15Ywg-ZsSl0", sceNetSetDns6Info);
-    LIB_FUNCTION(libSceNet, "E3oH1qsdqCA", sceNetSetDns6InfoToKernel);
-    LIB_FUNCTION(libSceNet, "B-M6KjO8-+w", sceNetSetDnsInfo);
-    LIB_FUNCTION(libSceNet, "8s+T0bJeyLQ", sceNetSetDnsInfoToKernel);
-    LIB_FUNCTION(libSceNet, "2mKX2Spso7I", sceNetSetsockopt);
-    LIB_FUNCTION(libSceNet, "k1V1djYpk7k", sceNetShowIfconfig);
-    LIB_FUNCTION(libSceNet, "j6pkkO2zJtg", sceNetShowIfconfigForBuffer);
-    LIB_FUNCTION(libSceNet, "E8dTcvQw3hg", sceNetShowIfconfigWithMemory);
-    LIB_FUNCTION(libSceNet, "WxislcDAW5I", sceNetShowNetstat);
-    LIB_FUNCTION(libSceNet, "rX30iWQqqzg", sceNetShowNetstatEx);
-    LIB_FUNCTION(libSceNet, "vjwKTGa21f0", sceNetShowNetstatExForBuffer);
-    LIB_FUNCTION(libSceNet, "mqoB+LN0pW8", sceNetShowNetstatForBuffer);
-    LIB_FUNCTION(libSceNet, "H5WHYRfDkR0", sceNetShowNetstatWithMemory);
-    LIB_FUNCTION(libSceNet, "tk0p0JmiBkM", sceNetShowPolicy);
-    LIB_FUNCTION(libSceNet, "dbrSNEuZfXI", sceNetShowPolicyWithMemory);
-    LIB_FUNCTION(libSceNet, "cEMX1VcPpQ8", sceNetShowRoute);
-    LIB_FUNCTION(libSceNet, "fCa7-ihdRdc", sceNetShowRoute6);
-    LIB_FUNCTION(libSceNet, "nTJqXsbSS1I", sceNetShowRoute6ForBuffer);
-    LIB_FUNCTION(libSceNet, "TCZyE2YI1uM", sceNetShowRoute6WithMemory);
-    LIB_FUNCTION(libSceNet, "n-IAZb7QB1Y", sceNetShowRouteForBuffer);
-    LIB_FUNCTION(libSceNet, "0-XSSp1kEFM", sceNetShowRouteWithMemory);
-    LIB_FUNCTION(libSceNet, "TSM6whtekok", sceNetShutdown);
-    LIB_FUNCTION(libSceNet, "Q4qBuN-c0ZM", sceNetSocket);
-    LIB_FUNCTION(libSceNet, "zJGf8xjFnQE", sceNetSocketAbort);
-    LIB_FUNCTION(libSceNet, "45ggEzakPJQ", sceNetSocketClose);
-    LIB_FUNCTION(libSceNet, "6AJE2jKg-c0", sceNetSyncCreate);
-    LIB_FUNCTION(libSceNet, "atGfzCaXMak", sceNetSyncDestroy);
-    LIB_FUNCTION(libSceNet, "sAleh-BoxLA", sceNetSyncGet);
-    LIB_FUNCTION(libSceNet, "Z-8Jda650Vk", sceNetSyncSignal);
-    LIB_FUNCTION(libSceNet, "NP5gxDeYhIM", sceNetSyncWait);
-    LIB_FUNCTION(libSceNet, "3zRdT3O2Kxo", sceNetSysctl);
-    LIB_FUNCTION(libSceNet, "cTGkc6-TBlI", sceNetTerm);
-    LIB_FUNCTION(libSceNet, "j-Op3ibRJaQ", sceNetThreadCreate);
-    LIB_FUNCTION(libSceNet, "KirVfZbqniw", sceNetThreadExit);
-    LIB_FUNCTION(libSceNet, "pRbEzaV30qI", sceNetThreadJoin);
-    LIB_FUNCTION(libSceNet, "bjrzRLFali0", sceNetUsleep);
-    LIB_FUNCTION(libSceNet, "DnB6WJ91HGg", Func_0E707A589F751C68);
-    LIB_FUNCTION(libSceNetDebug, "JK1oZe4UysY", sceNetEmulationGet);
-    LIB_FUNCTION(libSceNetDebug, "pfn3Fha1ydc", sceNetEmulationSet);
+    g_libkernel = &module.AddImports<LibkernelImports>("libkernel", "libkernel", 1);
+
+    module.AddExports("libSceNet", 1, "libSceNet", Hle::Export::Obj<&g_in6addr_any, "ZRAJo-A-ukc">,
+                      Hle::Export::Obj<&g_in6addr_loopback, "XCuA-GqjA-k">,
+                      Hle::Export::Obj<&g_sce_net_dummy, "VZgoeBxPXUQ">,
+                      Hle::Export::Obj<&g_sce_net_in6addr_any, "GAtITrgxKDE">,
+                      Hle::Export::Obj<&g_sce_net_in6addr_linklocal_allnodes, "84MgU4MMTLQ">,
+                      Hle::Export::Obj<&g_sce_net_in6addr_linklocal_allrouters, "2uSWyOKYc1M">,
+                      Hle::Export::Obj<&g_sce_net_in6addr_loopback, "P3AeWBvPrkg">,
+                      Hle::Export::Obj<&g_sce_net_in6addr_nodelocal_allnodes, "PgNI+j4zxzM">,
+                      Hle::Export::Func<&sceNetAccept, "PIWqhn9oSxc">,
+                      Hle::Export::Func<&sceNetAddrConfig6GetInfo, "BTUvkWzrP68">,
+                      Hle::Export::Func<&sceNetAddrConfig6Start, "3qG7UJy2Fq8">,
+                      Hle::Export::Func<&sceNetAddrConfig6Stop, "P+0ePpDfUAQ">,
+                      Hle::Export::Func<&sceNetAllocateAllRouteInfo, "PcdLABhYga4">,
+                      Hle::Export::Func<&sceNetBandwidthControlGetDataTraffic, "xHq87H78dho">,
+                      Hle::Export::Func<&sceNetBandwidthControlGetDefaultParam, "c8IRpl4L74I">,
+                      Hle::Export::Func<&sceNetBandwidthControlGetIfParam, "b9Ft65tqvLk">,
+                      Hle::Export::Func<&sceNetBandwidthControlGetPolicy, "PDkapOwggRw">,
+                      Hle::Export::Func<&sceNetBandwidthControlSetDefaultParam, "P4zZXE7bpsA">,
+                      Hle::Export::Func<&sceNetBandwidthControlSetIfParam, "g4DKkzV2qC4">,
+                      Hle::Export::Func<&sceNetBandwidthControlSetPolicy, "7Z1hhsEmkQU">,
+                      Hle::Export::Func<&sceNetBind, "bErx49PgxyY">,
+                      Hle::Export::Func<&sceNetClearDnsCache, "eyLyLJrdEOU">,
+                      Hle::Export::Func<&sceNetConfigAddArp, "Ea2NaVMQNO8">,
+                      Hle::Export::Func<&sceNetConfigAddArpWithInterface, "0g0qIuPN3ZQ">,
+                      Hle::Export::Func<&sceNetConfigAddIfaddr, "ge7g15Sqhks">,
+                      Hle::Export::Func<&sceNetConfigAddMRoute, "FDHr4Iz7dQU">,
+                      Hle::Export::Func<&sceNetConfigAddRoute, "Cyjl1yzi1qY">,
+                      Hle::Export::Func<&sceNetConfigAddRoute6, "Bu+L5r1lKRg">,
+                      Hle::Export::Func<&sceNetConfigAddRouteWithInterface, "wIGold7Lro0">,
+                      Hle::Export::Func<&sceNetConfigCleanUpAllInterfaces, "MzA1YrRE6rA">,
+                      Hle::Export::Func<&sceNetConfigDelArp, "HJt+4x-CnY0">,
+                      Hle::Export::Func<&sceNetConfigDelArpWithInterface, "xTcttXJ3Utg">,
+                      Hle::Export::Func<&sceNetConfigDelDefaultRoute, "RuVwHEW6dM4">,
+                      Hle::Export::Func<&sceNetConfigDelDefaultRoute6, "UMlVCy7RX1s">,
+                      Hle::Export::Func<&sceNetConfigDelIfaddr, "0239JNsI6PE">,
+                      Hle::Export::Func<&sceNetConfigDelIfaddr6, "hvCXMwd45oc">,
+                      Hle::Export::Func<&sceNetConfigDelMRoute, "5Yl1uuh5i-A">,
+                      Hle::Export::Func<&sceNetConfigDelRoute, "QO7+2E3cD-U">,
+                      Hle::Export::Func<&sceNetConfigDelRoute6, "4wDGvfhmkmk">,
+                      Hle::Export::Func<&sceNetConfigDownInterface, "3WzWV86AJ3w">,
+                      Hle::Export::Func<&sceNetConfigEtherGetLinkMode, "mOUkgTaSkJU">,
+                      Hle::Export::Func<&sceNetConfigEtherPostPlugInOutEvent, "pF3Vy1iZ5bs">,
+                      Hle::Export::Func<&sceNetConfigEtherSetLinkMode, "QltDK6wWqF0">,
+                      Hle::Export::Func<&sceNetConfigFlushRoute, "18KNgSvYx+Y">,
+                      Hle::Export::Func<&sceNetConfigGetDefaultRoute, "lFJb+BlPK1c">,
+                      Hle::Export::Func<&sceNetConfigGetDefaultRoute6, "mCLdiNIKtW0">,
+                      Hle::Export::Func<&sceNetConfigGetIfaddr, "ejwa0hWWhDs">,
+                      Hle::Export::Func<&sceNetConfigGetIfaddr6, "FU6NK4RHQVE">,
+                      Hle::Export::Func<&sceNetConfigRoutingShowRoutingConfig, "vbZLomImmEE">,
+                      Hle::Export::Func<&sceNetConfigRoutingShowtCtlVar, "a6sS6iSE0IA">,
+                      Hle::Export::Func<&sceNetConfigRoutingStart, "eszLdtIMfQE">,
+                      Hle::Export::Func<&sceNetConfigRoutingStop, "toi8xxcSfJ0">,
+                      Hle::Export::Func<&sceNetConfigSetDefaultRoute, "EAl7xvi7nXg">,
+                      Hle::Export::Func<&sceNetConfigSetDefaultRoute6, "4zLOHbt3UFk">,
+                      Hle::Export::Func<&sceNetConfigSetDefaultScope, "yaVAdLDxUj0">,
+                      Hle::Export::Func<&sceNetConfigSetIfaddr, "8Kh+1eidI3c">,
+                      Hle::Export::Func<&sceNetConfigSetIfaddr6, "QJbV3vfBQ8Q">,
+                      Hle::Export::Func<&sceNetConfigSetIfaddr6WithFlags, "POrSEl8zySw">,
+                      Hle::Export::Func<&sceNetConfigSetIfFlags, "0sesmAYH3Lk">,
+                      Hle::Export::Func<&sceNetConfigSetIfLinkLocalAddr6, "uNTluLfYgS8">,
+                      Hle::Export::Func<&sceNetConfigSetIfmtu, "s31rYkpIMMQ">,
+                      Hle::Export::Func<&sceNetConfigUnsetIfFlags, "tvdzQkm+UaY">,
+                      Hle::Export::Func<&sceNetConfigUpInterface, "oGEBX0eXGFs">,
+                      Hle::Export::Func<&sceNetConfigUpInterfaceWithFlags, "6HNbayHPL7c">);
+
+    module.AddExports(
+        "libSceNet", 1, "libSceNet",
+        Hle::Export::Func<&sceNetConfigWlanAdhocClearWakeOnWlan, "6A6EweB3Dto">,
+        Hle::Export::Func<&sceNetConfigWlanAdhocCreate, "ZLdJyQJUMkM">,
+        Hle::Export::Func<&sceNetConfigWlanAdhocGetWakeOnWlanInfo, "Yr3UeApLWTY">,
+        Hle::Export::Func<&sceNetConfigWlanAdhocJoin, "Xma8yHmV+TQ">,
+        Hle::Export::Func<&sceNetConfigWlanAdhocLeave, "K4o48GTNbSc">,
+        Hle::Export::Func<&sceNetConfigWlanAdhocPspEmuClearWakeOnWlan, "ZvKgNrrLCCQ">,
+        Hle::Export::Func<&sceNetConfigWlanAdhocPspEmuGetWakeOnWlanInfo, "1j4DZ5dXbeQ">,
+        Hle::Export::Func<&sceNetConfigWlanAdhocPspEmuSetWakeOnWlan, "C-+JPjaEhdA">,
+        Hle::Export::Func<&sceNetConfigWlanAdhocScanJoin, "7xYdUWg1WdY">,
+        Hle::Export::Func<&sceNetConfigWlanAdhocSetExtInfoElement, "Q7ee2Uav5f8">,
+        Hle::Export::Func<&sceNetConfigWlanAdhocSetWakeOnWlan, "xaOTiuxIQNY">,
+        Hle::Export::Func<&sceNetConfigWlanApStart, "QlRJWya+dtE">,
+        Hle::Export::Func<&sceNetConfigWlanApStop, "6uYcvVjH7Ms">,
+        Hle::Export::Func<&sceNetConfigWlanBackgroundScanQuery, "MDbg-oAj8Aw">,
+        Hle::Export::Func<&sceNetConfigWlanBackgroundScanStart, "cMA8f6jI6s0">,
+        Hle::Export::Func<&sceNetConfigWlanBackgroundScanStop, "3T5aIe-7L84">,
+        Hle::Export::Func<&sceNetConfigWlanDiagGetDeviceInfo, "+3KMyS93TOs">,
+        Hle::Export::Func<&sceNetConfigWlanDiagSetAntenna, "9oiOWQ5FMws">,
+        Hle::Export::Func<&sceNetConfigWlanDiagSetTxFixedRate, "fHr45B97n0U">,
+        Hle::Export::Func<&sceNetConfigWlanGetDeviceConfig, "PNDDxnqqtk4">,
+        Hle::Export::Func<&sceNetConfigWlanInfraGetRssiInfo, "Pkx0lwWVzmQ">,
+        Hle::Export::Func<&sceNetConfigWlanInfraLeave, "IkBCxG+o4Nk">,
+        Hle::Export::Func<&sceNetConfigWlanInfraScanJoin, "273-I-zD8+8">,
+        Hle::Export::Func<&sceNetConfigWlanScan, "-Mi5hNiWC4c">,
+        Hle::Export::Func<&sceNetConfigWlanSetDeviceConfig, "U1q6DrPbY6k">,
+        Hle::Export::Func<&sceNetConnect, "OXXX4mUk3uk">,
+        Hle::Export::Func<&sceNetControl, "lDTIbqNs0ps">,
+        Hle::Export::Func<&sceNetDhcpdStart, "Q6T-zIblNqk">,
+        Hle::Export::Func<&sceNetDhcpdStop, "xwWm8jzrpeM">,
+        Hle::Export::Func<&sceNetDhcpGetAutoipInfo, "KhQxhlEslo0">,
+        Hle::Export::Func<&sceNetDhcpGetInfo, "ix4LWXd12F0">,
+        Hle::Export::Func<&sceNetDhcpGetInfoEx, "DrZuCQDnm3w">,
+        Hle::Export::Func<&sceNetDhcpStart, "Wzv6dngR-DQ">,
+        Hle::Export::Func<&sceNetDhcpStop, "6AN7OlSMWk0">,
+        Hle::Export::Func<&sceNetDumpAbort, "+ezgWao0wo8">,
+        Hle::Export::Func<&sceNetDumpCreate, "bghgkeLKq1Q">,
+        Hle::Export::Func<&sceNetDumpDestroy, "xZ54Il-u1vs">,
+        Hle::Export::Func<&sceNetDumpRead, "YWTpt45PxbI">,
+        Hle::Export::Func<&sceNetDuplicateIpStart, "TwjkDIPdZ1Q">,
+        Hle::Export::Func<&sceNetDuplicateIpStop, "QCbvCx9HL30">,
+        Hle::Export::Func<&sceNetEpollAbort, "w21YgGGNtBk">,
+        Hle::Export::Func<&sceNetEpollControl, "ZVw46bsasAk">,
+        Hle::Export::Func<&sceNetEpollCreate, "SF47kB2MNTo">,
+        Hle::Export::Func<&sceNetEpollDestroy, "Inp1lfL+Jdw">,
+        Hle::Export::Func<&sceNetEpollWait, "drjIbDbA7UQ">,
+        Hle::Export::Func<&sceNetErrnoLoc, "HQOwnfMGipQ">,
+        Hle::Export::Func<&sceNetEtherNtostr, "v6M4txecCuo">,
+        Hle::Export::Func<&sceNetEtherStrton, "b-bFZvNV59I">,
+        Hle::Export::Func<&sceNetEventCallbackCreate, "cWGGXoeZUzA">,
+        Hle::Export::Func<&sceNetEventCallbackDestroy, "jzP0MoZpYnI">,
+        Hle::Export::Func<&sceNetEventCallbackGetError, "tB3BB8AsrjU">,
+        Hle::Export::Func<&sceNetEventCallbackWaitCB, "5isaotjMWlA">,
+        Hle::Export::Func<&sceNetFreeAllRouteInfo, "2ee14ktE1lw">,
+        Hle::Export::Func<&sceNetGetArpInfo, "q8j9OSdnN1Y">,
+        Hle::Export::Func<&sceNetGetDns6Info, "wmoIm94hqik">,
+        Hle::Export::Func<&sceNetGetDnsInfo, "nCL0NyZsd5A">,
+        Hle::Export::Func<&sceNetGetIfList, "HoV-GJyx7YY">,
+        Hle::Export::Func<&sceNetGetIfListOnce, "ahiOMqoYYMc">,
+        Hle::Export::Func<&sceNetGetIfName, "0MT2l3uIX7c">,
+        Hle::Export::Func<&sceNetGetIfnameNumList, "5lrSEHdqyos">,
+        Hle::Export::Func<&sceNetGetMacAddress, "6Oc0bLsIYe0">,
+        Hle::Export::Func<&sceNetGetMemoryPoolStats, "rMyh97BU5pY">,
+        Hle::Export::Func<&sceNetGetNameToIndex, "+S-2-jlpaBo">,
+        Hle::Export::Func<&sceNetGetpeername, "TCkRD0DWNLg">);
+
+    module.AddExports("libSceNet", 1, "libSceNet",
+                      Hle::Export::Func<&sceNetGetRandom, "G3O2j9f5z00">,
+                      Hle::Export::Func<&sceNetGetRouteInfo, "6Nx1hIQL9h8">,
+                      Hle::Export::Func<&sceNetGetSockInfo, "hLuXdjHnhiI">,
+                      Hle::Export::Func<&sceNetGetSockInfo6, "Cidi9Y65mP8">,
+                      Hle::Export::Func<&sceNetGetsockname, "hoOAofhhRvE">,
+                      Hle::Export::Func<&sceNetGetsockopt, "xphrZusl78E">,
+                      Hle::Export::Func<&sceNetGetStatisticsInfo, "GA5ZDaLtUBE">,
+                      Hle::Export::Func<&sceNetGetStatisticsInfoInternal, "9mIcUExH34w">,
+                      Hle::Export::Func<&sceNetGetSystemTime, "p2vxsE2U3RQ">,
+                      Hle::Export::Func<&sceNetHtonl, "9T2pDF2Ryqg">,
+                      Hle::Export::Func<&sceNetHtonll, "3CHi1K1wsCQ">,
+                      Hle::Export::Func<&sceNetHtons, "iWQWrwiSt8A">,
+                      Hle::Export::Func<&sceNetInetNtop, "9vA2aW+CHuA">,
+                      Hle::Export::Func<&sceNetInetNtopWithScopeId, "Eh+Vqkrrc00">,
+                      Hle::Export::Func<&sceNetInetPton, "8Kcp5d-q1Uo">,
+                      Hle::Export::Func<&sceNetInetPtonEx, "Xn2TA2QhxHc">,
+                      Hle::Export::Func<&sceNetInetPtonWithScopeId, "b+LixqREH6A">,
+                      Hle::Export::Func<&sceNetInfoDumpStart, "cYW1ISGlOmo">,
+                      Hle::Export::Func<&sceNetInfoDumpStop, "XfV-XBCuhDo">,
+                      Hle::Export::Func<&sceNetInit, "Nlev7Lg8k3A">,
+                      Hle::Export::Func<&sceNetInitParam, "6MojQ8uFHEI">,
+                      Hle::Export::Func<&sceNetIoctl, "ghqRRVQxqKo">,
+                      Hle::Export::Func<&sceNetListen, "kOj1HiAGE54">,
+                      Hle::Export::Func<&sceNetMemoryAllocate, "HKIa-WH0AZ4">,
+                      Hle::Export::Func<&sceNetMemoryFree, "221fvqVs+sQ">,
+                      Hle::Export::Func<&sceNetNtohl, "pQGpHYopAIY">,
+                      Hle::Export::Func<&sceNetNtohll, "tOrRi-v3AOM">,
+                      Hle::Export::Func<&sceNetNtohs, "Rbvt+5Y2iEw">,
+                      Hle::Export::Func<&sceNetPoolCreate, "dgJBaeJnGpo">,
+                      Hle::Export::Func<&sceNetPoolDestroy, "K7RlrTkI-mw">,
+                      Hle::Export::Func<&sceNetPppoeStart, "QGOqGPnk5a4">,
+                      Hle::Export::Func<&sceNetPppoeStop, "FIV95WE1EuE">,
+                      Hle::Export::Func<&sceNetRecv, "9wO9XrMsNhc">,
+                      Hle::Export::Func<&sceNetRecvfrom, "304ooNZxWDY">,
+                      Hle::Export::Func<&sceNetRecvmsg, "wvuUDv0jrMI">,
+                      Hle::Export::Func<&sceNetResolverAbort, "AzqoBha7js4">,
+                      Hle::Export::Func<&sceNetResolverConnect, "JQk8ck8vnPY">,
+                      Hle::Export::Func<&sceNetResolverConnectAbort, "bonnMiDoOZg">,
+                      Hle::Export::Func<&sceNetResolverConnectCreate, "V5q6gvEJpw4">,
+                      Hle::Export::Func<&sceNetResolverConnectDestroy, "QFPjG6rqeZg">,
+                      Hle::Export::Func<&sceNetResolverCreate, "C4UgDHHPvdw">,
+                      Hle::Export::Func<&sceNetResolverDestroy, "kJlYH5uMAWI">,
+                      Hle::Export::Func<&sceNetResolverGetError, "J5i3hiLJMPk">,
+                      Hle::Export::Func<&sceNetResolverStartAton, "Apb4YDxKsRI">,
+                      Hle::Export::Func<&sceNetResolverStartAton6, "zvzWA5IZMsg">,
+                      Hle::Export::Func<&sceNetResolverStartNtoa, "Nd91WaWmG2w">,
+                      Hle::Export::Func<&sceNetResolverStartNtoa6, "zl35YNs9jnI">,
+                      Hle::Export::Func<&sceNetResolverStartNtoaMultipleRecords, "RCCY01Xd+58">,
+                      Hle::Export::Func<&sceNetResolverStartNtoaMultipleRecordsEx, "sT4nBQKUPqM">,
+                      Hle::Export::Func<&sceNetSend, "beRjXBn-z+o">,
+                      Hle::Export::Func<&sceNetSendmsg, "2eKbgcboJso">,
+                      Hle::Export::Func<&sceNetSendto, "gvD1greCu0A">,
+                      Hle::Export::Func<&sceNetSetDns6Info, "15Ywg-ZsSl0">,
+                      Hle::Export::Func<&sceNetSetDns6InfoToKernel, "E3oH1qsdqCA">,
+                      Hle::Export::Func<&sceNetSetDnsInfo, "B-M6KjO8-+w">,
+                      Hle::Export::Func<&sceNetSetDnsInfoToKernel, "8s+T0bJeyLQ">,
+                      Hle::Export::Func<&sceNetSetsockopt, "2mKX2Spso7I">,
+                      Hle::Export::Func<&sceNetShowIfconfig, "k1V1djYpk7k">,
+                      Hle::Export::Func<&sceNetShowIfconfigForBuffer, "j6pkkO2zJtg">,
+                      Hle::Export::Func<&sceNetShowIfconfigWithMemory, "E8dTcvQw3hg">,
+                      Hle::Export::Func<&sceNetShowNetstat, "WxislcDAW5I">,
+                      Hle::Export::Func<&sceNetShowNetstatEx, "rX30iWQqqzg">,
+                      Hle::Export::Func<&sceNetShowNetstatExForBuffer, "vjwKTGa21f0">,
+                      Hle::Export::Func<&sceNetShowNetstatForBuffer, "mqoB+LN0pW8">);
+
+    module.AddExports("libSceNet", 1, "libSceNet",
+                      Hle::Export::Func<&sceNetShowNetstatWithMemory, "H5WHYRfDkR0">,
+                      Hle::Export::Func<&sceNetShowPolicy, "tk0p0JmiBkM">,
+                      Hle::Export::Func<&sceNetShowPolicyWithMemory, "dbrSNEuZfXI">,
+                      Hle::Export::Func<&sceNetShowRoute, "cEMX1VcPpQ8">,
+                      Hle::Export::Func<&sceNetShowRoute6, "fCa7-ihdRdc">,
+                      Hle::Export::Func<&sceNetShowRoute6ForBuffer, "nTJqXsbSS1I">,
+                      Hle::Export::Func<&sceNetShowRoute6WithMemory, "TCZyE2YI1uM">,
+                      Hle::Export::Func<&sceNetShowRouteForBuffer, "n-IAZb7QB1Y">,
+                      Hle::Export::Func<&sceNetShowRouteWithMemory, "0-XSSp1kEFM">,
+                      Hle::Export::Func<&sceNetShutdown, "TSM6whtekok">,
+                      Hle::Export::Func<&sceNetSocket, "Q4qBuN-c0ZM">,
+                      Hle::Export::Func<&sceNetSocketAbort, "zJGf8xjFnQE">,
+                      Hle::Export::Func<&sceNetSocketClose, "45ggEzakPJQ">,
+                      Hle::Export::Func<&sceNetSyncCreate, "6AJE2jKg-c0">,
+                      Hle::Export::Func<&sceNetSyncDestroy, "atGfzCaXMak">,
+                      Hle::Export::Func<&sceNetSyncGet, "sAleh-BoxLA">,
+                      Hle::Export::Func<&sceNetSyncSignal, "Z-8Jda650Vk">,
+                      Hle::Export::Func<&sceNetSyncWait, "NP5gxDeYhIM">,
+                      Hle::Export::Func<&sceNetSysctl, "3zRdT3O2Kxo">,
+                      Hle::Export::Func<&sceNetTerm, "cTGkc6-TBlI">,
+                      Hle::Export::Func<&sceNetThreadCreate, "j-Op3ibRJaQ">,
+                      Hle::Export::Func<&sceNetThreadExit, "KirVfZbqniw">,
+                      Hle::Export::Func<&sceNetThreadJoin, "pRbEzaV30qI">,
+                      Hle::Export::Func<&sceNetUsleep, "bjrzRLFali0">,
+                      Hle::Export::Func<&Func_0E707A589F751C68, "DnB6WJ91HGg">);
+
+    module.AddExports("libSceNetDebug", 1, "libSceNet",
+                      Hle::Export::Func<&sceNetEmulationGet, "JK1oZe4UysY">,
+                      Hle::Export::Func<&sceNetEmulationSet, "pfn3Fha1ydc">);
 };
 
 } // namespace Libraries::Net

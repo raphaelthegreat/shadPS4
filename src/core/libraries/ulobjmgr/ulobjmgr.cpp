@@ -36,11 +36,11 @@ s32 PS4_SYSV_ABI Func_4B07893BBB77A649(u64 arg0) {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& ulobjmgr = module.AddLibrary("ulobjmgr", 1, "ulobjmgr");
-    LIB_FUNCTION(ulobjmgr, "BG26hBGiNlw", _sceUlobjmgrRegisterObject);
-    LIB_FUNCTION(ulobjmgr, "Smf+fUNblPc", _sceUlobjmgrUnregisterObject);
-    LIB_FUNCTION(ulobjmgr, "HZ9Q2c+4BU4", Func_1D9F50D9CFB8054E);
-    LIB_FUNCTION(ulobjmgr, "SweJO7t3pkk", Func_4B07893BBB77A649);
+    module.AddExports("ulobjmgr", 1, "ulobjmgr",
+                      Hle::Export::Func<&_sceUlobjmgrRegisterObject, "BG26hBGiNlw">,
+                      Hle::Export::Func<&_sceUlobjmgrUnregisterObject, "Smf+fUNblPc">,
+                      Hle::Export::Func<&Func_1D9F50D9CFB8054E, "HZ9Q2c+4BU4">,
+                      Hle::Export::Func<&Func_4B07893BBB77A649, "SweJO7t3pkk">);
 };
 
 } // namespace Libraries::Ulobjmgr

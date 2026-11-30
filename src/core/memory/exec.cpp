@@ -5,10 +5,8 @@
 #include <cstring>
 #include <random>
 #include <string>
-#include <vector>
 
 #include "common/alignment.h"
-#include "common/scope_exit.h"
 #include "core/libraries/kernel/orbis_error.h"
 #include "core/memory/dynlib.h"
 #include "core/memory/exec.h"
@@ -26,30 +24,28 @@ s32 KernExecve(Proc& process, const std::filesystem::path& path, std::span<const
     if (const s32 error = ExecSelfImgact(process, path, main_object); error != ORBIS_OK) {
         return error;
     }
-    bool complete = false;
-    SCOPE_EXIT {
-        if (!complete) {
-            if (image.stack.stack_size != 0) {
-                main_object->memory->UnmapMemory(image.stack.stack_start, image.stack.stack_size);
-            }
-            dynlibs.AbortExec();
-            image = {};
+    const auto abort_exec = [&](s32 error) {
+        if (image.stack.stack_size != 0) {
+            main_object->memory->UnmapMemory(image.stack.stack_start, image.stack.stack_size);
         }
+        dynlibs.AbortExec();
+        image = {};
+        return error;
     };
 
     if (dynlibs.libprogram != main_object) {
-        return ORBIS_KERNEL_ERROR_ENOEXEC;
+        return abort_exec(ORBIS_KERNEL_ERROR_ENOEXEC);
     }
 
     if (const s32 error = ExecMapMainStack(*main_object, image.stack); error != ORBIS_OK) {
-        return error;
+        return abort_exec(error);
     }
     if (const s32 error = ExecCopyoutStrings(*main_object, argv, envp, image.stack);
         error != ORBIS_OK) {
-        return error;
+        return abort_exec(error);
     }
     if (const s32 error = SelfOrbisFixup(*main_object, image.stack); error != ORBIS_OK) {
-        return error;
+        return abort_exec(error);
     }
 
     image.main_object = main_object;
@@ -58,11 +54,10 @@ s32 KernExecve(Proc& process, const std::filesystem::path& path, std::span<const
     if (const s32 error =
             dynlibs.ProcInitializeStep3(process.hle_modules, image.initial_entry_addr);
         error != ORBIS_OK) {
-        return error;
+        return abort_exec(error);
     }
     process.initial_stack_start = image.stack.stack_start;
     process.initial_stack_size = image.stack.stack_size;
-    complete = true;
     return ORBIS_OK;
 }
 
@@ -130,8 +125,6 @@ s32 ExecCopyoutStrings(LibraryInfo& obj, std::span<const std::string> argv,
 
     stack.argc = argv.size();
     stack.envc = envp.size();
-    std::vector<VAddr> argv_ptrs(argv.size());
-    std::vector<VAddr> env_ptrs(envp.size());
     u64 string_bytes{};
     for (const auto& arg : argv) {
         if (arg.size() + 1 > MaxArgumentStringBytes - string_bytes) {
@@ -150,8 +143,7 @@ s32 ExecCopyoutStrings(LibraryInfo& obj, std::span<const std::string> argv,
     const u64 aligned_path_bytes = Common::AlignUp(exec_path_size, 8);
     const u64 vector_size =
         (stack.argc + stack.envc + 2) * sizeof(u64) + AuxVectorEntryCapacity * sizeof(ElfAuxEntry);
-    if (aligned_string_bytes + aligned_path_bytes + AuxVectorGuardSize + 0x58 + vector_size +
-            sizeof(u64) >
+    if (aligned_string_bytes + aligned_path_bytes + AuxVectorGuardSize + vector_size + sizeof(u64) >
         ps_strings_addr - stack.stack_start) {
         return ORBIS_KERNEL_ERROR_E2BIG;
     }
@@ -162,20 +154,6 @@ s32 ExecCopyoutStrings(LibraryInfo& obj, std::span<const std::string> argv,
     }
     const VAddr string_area =
         ps_strings_addr - AuxVectorGuardSize - aligned_path_bytes - aligned_string_bytes;
-    VAddr cursor = string_area + string_bytes;
-    for (size_t i = envp.size(); i > 0; --i) {
-        const auto& value = envp[i - 1];
-        cursor -= value.size() + 1;
-        std::memcpy(reinterpret_cast<void*>(cursor), value.data(), value.size());
-        reinterpret_cast<char*>(cursor)[value.size()] = '\0';
-        env_ptrs[i - 1] = cursor;
-    }
-    for (size_t i = argv.size(); i > 0; --i) {
-        const auto& value = argv[i - 1];
-        cursor -= value.size() + 1;
-        std::memcpy(reinterpret_cast<void*>(cursor), value.c_str(), value.size() + 1);
-        argv_ptrs[i - 1] = cursor;
-    }
 
     std::array<u8, 64> canary{};
     constexpr std::array<u64, 3> page_sizes{GUEST_PAGE_SIZE, 2_MB, 0};
@@ -191,15 +169,20 @@ s32 ExecCopyoutStrings(LibraryInfo& obj, std::span<const std::string> argv,
     stack.argv = string_area - vector_size;
     stack.envp = stack.argv + (stack.argc + 1) * sizeof(u64);
     stack.stack_protection = static_cast<u32>(MemoryProt::CpuReadWrite);
-    auto* words = reinterpret_cast<u64*>(stack.argv);
-    for (size_t i = 0; i < argv_ptrs.size(); ++i) {
-        words[i] = argv_ptrs[i];
+    auto* vector = reinterpret_cast<VAddr*>(stack.argv);
+    VAddr cursor = string_area;
+    for (const auto& arg : argv) {
+        *vector++ = cursor;
+        std::memcpy(reinterpret_cast<void*>(cursor), arg.c_str(), arg.size() + 1);
+        cursor += arg.size() + 1;
     }
-    words[stack.argc] = 0;
-    for (size_t i = 0; i < env_ptrs.size(); ++i) {
-        words[stack.argc + 1 + i] = env_ptrs[i];
+    *vector++ = 0;
+    for (const auto& env : envp) {
+        *vector++ = cursor;
+        std::memcpy(reinterpret_cast<void*>(cursor), env.c_str(), env.size() + 1);
+        cursor += env.size() + 1;
     }
-    words[stack.argc + stack.envc + 1] = 0;
+    *vector = 0;
 
     struct PsStrings {
         VAddr argv;

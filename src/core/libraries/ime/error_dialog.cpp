@@ -192,15 +192,15 @@ Status PS4_SYSV_ABI sceErrorDialogUpdateStatus() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceErrorDialog = module.AddLibrary("libSceErrorDialog", 1, "libSceErrorDialog");
-    LIB_FUNCTION(libSceErrorDialog, "ekXHb1kDBl0", sceErrorDialogClose);
-    LIB_FUNCTION(libSceErrorDialog, "t2FvHRXzgqk", sceErrorDialogGetStatus);
-    LIB_FUNCTION(libSceErrorDialog, "I88KChlynSs", sceErrorDialogInitialize);
-    LIB_FUNCTION(libSceErrorDialog, "M2ZF-ClLhgY", sceErrorDialogOpen);
-    LIB_FUNCTION(libSceErrorDialog, "jrpnVQfJYgQ", sceErrorDialogOpenDetail);
-    LIB_FUNCTION(libSceErrorDialog, "wktCiyWoDTI", sceErrorDialogOpenWithReport);
-    LIB_FUNCTION(libSceErrorDialog, "9XAxK2PMwk8", sceErrorDialogTerminate);
-    LIB_FUNCTION(libSceErrorDialog, "WWiGuh9XfgQ", sceErrorDialogUpdateStatus);
+    module.AddExports("libSceErrorDialog", 1, "libSceErrorDialog",
+                      Hle::Export::Func<&sceErrorDialogClose, "ekXHb1kDBl0">,
+                      Hle::Export::Func<&sceErrorDialogGetStatus, "t2FvHRXzgqk">,
+                      Hle::Export::Func<&sceErrorDialogInitialize, "I88KChlynSs">,
+                      Hle::Export::Func<&sceErrorDialogOpen, "M2ZF-ClLhgY">,
+                      Hle::Export::Func<&sceErrorDialogOpenDetail, "jrpnVQfJYgQ">,
+                      Hle::Export::Func<&sceErrorDialogOpenWithReport, "wktCiyWoDTI">,
+                      Hle::Export::Func<&sceErrorDialogTerminate, "9XAxK2PMwk8">,
+                      Hle::Export::Func<&sceErrorDialogUpdateStatus, "WWiGuh9XfgQ">);
 };
 
 } // namespace Libraries::ErrorDialog

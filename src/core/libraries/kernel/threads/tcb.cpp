@@ -30,9 +30,8 @@ static void* AllocateTls(Core::DynlibsInfo& dl, bool is_primary) {
     void* addr_out{reinterpret_cast<void*>(KernelAllocBase)};
     if (is_primary) {
         const size_t tls_aligned = Common::AlignUp(total_tls_size, 16_KB);
-        const int ret = sceKernelMapNamedFlexibleMemory(reinterpret_cast<VAddr*>(&addr_out),
-                                                        tls_aligned, 3, 0,
-                                                        "SceKernelPrimaryTcbTls");
+        const int ret = sceKernelMapNamedFlexibleMemory(
+            reinterpret_cast<VAddr*>(&addr_out), tls_aligned, 3, 0, "SceKernelPrimaryTcbTls");
         ASSERT_MSG(ret == 0, "Unable to allocate TLS+TCB for the primary thread");
     } else if (dl.heap_api && dl.heap_api->heap_malloc) {
         addr_out = dl.heap_api->heap_malloc(total_tls_size);
@@ -176,8 +175,7 @@ void* PS4_SYSV_ABI TlsGetAddr(TlsIndex* index) {
 }
 
 void RegisterRtld(HleModuleDefinition& module) {
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
-    LIB_FUNCTION(libkernel, "vNe1w4diLCs", TlsGetAddr);
+    module.AddExports("libkernel", 1, "libkernel", Hle::Export::Func<&TlsGetAddr, "vNe1w4diLCs">);
 }
 
 } // namespace Libraries::Kernel

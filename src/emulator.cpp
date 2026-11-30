@@ -31,8 +31,8 @@
 #include "common/scm_rev.h"
 #include "common/singleton.h"
 #include "core/cpu_patches.h" // Windows static guest red-zone protection
-#include "core/debugger.h"
 #include "core/debug_state.h"
+#include "core/debugger.h"
 #include "core/devtools/widget/module_list.h"
 #include "core/emulator_settings.h"
 #include "core/emulator_state.h"
@@ -71,8 +71,7 @@
 
 Frontend::WindowSDL* g_window = nullptr;
 
-namespace Libraries::Kernel {
-}
+namespace Libraries::Kernel {}
 
 namespace Core {
 
@@ -745,8 +744,7 @@ void Emulator::Run(std::filesystem::path file, std::vector<std::string> args,
         ExecveImage image{};
         const s32 exec_error = KernExecve(process, guest_eboot_path, args, env_vars, image);
         if (exec_error != ORBIS_OK) {
-            LOG_CRITICAL(Loader, "kern_execve failed for {}: {:#x}", guest_eboot_path,
-                         exec_error);
+            LOG_CRITICAL(Loader, "kern_execve failed for {}: {:#x}", guest_eboot_path, exec_error);
             std::quick_exit(0);
         }
 
@@ -794,8 +792,7 @@ void Emulator::PrepareGuestProcess(Proc& process, const ExecveImage& image,
     }
 #endif
 
-    if (EmulatorSettings.IsConnectedToNetwork() &&
-        EmulatorSettings.IsDeviceDiscoveryEnabled()) {
+    if (EmulatorSettings.IsConnectedToNetwork() && EmulatorSettings.IsDeviceDiscoveryEnabled()) {
         Libraries::Net::DiscoveryResponder::Instance().Start();
     }
 

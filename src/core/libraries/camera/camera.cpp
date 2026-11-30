@@ -19,6 +19,13 @@
 
 namespace Libraries::Camera {
 
+struct LibkernelImports {
+    Hle::Import::Func<&Kernel::sceKernelMapNamedSystemFlexibleMemory, "kc+LEEIYakc">
+        sceKernelMapNamedSystemFlexibleMemory;
+};
+
+static const LibkernelImports* g_libkernel{};
+
 bool g_library_opened = false;
 s32 g_firmware_version = 0;
 
@@ -231,7 +238,7 @@ s32 PS4_SYSV_ABI sceCameraOpen(Libraries::UserService::OrbisUserServiceUserId us
         constexpr s32 camera_system_mem_size = 0xfd0000;
         VAddr camera_garlic_pool = 0xfd0000000;
 
-        s32 ret = Libraries::Kernel::sceKernelMapNamedSystemFlexibleMemory(
+        s32 ret = g_libkernel->sceKernelMapNamedSystemFlexibleMemory(
             &camera_garlic_pool, camera_system_mem_size,
             (s32)(Core::MemoryProt::CpuReadWrite | Core::MemoryProt::GpuRead), 0,
             "SceCameraGpuGarlicPool");
@@ -382,85 +389,89 @@ s32 PS4_SYSV_ABI sceCameraStopByHandle(s32 handle) {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceCamera = module.AddLibrary("libSceCamera", 1, "libSceCamera");
-    Libraries::Kernel::sceKernelGetCompiledSdkVersion(&g_firmware_version);
+    g_libkernel = &module.AddImports<LibkernelImports>("libkernel", "libkernel", 1);
 
-    LIB_FUNCTION(libSceCamera, "QhjrPkRPUZQ", sceCameraAccGetData);
-    LIB_FUNCTION(libSceCamera, "UFonL7xopFM", sceCameraAudioClose);
-    LIB_FUNCTION(libSceCamera, "fkZE7Hup2ro", sceCameraAudioGetData);
-    LIB_FUNCTION(libSceCamera, "hftC5A1C8OQ", sceCameraAudioGetData2);
-    LIB_FUNCTION(libSceCamera, "DhqqFiBU+6g", sceCameraAudioOpen);
-    LIB_FUNCTION(libSceCamera, "wyU98EXAYxU", sceCameraAudioReset);
-    LIB_FUNCTION(libSceCamera, "Y0pCDajzkVQ", sceCameraChangeAppModuleState);
-    LIB_FUNCTION(libSceCamera, "OMS9LlcrvBo", sceCameraClose);
-    LIB_FUNCTION(libSceCamera, "ztqH5qNTpTk", sceCameraCloseByHandle);
-    LIB_FUNCTION(libSceCamera, "nBH6i2s4Glc", sceCameraDeviceOpen);
-    LIB_FUNCTION(libSceCamera, "0btIPD5hg5A", sceCameraGetAttribute);
-    LIB_FUNCTION(libSceCamera, "oEi6vM-3E2c", sceCameraGetAutoExposureGain);
-    LIB_FUNCTION(libSceCamera, "qTPRMh4eY60", sceCameraGetAutoWhiteBalance);
-    LIB_FUNCTION(libSceCamera, "hHA1frlMxYE", sceCameraGetCalibData);
-    LIB_FUNCTION(libSceCamera, "5Oie5RArfWs", sceCameraGetCalibDataFromDevice);
-    LIB_FUNCTION(libSceCamera, "RHYJ7GKOSMg", sceCameraGetCalibrationData);
-    LIB_FUNCTION(libSceCamera, "ZaqmGEtYuL0", sceCameraGetConfig);
-    LIB_FUNCTION(libSceCamera, "a5xFueMZIMs", sceCameraGetContrast);
-    LIB_FUNCTION(libSceCamera, "tslCukqFE+E", sceCameraGetDefectivePixelCancellation);
-    LIB_FUNCTION(libSceCamera, "DSOLCrc3Kh8", sceCameraGetDeviceConfig);
-    LIB_FUNCTION(libSceCamera, "n+rFeP1XXyM", sceCameraGetDeviceConfigWithoutHandle);
-    LIB_FUNCTION(libSceCamera, "jTJCdyv9GLU", sceCameraGetDeviceID);
-    LIB_FUNCTION(libSceCamera, "-H3UwGQvNZI", sceCameraGetDeviceIDWithoutOpen);
-    LIB_FUNCTION(libSceCamera, "WZpxnSAM-ds", sceCameraGetDeviceInfo);
-    LIB_FUNCTION(libSceCamera, "ObIste7hqdk", sceCameraGetExposureGain);
-    LIB_FUNCTION(libSceCamera, "mxgMmR+1Kr0", sceCameraGetFrameData);
-    LIB_FUNCTION(libSceCamera, "WVox2rwGuSc", sceCameraGetGamma);
-    LIB_FUNCTION(libSceCamera, "zrIUDKZx0iE", sceCameraGetHue);
-    LIB_FUNCTION(libSceCamera, "XqYRHc4aw3w", sceCameraGetLensCorrection);
-    LIB_FUNCTION(libSceCamera, "B260o9pSzM8", sceCameraGetMmapConnectedCount);
-    LIB_FUNCTION(libSceCamera, "ULxbwqiYYuU", sceCameraGetProductInfo);
-    LIB_FUNCTION(libSceCamera, "olojYZKYiYs", sceCameraGetRegister);
-    LIB_FUNCTION(libSceCamera, "hawKak+Auw4", sceCameraGetRegistryInfo);
-    LIB_FUNCTION(libSceCamera, "RTDOsWWqdME", sceCameraGetSaturation);
-    LIB_FUNCTION(libSceCamera, "c6Fp9M1EXXc", sceCameraGetSharpness);
-    LIB_FUNCTION(libSceCamera, "IAz2HgZQWzE", sceCameraGetVrCaptureInfo);
-    LIB_FUNCTION(libSceCamera, "HX5524E5tMY", sceCameraGetWhiteBalance);
-    LIB_FUNCTION(libSceCamera, "0wnf2a60FqI", sceCameraInitializeRegistryCalibData);
-    LIB_FUNCTION(libSceCamera, "p6n3Npi3YY4", sceCameraIsAttached);
-    LIB_FUNCTION(libSceCamera, "wQfd7kfRZvo", sceCameraIsConfigChangeDone);
-    LIB_FUNCTION(libSceCamera, "U3BVwQl2R5Q", sceCameraIsValidFrameData);
-    LIB_FUNCTION(libSceCamera, "BHn83xrF92E", sceCameraOpen);
-    LIB_FUNCTION(libSceCamera, "eTywOSWsEiI", sceCameraOpenByModuleId);
-    LIB_FUNCTION(libSceCamera, "py8p6kZcHmA", sceCameraRemoveAppModuleFocus);
-    LIB_FUNCTION(libSceCamera, "j5isFVIlZLk", sceCameraSetAppModuleFocus);
-    LIB_FUNCTION(libSceCamera, "doPlf33ab-U", sceCameraSetAttribute);
-    LIB_FUNCTION(libSceCamera, "96F7zp1Xo+k", sceCameraSetAttributeInternal);
-    LIB_FUNCTION(libSceCamera, "yfSdswDaElo", sceCameraSetAutoExposureGain);
-    LIB_FUNCTION(libSceCamera, "zIKL4kZleuc", sceCameraSetAutoWhiteBalance);
-    LIB_FUNCTION(libSceCamera, "LEMk5cTHKEA", sceCameraSetCalibData);
-    LIB_FUNCTION(libSceCamera, "VQ+5kAqsE2Q", sceCameraSetConfig);
-    LIB_FUNCTION(libSceCamera, "9+SNhbctk64", sceCameraSetConfigInternal);
-    LIB_FUNCTION(libSceCamera, "3i5MEzrC1pg", sceCameraSetContrast);
-    LIB_FUNCTION(libSceCamera, "vejouEusC7g", sceCameraSetDebugStop);
-    LIB_FUNCTION(libSceCamera, "jMv40y2A23g", sceCameraSetDefectivePixelCancellation);
-    LIB_FUNCTION(libSceCamera, "vER3cIMBHqI", sceCameraSetDefectivePixelCancellationInternal);
-    LIB_FUNCTION(libSceCamera, "wgBMXJJA6K4", sceCameraSetExposureGain);
-    LIB_FUNCTION(libSceCamera, "jeTpU0MqKU0", sceCameraSetForceActivate);
-    LIB_FUNCTION(libSceCamera, "lhEIsHzB8r4", sceCameraSetGamma);
-    LIB_FUNCTION(libSceCamera, "QI8GVJUy2ZY", sceCameraSetHue);
-    LIB_FUNCTION(libSceCamera, "K7W7H4ZRwbc", sceCameraSetLensCorrection);
-    LIB_FUNCTION(libSceCamera, "eHa3vhGu2rQ", sceCameraSetLensCorrectionInternal);
-    LIB_FUNCTION(libSceCamera, "lS0tM6n+Q5E", sceCameraSetProcessFocus);
-    LIB_FUNCTION(libSceCamera, "NVITuK83Z7o", sceCameraSetProcessFocusByHandle);
-    LIB_FUNCTION(libSceCamera, "8MjO05qk5hA", sceCameraSetRegister);
-    LIB_FUNCTION(libSceCamera, "bSKEi2PzzXI", sceCameraSetSaturation);
-    LIB_FUNCTION(libSceCamera, "P-7MVfzvpsM", sceCameraSetSharpness);
-    LIB_FUNCTION(libSceCamera, "3VJOpzKoIeM", sceCameraSetTrackerMode);
-    LIB_FUNCTION(libSceCamera, "nnR7KAIDPv8", sceCameraSetUacModeInternal);
-    LIB_FUNCTION(libSceCamera, "wpeyFwJ+UEI", sceCameraSetVideoSync);
-    LIB_FUNCTION(libSceCamera, "8WtmqmE4edw", sceCameraSetVideoSyncInternal);
-    LIB_FUNCTION(libSceCamera, "k3zPIcgFNv0", sceCameraSetWhiteBalance);
-    LIB_FUNCTION(libSceCamera, "9EpRYMy7rHU", sceCameraStart);
-    LIB_FUNCTION(libSceCamera, "cLxF1QtHch0", sceCameraStartByHandle);
-    LIB_FUNCTION(libSceCamera, "2G2C0nmd++M", sceCameraStop);
-    LIB_FUNCTION(libSceCamera, "+X1Kgnn3bzg", sceCameraStopByHandle);
+    g_firmware_version = Core::GetGuestCompiledSdkVersion();
+
+    module.AddExports(
+        "libSceCamera", 1, "libSceCamera", Hle::Export::Func<&sceCameraAccGetData, "QhjrPkRPUZQ">,
+        Hle::Export::Func<&sceCameraAudioClose, "UFonL7xopFM">,
+        Hle::Export::Func<&sceCameraAudioGetData, "fkZE7Hup2ro">,
+        Hle::Export::Func<&sceCameraAudioGetData2, "hftC5A1C8OQ">,
+        Hle::Export::Func<&sceCameraAudioOpen, "DhqqFiBU+6g">,
+        Hle::Export::Func<&sceCameraAudioReset, "wyU98EXAYxU">,
+        Hle::Export::Func<&sceCameraChangeAppModuleState, "Y0pCDajzkVQ">,
+        Hle::Export::Func<&sceCameraClose, "OMS9LlcrvBo">,
+        Hle::Export::Func<&sceCameraCloseByHandle, "ztqH5qNTpTk">,
+        Hle::Export::Func<&sceCameraDeviceOpen, "nBH6i2s4Glc">,
+        Hle::Export::Func<&sceCameraGetAttribute, "0btIPD5hg5A">,
+        Hle::Export::Func<&sceCameraGetAutoExposureGain, "oEi6vM-3E2c">,
+        Hle::Export::Func<&sceCameraGetAutoWhiteBalance, "qTPRMh4eY60">,
+        Hle::Export::Func<&sceCameraGetCalibData, "hHA1frlMxYE">,
+        Hle::Export::Func<&sceCameraGetCalibDataFromDevice, "5Oie5RArfWs">,
+        Hle::Export::Func<&sceCameraGetCalibrationData, "RHYJ7GKOSMg">,
+        Hle::Export::Func<&sceCameraGetConfig, "ZaqmGEtYuL0">,
+        Hle::Export::Func<&sceCameraGetContrast, "a5xFueMZIMs">,
+        Hle::Export::Func<&sceCameraGetDefectivePixelCancellation, "tslCukqFE+E">,
+        Hle::Export::Func<&sceCameraGetDeviceConfig, "DSOLCrc3Kh8">,
+        Hle::Export::Func<&sceCameraGetDeviceConfigWithoutHandle, "n+rFeP1XXyM">,
+        Hle::Export::Func<&sceCameraGetDeviceID, "jTJCdyv9GLU">,
+        Hle::Export::Func<&sceCameraGetDeviceIDWithoutOpen, "-H3UwGQvNZI">,
+        Hle::Export::Func<&sceCameraGetDeviceInfo, "WZpxnSAM-ds">,
+        Hle::Export::Func<&sceCameraGetExposureGain, "ObIste7hqdk">,
+        Hle::Export::Func<&sceCameraGetFrameData, "mxgMmR+1Kr0">,
+        Hle::Export::Func<&sceCameraGetGamma, "WVox2rwGuSc">,
+        Hle::Export::Func<&sceCameraGetHue, "zrIUDKZx0iE">,
+        Hle::Export::Func<&sceCameraGetLensCorrection, "XqYRHc4aw3w">,
+        Hle::Export::Func<&sceCameraGetMmapConnectedCount, "B260o9pSzM8">,
+        Hle::Export::Func<&sceCameraGetProductInfo, "ULxbwqiYYuU">,
+        Hle::Export::Func<&sceCameraGetRegister, "olojYZKYiYs">,
+        Hle::Export::Func<&sceCameraGetRegistryInfo, "hawKak+Auw4">,
+        Hle::Export::Func<&sceCameraGetSaturation, "RTDOsWWqdME">,
+        Hle::Export::Func<&sceCameraGetSharpness, "c6Fp9M1EXXc">,
+        Hle::Export::Func<&sceCameraGetVrCaptureInfo, "IAz2HgZQWzE">,
+        Hle::Export::Func<&sceCameraGetWhiteBalance, "HX5524E5tMY">,
+        Hle::Export::Func<&sceCameraInitializeRegistryCalibData, "0wnf2a60FqI">,
+        Hle::Export::Func<&sceCameraIsAttached, "p6n3Npi3YY4">,
+        Hle::Export::Func<&sceCameraIsConfigChangeDone, "wQfd7kfRZvo">,
+        Hle::Export::Func<&sceCameraIsValidFrameData, "U3BVwQl2R5Q">,
+        Hle::Export::Func<&sceCameraOpen, "BHn83xrF92E">,
+        Hle::Export::Func<&sceCameraOpenByModuleId, "eTywOSWsEiI">,
+        Hle::Export::Func<&sceCameraRemoveAppModuleFocus, "py8p6kZcHmA">,
+        Hle::Export::Func<&sceCameraSetAppModuleFocus, "j5isFVIlZLk">,
+        Hle::Export::Func<&sceCameraSetAttribute, "doPlf33ab-U">,
+        Hle::Export::Func<&sceCameraSetAttributeInternal, "96F7zp1Xo+k">,
+        Hle::Export::Func<&sceCameraSetAutoExposureGain, "yfSdswDaElo">,
+        Hle::Export::Func<&sceCameraSetAutoWhiteBalance, "zIKL4kZleuc">,
+        Hle::Export::Func<&sceCameraSetCalibData, "LEMk5cTHKEA">,
+        Hle::Export::Func<&sceCameraSetConfig, "VQ+5kAqsE2Q">,
+        Hle::Export::Func<&sceCameraSetConfigInternal, "9+SNhbctk64">,
+        Hle::Export::Func<&sceCameraSetContrast, "3i5MEzrC1pg">,
+        Hle::Export::Func<&sceCameraSetDebugStop, "vejouEusC7g">,
+        Hle::Export::Func<&sceCameraSetDefectivePixelCancellation, "jMv40y2A23g">,
+        Hle::Export::Func<&sceCameraSetDefectivePixelCancellationInternal, "vER3cIMBHqI">,
+        Hle::Export::Func<&sceCameraSetExposureGain, "wgBMXJJA6K4">,
+        Hle::Export::Func<&sceCameraSetForceActivate, "jeTpU0MqKU0">,
+        Hle::Export::Func<&sceCameraSetGamma, "lhEIsHzB8r4">,
+        Hle::Export::Func<&sceCameraSetHue, "QI8GVJUy2ZY">,
+        Hle::Export::Func<&sceCameraSetLensCorrection, "K7W7H4ZRwbc">,
+        Hle::Export::Func<&sceCameraSetLensCorrectionInternal, "eHa3vhGu2rQ">,
+        Hle::Export::Func<&sceCameraSetProcessFocus, "lS0tM6n+Q5E">,
+        Hle::Export::Func<&sceCameraSetProcessFocusByHandle, "NVITuK83Z7o">);
+
+    module.AddExports("libSceCamera", 1, "libSceCamera",
+                      Hle::Export::Func<&sceCameraSetRegister, "8MjO05qk5hA">,
+                      Hle::Export::Func<&sceCameraSetSaturation, "bSKEi2PzzXI">,
+                      Hle::Export::Func<&sceCameraSetSharpness, "P-7MVfzvpsM">,
+                      Hle::Export::Func<&sceCameraSetTrackerMode, "3VJOpzKoIeM">,
+                      Hle::Export::Func<&sceCameraSetUacModeInternal, "nnR7KAIDPv8">,
+                      Hle::Export::Func<&sceCameraSetVideoSync, "wpeyFwJ+UEI">,
+                      Hle::Export::Func<&sceCameraSetVideoSyncInternal, "8WtmqmE4edw">,
+                      Hle::Export::Func<&sceCameraSetWhiteBalance, "k3zPIcgFNv0">,
+                      Hle::Export::Func<&sceCameraStart, "9EpRYMy7rHU">,
+                      Hle::Export::Func<&sceCameraStartByHandle, "cLxF1QtHch0">,
+                      Hle::Export::Func<&sceCameraStop, "2G2C0nmd++M">,
+                      Hle::Export::Func<&sceCameraStopByHandle, "+X1Kgnn3bzg">);
 };
 
 } // namespace Libraries::Camera

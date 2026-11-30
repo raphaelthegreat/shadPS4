@@ -456,8 +456,11 @@ int PS4_SYSV_ABI Func_D56B43060720B1E0() {
     return ORBIS_OK;
 }
 
+void RegisterDimensionsImports(HleModuleDefinition& module);
+
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceUsbd = module.AddLibrary("libSceUsbd", 1, "libSceUsbd");
+    RegisterDimensionsImports(module);
+    module.AddLibrary("libSceUsbd", 1, "libSceUsbd");
     switch (EmulatorSettings.GetUsbDeviceBackend()) {
     case UsbBackendType::SkylandersPortal:
         usb_backend = std::make_shared<SkylandersPortalBackend>();
@@ -473,71 +476,74 @@ void RegisterLib(HleModuleDefinition& module) {
         break;
     }
 
-    LIB_FUNCTION(libSceUsbd, "0ktE1PhzGFU", sceUsbdAllocTransfer);
-    LIB_FUNCTION(libSceUsbd, "BKMEGvfCPyU", sceUsbdAttachKernelDriver);
-    LIB_FUNCTION(libSceUsbd, "fotb7DzeHYw", sceUsbdBulkTransfer);
-    LIB_FUNCTION(libSceUsbd, "-KNh1VFIzlM", sceUsbdCancelTransfer);
-    LIB_FUNCTION(libSceUsbd, "MlW6deWfPp0", sceUsbdCheckConnected);
-    LIB_FUNCTION(libSceUsbd, "AE+mHBHneyk", sceUsbdClaimInterface);
-    LIB_FUNCTION(libSceUsbd, "3tPPMo4QRdY", sceUsbdClearHalt);
-    LIB_FUNCTION(libSceUsbd, "HarYYlaFGJY", sceUsbdClose);
-    LIB_FUNCTION(libSceUsbd, "RRKFcKQ1Ka4", sceUsbdControlTransfer);
-    LIB_FUNCTION(libSceUsbd, "XUWtxI31YEY", sceUsbdControlTransferGetData);
-    LIB_FUNCTION(libSceUsbd, "SEdQo8CFmus", sceUsbdControlTransferGetSetup);
-    LIB_FUNCTION(libSceUsbd, "Y5go+ha6eDs", sceUsbdDetachKernelDriver);
-    LIB_FUNCTION(libSceUsbd, "Vw8Hg1CN028", sceUsbdEventHandlerActive);
-    LIB_FUNCTION(libSceUsbd, "e7gp1xhu6RI", sceUsbdEventHandlingOk);
-    LIB_FUNCTION(libSceUsbd, "Fq6+0Fm55xU", sceUsbdExit);
-    LIB_FUNCTION(libSceUsbd, "oHCade-0qQ0", sceUsbdFillBulkTransfer);
-    LIB_FUNCTION(libSceUsbd, "8KrqbaaPkE0", sceUsbdFillControlSetup);
-    LIB_FUNCTION(libSceUsbd, "7VGfMerK6m0", sceUsbdFillControlTransfer);
-    LIB_FUNCTION(libSceUsbd, "t3J5pXxhJlI", sceUsbdFillInterruptTransfer);
-    LIB_FUNCTION(libSceUsbd, "xqmkjHCEOSY", sceUsbdFillIsoTransfer);
-    LIB_FUNCTION(libSceUsbd, "Hvd3S--n25w", sceUsbdFreeConfigDescriptor);
-    LIB_FUNCTION(libSceUsbd, "EQ6SCLMqzkM", sceUsbdFreeDeviceList);
-    LIB_FUNCTION(libSceUsbd, "-sgi7EeLSO8", sceUsbdFreeTransfer);
-    LIB_FUNCTION(libSceUsbd, "S1o1C6yOt5g", sceUsbdGetActiveConfigDescriptor);
-    LIB_FUNCTION(libSceUsbd, "t7WE9mb1TB8", sceUsbdGetBusNumber);
-    LIB_FUNCTION(libSceUsbd, "Dkm5qe8j3XE", sceUsbdGetConfigDescriptor);
-    LIB_FUNCTION(libSceUsbd, "GQsAVJuy8gM", sceUsbdGetConfigDescriptorByValue);
-    LIB_FUNCTION(libSceUsbd, "L7FoTZp3bZs", sceUsbdGetConfiguration);
-    LIB_FUNCTION(libSceUsbd, "-JBoEtvTxvA", sceUsbdGetDescriptor);
-    LIB_FUNCTION(libSceUsbd, "rsl9KQ-agyA", sceUsbdGetDevice);
-    LIB_FUNCTION(libSceUsbd, "GjlCrU4GcIY", sceUsbdGetDeviceAddress);
-    LIB_FUNCTION(libSceUsbd, "bhomgbiQgeo", sceUsbdGetDeviceDescriptor);
-    LIB_FUNCTION(libSceUsbd, "8qB9Ar4P5nc", sceUsbdGetDeviceList);
-    LIB_FUNCTION(libSceUsbd, "e1UWb8cWPJM", sceUsbdGetDeviceSpeed);
-    LIB_FUNCTION(libSceUsbd, "vokkJ0aDf54", sceUsbdGetIsoPacketBuffer);
-    LIB_FUNCTION(libSceUsbd, "nuIRlpbxauM", sceUsbdGetMaxIsoPacketSize);
-    LIB_FUNCTION(libSceUsbd, "YJ0cMAlLuxQ", sceUsbdGetMaxPacketSize);
-    LIB_FUNCTION(libSceUsbd, "g2oYm1DitDg", sceUsbdGetStringDescriptor);
-    LIB_FUNCTION(libSceUsbd, "t4gUfGsjk+g", sceUsbdGetStringDescriptorAscii);
-    LIB_FUNCTION(libSceUsbd, "EkqGLxWC-S0", sceUsbdHandleEvents);
-    LIB_FUNCTION(libSceUsbd, "rt-WeUGibfg", sceUsbdHandleEventsLocked);
-    LIB_FUNCTION(libSceUsbd, "+wU6CGuZcWk", sceUsbdHandleEventsTimeout);
-    LIB_FUNCTION(libSceUsbd, "TOhg7P6kTH4", sceUsbdInit);
-    LIB_FUNCTION(libSceUsbd, "rxi1nCOKWc8", sceUsbdInterruptTransfer);
-    LIB_FUNCTION(libSceUsbd, "RLf56F-WjKQ", sceUsbdKernelDriverActive);
-    LIB_FUNCTION(libSceUsbd, "u9yKks02-rA", sceUsbdLockEvents);
-    LIB_FUNCTION(libSceUsbd, "AeGaY8JrAV4", sceUsbdLockEventWaiters);
-    LIB_FUNCTION(libSceUsbd, "VJ6oMq-Di2U", sceUsbdOpen);
-    LIB_FUNCTION(libSceUsbd, "vrQXYRo1Gwk", sceUsbdOpenDeviceWithVidPid);
-    LIB_FUNCTION(libSceUsbd, "U1t1SoJvV-A", sceUsbdRefDevice);
-    LIB_FUNCTION(libSceUsbd, "REfUTmTchMw", sceUsbdReleaseInterface);
-    LIB_FUNCTION(libSceUsbd, "hvMn0QJXj5g", sceUsbdResetDevice);
-    LIB_FUNCTION(libSceUsbd, "FhU9oYrbXoA", sceUsbdSetConfiguration);
-    LIB_FUNCTION(libSceUsbd, "DVCQW9o+ki0", sceUsbdSetInterfaceAltSetting);
-    LIB_FUNCTION(libSceUsbd, "dJxro8Nzcjk", sceUsbdSetIsoPacketLengths);
-    LIB_FUNCTION(libSceUsbd, "L0EHgZZNVas", sceUsbdSubmitTransfer);
-    LIB_FUNCTION(libSceUsbd, "TcXVGc-LPbQ", sceUsbdTryLockEvents);
-    LIB_FUNCTION(libSceUsbd, "RA2D9rFH-Uw", sceUsbdUnlockEvents);
-    LIB_FUNCTION(libSceUsbd, "1DkGvUQYFKI", sceUsbdUnlockEventWaiters);
-    LIB_FUNCTION(libSceUsbd, "OULgIo1zAsA", sceUsbdUnrefDevice);
-    LIB_FUNCTION(libSceUsbd, "ys2e9VRBPrY", sceUsbdWaitForEvent);
-    LIB_FUNCTION(libSceUsbd, "ZfbvM+OP-1A", Func_65F6EF33E38FFF50);
-    LIB_FUNCTION(libSceUsbd, "l-BWutkKrec", Func_97F056BAD90AADE7);
-    LIB_FUNCTION(libSceUsbd, "xVEEozs1smQ", Func_C55104A33B35B264);
-    LIB_FUNCTION(libSceUsbd, "1WtDBgcgseA", Func_D56B43060720B1E0);
+    module.AddExports("libSceUsbd", 1, "libSceUsbd",
+                      Hle::Export::Func<&sceUsbdAllocTransfer, "0ktE1PhzGFU">,
+                      Hle::Export::Func<&sceUsbdAttachKernelDriver, "BKMEGvfCPyU">,
+                      Hle::Export::Func<&sceUsbdBulkTransfer, "fotb7DzeHYw">,
+                      Hle::Export::Func<&sceUsbdCancelTransfer, "-KNh1VFIzlM">,
+                      Hle::Export::Func<&sceUsbdCheckConnected, "MlW6deWfPp0">,
+                      Hle::Export::Func<&sceUsbdClaimInterface, "AE+mHBHneyk">,
+                      Hle::Export::Func<&sceUsbdClearHalt, "3tPPMo4QRdY">,
+                      Hle::Export::Func<&sceUsbdClose, "HarYYlaFGJY">,
+                      Hle::Export::Func<&sceUsbdControlTransfer, "RRKFcKQ1Ka4">,
+                      Hle::Export::Func<&sceUsbdControlTransferGetData, "XUWtxI31YEY">,
+                      Hle::Export::Func<&sceUsbdControlTransferGetSetup, "SEdQo8CFmus">,
+                      Hle::Export::Func<&sceUsbdDetachKernelDriver, "Y5go+ha6eDs">,
+                      Hle::Export::Func<&sceUsbdEventHandlerActive, "Vw8Hg1CN028">,
+                      Hle::Export::Func<&sceUsbdEventHandlingOk, "e7gp1xhu6RI">,
+                      Hle::Export::Func<&sceUsbdExit, "Fq6+0Fm55xU">,
+                      Hle::Export::Func<&sceUsbdFillBulkTransfer, "oHCade-0qQ0">,
+                      Hle::Export::Func<&sceUsbdFillControlSetup, "8KrqbaaPkE0">,
+                      Hle::Export::Func<&sceUsbdFillControlTransfer, "7VGfMerK6m0">,
+                      Hle::Export::Func<&sceUsbdFillInterruptTransfer, "t3J5pXxhJlI">,
+                      Hle::Export::Func<&sceUsbdFillIsoTransfer, "xqmkjHCEOSY">,
+                      Hle::Export::Func<&sceUsbdFreeConfigDescriptor, "Hvd3S--n25w">,
+                      Hle::Export::Func<&sceUsbdFreeDeviceList, "EQ6SCLMqzkM">,
+                      Hle::Export::Func<&sceUsbdFreeTransfer, "-sgi7EeLSO8">,
+                      Hle::Export::Func<&sceUsbdGetActiveConfigDescriptor, "S1o1C6yOt5g">,
+                      Hle::Export::Func<&sceUsbdGetBusNumber, "t7WE9mb1TB8">,
+                      Hle::Export::Func<&sceUsbdGetConfigDescriptor, "Dkm5qe8j3XE">,
+                      Hle::Export::Func<&sceUsbdGetConfigDescriptorByValue, "GQsAVJuy8gM">,
+                      Hle::Export::Func<&sceUsbdGetConfiguration, "L7FoTZp3bZs">,
+                      Hle::Export::Func<&sceUsbdGetDescriptor, "-JBoEtvTxvA">,
+                      Hle::Export::Func<&sceUsbdGetDevice, "rsl9KQ-agyA">,
+                      Hle::Export::Func<&sceUsbdGetDeviceAddress, "GjlCrU4GcIY">,
+                      Hle::Export::Func<&sceUsbdGetDeviceDescriptor, "bhomgbiQgeo">,
+                      Hle::Export::Func<&sceUsbdGetDeviceList, "8qB9Ar4P5nc">,
+                      Hle::Export::Func<&sceUsbdGetDeviceSpeed, "e1UWb8cWPJM">,
+                      Hle::Export::Func<&sceUsbdGetIsoPacketBuffer, "vokkJ0aDf54">,
+                      Hle::Export::Func<&sceUsbdGetMaxIsoPacketSize, "nuIRlpbxauM">,
+                      Hle::Export::Func<&sceUsbdGetMaxPacketSize, "YJ0cMAlLuxQ">,
+                      Hle::Export::Func<&sceUsbdGetStringDescriptor, "g2oYm1DitDg">,
+                      Hle::Export::Func<&sceUsbdGetStringDescriptorAscii, "t4gUfGsjk+g">,
+                      Hle::Export::Func<&sceUsbdHandleEvents, "EkqGLxWC-S0">,
+                      Hle::Export::Func<&sceUsbdHandleEventsLocked, "rt-WeUGibfg">,
+                      Hle::Export::Func<&sceUsbdHandleEventsTimeout, "+wU6CGuZcWk">,
+                      Hle::Export::Func<&sceUsbdInit, "TOhg7P6kTH4">,
+                      Hle::Export::Func<&sceUsbdInterruptTransfer, "rxi1nCOKWc8">,
+                      Hle::Export::Func<&sceUsbdKernelDriverActive, "RLf56F-WjKQ">,
+                      Hle::Export::Func<&sceUsbdLockEvents, "u9yKks02-rA">,
+                      Hle::Export::Func<&sceUsbdLockEventWaiters, "AeGaY8JrAV4">,
+                      Hle::Export::Func<&sceUsbdOpen, "VJ6oMq-Di2U">,
+                      Hle::Export::Func<&sceUsbdOpenDeviceWithVidPid, "vrQXYRo1Gwk">,
+                      Hle::Export::Func<&sceUsbdRefDevice, "U1t1SoJvV-A">,
+                      Hle::Export::Func<&sceUsbdReleaseInterface, "REfUTmTchMw">,
+                      Hle::Export::Func<&sceUsbdResetDevice, "hvMn0QJXj5g">,
+                      Hle::Export::Func<&sceUsbdSetConfiguration, "FhU9oYrbXoA">,
+                      Hle::Export::Func<&sceUsbdSetInterfaceAltSetting, "DVCQW9o+ki0">,
+                      Hle::Export::Func<&sceUsbdSetIsoPacketLengths, "dJxro8Nzcjk">,
+                      Hle::Export::Func<&sceUsbdSubmitTransfer, "L0EHgZZNVas">,
+                      Hle::Export::Func<&sceUsbdTryLockEvents, "TcXVGc-LPbQ">,
+                      Hle::Export::Func<&sceUsbdUnlockEvents, "RA2D9rFH-Uw">,
+                      Hle::Export::Func<&sceUsbdUnlockEventWaiters, "1DkGvUQYFKI">,
+                      Hle::Export::Func<&sceUsbdUnrefDevice, "OULgIo1zAsA">,
+                      Hle::Export::Func<&sceUsbdWaitForEvent, "ys2e9VRBPrY">,
+                      Hle::Export::Func<&Func_65F6EF33E38FFF50, "ZfbvM+OP-1A">,
+                      Hle::Export::Func<&Func_97F056BAD90AADE7, "l-BWutkKrec">,
+                      Hle::Export::Func<&Func_C55104A33B35B264, "xVEEozs1smQ">);
+
+    module.AddExports("libSceUsbd", 1, "libSceUsbd",
+                      Hle::Export::Func<&Func_D56B43060720B1E0, "1WtDBgcgseA">);
 };
 
 } // namespace Libraries::Usbd

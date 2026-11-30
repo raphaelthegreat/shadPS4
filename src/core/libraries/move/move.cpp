@@ -121,18 +121,17 @@ s32 PS4_SYSV_ABI sceMoveTerm() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceMove = module.AddLibrary("libSceMove", 1, "libSceMove");
-    LIB_FUNCTION(libSceMove, "j1ITE-EoJmE", sceMoveInit);
-    LIB_FUNCTION(libSceMove, "HzC60MfjJxU", sceMoveOpen);
-    LIB_FUNCTION(libSceMove, "GWXTyxs4QbE", sceMoveGetDeviceInfo);
-    LIB_FUNCTION(libSceMove, "ttU+JOhShl4", sceMoveReadStateLatest);
-    LIB_FUNCTION(libSceMove, "f2bcpK6kJfg", sceMoveReadStateRecent);
-    LIB_FUNCTION(libSceMove, "y5h7f8H1Jnk", sceMoveGetExtensionPortInfo);
-    LIB_FUNCTION(libSceMove, "IFQwtT2CeY0", sceMoveSetVibration);
-    LIB_FUNCTION(libSceMove, "T8KYHPs1JE8", sceMoveSetLightSphere);
-    LIB_FUNCTION(libSceMove, "zuxWAg3HAac", sceMoveResetLightSphere);
-    LIB_FUNCTION(libSceMove, "XX6wlxpHyeo", sceMoveClose);
-    LIB_FUNCTION(libSceMove, "tsZi60H4ypY", sceMoveTerm);
+    module.AddExports("libSceMove", 1, "libSceMove", Hle::Export::Func<&sceMoveInit, "j1ITE-EoJmE">,
+                      Hle::Export::Func<&sceMoveOpen, "HzC60MfjJxU">,
+                      Hle::Export::Func<&sceMoveGetDeviceInfo, "GWXTyxs4QbE">,
+                      Hle::Export::Func<&sceMoveReadStateLatest, "ttU+JOhShl4">,
+                      Hle::Export::Func<&sceMoveReadStateRecent, "f2bcpK6kJfg">,
+                      Hle::Export::Func<&sceMoveGetExtensionPortInfo, "y5h7f8H1Jnk">,
+                      Hle::Export::Func<&sceMoveSetVibration, "IFQwtT2CeY0">,
+                      Hle::Export::Func<&sceMoveSetLightSphere, "T8KYHPs1JE8">,
+                      Hle::Export::Func<&sceMoveResetLightSphere, "zuxWAg3HAac">,
+                      Hle::Export::Func<&sceMoveClose, "XX6wlxpHyeo">,
+                      Hle::Export::Func<&sceMoveTerm, "tsZi60H4ypY">);
 };
 
 } // namespace Libraries::Move

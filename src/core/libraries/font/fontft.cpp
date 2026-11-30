@@ -125,28 +125,28 @@ const OrbisFontRendererSelection* PS4_SYSV_ABI sceFontSelectRendererFt(int value
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceFontFt = module.AddLibrary("libSceFontFt", 1, "libSceFontFt");
-    LIB_FUNCTION(libSceFontFt, "e60aorDdpB8", sceFontFtInitAliases);
-    LIB_FUNCTION(libSceFontFt, "BxcmiMc3UaA", sceFontFtSetAliasFont);
-    LIB_FUNCTION(libSceFontFt, "MEWjebIzDEI", sceFontFtSetAliasPath);
-    LIB_FUNCTION(libSceFontFt, "ZcQL0iSjvFw", sceFontFtSupportBdf);
-    LIB_FUNCTION(libSceFontFt, "LADHEyFTxRQ", sceFontFtSupportCid);
-    LIB_FUNCTION(libSceFontFt, "+jqQjsancTs", sceFontFtSupportFontFormats);
-    LIB_FUNCTION(libSceFontFt, "oakL15-mBtc", sceFontFtSupportOpenType);
-    LIB_FUNCTION(libSceFontFt, "dcQeaDr8UJc", sceFontFtSupportOpenTypeOtf);
-    LIB_FUNCTION(libSceFontFt, "2KXS-HkZT3c", sceFontFtSupportOpenTypeTtf);
-    LIB_FUNCTION(libSceFontFt, "H0mJnhKwV-s", sceFontFtSupportPcf);
-    LIB_FUNCTION(libSceFontFt, "S2mw3sYplAI", sceFontFtSupportPfr);
-    LIB_FUNCTION(libSceFontFt, "+ehNXJPUyhk", sceFontFtSupportSystemFonts);
-    LIB_FUNCTION(libSceFontFt, "4BAhDLdrzUI", sceFontFtSupportTrueType);
-    LIB_FUNCTION(libSceFontFt, "Utlzbdf+g9o", sceFontFtSupportTrueTypeGx);
-    LIB_FUNCTION(libSceFontFt, "nAfQ6qaL1fU", sceFontFtSupportType1);
-    LIB_FUNCTION(libSceFontFt, "X9+pzrGtBus", sceFontFtSupportType42);
-    LIB_FUNCTION(libSceFontFt, "w0hI3xsK-hc", sceFontFtSupportWinFonts);
-    LIB_FUNCTION(libSceFontFt, "w5sfH9r8ZJ4", sceFontFtTermAliases);
-    LIB_FUNCTION(libSceFontFt, "ojW+VKl4Ehs", sceFontSelectGlyphsFt);
-    LIB_FUNCTION(libSceFontFt, "oM+XCzVG3oM", sceFontSelectLibraryFt);
-    LIB_FUNCTION(libSceFontFt, "Xx974EW-QFY", sceFontSelectRendererFt);
+    module.AddExports("libSceFontFt", 1, "libSceFontFt",
+                      Hle::Export::Func<&sceFontFtInitAliases, "e60aorDdpB8">,
+                      Hle::Export::Func<&sceFontFtSetAliasFont, "BxcmiMc3UaA">,
+                      Hle::Export::Func<&sceFontFtSetAliasPath, "MEWjebIzDEI">,
+                      Hle::Export::Func<&sceFontFtSupportBdf, "ZcQL0iSjvFw">,
+                      Hle::Export::Func<&sceFontFtSupportCid, "LADHEyFTxRQ">,
+                      Hle::Export::Func<&sceFontFtSupportFontFormats, "+jqQjsancTs">,
+                      Hle::Export::Func<&sceFontFtSupportOpenType, "oakL15-mBtc">,
+                      Hle::Export::Func<&sceFontFtSupportOpenTypeOtf, "dcQeaDr8UJc">,
+                      Hle::Export::Func<&sceFontFtSupportOpenTypeTtf, "2KXS-HkZT3c">,
+                      Hle::Export::Func<&sceFontFtSupportPcf, "H0mJnhKwV-s">,
+                      Hle::Export::Func<&sceFontFtSupportPfr, "S2mw3sYplAI">,
+                      Hle::Export::Func<&sceFontFtSupportSystemFonts, "+ehNXJPUyhk">,
+                      Hle::Export::Func<&sceFontFtSupportTrueType, "4BAhDLdrzUI">,
+                      Hle::Export::Func<&sceFontFtSupportTrueTypeGx, "Utlzbdf+g9o">,
+                      Hle::Export::Func<&sceFontFtSupportType1, "nAfQ6qaL1fU">,
+                      Hle::Export::Func<&sceFontFtSupportType42, "X9+pzrGtBus">,
+                      Hle::Export::Func<&sceFontFtSupportWinFonts, "w0hI3xsK-hc">,
+                      Hle::Export::Func<&sceFontFtTermAliases, "w5sfH9r8ZJ4">,
+                      Hle::Export::Func<&sceFontSelectGlyphsFt, "ojW+VKl4Ehs">,
+                      Hle::Export::Func<&sceFontSelectLibraryFt, "oM+XCzVG3oM">,
+                      Hle::Export::Func<&sceFontSelectRendererFt, "Xx974EW-QFY">);
 };
 
 } // namespace Libraries::FontFt

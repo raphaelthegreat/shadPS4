@@ -15,8 +15,8 @@ Libraries::CommonDialog::Status PS4_SYSV_ABI sceNpSnsFacebookDialogUpdateStatus(
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceNpSnsFacebookDialog = module.AddLibrary("libSceNpSnsFacebookDialog", 1, "libSceNpSnsFacebookDialog");
-    LIB_FUNCTION(libSceNpSnsFacebookDialog, "fjV7C8H0Y8k", sceNpSnsFacebookDialogUpdateStatus);
+    module.AddExports("libSceNpSnsFacebookDialog", 1, "libSceNpSnsFacebookDialog",
+                      Hle::Export::Func<&sceNpSnsFacebookDialogUpdateStatus, "fjV7C8H0Y8k">);
 };
 
 } // namespace Libraries::Np::NpSnsFacebookDialog

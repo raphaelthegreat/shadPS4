@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: Copyright 2025-2026 shadPS4 Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <atomic>
+
 #include <cctype>
 #include <cstddef>
 #include <cstring>
@@ -16,8 +18,72 @@
 #include "core/libraries/np/np_common.h"
 #include "core/libraries/np/np_error.h"
 #include "core/libraries/np/np_types.h"
+#include "core/memory/dynlib.h"
 
 namespace Libraries::Np::NpCommon {
+
+struct LibkernelImports {
+    Hle::Import::Func<&Kernel::posix_pthread_attr_destroy, "zHchY8ft5pk">
+        posix_pthread_attr_destroy;
+    Hle::Import::Func<&Kernel::posix_pthread_attr_init, "wtkt-teR1so"> posix_pthread_attr_init;
+    Hle::Import::Func<&Kernel::posix_pthread_attr_setinheritsched, "7ZlAakEf0Qg">
+        posix_pthread_attr_setinheritsched;
+    Hle::Import::Func<&Kernel::posix_pthread_attr_setschedparam, "euKRgm0Vn2M">
+        posix_pthread_attr_setschedparam;
+    Hle::Import::Func<&Kernel::posix_pthread_attr_setschedpolicy, "JarMIy8kKEY">
+        posix_pthread_attr_setschedpolicy;
+    Hle::Import::Func<&Kernel::posix_pthread_attr_setstacksize, "2Q0z6rnBrTE">
+        posix_pthread_attr_setstacksize;
+    Hle::Import::Func<&Kernel::posix_pthread_cond_destroy, "RXXqi4CtF8w">
+        posix_pthread_cond_destroy;
+    Hle::Import::Func<&Kernel::posix_pthread_cond_reltimedwait_np, "K953PF5u6Pc">
+        posix_pthread_cond_reltimedwait_np;
+    Hle::Import::Func<&Kernel::posix_pthread_cond_signal, "2MOy+rUfuhQ"> posix_pthread_cond_signal;
+    Hle::Import::Func<&Kernel::posix_pthread_cond_wait, "Op8TBGY5KHg"> posix_pthread_cond_wait;
+    Hle::Import::Func<&Kernel::posix_pthread_condattr_destroy, "dJcuQVn6-Iw">
+        posix_pthread_condattr_destroy;
+    Hle::Import::Func<&Kernel::posix_pthread_condattr_init, "mKoTx03HRWA">
+        posix_pthread_condattr_init;
+    Hle::Import::Func<&Kernel::posix_pthread_create_name_np, "Jmi+9w9u0E4">
+        posix_pthread_create_name_np;
+    Hle::Import::Func<&Kernel::posix_pthread_join, "h9CcP3J0oVM"> posix_pthread_join;
+    Hle::Import::Func<&Kernel::posix_pthread_mutex_destroy, "ltCfaGr2JGE">
+        posix_pthread_mutex_destroy;
+    Hle::Import::Func<&Kernel::posix_pthread_mutex_lock, "7H0iTOciTLo"> posix_pthread_mutex_lock;
+    Hle::Import::Func<&Kernel::posix_pthread_mutex_trylock, "K-jXhbt2gn4">
+        posix_pthread_mutex_trylock;
+    Hle::Import::Func<&Kernel::posix_pthread_mutex_unlock, "2Z+PpY6CaJg">
+        posix_pthread_mutex_unlock;
+    Hle::Import::Func<&Kernel::posix_pthread_mutexattr_destroy, "HF7lK46xzjY">
+        posix_pthread_mutexattr_destroy;
+    Hle::Import::Func<&Kernel::posix_pthread_mutexattr_init, "dQHWEsJtoE4">
+        posix_pthread_mutexattr_init;
+    Hle::Import::Func<&Kernel::posix_pthread_mutexattr_settype, "mDmgMOGVUqg">
+        posix_pthread_mutexattr_settype;
+    Hle::Import::Func<&Kernel::sceKernelClockGettime, "QBi7HCK03hw"> sceKernelClockGettime;
+    Hle::Import::Func<&Kernel::sceKernelGetCompiledSdkVersion, "WB66evu8bsU">
+        sceKernelGetCompiledSdkVersion;
+    Hle::Import::Func<&Kernel::sceKernelGetSystemSwVersion, "Mv1zUObHvXI">
+        sceKernelGetSystemSwVersion;
+    Hle::Import::Func<&Kernel::scePthreadAttrSetaffinity, "3qxgM4ezETA"> scePthreadAttrSetaffinity;
+    Hle::Import::Func<&Kernel::scePthreadCondInit, "2Tb92quprl0"> scePthreadCondInit;
+    Hle::Import::Func<&Kernel::scePthreadMutexInit, "cmo1RIYva9o"> scePthreadMutexInit;
+};
+
+static const LibkernelImports* g_libkernel{};
+static std::atomic<const LibkernelImports*> g_bound_libkernel{};
+
+static const LibkernelImports* Libkernel() {
+    if (const auto* imports = g_bound_libkernel.load(std::memory_order_acquire)) {
+        return imports;
+    }
+    auto& process = Core::CurProc();
+    const auto* definition = process.hle_modules.FindModule("libSceNpCommon");
+    ASSERT(definition && g_libkernel);
+    ASSERT(process.p_dynlib.BindHleModuleImports(*definition) == ORBIS_OK);
+    g_bound_libkernel.store(g_libkernel, std::memory_order_release);
+    return g_libkernel;
+}
 
 namespace {
 static_assert(sizeof(OrbisNpCalloutEntry) == 0x20);
@@ -168,14 +234,13 @@ s32 PS4_SYSV_ABI sceNpCmpOnlineId(OrbisNpOnlineId* online_id1, OrbisNpOnlineId* 
 
 u32 PS4_SYSV_ABI sceNpMutexLock(Libraries::Kernel::PthreadMutexT* mutex) {
     LOG_TRACE(Lib_NpCommon, "mutex={:p}", fmt::ptr(mutex));
-    return static_cast<u32>(
-        NormalizeNpCommonResult(Libraries::Kernel::posix_pthread_mutex_lock(mutex)));
+    return static_cast<u32>(NormalizeNpCommonResult(Libkernel()->posix_pthread_mutex_lock(mutex)));
 }
 
 u32 PS4_SYSV_ABI sceNpMutexUnlock(Libraries::Kernel::PthreadMutexT* mutex) {
     LOG_TRACE(Lib_NpCommon, "mutex={:p}", fmt::ptr(mutex));
     return static_cast<u32>(
-        NormalizeNpCommonResult(Libraries::Kernel::posix_pthread_mutex_unlock(mutex)));
+        NormalizeNpCommonResult(Libkernel()->posix_pthread_mutex_unlock(mutex)));
 }
 
 u32 PS4_SYSV_ABI sceNpMutexInit(Libraries::Kernel::PthreadMutexT* mutex, const char* name,
@@ -184,28 +249,28 @@ u32 PS4_SYSV_ABI sceNpMutexInit(Libraries::Kernel::PthreadMutexT* mutex, const c
               flags);
 
     Libraries::Kernel::PthreadMutexAttrT attr = nullptr;
-    int rc = Libraries::Kernel::posix_pthread_mutexattr_init(&attr);
+    int rc = Libkernel()->posix_pthread_mutexattr_init(&attr);
     if (rc == 0) {
         if ((flags & 1) != 0) {
-            rc = Libraries::Kernel::posix_pthread_mutexattr_settype(
+            rc = Libkernel()->posix_pthread_mutexattr_settype(
                 &attr, Libraries::Kernel::PthreadMutexType::Recursive);
         }
         if (rc == 0) {
-            rc = Libraries::Kernel::scePthreadMutexInit(mutex, &attr, name);
+            rc = Libkernel()->scePthreadMutexInit(mutex, &attr, name);
         }
-        Libraries::Kernel::posix_pthread_mutexattr_destroy(&attr);
+        Libkernel()->posix_pthread_mutexattr_destroy(&attr);
     }
     return static_cast<u32>(NormalizeNpCommonResult(rc));
 }
 
 s32 PS4_SYSV_ABI sceNpMutexDestroy(Libraries::Kernel::PthreadMutexT* mutex) {
     LOG_DEBUG(Lib_NpCommon, "mutex={:p}", fmt::ptr(mutex));
-    return NormalizeNpCommonResult(Libraries::Kernel::posix_pthread_mutex_destroy(mutex));
+    return NormalizeNpCommonResult(Libkernel()->posix_pthread_mutex_destroy(mutex));
 }
 
 u32 PS4_SYSV_ABI sceNpMutexTryLock(Libraries::Kernel::PthreadMutexT* mutex) {
     LOG_TRACE(Lib_NpCommon, "mutex={:p}", fmt::ptr(mutex));
-    return NormalizeNpTryLockResult(Libraries::Kernel::posix_pthread_mutex_trylock(mutex));
+    return NormalizeNpTryLockResult(Libkernel()->posix_pthread_mutex_trylock(mutex));
 }
 
 u32 PS4_SYSV_ABI sceNpLwMutexLock(Libraries::Kernel::PthreadMutexT* mutex) {
@@ -240,22 +305,22 @@ s32 PS4_SYSV_ABI sceNpCondInit(Libraries::Kernel::PthreadCondT* cond, const char
               flags);
 
     Libraries::Kernel::PthreadCondAttrT attr = nullptr;
-    int rc = Libraries::Kernel::posix_pthread_condattr_init(&attr);
+    int rc = Libkernel()->posix_pthread_condattr_init(&attr);
     if (rc == 0) {
-        rc = Libraries::Kernel::scePthreadCondInit(cond, &attr, name);
-        Libraries::Kernel::posix_pthread_condattr_destroy(&attr);
+        rc = Libkernel()->scePthreadCondInit(cond, &attr, name);
+        Libkernel()->posix_pthread_condattr_destroy(&attr);
     }
     return NormalizeNpCommonResult(rc);
 }
 
 s32 PS4_SYSV_ABI sceNpCondDestroy(Libraries::Kernel::PthreadCondT* cond) {
     LOG_DEBUG(Lib_NpCommon, "cond={:p}", fmt::ptr(cond));
-    return NormalizeNpCommonResult(Libraries::Kernel::posix_pthread_cond_destroy(cond));
+    return NormalizeNpCommonResult(Libkernel()->posix_pthread_cond_destroy(cond));
 }
 
 s32 PS4_SYSV_ABI sceNpCondSignal(Libraries::Kernel::PthreadCondT* cond) {
     LOG_DEBUG(Lib_NpCommon, "cond={:p}", fmt::ptr(cond));
-    return NormalizeNpCommonResult(Libraries::Kernel::posix_pthread_cond_signal(cond));
+    return NormalizeNpCommonResult(Libkernel()->posix_pthread_cond_signal(cond));
 }
 
 s32 PS4_SYSV_ABI sceNpCondTimedwait(Libraries::Kernel::PthreadCondT* cond,
@@ -263,10 +328,10 @@ s32 PS4_SYSV_ABI sceNpCondTimedwait(Libraries::Kernel::PthreadCondT* cond,
     LOG_DEBUG(Lib_NpCommon, "cond={:p} mutex={:p} usec={:#x}", fmt::ptr(cond), fmt::ptr(mutex),
               usec);
     if (usec == 0) {
-        return NormalizeNpCommonResult(Libraries::Kernel::posix_pthread_cond_wait(cond, mutex));
+        return NormalizeNpCommonResult(Libkernel()->posix_pthread_cond_wait(cond, mutex));
     }
-    const s32 rc = NormalizeNpCommonResult(
-        Libraries::Kernel::posix_pthread_cond_reltimedwait_np(cond, mutex, usec));
+    const s32 rc =
+        NormalizeNpCommonResult(Libkernel()->posix_pthread_cond_reltimedwait_np(cond, mutex, usec));
     if (rc == ORBIS_KERNEL_ERROR_ETIMEDOUT) {
         return ORBIS_NP_LW_COND_ERROR_TIMEDOUT;
     }
@@ -283,52 +348,50 @@ s32 PS4_SYSV_ABI sceNpCreateThread(Libraries::Kernel::PthreadT* thread, NpThread
               stack_size, affinity_mask, fmt::ptr(name));
 
     Libraries::Kernel::PthreadAttrT attr = nullptr;
-    int rc = Libraries::Kernel::posix_pthread_attr_init(&attr);
+    int rc = Libkernel()->posix_pthread_attr_init(&attr);
     if (rc != 0) {
         return NormalizeNpCommonResult(rc);
     }
 
-    rc = Libraries::Kernel::posix_pthread_attr_setstacksize(&attr, static_cast<size_t>(stack_size));
+    rc = Libkernel()->posix_pthread_attr_setstacksize(&attr, static_cast<size_t>(stack_size));
     if (rc == 0) {
         if (priority != 0) {
             s32 sdk_version = 0;
-            rc = Libraries::Kernel::sceKernelGetCompiledSdkVersion(&sdk_version);
+            rc = Libkernel()->sceKernelGetCompiledSdkVersion(&sdk_version);
             if (rc >= 0 && sdk_version >= 0x2500000) {
-                rc = Libraries::Kernel::posix_pthread_attr_setinheritsched(&attr, 0);
+                rc = Libkernel()->posix_pthread_attr_setinheritsched(&attr, 0);
                 if (rc == 0) {
-                    rc = Libraries::Kernel::posix_pthread_attr_setschedpolicy(
+                    rc = Libkernel()->posix_pthread_attr_setschedpolicy(
                         &attr, Libraries::Kernel::SchedPolicy::Fifo);
                 }
             }
             if (rc >= 0) {
                 Libraries::Kernel::SchedParam param{.sched_priority = priority};
-                rc = Libraries::Kernel::posix_pthread_attr_setschedparam(&attr, &param);
+                rc = Libkernel()->posix_pthread_attr_setschedparam(&attr, &param);
             }
         }
         if (rc == 0 && affinity_mask != 0) {
-            rc = Libraries::Kernel::scePthreadAttrSetaffinity(&attr, affinity_mask);
+            rc = Libkernel()->scePthreadAttrSetaffinity(&attr, affinity_mask);
         }
         if (rc == 0) {
-            rc = Libraries::Kernel::posix_pthread_create_name_np(thread, &attr, start_routine, arg,
-                                                                 name);
+            rc = Libkernel()->posix_pthread_create_name_np(thread, &attr, start_routine, arg, name);
         }
     }
 
-    Libraries::Kernel::posix_pthread_attr_destroy(&attr);
+    Libkernel()->posix_pthread_attr_destroy(&attr);
     return NormalizeNpCommonResult(rc);
 }
 
 u32 PS4_SYSV_ABI sceNpJoinThread(Libraries::Kernel::PthreadT thread, void** ret) {
     LOG_DEBUG(Lib_NpCommon, "thread={:p} ret={:p}", fmt::ptr(thread), fmt::ptr(ret));
-    return static_cast<u32>(
-        NormalizeNpCommonResult(Libraries::Kernel::posix_pthread_join(thread, ret)));
+    return static_cast<u32>(NormalizeNpCommonResult(Libkernel()->posix_pthread_join(thread, ret)));
 }
 
 s32 PS4_SYSV_ABI sceNpGetSystemClockUsec(s64* usec) {
     LOG_DEBUG(Lib_NpCommon, "usec={:p}", fmt::ptr(usec));
     Libraries::Kernel::OrbisKernelTimespec ts{};
     const s32 rc =
-        Libraries::Kernel::sceKernelClockGettime(Libraries::Kernel::ORBIS_CLOCK_MONOTONIC, &ts);
+        Libkernel()->sceKernelClockGettime(Libraries::Kernel::ORBIS_CLOCK_MONOTONIC, &ts);
     if (rc == ORBIS_OK) {
         *usec = ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
     }
@@ -396,7 +459,7 @@ void PS4_SYSV_ABI sceNpGetSdkVersion(char* version_buf) {
     // Real library has no parameter checks, so I guess this is purely for internal use?
     Libraries::Kernel::SwVersionStruct sw_version{};
     sw_version.struct_size = 0x28;
-    Libraries::Kernel::sceKernelGetSystemSwVersion(&sw_version);
+    Libkernel()->sceKernelGetSystemSwVersion(&sw_version);
     u32 sw_hex = sw_version.hex_representation;
     snprintf(version_buf, 8, "%d.%02d", ((sw_hex >> 0x18) & 0xf) + ((sw_hex >> 0x1c) * 10),
              ((sw_hex >> 0x10) & 0xf) + (((sw_hex >> 0x14) & 0xf) * 10));
@@ -554,63 +617,67 @@ void PS4_SYSV_ABI sceNpCalloutTermCtx(OrbisNpCalloutContext* callout_ctx) {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceNpCommonCompat = module.AddLibrary("libSceNpCommonCompat", 1, "libSceNpCommon");
-    auto& libSceNpCommon = module.AddLibrary("libSceNpCommon", 1, "libSceNpCommon");
-    LIB_FUNCTION(libSceNpCommonCompat, "i8UmXTSq7N4", sceNpCmpNpId);
-    LIB_FUNCTION(libSceNpCommonCompat, "TcwEFnakiSc", sceNpCmpNpIdInOrder);
-    LIB_FUNCTION(libSceNpCommonCompat, "dj+O5aD2a0Q", sceNpCmpOnlineId);
-    LIB_FUNCTION(libSceNpCommonCompat, "1a+iY5YUJcI", sceNpCondDestroy);
-    LIB_FUNCTION(libSceNpCommonCompat, "9+m5nRdJ-wQ", sceNpCalloutInitCtx);
-    LIB_FUNCTION(libSceNpCommonCompat, "AqJ4xkWsV+I", sceNpCalloutTermCtx);
-    LIB_FUNCTION(libSceNpCommonCompat, "18j+qk6dRwk", sceNpLwMutexLock);
-    LIB_FUNCTION(libSceNpCommonCompat, "1CiXI-MyEKs", sceNpLwMutexInit);
-    LIB_FUNCTION(libSceNpCommonCompat, "4zxevggtYrQ", sceNpLwMutexDestroy);
-    LIB_FUNCTION(libSceNpCommonCompat, "CQG2oyx1-nM", sceNpLwMutexUnlock);
-    LIB_FUNCTION(libSceNpCommonCompat, "DuslmoqQ+nk", sceNpMutexTryLock);
-    LIB_FUNCTION(libSceNpCommonCompat, "EjMsfO3GCIA", sceNpJoinThread);
-    LIB_FUNCTION(libSceNpCommonCompat, "fClnlkZmA6k", sceNpCalloutStartOnCtx);
-    LIB_FUNCTION(libSceNpCommonCompat, "fhJ5uKzcn0w", sceNpCreateThread);
-    LIB_FUNCTION(libSceNpCommonCompat, "hkeX9iuCwlI", sceNpIntIsValidOnlineId);
-    LIB_FUNCTION(libSceNpCommonCompat, "hp0kVgu5Fxw", sceNpLwMutexTryLock);
-    LIB_FUNCTION(libSceNpCommonCompat, "in19gH7G040", sceNpCalloutStopOnCtx);
-    LIB_FUNCTION(libSceNpCommonCompat, "lQ11BpMM4LU", sceNpMutexDestroy);
-    LIB_FUNCTION(libSceNpCommonCompat, "lpr66Gby8dQ", sceNpCalloutStartOnCtx64);
-    LIB_FUNCTION(libSceNpCommonCompat, "oZyb9ktuCpA", sceNpMutexUnlock);
-    LIB_FUNCTION(libSceNpCommonCompat, "PVVsRmMkO1g", sceNpGetSystemClockUsec);
-    LIB_FUNCTION(libSceNpCommonCompat, "q2tsVO3lM4A", sceNpCondInit);
-    LIB_FUNCTION(libSceNpCommonCompat, "r9Bet+s6fKc", sceNpMutexLock);
-    LIB_FUNCTION(libSceNpCommonCompat, "sXVQUIGmk2U", sceNpGetPlatformType);
-    LIB_FUNCTION(libSceNpCommonCompat, "ss2xO9IJxKQ", sceNpCondTimedwait);
-    LIB_FUNCTION(libSceNpCommonCompat, "uEwag-0YZPc", sceNpMutexInit);
-    LIB_FUNCTION(libSceNpCommonCompat, "uMJFOA62mVU", sceNpCondSignal);
-    LIB_FUNCTION(libSceNpCommon, "i8UmXTSq7N4", sceNpCmpNpId);
-    LIB_FUNCTION(libSceNpCommon, "TcwEFnakiSc", sceNpCmpNpIdInOrder);
-    LIB_FUNCTION(libSceNpCommon, "dj+O5aD2a0Q", sceNpCmpOnlineId);
-    LIB_FUNCTION(libSceNpCommon, "1a+iY5YUJcI", sceNpCondDestroy);
-    LIB_FUNCTION(libSceNpCommon, "9+m5nRdJ-wQ", sceNpCalloutInitCtx);
-    LIB_FUNCTION(libSceNpCommon, "AqJ4xkWsV+I", sceNpCalloutTermCtx);
-    LIB_FUNCTION(libSceNpCommon, "18j+qk6dRwk", sceNpLwMutexLock);
-    LIB_FUNCTION(libSceNpCommon, "1CiXI-MyEKs", sceNpLwMutexInit);
-    LIB_FUNCTION(libSceNpCommon, "4zxevggtYrQ", sceNpLwMutexDestroy);
-    LIB_FUNCTION(libSceNpCommon, "CQG2oyx1-nM", sceNpLwMutexUnlock);
-    LIB_FUNCTION(libSceNpCommon, "DuslmoqQ+nk", sceNpMutexTryLock);
-    LIB_FUNCTION(libSceNpCommon, "EjMsfO3GCIA", sceNpJoinThread);
-    LIB_FUNCTION(libSceNpCommon, "fClnlkZmA6k", sceNpCalloutStartOnCtx);
-    LIB_FUNCTION(libSceNpCommon, "fhJ5uKzcn0w", sceNpCreateThread);
-    LIB_FUNCTION(libSceNpCommon, "hkeX9iuCwlI", sceNpIntIsValidOnlineId);
-    LIB_FUNCTION(libSceNpCommon, "hp0kVgu5Fxw", sceNpLwMutexTryLock);
-    LIB_FUNCTION(libSceNpCommon, "in19gH7G040", sceNpCalloutStopOnCtx);
-    LIB_FUNCTION(libSceNpCommon, "lQ11BpMM4LU", sceNpMutexDestroy);
-    LIB_FUNCTION(libSceNpCommon, "lpr66Gby8dQ", sceNpCalloutStartOnCtx64);
-    LIB_FUNCTION(libSceNpCommon, "oZyb9ktuCpA", sceNpMutexUnlock);
-    LIB_FUNCTION(libSceNpCommon, "PVVsRmMkO1g", sceNpGetSystemClockUsec);
-    LIB_FUNCTION(libSceNpCommon, "q2tsVO3lM4A", sceNpCondInit);
-    LIB_FUNCTION(libSceNpCommon, "r9Bet+s6fKc", sceNpMutexLock);
-    LIB_FUNCTION(libSceNpCommon, "sXVQUIGmk2U", sceNpGetPlatformType);
-    LIB_FUNCTION(libSceNpCommon, "ss2xO9IJxKQ", sceNpCondTimedwait);
-    LIB_FUNCTION(libSceNpCommon, "uEwag-0YZPc", sceNpMutexInit);
-    LIB_FUNCTION(libSceNpCommon, "uMJFOA62mVU", sceNpCondSignal);
-    LIB_FUNCTION(libSceNpCommon, "Pglk7zFj0DI", sceNpGetSdkVersion);
+    g_libkernel = &module.AddImports<LibkernelImports>("libkernel", "libkernel", 1);
+    g_bound_libkernel.store(nullptr, std::memory_order_relaxed);
+
+    module.AddExports("libSceNpCommonCompat", 1, "libSceNpCommon",
+                      Hle::Export::Func<&sceNpCmpNpId, "i8UmXTSq7N4">,
+                      Hle::Export::Func<&sceNpCmpNpIdInOrder, "TcwEFnakiSc">,
+                      Hle::Export::Func<&sceNpCmpOnlineId, "dj+O5aD2a0Q">,
+                      Hle::Export::Func<&sceNpCondDestroy, "1a+iY5YUJcI">,
+                      Hle::Export::Func<&sceNpCalloutInitCtx, "9+m5nRdJ-wQ">,
+                      Hle::Export::Func<&sceNpCalloutTermCtx, "AqJ4xkWsV+I">,
+                      Hle::Export::Func<&sceNpLwMutexLock, "18j+qk6dRwk">,
+                      Hle::Export::Func<&sceNpLwMutexInit, "1CiXI-MyEKs">,
+                      Hle::Export::Func<&sceNpLwMutexDestroy, "4zxevggtYrQ">,
+                      Hle::Export::Func<&sceNpLwMutexUnlock, "CQG2oyx1-nM">,
+                      Hle::Export::Func<&sceNpMutexTryLock, "DuslmoqQ+nk">,
+                      Hle::Export::Func<&sceNpJoinThread, "EjMsfO3GCIA">,
+                      Hle::Export::Func<&sceNpCalloutStartOnCtx, "fClnlkZmA6k">,
+                      Hle::Export::Func<&sceNpCreateThread, "fhJ5uKzcn0w">,
+                      Hle::Export::Func<&sceNpIntIsValidOnlineId, "hkeX9iuCwlI">,
+                      Hle::Export::Func<&sceNpLwMutexTryLock, "hp0kVgu5Fxw">,
+                      Hle::Export::Func<&sceNpCalloutStopOnCtx, "in19gH7G040">,
+                      Hle::Export::Func<&sceNpMutexDestroy, "lQ11BpMM4LU">,
+                      Hle::Export::Func<&sceNpCalloutStartOnCtx64, "lpr66Gby8dQ">,
+                      Hle::Export::Func<&sceNpMutexUnlock, "oZyb9ktuCpA">,
+                      Hle::Export::Func<&sceNpGetSystemClockUsec, "PVVsRmMkO1g">,
+                      Hle::Export::Func<&sceNpCondInit, "q2tsVO3lM4A">,
+                      Hle::Export::Func<&sceNpMutexLock, "r9Bet+s6fKc">,
+                      Hle::Export::Func<&sceNpGetPlatformType, "sXVQUIGmk2U">,
+                      Hle::Export::Func<&sceNpCondTimedwait, "ss2xO9IJxKQ">,
+                      Hle::Export::Func<&sceNpMutexInit, "uEwag-0YZPc">,
+                      Hle::Export::Func<&sceNpCondSignal, "uMJFOA62mVU">);
+
+    module.AddExports("libSceNpCommon", 1, "libSceNpCommon",
+                      Hle::Export::Func<&sceNpCmpNpId, "i8UmXTSq7N4">,
+                      Hle::Export::Func<&sceNpCmpNpIdInOrder, "TcwEFnakiSc">,
+                      Hle::Export::Func<&sceNpCmpOnlineId, "dj+O5aD2a0Q">,
+                      Hle::Export::Func<&sceNpCondDestroy, "1a+iY5YUJcI">,
+                      Hle::Export::Func<&sceNpCalloutInitCtx, "9+m5nRdJ-wQ">,
+                      Hle::Export::Func<&sceNpCalloutTermCtx, "AqJ4xkWsV+I">,
+                      Hle::Export::Func<&sceNpLwMutexLock, "18j+qk6dRwk">,
+                      Hle::Export::Func<&sceNpLwMutexInit, "1CiXI-MyEKs">,
+                      Hle::Export::Func<&sceNpLwMutexDestroy, "4zxevggtYrQ">,
+                      Hle::Export::Func<&sceNpLwMutexUnlock, "CQG2oyx1-nM">,
+                      Hle::Export::Func<&sceNpMutexTryLock, "DuslmoqQ+nk">,
+                      Hle::Export::Func<&sceNpJoinThread, "EjMsfO3GCIA">,
+                      Hle::Export::Func<&sceNpCalloutStartOnCtx, "fClnlkZmA6k">,
+                      Hle::Export::Func<&sceNpCreateThread, "fhJ5uKzcn0w">,
+                      Hle::Export::Func<&sceNpIntIsValidOnlineId, "hkeX9iuCwlI">,
+                      Hle::Export::Func<&sceNpLwMutexTryLock, "hp0kVgu5Fxw">,
+                      Hle::Export::Func<&sceNpCalloutStopOnCtx, "in19gH7G040">,
+                      Hle::Export::Func<&sceNpMutexDestroy, "lQ11BpMM4LU">,
+                      Hle::Export::Func<&sceNpCalloutStartOnCtx64, "lpr66Gby8dQ">,
+                      Hle::Export::Func<&sceNpMutexUnlock, "oZyb9ktuCpA">,
+                      Hle::Export::Func<&sceNpGetSystemClockUsec, "PVVsRmMkO1g">,
+                      Hle::Export::Func<&sceNpCondInit, "q2tsVO3lM4A">,
+                      Hle::Export::Func<&sceNpMutexLock, "r9Bet+s6fKc">,
+                      Hle::Export::Func<&sceNpGetPlatformType, "sXVQUIGmk2U">,
+                      Hle::Export::Func<&sceNpCondTimedwait, "ss2xO9IJxKQ">,
+                      Hle::Export::Func<&sceNpMutexInit, "uEwag-0YZPc">,
+                      Hle::Export::Func<&sceNpCondSignal, "uMJFOA62mVU">,
+                      Hle::Export::Func<&sceNpGetSdkVersion, "Pglk7zFj0DI">);
 };
 
 } // namespace Libraries::Np::NpCommon

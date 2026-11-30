@@ -3,6 +3,7 @@
 
 #include <condition_variable>
 #include <mutex>
+#include "core/libraries/libc_internal/libkernel_imports.h"
 
 #include "core/libraries/kernel/threads.h"
 #include "core/libraries/libc_internal/libc_internal_threads.h"
@@ -23,38 +24,38 @@ s32 PS4_SYSV_ABI internal__Mtxinit(Libraries::Kernel::PthreadMutexT* mtx, const 
     getMutexName(mtx_name, sizeof(mtx_name), name);
 
     Libraries::Kernel::PthreadMutexAttrT attr{};
-    s32 result = Libraries::Kernel::posix_pthread_mutexattr_init(&attr);
+    s32 result = g_libkernel->posix_pthread_mutexattr_init(&attr);
     if (result != 0) {
         return 1;
     }
 
-    result = Libraries::Kernel::posix_pthread_mutexattr_settype(
+    result = g_libkernel->posix_pthread_mutexattr_settype(
         &attr, Libraries::Kernel::PthreadMutexType::Recursive);
     if (result == 0) {
-        s32 mtx_init_result = Libraries::Kernel::scePthreadMutexInit(mtx, &attr, mtx_name);
-        result = Libraries::Kernel::posix_pthread_mutexattr_destroy(&attr);
+        s32 mtx_init_result = g_libkernel->scePthreadMutexInit(mtx, &attr, mtx_name);
+        result = g_libkernel->posix_pthread_mutexattr_destroy(&attr);
         if (mtx_init_result == 0 && result == 0) {
             return 0;
         }
     } else {
-        Libraries::Kernel::posix_pthread_mutexattr_destroy(&attr);
+        g_libkernel->posix_pthread_mutexattr_destroy(&attr);
     }
 
     return 1;
 }
 
 s32 PS4_SYSV_ABI internal__Mtxlock(Libraries::Kernel::PthreadMutexT* mtx) {
-    s32 result = Libraries::Kernel::posix_pthread_mutex_lock(mtx);
+    s32 result = g_libkernel->posix_pthread_mutex_lock(mtx);
     return result != 0;
 }
 
 s32 PS4_SYSV_ABI internal__Mtxunlock(Libraries::Kernel::PthreadMutexT* mtx) {
-    s32 result = Libraries::Kernel::posix_pthread_mutex_unlock(mtx);
+    s32 result = g_libkernel->posix_pthread_mutex_unlock(mtx);
     return result != 0;
 }
 
 s32 PS4_SYSV_ABI internal__Mtxdst(Libraries::Kernel::PthreadMutexT* mtx) {
-    s32 result = Libraries::Kernel::posix_pthread_mutex_destroy(mtx);
+    s32 result = g_libkernel->posix_pthread_mutex_destroy(mtx);
     return result != 0;
 }
 
@@ -91,14 +92,14 @@ void PS4_SYSV_ABI internal__cxa_guard_abort(u64* guard) {
 }
 
 void RegisterlibSceLibcInternalThreads(HleModuleDefinition& module) {
-    auto& libSceLibcInternal = module.AddLibrary("libSceLibcInternal", 1, "libSceLibcInternal");
-    LIB_FUNCTION(libSceLibcInternal, "z7STeF6abuU", internal__Mtxinit);
-    LIB_FUNCTION(libSceLibcInternal, "pE4Ot3CffW0", internal__Mtxlock);
-    LIB_FUNCTION(libSceLibcInternal, "cMwgSSmpE5o", internal__Mtxunlock);
-    LIB_FUNCTION(libSceLibcInternal, "LaPaA6mYA38", internal__Mtxdst);
-    LIB_FUNCTION(libSceLibcInternal, "3GPpjQdAMTw", internal__cxa_guard_acquire);
-    LIB_FUNCTION(libSceLibcInternal, "9rAeANT2tyE", internal__cxa_guard_release);
-    LIB_FUNCTION(libSceLibcInternal, "2emaaluWzUw", internal__cxa_guard_abort);
+    module.AddExports("libSceLibcInternal", 1, "libSceLibcInternal",
+                      Hle::Export::Func<&internal__Mtxinit, "z7STeF6abuU">,
+                      Hle::Export::Func<&internal__Mtxlock, "pE4Ot3CffW0">,
+                      Hle::Export::Func<&internal__Mtxunlock, "cMwgSSmpE5o">,
+                      Hle::Export::Func<&internal__Mtxdst, "LaPaA6mYA38">,
+                      Hle::Export::Func<&internal__cxa_guard_acquire, "3GPpjQdAMTw">,
+                      Hle::Export::Func<&internal__cxa_guard_release, "9rAeANT2tyE">,
+                      Hle::Export::Func<&internal__cxa_guard_abort, "2emaaluWzUw">);
 }
 
 } // namespace Libraries::LibcInternal

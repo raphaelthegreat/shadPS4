@@ -14,8 +14,8 @@ void PS4_SYSV_ABI sceKernelDebugOutText(void* unk, char* text) {
 }
 
 void RegisterDebug(HleModuleDefinition& module) {
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
-    LIB_FUNCTION(libkernel, "9JYNqN6jAKI", sceKernelDebugOutText);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&sceKernelDebugOutText, "9JYNqN6jAKI">);
 }
 
 } // namespace Libraries::Kernel

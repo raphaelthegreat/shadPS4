@@ -10,6 +10,8 @@ struct HleModuleDefinition;
 }
 namespace Core {
 struct LibraryInfo;
+s32 IsGuestNeoMode();
+s32 GetGuestCompiledSdkVersion();
 struct Proc;
 } // namespace Core
 

@@ -867,125 +867,135 @@ s32 PS4_SYSV_ABI Func_F9A32E8685627436() {
     return ORBIS_OK;
 }
 
+void RegisterNpWebApiInternalImports(HleModuleDefinition& module);
+
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceNpWebApiCompat = module.AddLibrary("libSceNpWebApiCompat", 1, "libSceNpWebApi");
-    auto& libSceNpWebApi = module.AddLibrary("libSceNpWebApi", 1, "libSceNpWebApi");
+    RegisterNpWebApiInternalImports(module);
+    module.AddLibrary("libSceNpWebApiCompat", 1, "libSceNpWebApi");
+    module.AddLibrary("libSceNpWebApi", 1, "libSceNpWebApi");
     // Drain queued push events on the game's thread during sceNpCheckCallback, so
     // registered push-event callbacks fire on a guest thread (see DrainPushEvents).
     Libraries::Np::NpManager::RegisterNpCallback("npwebapi_push", DrainPushEvents);
 
-    LIB_FUNCTION(libSceNpWebApiCompat, "x1Y7yiYSk7c", sceNpWebApiCreateContext);
-    LIB_FUNCTION(libSceNpWebApiCompat, "y5Ta5JCzQHY", sceNpWebApiCreatePushEventFilter);
-    LIB_FUNCTION(libSceNpWebApiCompat, "sIFx734+xys", sceNpWebApiCreateServicePushEventFilter);
-    LIB_FUNCTION(libSceNpWebApiCompat, "zE+R6Rcx3W0", sceNpWebApiDeletePushEventFilter);
-    LIB_FUNCTION(libSceNpWebApiCompat, "PfQ+f6ws764", sceNpWebApiDeleteServicePushEventFilter);
-    LIB_FUNCTION(libSceNpWebApiCompat, "vrM02A5Gy1M", sceNpWebApiRegisterExtdPushEventCallback);
-    LIB_FUNCTION(libSceNpWebApiCompat, "HVgWmGIOKdk", sceNpWebApiRegisterNotificationCallback);
-    LIB_FUNCTION(libSceNpWebApiCompat, "PfSTDCgNMgc", sceNpWebApiRegisterPushEventCallback);
-    LIB_FUNCTION(libSceNpWebApiCompat, "kJQJE0uKm5w", sceNpWebApiRegisterServicePushEventCallback);
-    LIB_FUNCTION(libSceNpWebApiCompat, "wjYEvo4xbcA", sceNpWebApiUnregisterNotificationCallback);
-    LIB_FUNCTION(libSceNpWebApiCompat, "qK4o2656W4w", sceNpWebApiUnregisterPushEventCallback);
-    LIB_FUNCTION(libSceNpWebApiCompat, "2edrkr0c-wg", sceNpWebApiUnregisterServicePushEventCallback);
-    LIB_FUNCTION(libSceNpWebApi, "WKcm4PeyJww", sceNpWebApiAbortHandle);
-    LIB_FUNCTION(libSceNpWebApi, "JzhYTP2fG18", sceNpWebApiAbortRequest);
-    LIB_FUNCTION(libSceNpWebApi, "joRjtRXTFoc", sceNpWebApiAddHttpRequestHeader);
-    LIB_FUNCTION(libSceNpWebApi, "19KgfJXgM+U", sceNpWebApiAddMultipartPart);
-    LIB_FUNCTION(libSceNpWebApi, "gVNNyxf-1Sg", sceNpWebApiCheckTimeout);
-    LIB_FUNCTION(libSceNpWebApi, "KQIkDGf80PQ", sceNpWebApiClearAllUnusedConnection);
-    LIB_FUNCTION(libSceNpWebApi, "f-pgaNSd1zc", sceNpWebApiClearUnusedConnection);
-    LIB_FUNCTION(libSceNpWebApi, "x1Y7yiYSk7c", sceNpWebApiCreateContext);
-    LIB_FUNCTION(libSceNpWebApi, "zk6c65xoyO0", sceNpWebApiCreateContextA);
-    LIB_FUNCTION(libSceNpWebApi, "M2BUB+DNEGE", sceNpWebApiCreateExtdPushEventFilter);
-    LIB_FUNCTION(libSceNpWebApi, "79M-JqvvGo0", sceNpWebApiCreateHandle);
-    LIB_FUNCTION(libSceNpWebApi, "KBxgeNpoRIQ", sceNpWebApiCreateMultipartRequest);
-    LIB_FUNCTION(libSceNpWebApi, "y5Ta5JCzQHY", sceNpWebApiCreatePushEventFilter);
-    LIB_FUNCTION(libSceNpWebApi, "rdgs5Z1MyFw", sceNpWebApiCreateRequest);
-    LIB_FUNCTION(libSceNpWebApi, "sIFx734+xys", sceNpWebApiCreateServicePushEventFilter);
-    LIB_FUNCTION(libSceNpWebApi, "XUjdsSTTZ3U", sceNpWebApiDeleteContext);
-    LIB_FUNCTION(libSceNpWebApi, "pfaJtb7SQ80", sceNpWebApiDeleteExtdPushEventFilter);
-    LIB_FUNCTION(libSceNpWebApi, "5Mn7TYwpl30", sceNpWebApiDeleteHandle);
-    LIB_FUNCTION(libSceNpWebApi, "zE+R6Rcx3W0", sceNpWebApiDeletePushEventFilter);
-    LIB_FUNCTION(libSceNpWebApi, "noQgleu+KLE", sceNpWebApiDeleteRequest);
-    LIB_FUNCTION(libSceNpWebApi, "PfQ+f6ws764", sceNpWebApiDeleteServicePushEventFilter);
-    LIB_FUNCTION(libSceNpWebApi, "UJ8H+7kVQUE", sceNpWebApiGetConnectionStats);
-    LIB_FUNCTION(libSceNpWebApi, "2qSZ0DgwTsc", sceNpWebApiGetErrorCode);
-    LIB_FUNCTION(libSceNpWebApi, "VwJ5L0Higg0", sceNpWebApiGetHttpResponseHeaderValue);
-    LIB_FUNCTION(libSceNpWebApi, "743ZzEBzlV8", sceNpWebApiGetHttpResponseHeaderValueLength);
-    LIB_FUNCTION(libSceNpWebApi, "k210oKgP80Y", sceNpWebApiGetHttpStatusCode);
-    LIB_FUNCTION(libSceNpWebApi, "3OnubUs02UM", sceNpWebApiGetMemoryPoolStats);
-    LIB_FUNCTION(libSceNpWebApi, "G3AnLNdRBjE", sceNpWebApiInitialize);
-    LIB_FUNCTION(libSceNpWebApi, "FkuwsD64zoQ", sceNpWebApiInitializeForPresence);
-    LIB_FUNCTION(libSceNpWebApi, "c1pKoztonB8", sceNpWebApiIntCreateCtxIndExtdPushEventFilter);
-    LIB_FUNCTION(libSceNpWebApi, "N2Jbx4tIaQ4", sceNpWebApiIntCreateRequest);
-    LIB_FUNCTION(libSceNpWebApi, "TZSep4xB4EY", sceNpWebApiIntCreateServicePushEventFilter);
-    LIB_FUNCTION(libSceNpWebApi, "8Vjplhyyc44", sceNpWebApiIntInitialize);
-    LIB_FUNCTION(libSceNpWebApi, "VjVukb2EWPc", sceNpWebApiIntRegisterServicePushEventCallback);
-    LIB_FUNCTION(libSceNpWebApi, "sfq23ZVHVEw", sceNpWebApiIntRegisterServicePushEventCallbackA);
-    LIB_FUNCTION(libSceNpWebApi, "CQtPRSF6Ds8", sceNpWebApiReadData);
-    LIB_FUNCTION(libSceNpWebApi, "vrM02A5Gy1M", sceNpWebApiRegisterExtdPushEventCallback);
-    LIB_FUNCTION(libSceNpWebApi, "jhXKGQJ4egI", sceNpWebApiRegisterExtdPushEventCallbackA);
-    LIB_FUNCTION(libSceNpWebApi, "HVgWmGIOKdk", sceNpWebApiRegisterNotificationCallback);
-    LIB_FUNCTION(libSceNpWebApi, "PfSTDCgNMgc", sceNpWebApiRegisterPushEventCallback);
-    LIB_FUNCTION(libSceNpWebApi, "kJQJE0uKm5w", sceNpWebApiRegisterServicePushEventCallback);
-    LIB_FUNCTION(libSceNpWebApi, "KCItz6QkeGs", sceNpWebApiSendMultipartRequest);
-    LIB_FUNCTION(libSceNpWebApi, "DsPOTEvSe7M", sceNpWebApiSendMultipartRequest2);
-    LIB_FUNCTION(libSceNpWebApi, "kVbL4hL3K7w", sceNpWebApiSendRequest);
-    LIB_FUNCTION(libSceNpWebApi, "KjNeZ-29ysQ", sceNpWebApiSendRequest2);
-    LIB_FUNCTION(libSceNpWebApi, "6g6q-g1i4XU", sceNpWebApiSetHandleTimeout);
-    LIB_FUNCTION(libSceNpWebApi, "gRiilVCvfAI", sceNpWebApiSetMaxConnection);
-    LIB_FUNCTION(libSceNpWebApi, "i0dr6grIZyc", sceNpWebApiSetMultipartContentType);
-    LIB_FUNCTION(libSceNpWebApi, "qWcbJkBj1Lg", sceNpWebApiSetRequestTimeout);
-    LIB_FUNCTION(libSceNpWebApi, "asz3TtIqGF8", sceNpWebApiTerminate);
-    LIB_FUNCTION(libSceNpWebApi, "PqCY25FMzPs", sceNpWebApiUnregisterExtdPushEventCallback);
-    LIB_FUNCTION(libSceNpWebApi, "wjYEvo4xbcA", sceNpWebApiUnregisterNotificationCallback);
-    LIB_FUNCTION(libSceNpWebApi, "qK4o2656W4w", sceNpWebApiUnregisterPushEventCallback);
-    LIB_FUNCTION(libSceNpWebApi, "2edrkr0c-wg", sceNpWebApiUnregisterServicePushEventCallback);
-    LIB_FUNCTION(libSceNpWebApi, "or0e885BlXo", sceNpWebApiUtilityParseNpId);
-    LIB_FUNCTION(libSceNpWebApi, "uRsskUhAfnM", sceNpWebApiVshInitialize);
-    LIB_FUNCTION(libSceNpWebApi, "BkxO0e2+ueg", Func_064C4ED1EDBEB9E8);
-    LIB_FUNCTION(libSceNpWebApi, "B4OVXU6VY9o", Func_0783955D4E9563DA);
-    LIB_FUNCTION(libSceNpWebApi, "Gm138-2DI6g", Func_1A6D77F3FD8323A8);
-    LIB_FUNCTION(libSceNpWebApi, "HgaTom-g+VQ", Func_1E0693A26FE0F954);
-    LIB_FUNCTION(libSceNpWebApi, "JKm18ddwAM8", Func_24A9B5F1D77000CF);
-    LIB_FUNCTION(libSceNpWebApi, "JKqm9Q5MI2E", Func_24AAA6F50E4C2361);
-    LIB_FUNCTION(libSceNpWebApi, "JNiFPWtH-Hk", Func_24D8853D6B47FC79);
-    LIB_FUNCTION(libSceNpWebApi, "J5s+nHxKncU", Func_279B3E9C7C4A9DC5);
-    LIB_FUNCTION(libSceNpWebApi, "KEYeKen41pc", Func_28461E29E9F8D697);
-    LIB_FUNCTION(libSceNpWebApi, "PCliRwT6ueA", Func_3C29624704FAB9E0);
-    LIB_FUNCTION(libSceNpWebApi, "PwJ4BO0uwR4", Func_3F027804ED2EC11E);
-    LIB_FUNCTION(libSceNpWebApi, "QGbJTngpl80", Func_4066C94E782997CD);
-    LIB_FUNCTION(libSceNpWebApi, "R8hTVoFdvpA", Func_47C85356815DBE90);
-    LIB_FUNCTION(libSceNpWebApi, "T86AZUN+O4c", Func_4FCE8065437E3B87);
-    LIB_FUNCTION(libSceNpWebApi, "U2KAvj2rtSE", Func_536280BE3DABB521);
-    LIB_FUNCTION(libSceNpWebApi, "V6DhvHJCGfM", Func_57A0E1BC724219F3);
-    LIB_FUNCTION(libSceNpWebApi, "WBl0nAQLZjc", Func_5819749C040B6637);
-    LIB_FUNCTION(libSceNpWebApi, "YZjQyCXoYxk", Func_6198D0C825E86319);
-    LIB_FUNCTION(libSceNpWebApi, "YfK56KsJN0M", Func_61F2B9E8AB093743);
-    LIB_FUNCTION(libSceNpWebApi, "a8OI5hE-DUQ", Func_6BC388E6113F0D44);
-    LIB_FUNCTION(libSceNpWebApi, "dQDwxPjcLRY", Func_7500F0C4F8DC2D16);
-    LIB_FUNCTION(libSceNpWebApi, "daA4FMfpA58", Func_75A03814C7E9039F);
-    LIB_FUNCTION(libSceNpWebApi, "eJ1gJsUhQW4", Func_789D6026C521416E);
-    LIB_FUNCTION(libSceNpWebApi, "fe1j0GOZ7-8", Func_7DED63D06399EFFF);
-    LIB_FUNCTION(libSceNpWebApi, "flWi3MA9OVo", Func_7E55A2DCC03D395A);
-    LIB_FUNCTION(libSceNpWebApi, "fmyPn7hpZ-Q", Func_7E6C8F9FB86967F4);
-    LIB_FUNCTION(libSceNpWebApi, "fwS31KfUHoA", Func_7F04B7D4A7D41E80);
-    LIB_FUNCTION(libSceNpWebApi, "jhZyUt+lyVc", Func_8E167252DFA5C957);
-    LIB_FUNCTION(libSceNpWebApi, "ldAEblBOOwk", Func_95D0046E504E3B09);
-    LIB_FUNCTION(libSceNpWebApi, "lyhL-aTxj98", Func_97284BFDA4F18FDF);
-    LIB_FUNCTION(libSceNpWebApi, "meMsH0c36rQ", Func_99E32C1F4737EAB4);
-    LIB_FUNCTION(libSceNpWebApi, "nP9mHqC8v4M", Func_9CFF661EA0BCBF83);
-    LIB_FUNCTION(libSceNpWebApi, "nrDh9GesOyk", Func_9EB0E1F467AC3B29);
-    LIB_FUNCTION(libSceNpWebApi, "ojGP5vur+qM", Func_A2318FE6FBABFAA3);
-    LIB_FUNCTION(libSceNpWebApi, "ugei4b97OXE", Func_BA07A2E1BF7B3971);
-    LIB_FUNCTION(libSceNpWebApi, "vQgD7uDMKaA", Func_BD0803EEE0CC29A0);
-    LIB_FUNCTION(libSceNpWebApi, "vm9OVSS7E18", Func_BE6F4E5524BB135F);
-    LIB_FUNCTION(libSceNpWebApi, "wNSQ60gepNA", Func_C0D490EB481EA4D0);
-    LIB_FUNCTION(libSceNpWebApi, "wXXTksptCEo", Func_C175D392CA6D084A);
-    LIB_FUNCTION(libSceNpWebApi, "zQE2rxZdLy8", Func_CD0136AF165D2F2F);
-    LIB_FUNCTION(libSceNpWebApi, "0cCtt7Uv6rU", Func_D1C0ADB7B52FEAB5);
-    LIB_FUNCTION(libSceNpWebApi, "4yR2XRjuTRI", Func_E324765D18EE4D12);
-    LIB_FUNCTION(libSceNpWebApi, "54n5gNkHtlM", Func_E789F980D907B653);
-    LIB_FUNCTION(libSceNpWebApi, "+aMuhoVidDY", Func_F9A32E8685627436);
+    module.AddExports(
+        "libSceNpWebApiCompat", 1, "libSceNpWebApi",
+        Hle::Export::Func<&sceNpWebApiCreateContext, "x1Y7yiYSk7c">,
+        Hle::Export::Func<&sceNpWebApiCreatePushEventFilter, "y5Ta5JCzQHY">,
+        Hle::Export::Func<&sceNpWebApiCreateServicePushEventFilter, "sIFx734+xys">,
+        Hle::Export::Func<&sceNpWebApiDeletePushEventFilter, "zE+R6Rcx3W0">,
+        Hle::Export::Func<&sceNpWebApiDeleteServicePushEventFilter, "PfQ+f6ws764">,
+        Hle::Export::Func<&sceNpWebApiRegisterExtdPushEventCallback, "vrM02A5Gy1M">,
+        Hle::Export::Func<&sceNpWebApiRegisterNotificationCallback, "HVgWmGIOKdk">,
+        Hle::Export::Func<&sceNpWebApiRegisterPushEventCallback, "PfSTDCgNMgc">,
+        Hle::Export::Func<&sceNpWebApiRegisterServicePushEventCallback, "kJQJE0uKm5w">,
+        Hle::Export::Func<&sceNpWebApiUnregisterNotificationCallback, "wjYEvo4xbcA">,
+        Hle::Export::Func<&sceNpWebApiUnregisterPushEventCallback, "qK4o2656W4w">,
+        Hle::Export::Func<&sceNpWebApiUnregisterServicePushEventCallback, "2edrkr0c-wg">);
+
+    module.AddExports(
+        "libSceNpWebApi", 1, "libSceNpWebApi",
+        Hle::Export::Func<&sceNpWebApiAbortHandle, "WKcm4PeyJww">,
+        Hle::Export::Func<&sceNpWebApiAbortRequest, "JzhYTP2fG18">,
+        Hle::Export::Func<&sceNpWebApiAddHttpRequestHeader, "joRjtRXTFoc">,
+        Hle::Export::Func<&sceNpWebApiAddMultipartPart, "19KgfJXgM+U">,
+        Hle::Export::Func<&sceNpWebApiCheckTimeout, "gVNNyxf-1Sg">,
+        Hle::Export::Func<&sceNpWebApiClearAllUnusedConnection, "KQIkDGf80PQ">,
+        Hle::Export::Func<&sceNpWebApiClearUnusedConnection, "f-pgaNSd1zc">,
+        Hle::Export::Func<&sceNpWebApiCreateContext, "x1Y7yiYSk7c">,
+        Hle::Export::Func<&sceNpWebApiCreateContextA, "zk6c65xoyO0">,
+        Hle::Export::Func<&sceNpWebApiCreateExtdPushEventFilter, "M2BUB+DNEGE">,
+        Hle::Export::Func<&sceNpWebApiCreateHandle, "79M-JqvvGo0">,
+        Hle::Export::Func<&sceNpWebApiCreateMultipartRequest, "KBxgeNpoRIQ">,
+        Hle::Export::Func<&sceNpWebApiCreatePushEventFilter, "y5Ta5JCzQHY">,
+        Hle::Export::Func<&sceNpWebApiCreateRequest, "rdgs5Z1MyFw">,
+        Hle::Export::Func<&sceNpWebApiCreateServicePushEventFilter, "sIFx734+xys">,
+        Hle::Export::Func<&sceNpWebApiDeleteContext, "XUjdsSTTZ3U">,
+        Hle::Export::Func<&sceNpWebApiDeleteExtdPushEventFilter, "pfaJtb7SQ80">,
+        Hle::Export::Func<&sceNpWebApiDeleteHandle, "5Mn7TYwpl30">,
+        Hle::Export::Func<&sceNpWebApiDeletePushEventFilter, "zE+R6Rcx3W0">,
+        Hle::Export::Func<&sceNpWebApiDeleteRequest, "noQgleu+KLE">,
+        Hle::Export::Func<&sceNpWebApiDeleteServicePushEventFilter, "PfQ+f6ws764">,
+        Hle::Export::Func<&sceNpWebApiGetConnectionStats, "UJ8H+7kVQUE">,
+        Hle::Export::Func<&sceNpWebApiGetErrorCode, "2qSZ0DgwTsc">,
+        Hle::Export::Func<&sceNpWebApiGetHttpResponseHeaderValue, "VwJ5L0Higg0">,
+        Hle::Export::Func<&sceNpWebApiGetHttpResponseHeaderValueLength, "743ZzEBzlV8">,
+        Hle::Export::Func<&sceNpWebApiGetHttpStatusCode, "k210oKgP80Y">,
+        Hle::Export::Func<&sceNpWebApiGetMemoryPoolStats, "3OnubUs02UM">,
+        Hle::Export::Func<&sceNpWebApiInitialize, "G3AnLNdRBjE">,
+        Hle::Export::Func<&sceNpWebApiInitializeForPresence, "FkuwsD64zoQ">,
+        Hle::Export::Func<&sceNpWebApiIntCreateCtxIndExtdPushEventFilter, "c1pKoztonB8">,
+        Hle::Export::Func<&sceNpWebApiIntCreateRequest, "N2Jbx4tIaQ4">,
+        Hle::Export::Func<&sceNpWebApiIntCreateServicePushEventFilter, "TZSep4xB4EY">,
+        Hle::Export::Func<&sceNpWebApiIntInitialize, "8Vjplhyyc44">,
+        Hle::Export::Func<&sceNpWebApiIntRegisterServicePushEventCallback, "VjVukb2EWPc">,
+        Hle::Export::Func<&sceNpWebApiIntRegisterServicePushEventCallbackA, "sfq23ZVHVEw">,
+        Hle::Export::Func<&sceNpWebApiReadData, "CQtPRSF6Ds8">,
+        Hle::Export::Func<&sceNpWebApiRegisterExtdPushEventCallback, "vrM02A5Gy1M">,
+        Hle::Export::Func<&sceNpWebApiRegisterExtdPushEventCallbackA, "jhXKGQJ4egI">,
+        Hle::Export::Func<&sceNpWebApiRegisterNotificationCallback, "HVgWmGIOKdk">,
+        Hle::Export::Func<&sceNpWebApiRegisterPushEventCallback, "PfSTDCgNMgc">,
+        Hle::Export::Func<&sceNpWebApiRegisterServicePushEventCallback, "kJQJE0uKm5w">,
+        Hle::Export::Func<&sceNpWebApiSendMultipartRequest, "KCItz6QkeGs">,
+        Hle::Export::Func<&sceNpWebApiSendMultipartRequest2, "DsPOTEvSe7M">,
+        Hle::Export::Func<&sceNpWebApiSendRequest, "kVbL4hL3K7w">,
+        Hle::Export::Func<&sceNpWebApiSendRequest2, "KjNeZ-29ysQ">,
+        Hle::Export::Func<&sceNpWebApiSetHandleTimeout, "6g6q-g1i4XU">,
+        Hle::Export::Func<&sceNpWebApiSetMaxConnection, "gRiilVCvfAI">,
+        Hle::Export::Func<&sceNpWebApiSetMultipartContentType, "i0dr6grIZyc">,
+        Hle::Export::Func<&sceNpWebApiSetRequestTimeout, "qWcbJkBj1Lg">,
+        Hle::Export::Func<&sceNpWebApiTerminate, "asz3TtIqGF8">,
+        Hle::Export::Func<&sceNpWebApiUnregisterExtdPushEventCallback, "PqCY25FMzPs">,
+        Hle::Export::Func<&sceNpWebApiUnregisterNotificationCallback, "wjYEvo4xbcA">,
+        Hle::Export::Func<&sceNpWebApiUnregisterPushEventCallback, "qK4o2656W4w">,
+        Hle::Export::Func<&sceNpWebApiUnregisterServicePushEventCallback, "2edrkr0c-wg">,
+        Hle::Export::Func<&sceNpWebApiUtilityParseNpId, "or0e885BlXo">,
+        Hle::Export::Func<&sceNpWebApiVshInitialize, "uRsskUhAfnM">,
+        Hle::Export::Func<&Func_064C4ED1EDBEB9E8, "BkxO0e2+ueg">,
+        Hle::Export::Func<&Func_0783955D4E9563DA, "B4OVXU6VY9o">,
+        Hle::Export::Func<&Func_1A6D77F3FD8323A8, "Gm138-2DI6g">,
+        Hle::Export::Func<&Func_1E0693A26FE0F954, "HgaTom-g+VQ">,
+        Hle::Export::Func<&Func_24A9B5F1D77000CF, "JKm18ddwAM8">,
+        Hle::Export::Func<&Func_24AAA6F50E4C2361, "JKqm9Q5MI2E">,
+        Hle::Export::Func<&Func_24D8853D6B47FC79, "JNiFPWtH-Hk">,
+        Hle::Export::Func<&Func_279B3E9C7C4A9DC5, "J5s+nHxKncU">);
+
+    module.AddExports("libSceNpWebApi", 1, "libSceNpWebApi",
+                      Hle::Export::Func<&Func_28461E29E9F8D697, "KEYeKen41pc">,
+                      Hle::Export::Func<&Func_3C29624704FAB9E0, "PCliRwT6ueA">,
+                      Hle::Export::Func<&Func_3F027804ED2EC11E, "PwJ4BO0uwR4">,
+                      Hle::Export::Func<&Func_4066C94E782997CD, "QGbJTngpl80">,
+                      Hle::Export::Func<&Func_47C85356815DBE90, "R8hTVoFdvpA">,
+                      Hle::Export::Func<&Func_4FCE8065437E3B87, "T86AZUN+O4c">,
+                      Hle::Export::Func<&Func_536280BE3DABB521, "U2KAvj2rtSE">,
+                      Hle::Export::Func<&Func_57A0E1BC724219F3, "V6DhvHJCGfM">,
+                      Hle::Export::Func<&Func_5819749C040B6637, "WBl0nAQLZjc">,
+                      Hle::Export::Func<&Func_6198D0C825E86319, "YZjQyCXoYxk">,
+                      Hle::Export::Func<&Func_61F2B9E8AB093743, "YfK56KsJN0M">,
+                      Hle::Export::Func<&Func_6BC388E6113F0D44, "a8OI5hE-DUQ">,
+                      Hle::Export::Func<&Func_7500F0C4F8DC2D16, "dQDwxPjcLRY">,
+                      Hle::Export::Func<&Func_75A03814C7E9039F, "daA4FMfpA58">,
+                      Hle::Export::Func<&Func_789D6026C521416E, "eJ1gJsUhQW4">,
+                      Hle::Export::Func<&Func_7DED63D06399EFFF, "fe1j0GOZ7-8">,
+                      Hle::Export::Func<&Func_7E55A2DCC03D395A, "flWi3MA9OVo">,
+                      Hle::Export::Func<&Func_7E6C8F9FB86967F4, "fmyPn7hpZ-Q">,
+                      Hle::Export::Func<&Func_7F04B7D4A7D41E80, "fwS31KfUHoA">,
+                      Hle::Export::Func<&Func_8E167252DFA5C957, "jhZyUt+lyVc">,
+                      Hle::Export::Func<&Func_95D0046E504E3B09, "ldAEblBOOwk">,
+                      Hle::Export::Func<&Func_97284BFDA4F18FDF, "lyhL-aTxj98">,
+                      Hle::Export::Func<&Func_99E32C1F4737EAB4, "meMsH0c36rQ">,
+                      Hle::Export::Func<&Func_9CFF661EA0BCBF83, "nP9mHqC8v4M">,
+                      Hle::Export::Func<&Func_9EB0E1F467AC3B29, "nrDh9GesOyk">,
+                      Hle::Export::Func<&Func_A2318FE6FBABFAA3, "ojGP5vur+qM">,
+                      Hle::Export::Func<&Func_BA07A2E1BF7B3971, "ugei4b97OXE">,
+                      Hle::Export::Func<&Func_BD0803EEE0CC29A0, "vQgD7uDMKaA">,
+                      Hle::Export::Func<&Func_BE6F4E5524BB135F, "vm9OVSS7E18">,
+                      Hle::Export::Func<&Func_C0D490EB481EA4D0, "wNSQ60gepNA">,
+                      Hle::Export::Func<&Func_C175D392CA6D084A, "wXXTksptCEo">,
+                      Hle::Export::Func<&Func_CD0136AF165D2F2F, "zQE2rxZdLy8">,
+                      Hle::Export::Func<&Func_D1C0ADB7B52FEAB5, "0cCtt7Uv6rU">,
+                      Hle::Export::Func<&Func_E324765D18EE4D12, "4yR2XRjuTRI">,
+                      Hle::Export::Func<&Func_E789F980D907B653, "54n5gNkHtlM">,
+                      Hle::Export::Func<&Func_F9A32E8685627436, "+aMuhoVidDY">);
 };
 
 } // namespace Libraries::Np::NpWebApi

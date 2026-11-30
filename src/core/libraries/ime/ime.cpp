@@ -15,6 +15,13 @@
 
 namespace Libraries::Ime {
 
+struct LibkernelImports {
+    Hle::Import::Func<&Kernel::sceKernelGetCompiledSdkVersion, "WB66evu8bsU">
+        sceKernelGetCompiledSdkVersion;
+};
+
+static const LibkernelImports* g_libkernel{};
+
 static std::queue<OrbisImeEvent> g_ime_events;
 static std::unique_ptr<ImeState> g_ime_state;
 static std::unique_ptr<ImeUi> g_ime_ui;
@@ -23,7 +30,7 @@ namespace {
 
 u32 GetCompiledSdkVersion() {
     s32 ver = 0;
-    if (Libraries::Kernel::sceKernelGetCompiledSdkVersion(&ver) != ORBIS_OK) {
+    if (g_libkernel->sceKernelGetCompiledSdkVersion(&ver) != ORBIS_OK) {
         return 0;
     }
     return static_cast<u32>(ver);
@@ -1114,61 +1121,63 @@ int PS4_SYSV_ABI sceImeVshUpdateContext2() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceIme = module.AddLibrary("libSceIme", 1, "libSceIme");
-    LIB_FUNCTION(libSceIme, "mN+ZoSN-8hQ", FinalizeImeModule);
-    LIB_FUNCTION(libSceIme, "uTW+63goeJs", InitializeImeModule);
-    LIB_FUNCTION(libSceIme, "Lf3DeGWC6xg", sceImeCheckFilterText);
-    LIB_FUNCTION(libSceIme, "zHuMUGb-AQI", sceImeCheckRemoteEventParam);
-    LIB_FUNCTION(libSceIme, "OTb0Mg+1i1k", sceImeCheckUpdateTextInfo);
-    LIB_FUNCTION(libSceIme, "TmVP8LzcFcY", sceImeClose);
-    LIB_FUNCTION(libSceIme, "Ho5NVQzpKHo", sceImeConfigGet);
-    LIB_FUNCTION(libSceIme, "P5dPeiLwm-M", sceImeConfigSet);
-    LIB_FUNCTION(libSceIme, "tKLmVIUkpyM", sceImeConfirmCandidate);
-    LIB_FUNCTION(libSceIme, "NYDsL9a0oEo", sceImeDicAddWord);
-    LIB_FUNCTION(libSceIme, "l01GKoyiQrY", sceImeDicDeleteLearnDics);
-    LIB_FUNCTION(libSceIme, "E2OcGgi-FPY", sceImeDicDeleteUserDics);
-    LIB_FUNCTION(libSceIme, "JAiMBkOTYKI", sceImeDicDeleteWord);
-    LIB_FUNCTION(libSceIme, "JoPdCUXOzMU", sceImeDicGetWords);
-    LIB_FUNCTION(libSceIme, "FuEl46uHDyo", sceImeDicReplaceWord);
-    LIB_FUNCTION(libSceIme, "E+f1n8e8DAw", sceImeDisableController);
-    LIB_FUNCTION(libSceIme, "evjOsE18yuI", sceImeFilterText);
-    LIB_FUNCTION(libSceIme, "wVkehxutK-U", sceImeForTestFunction);
-    LIB_FUNCTION(libSceIme, "T6FYjZXG93o", sceImeGetPanelPositionAndForm);
-    LIB_FUNCTION(libSceIme, "ziPDcIjO0Vk", sceImeGetPanelSize);
-    LIB_FUNCTION(libSceIme, "PMVehSlfZ94", sceImeKeyboardClose);
-    LIB_FUNCTION(libSceIme, "VkqLPArfFdc", sceImeKeyboardGetInfo);
-    LIB_FUNCTION(libSceIme, "dKadqZFgKKQ", sceImeKeyboardGetResourceId);
-    LIB_FUNCTION(libSceIme, "eaFXjfJv3xs", sceImeKeyboardOpen);
-    LIB_FUNCTION(libSceIme, "oYkJlMK51SA", sceImeKeyboardOpenInternal);
-    LIB_FUNCTION(libSceIme, "ua+13Hk9kKs", sceImeKeyboardSetMode);
-    LIB_FUNCTION(libSceIme, "3Hx2Uw9xnv8", sceImeKeyboardUpdate);
-    LIB_FUNCTION(libSceIme, "RPydv-Jr1bc", sceImeOpen);
-    LIB_FUNCTION(libSceIme, "16UI54cWRQk", sceImeOpenInternal);
-    LIB_FUNCTION(libSceIme, "WmYDzdC4EHI", sceImeParamInit);
-    LIB_FUNCTION(libSceIme, "TQaogSaqkEk", sceImeSetCandidateIndex);
-    LIB_FUNCTION(libSceIme, "WLxUN2WMim8", sceImeSetCaret);
-    LIB_FUNCTION(libSceIme, "ieCNrVrzKd4", sceImeSetText);
-    LIB_FUNCTION(libSceIme, "TXYHFRuL8UY", sceImeSetTextGeometry);
-    LIB_FUNCTION(libSceIme, "-4GCfYdNF1s", sceImeUpdate);
-    LIB_FUNCTION(libSceIme, "oOwl47ouxoM", sceImeVshClearPreedit);
-    LIB_FUNCTION(libSceIme, "gtoTsGM9vEY", sceImeVshClose);
-    LIB_FUNCTION(libSceIme, "wTKF4mUlSew", sceImeVshConfirmPreedit);
-    LIB_FUNCTION(libSceIme, "rM-1hkuOhh0", sceImeVshDisableController);
-    LIB_FUNCTION(libSceIme, "42xMaQ+GLeQ", sceImeVshGetPanelPositionAndForm);
-    LIB_FUNCTION(libSceIme, "ZmmV6iukhyo", sceImeVshInformConfirmdString);
-    LIB_FUNCTION(libSceIme, "EQBusz6Uhp8", sceImeVshInformConfirmdString2);
-    LIB_FUNCTION(libSceIme, "LBicRa-hj3A", sceImeVshOpen);
-    LIB_FUNCTION(libSceIme, "-IAOwd2nO7g", sceImeVshSendTextInfo);
-    LIB_FUNCTION(libSceIme, "qDagOjvJdNk", sceImeVshSetCaretGeometry);
-    LIB_FUNCTION(libSceIme, "tNOlmxee-Nk", sceImeVshSetCaretIndexInPreedit);
-    LIB_FUNCTION(libSceIme, "rASXozKkQ9g", sceImeVshSetPanelPosition);
-    LIB_FUNCTION(libSceIme, "idvMaIu5H+k", sceImeVshSetParam);
-    LIB_FUNCTION(libSceIme, "ga5GOgThbjo", sceImeVshSetPreeditGeometry);
-    LIB_FUNCTION(libSceIme, "RuSca8rS6yA", sceImeVshSetSelectGeometry);
-    LIB_FUNCTION(libSceIme, "J7COZrgSFRA", sceImeVshSetSelectionText);
-    LIB_FUNCTION(libSceIme, "WqAayyok5p0", sceImeVshUpdate);
-    LIB_FUNCTION(libSceIme, "O7Fdd+Oc-qQ", sceImeVshUpdateContext);
-    LIB_FUNCTION(libSceIme, "fwcPR7+7Rks", sceImeVshUpdateContext2);
+    g_libkernel = &module.AddImports<LibkernelImports>("libkernel", "libkernel", 1);
+
+    module.AddExports("libSceIme", 1, "libSceIme",
+                      Hle::Export::Func<&FinalizeImeModule, "mN+ZoSN-8hQ">,
+                      Hle::Export::Func<&InitializeImeModule, "uTW+63goeJs">,
+                      Hle::Export::Func<&sceImeCheckFilterText, "Lf3DeGWC6xg">,
+                      Hle::Export::Func<&sceImeCheckRemoteEventParam, "zHuMUGb-AQI">,
+                      Hle::Export::Func<&sceImeCheckUpdateTextInfo, "OTb0Mg+1i1k">,
+                      Hle::Export::Func<&sceImeClose, "TmVP8LzcFcY">,
+                      Hle::Export::Func<&sceImeConfigGet, "Ho5NVQzpKHo">,
+                      Hle::Export::Func<&sceImeConfigSet, "P5dPeiLwm-M">,
+                      Hle::Export::Func<&sceImeConfirmCandidate, "tKLmVIUkpyM">,
+                      Hle::Export::Func<&sceImeDicAddWord, "NYDsL9a0oEo">,
+                      Hle::Export::Func<&sceImeDicDeleteLearnDics, "l01GKoyiQrY">,
+                      Hle::Export::Func<&sceImeDicDeleteUserDics, "E2OcGgi-FPY">,
+                      Hle::Export::Func<&sceImeDicDeleteWord, "JAiMBkOTYKI">,
+                      Hle::Export::Func<&sceImeDicGetWords, "JoPdCUXOzMU">,
+                      Hle::Export::Func<&sceImeDicReplaceWord, "FuEl46uHDyo">,
+                      Hle::Export::Func<&sceImeDisableController, "E+f1n8e8DAw">,
+                      Hle::Export::Func<&sceImeFilterText, "evjOsE18yuI">,
+                      Hle::Export::Func<&sceImeForTestFunction, "wVkehxutK-U">,
+                      Hle::Export::Func<&sceImeGetPanelPositionAndForm, "T6FYjZXG93o">,
+                      Hle::Export::Func<&sceImeGetPanelSize, "ziPDcIjO0Vk">,
+                      Hle::Export::Func<&sceImeKeyboardClose, "PMVehSlfZ94">,
+                      Hle::Export::Func<&sceImeKeyboardGetInfo, "VkqLPArfFdc">,
+                      Hle::Export::Func<&sceImeKeyboardGetResourceId, "dKadqZFgKKQ">,
+                      Hle::Export::Func<&sceImeKeyboardOpen, "eaFXjfJv3xs">,
+                      Hle::Export::Func<&sceImeKeyboardOpenInternal, "oYkJlMK51SA">,
+                      Hle::Export::Func<&sceImeKeyboardSetMode, "ua+13Hk9kKs">,
+                      Hle::Export::Func<&sceImeKeyboardUpdate, "3Hx2Uw9xnv8">,
+                      Hle::Export::Func<&sceImeOpen, "RPydv-Jr1bc">,
+                      Hle::Export::Func<&sceImeOpenInternal, "16UI54cWRQk">,
+                      Hle::Export::Func<&sceImeParamInit, "WmYDzdC4EHI">,
+                      Hle::Export::Func<&sceImeSetCandidateIndex, "TQaogSaqkEk">,
+                      Hle::Export::Func<&sceImeSetCaret, "WLxUN2WMim8">,
+                      Hle::Export::Func<&sceImeSetText, "ieCNrVrzKd4">,
+                      Hle::Export::Func<&sceImeSetTextGeometry, "TXYHFRuL8UY">,
+                      Hle::Export::Func<&sceImeUpdate, "-4GCfYdNF1s">,
+                      Hle::Export::Func<&sceImeVshClearPreedit, "oOwl47ouxoM">,
+                      Hle::Export::Func<&sceImeVshClose, "gtoTsGM9vEY">,
+                      Hle::Export::Func<&sceImeVshConfirmPreedit, "wTKF4mUlSew">,
+                      Hle::Export::Func<&sceImeVshDisableController, "rM-1hkuOhh0">,
+                      Hle::Export::Func<&sceImeVshGetPanelPositionAndForm, "42xMaQ+GLeQ">,
+                      Hle::Export::Func<&sceImeVshInformConfirmdString, "ZmmV6iukhyo">,
+                      Hle::Export::Func<&sceImeVshInformConfirmdString2, "EQBusz6Uhp8">,
+                      Hle::Export::Func<&sceImeVshOpen, "LBicRa-hj3A">,
+                      Hle::Export::Func<&sceImeVshSendTextInfo, "-IAOwd2nO7g">,
+                      Hle::Export::Func<&sceImeVshSetCaretGeometry, "qDagOjvJdNk">,
+                      Hle::Export::Func<&sceImeVshSetCaretIndexInPreedit, "tNOlmxee-Nk">,
+                      Hle::Export::Func<&sceImeVshSetPanelPosition, "rASXozKkQ9g">,
+                      Hle::Export::Func<&sceImeVshSetParam, "idvMaIu5H+k">,
+                      Hle::Export::Func<&sceImeVshSetPreeditGeometry, "ga5GOgThbjo">,
+                      Hle::Export::Func<&sceImeVshSetSelectGeometry, "RuSca8rS6yA">,
+                      Hle::Export::Func<&sceImeVshSetSelectionText, "J7COZrgSFRA">,
+                      Hle::Export::Func<&sceImeVshUpdate, "WqAayyok5p0">,
+                      Hle::Export::Func<&sceImeVshUpdateContext, "O7Fdd+Oc-qQ">,
+                      Hle::Export::Func<&sceImeVshUpdateContext2, "fwcPR7+7Rks">);
 };
 
 } // namespace Libraries::Ime

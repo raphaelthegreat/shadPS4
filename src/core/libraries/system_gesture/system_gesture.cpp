@@ -124,29 +124,30 @@ int PS4_SYSV_ABI sceSystemGestureUpdateTouchRecognizerRectangle() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceSystemGesture = module.AddLibrary("libSceSystemGesture", 1, "libSceSystemGesture");
-    LIB_FUNCTION(libSceSystemGesture, "1MMK0W-kMgA", sceSystemGestureAppendTouchRecognizer);
-    LIB_FUNCTION(libSceSystemGesture, "j4yXIA2jJ68", sceSystemGestureClose);
-    LIB_FUNCTION(libSceSystemGesture, "FWF8zkhr854", sceSystemGestureCreateTouchRecognizer);
-    LIB_FUNCTION(libSceSystemGesture, "3QYCmMlOlCY", sceSystemGestureFinalizePrimitiveTouchRecognizer);
-    LIB_FUNCTION(libSceSystemGesture, "KAeP0+cQPVU", sceSystemGestureGetPrimitiveTouchEventByIndex);
-    LIB_FUNCTION(libSceSystemGesture, "yBaQ0h9m1NM", sceSystemGestureGetPrimitiveTouchEventByPrimitiveID);
-    LIB_FUNCTION(libSceSystemGesture, "L8YmemOeSNY", sceSystemGestureGetPrimitiveTouchEvents);
-    LIB_FUNCTION(libSceSystemGesture, "JhwByySf9FY", sceSystemGestureGetPrimitiveTouchEventsCount);
-    LIB_FUNCTION(libSceSystemGesture, "lpsXm7tzeoc", sceSystemGestureGetTouchEventByEventID);
-    LIB_FUNCTION(libSceSystemGesture, "TSKvgSz5ChU", sceSystemGestureGetTouchEventByIndex);
-    LIB_FUNCTION(libSceSystemGesture, "fLTseA7XiWY", sceSystemGestureGetTouchEvents);
-    LIB_FUNCTION(libSceSystemGesture, "h8uongcBNVs", sceSystemGestureGetTouchEventsCount);
-    LIB_FUNCTION(libSceSystemGesture, "0KrW5eMnrwY", sceSystemGestureGetTouchRecognizerInformation);
-    LIB_FUNCTION(libSceSystemGesture, "3pcAvmwKCvM", sceSystemGestureInitializePrimitiveTouchRecognizer);
-    LIB_FUNCTION(libSceSystemGesture, "qpo-mEOwje0", sceSystemGestureOpen);
-    LIB_FUNCTION(libSceSystemGesture, "ELvBVG-LKT0", sceSystemGestureRemoveTouchRecognizer);
-    LIB_FUNCTION(libSceSystemGesture, "o11J529VaAE", sceSystemGestureResetPrimitiveTouchRecognizer);
-    LIB_FUNCTION(libSceSystemGesture, "oBuH3zFWYIg", sceSystemGestureResetTouchRecognizer);
-    LIB_FUNCTION(libSceSystemGesture, "wPJGwI2RM2I", sceSystemGestureUpdateAllTouchRecognizer);
-    LIB_FUNCTION(libSceSystemGesture, "GgFMb22sbbI", sceSystemGestureUpdatePrimitiveTouchRecognizer);
-    LIB_FUNCTION(libSceSystemGesture, "j4h82CQWENo", sceSystemGestureUpdateTouchRecognizer);
-    LIB_FUNCTION(libSceSystemGesture, "4WOA1eTx3V8", sceSystemGestureUpdateTouchRecognizerRectangle);
+    module.AddExports(
+        "libSceSystemGesture", 1, "libSceSystemGesture",
+        Hle::Export::Func<&sceSystemGestureAppendTouchRecognizer, "1MMK0W-kMgA">,
+        Hle::Export::Func<&sceSystemGestureClose, "j4yXIA2jJ68">,
+        Hle::Export::Func<&sceSystemGestureCreateTouchRecognizer, "FWF8zkhr854">,
+        Hle::Export::Func<&sceSystemGestureFinalizePrimitiveTouchRecognizer, "3QYCmMlOlCY">,
+        Hle::Export::Func<&sceSystemGestureGetPrimitiveTouchEventByIndex, "KAeP0+cQPVU">,
+        Hle::Export::Func<&sceSystemGestureGetPrimitiveTouchEventByPrimitiveID, "yBaQ0h9m1NM">,
+        Hle::Export::Func<&sceSystemGestureGetPrimitiveTouchEvents, "L8YmemOeSNY">,
+        Hle::Export::Func<&sceSystemGestureGetPrimitiveTouchEventsCount, "JhwByySf9FY">,
+        Hle::Export::Func<&sceSystemGestureGetTouchEventByEventID, "lpsXm7tzeoc">,
+        Hle::Export::Func<&sceSystemGestureGetTouchEventByIndex, "TSKvgSz5ChU">,
+        Hle::Export::Func<&sceSystemGestureGetTouchEvents, "fLTseA7XiWY">,
+        Hle::Export::Func<&sceSystemGestureGetTouchEventsCount, "h8uongcBNVs">,
+        Hle::Export::Func<&sceSystemGestureGetTouchRecognizerInformation, "0KrW5eMnrwY">,
+        Hle::Export::Func<&sceSystemGestureInitializePrimitiveTouchRecognizer, "3pcAvmwKCvM">,
+        Hle::Export::Func<&sceSystemGestureOpen, "qpo-mEOwje0">,
+        Hle::Export::Func<&sceSystemGestureRemoveTouchRecognizer, "ELvBVG-LKT0">,
+        Hle::Export::Func<&sceSystemGestureResetPrimitiveTouchRecognizer, "o11J529VaAE">,
+        Hle::Export::Func<&sceSystemGestureResetTouchRecognizer, "oBuH3zFWYIg">,
+        Hle::Export::Func<&sceSystemGestureUpdateAllTouchRecognizer, "wPJGwI2RM2I">,
+        Hle::Export::Func<&sceSystemGestureUpdatePrimitiveTouchRecognizer, "GgFMb22sbbI">,
+        Hle::Export::Func<&sceSystemGestureUpdateTouchRecognizer, "j4h82CQWENo">,
+        Hle::Export::Func<&sceSystemGestureUpdateTouchRecognizerRectangle, "4WOA1eTx3V8">);
 }
 
 } // namespace Libraries::SystemGesture

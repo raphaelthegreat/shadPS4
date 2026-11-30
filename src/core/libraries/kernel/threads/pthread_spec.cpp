@@ -141,24 +141,25 @@ const void* PS4_SYSV_ABI posix_pthread_getspecific(PthreadKeyT key) {
 }
 
 void RegisterSpec(HleModuleDefinition& module) {
-    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
     // Posix
-    LIB_FUNCTION(libScePosix, "mqULNdimTn0", posix_pthread_key_create);
-    LIB_FUNCTION(libScePosix, "6BpEZuDT7YI", posix_pthread_key_delete);
-    LIB_FUNCTION(libScePosix, "0-KXaS70xy4", posix_pthread_getspecific);
-    LIB_FUNCTION(libScePosix, "WrOLvHU0yQM", posix_pthread_setspecific);
+    module.AddExports("libScePosix", 1, "libkernel",
+                      Hle::Export::Func<&posix_pthread_key_create, "mqULNdimTn0">,
+                      Hle::Export::Func<&posix_pthread_key_delete, "6BpEZuDT7YI">,
+                      Hle::Export::Func<&posix_pthread_getspecific, "0-KXaS70xy4">,
+                      Hle::Export::Func<&posix_pthread_setspecific, "WrOLvHU0yQM">);
 
     // Posix-Kernel
-    LIB_FUNCTION(libkernel, "mqULNdimTn0", posix_pthread_key_create);
-    LIB_FUNCTION(libkernel, "0-KXaS70xy4", posix_pthread_getspecific);
-    LIB_FUNCTION(libkernel, "WrOLvHU0yQM", posix_pthread_setspecific);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&posix_pthread_key_create, "mqULNdimTn0">,
+                      Hle::Export::Func<&posix_pthread_getspecific, "0-KXaS70xy4">,
+                      Hle::Export::Func<&posix_pthread_setspecific, "WrOLvHU0yQM">);
 
     // Orbis
-    ORBIS_FUNCTION(libkernel, "geDaqgH9lTg", posix_pthread_key_create);
-    ORBIS_FUNCTION(libkernel, "PrdHuuDekhY", posix_pthread_key_delete);
-    LIB_FUNCTION(libkernel, "eoht7mQOCmo", posix_pthread_getspecific);
-    ORBIS_FUNCTION(libkernel, "+BzXYkqYeLE", posix_pthread_setspecific);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Orbis<&posix_pthread_key_create, "geDaqgH9lTg">,
+                      Hle::Export::Orbis<&posix_pthread_key_delete, "PrdHuuDekhY">,
+                      Hle::Export::Func<&posix_pthread_getspecific, "eoht7mQOCmo">,
+                      Hle::Export::Orbis<&posix_pthread_setspecific, "+BzXYkqYeLE">);
 }
 
 } // namespace Libraries::Kernel

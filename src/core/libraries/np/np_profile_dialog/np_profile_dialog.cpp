@@ -230,17 +230,18 @@ Libraries::CommonDialog::Status PS4_SYSV_ABI sceNpProfileDialogUpdateStatus() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceNpProfileDialogCompat = module.AddLibrary("libSceNpProfileDialogCompat", 1, "libSceNpProfileDialog");
-    auto& libSceNpProfileDialog = module.AddLibrary("libSceNpProfileDialog", 1, "libSceNpProfileDialog");
-    LIB_FUNCTION(libSceNpProfileDialogCompat, "uj9Cz7Tk0cc", sceNpProfileDialogOpen);
-    LIB_FUNCTION(libSceNpProfileDialog, "wkwjz0Xdo2A", sceNpProfileDialogClose);
-    LIB_FUNCTION(libSceNpProfileDialog, "8rhLl1-0W-o", sceNpProfileDialogGetResult);
-    LIB_FUNCTION(libSceNpProfileDialog, "3BqoiFOjSsk", sceNpProfileDialogGetStatus);
-    LIB_FUNCTION(libSceNpProfileDialog, "Lg+NCE6pTwQ", sceNpProfileDialogInitialize);
-    LIB_FUNCTION(libSceNpProfileDialog, "uj9Cz7Tk0cc", sceNpProfileDialogOpen);
-    LIB_FUNCTION(libSceNpProfileDialog, "nrQRlLKzdwE", sceNpProfileDialogOpenA);
-    LIB_FUNCTION(libSceNpProfileDialog, "0Sp9vJcB1-w", sceNpProfileDialogTerminate);
-    LIB_FUNCTION(libSceNpProfileDialog, "haVZE9FgKqE", sceNpProfileDialogUpdateStatus);
+    module.AddExports("libSceNpProfileDialogCompat", 1, "libSceNpProfileDialog",
+                      Hle::Export::Func<&sceNpProfileDialogOpen, "uj9Cz7Tk0cc">);
+
+    module.AddExports("libSceNpProfileDialog", 1, "libSceNpProfileDialog",
+                      Hle::Export::Func<&sceNpProfileDialogClose, "wkwjz0Xdo2A">,
+                      Hle::Export::Func<&sceNpProfileDialogGetResult, "8rhLl1-0W-o">,
+                      Hle::Export::Func<&sceNpProfileDialogGetStatus, "3BqoiFOjSsk">,
+                      Hle::Export::Func<&sceNpProfileDialogInitialize, "Lg+NCE6pTwQ">,
+                      Hle::Export::Func<&sceNpProfileDialogOpen, "uj9Cz7Tk0cc">,
+                      Hle::Export::Func<&sceNpProfileDialogOpenA, "nrQRlLKzdwE">,
+                      Hle::Export::Func<&sceNpProfileDialogTerminate, "0Sp9vJcB1-w">,
+                      Hle::Export::Func<&sceNpProfileDialogUpdateStatus, "haVZE9FgKqE">);
 };
 
 } // namespace Libraries::Np::NpProfileDialog

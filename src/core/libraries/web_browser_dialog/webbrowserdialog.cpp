@@ -114,22 +114,24 @@ s32 PS4_SYSV_ABI Func_F2BE042771625F8C() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceWebBrowserDialog = module.AddLibrary("libSceWebBrowserDialog", 1, "libSceWebBrowserDialog");
-    auto& libSceWebBrowserDialogLimited = module.AddLibrary("libSceWebBrowserDialogLimited", 1, "libSceWebBrowserDialog");
-    LIB_FUNCTION(libSceWebBrowserDialog, "PSK+Eik919Q", sceWebBrowserDialogClose);
-    LIB_FUNCTION(libSceWebBrowserDialog, "Wit4LjeoeX4", sceWebBrowserDialogGetEvent);
-    LIB_FUNCTION(libSceWebBrowserDialog, "vCaW0fgVQmc", sceWebBrowserDialogGetResult);
-    LIB_FUNCTION(libSceWebBrowserDialog, "CFTG6a8TjOU", sceWebBrowserDialogGetStatus);
-    LIB_FUNCTION(libSceWebBrowserDialog, "jqb7HntFQFc", sceWebBrowserDialogInitialize);
-    LIB_FUNCTION(libSceWebBrowserDialog, "uYELOMVnmNQ", sceWebBrowserDialogNavigate);
-    LIB_FUNCTION(libSceWebBrowserDialog, "FraP7debcdg", sceWebBrowserDialogOpen);
-    LIB_FUNCTION(libSceWebBrowserDialog, "O7dIZQrwVFY", sceWebBrowserDialogOpenForPredeterminedContent);
-    LIB_FUNCTION(libSceWebBrowserDialog, "Cya+jvTtPqg", sceWebBrowserDialogResetCookie);
-    LIB_FUNCTION(libSceWebBrowserDialog, "TZnDVkP91Rg", sceWebBrowserDialogSetCookie);
-    LIB_FUNCTION(libSceWebBrowserDialog, "RLhKBOoNyXY", sceWebBrowserDialogSetZoom);
-    LIB_FUNCTION(libSceWebBrowserDialog, "ocHtyBwHfys", sceWebBrowserDialogTerminate);
-    LIB_FUNCTION(libSceWebBrowserDialog, "h1dR-t5ISgg", sceWebBrowserDialogUpdateStatus);
-    LIB_FUNCTION(libSceWebBrowserDialogLimited, "8r4EJ3FiX4w", Func_F2BE042771625F8C);
+    module.AddExports(
+        "libSceWebBrowserDialog", 1, "libSceWebBrowserDialog",
+        Hle::Export::Func<&sceWebBrowserDialogClose, "PSK+Eik919Q">,
+        Hle::Export::Func<&sceWebBrowserDialogGetEvent, "Wit4LjeoeX4">,
+        Hle::Export::Func<&sceWebBrowserDialogGetResult, "vCaW0fgVQmc">,
+        Hle::Export::Func<&sceWebBrowserDialogGetStatus, "CFTG6a8TjOU">,
+        Hle::Export::Func<&sceWebBrowserDialogInitialize, "jqb7HntFQFc">,
+        Hle::Export::Func<&sceWebBrowserDialogNavigate, "uYELOMVnmNQ">,
+        Hle::Export::Func<&sceWebBrowserDialogOpen, "FraP7debcdg">,
+        Hle::Export::Func<&sceWebBrowserDialogOpenForPredeterminedContent, "O7dIZQrwVFY">,
+        Hle::Export::Func<&sceWebBrowserDialogResetCookie, "Cya+jvTtPqg">,
+        Hle::Export::Func<&sceWebBrowserDialogSetCookie, "TZnDVkP91Rg">,
+        Hle::Export::Func<&sceWebBrowserDialogSetZoom, "RLhKBOoNyXY">,
+        Hle::Export::Func<&sceWebBrowserDialogTerminate, "ocHtyBwHfys">,
+        Hle::Export::Func<&sceWebBrowserDialogUpdateStatus, "h1dR-t5ISgg">);
+
+    module.AddExports("libSceWebBrowserDialogLimited", 1, "libSceWebBrowserDialog",
+                      Hle::Export::Func<&Func_F2BE042771625F8C, "8r4EJ3FiX4w">);
 };
 
 } // namespace Libraries::WebBrowserDialog

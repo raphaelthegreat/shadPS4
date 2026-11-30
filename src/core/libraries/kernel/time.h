@@ -92,3 +92,12 @@ s32 PS4_SYSV_ABI sceKernelSettimeofday(OrbisKernelTimeval* _tv, OrbisKernelTimez
 void RegisterTime(HleModuleDefinition& module);
 
 } // namespace Libraries::Kernel
+
+namespace Core {
+
+void InitializeGuestClock();
+u64 GetGuestProcessTime();
+u64 ReadGuestTsc();
+void SleepGuestHost(u32 microseconds);
+
+} // namespace Core

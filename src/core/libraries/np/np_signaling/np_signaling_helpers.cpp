@@ -21,12 +21,17 @@
 #include "core/libraries/np/np_common.h"
 #include "core/libraries/np/np_error.h"
 #include "core/libraries/np/np_handler/np_handler.h"
+#include "core/libraries/np/np_signaling/libkernel_imports.h"
 #include "core/libraries/np/np_signaling/np_signaling.h"
 #include "core/libraries/np/np_signaling/np_signaling_helpers.h"
 #include "core/libraries/np/np_signaling/np_signaling_state.h"
 #include "core/libraries/np/np_signaling/np_signaling_transport.h"
 #include "core/libraries/np/signaling_handler.h"
 #include "core/memory/kernel.h"
+
+namespace Libraries::Np::NpSignaling {
+const LibkernelImports* g_libkernel{};
+}
 
 namespace Libraries::Np::NpSignaling::Helpers {
 
@@ -169,8 +174,8 @@ s32 InitSignalingHeap(s64 pool_size) {
     const u64 aligned_size = Common::AlignUp(static_cast<u64>(pool_size), 0x4000);
 
     VAddr heap_base = 0;
-    const s32 rc = Libraries::Kernel::sceKernelMapNamedFlexibleMemory(&heap_base, aligned_size, 3,
-                                                                      0, "SceNpSignaling");
+    const s32 rc = g_libkernel->sceKernelMapNamedFlexibleMemory(&heap_base, aligned_size, 3, 0,
+                                                                "SceNpSignaling");
     if (rc < 0) {
         return rc;
     }
@@ -189,8 +194,8 @@ void ShutdownSignalingHeap() {
     g_signaling_heap_initialized = false;
 
     if (g_signaling_heap_base != 0) {
-        Libraries::Kernel::sceKernelMunmap(g_signaling_heap_base,
-                                           static_cast<u64>(g_signaling_heap_size));
+        g_libkernel->sceKernelMunmap(g_signaling_heap_base,
+                                     static_cast<u64>(g_signaling_heap_size));
         g_signaling_heap_base = 0;
         g_signaling_heap_size = 0;
     }
@@ -368,31 +373,34 @@ void RegisterRuntimeHooks() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceNpSignaling = module.AddLibrary("libSceNpSignaling", 1, "libSceNpSignaling");
-    LIB_FUNCTION(libSceNpSignaling, "0UvTFeomAUM", sceNpSignalingActivateConnection);
-    LIB_FUNCTION(libSceNpSignaling, "ZPLavCKqAB0", sceNpSignalingActivateConnectionA);
-    LIB_FUNCTION(libSceNpSignaling, "X1G4kkN2R-8", sceNpSignalingCancelPeerNetInfo);
-    LIB_FUNCTION(libSceNpSignaling, "5yYjEdd4t8Y", sceNpSignalingCreateContext);
-    LIB_FUNCTION(libSceNpSignaling, "dDLNFdY8dws", sceNpSignalingCreateContextA);
-    LIB_FUNCTION(libSceNpSignaling, "6UEembipgrM", sceNpSignalingDeactivateConnection);
-    LIB_FUNCTION(libSceNpSignaling, "hx+LIg-1koI", sceNpSignalingDeleteContext);
-    LIB_FUNCTION(libSceNpSignaling, "GQ0hqmzj0F4", sceNpSignalingGetConnectionFromNpId);
-    LIB_FUNCTION(libSceNpSignaling, "CkPxQjSm018", sceNpSignalingGetConnectionFromPeerAddress);
-    LIB_FUNCTION(libSceNpSignaling, "B7cT9aVby7A", sceNpSignalingGetConnectionFromPeerAddressA);
-    LIB_FUNCTION(libSceNpSignaling, "AN3h0EBSX7A", sceNpSignalingGetConnectionInfo);
-    LIB_FUNCTION(libSceNpSignaling, "rcylknsUDwg", sceNpSignalingGetConnectionInfoA);
-    LIB_FUNCTION(libSceNpSignaling, "C6ZNCDTj00Y", sceNpSignalingGetConnectionStatistics);
-    LIB_FUNCTION(libSceNpSignaling, "bD-JizUb3JM", sceNpSignalingGetConnectionStatus);
-    LIB_FUNCTION(libSceNpSignaling, "npU5V56id34", sceNpSignalingGetContextOption);
-    LIB_FUNCTION(libSceNpSignaling, "U8AQMlOFBc8", sceNpSignalingGetLocalNetInfo);
-    LIB_FUNCTION(libSceNpSignaling, "tOpqyDyMje4", sceNpSignalingGetMemoryInfo);
-    LIB_FUNCTION(libSceNpSignaling, "zFgFHId7vAE", sceNpSignalingGetPeerNetInfo);
-    LIB_FUNCTION(libSceNpSignaling, "Shr7bZq8QHY", sceNpSignalingGetPeerNetInfoA);
-    LIB_FUNCTION(libSceNpSignaling, "2HajCEGgG4s", sceNpSignalingGetPeerNetInfoResult);
-    LIB_FUNCTION(libSceNpSignaling, "3KOuC4RmZZU", sceNpSignalingInitialize);
-    LIB_FUNCTION(libSceNpSignaling, "IHRDvZodPYY", sceNpSignalingSetContextOption);
-    LIB_FUNCTION(libSceNpSignaling, "NPhw0UXaNrk", sceNpSignalingTerminate);
-    LIB_FUNCTION(libSceNpSignaling, "b4qaXPzMJxo", sceNpSignalingTerminateConnection);
+    g_libkernel = &module.AddImports<LibkernelImports>("libkernel", "libkernel", 1);
+
+    module.AddExports(
+        "libSceNpSignaling", 1, "libSceNpSignaling",
+        Hle::Export::Func<&sceNpSignalingActivateConnection, "0UvTFeomAUM">,
+        Hle::Export::Func<&sceNpSignalingActivateConnectionA, "ZPLavCKqAB0">,
+        Hle::Export::Func<&sceNpSignalingCancelPeerNetInfo, "X1G4kkN2R-8">,
+        Hle::Export::Func<&sceNpSignalingCreateContext, "5yYjEdd4t8Y">,
+        Hle::Export::Func<&sceNpSignalingCreateContextA, "dDLNFdY8dws">,
+        Hle::Export::Func<&sceNpSignalingDeactivateConnection, "6UEembipgrM">,
+        Hle::Export::Func<&sceNpSignalingDeleteContext, "hx+LIg-1koI">,
+        Hle::Export::Func<&sceNpSignalingGetConnectionFromNpId, "GQ0hqmzj0F4">,
+        Hle::Export::Func<&sceNpSignalingGetConnectionFromPeerAddress, "CkPxQjSm018">,
+        Hle::Export::Func<&sceNpSignalingGetConnectionFromPeerAddressA, "B7cT9aVby7A">,
+        Hle::Export::Func<&sceNpSignalingGetConnectionInfo, "AN3h0EBSX7A">,
+        Hle::Export::Func<&sceNpSignalingGetConnectionInfoA, "rcylknsUDwg">,
+        Hle::Export::Func<&sceNpSignalingGetConnectionStatistics, "C6ZNCDTj00Y">,
+        Hle::Export::Func<&sceNpSignalingGetConnectionStatus, "bD-JizUb3JM">,
+        Hle::Export::Func<&sceNpSignalingGetContextOption, "npU5V56id34">,
+        Hle::Export::Func<&sceNpSignalingGetLocalNetInfo, "U8AQMlOFBc8">,
+        Hle::Export::Func<&sceNpSignalingGetMemoryInfo, "tOpqyDyMje4">,
+        Hle::Export::Func<&sceNpSignalingGetPeerNetInfo, "zFgFHId7vAE">,
+        Hle::Export::Func<&sceNpSignalingGetPeerNetInfoA, "Shr7bZq8QHY">,
+        Hle::Export::Func<&sceNpSignalingGetPeerNetInfoResult, "2HajCEGgG4s">,
+        Hle::Export::Func<&sceNpSignalingInitialize, "3KOuC4RmZZU">,
+        Hle::Export::Func<&sceNpSignalingSetContextOption, "IHRDvZodPYY">,
+        Hle::Export::Func<&sceNpSignalingTerminate, "NPhw0UXaNrk">,
+        Hle::Export::Func<&sceNpSignalingTerminateConnection, "b4qaXPzMJxo">);
 }
 
 } // namespace Libraries::Np::NpSignaling

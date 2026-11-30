@@ -62,16 +62,16 @@ const char* PS4_SYSV_ABI internal_strchr(const char* str, int c) {
 }
 
 void RegisterlibSceLibcInternalStr(HleModuleDefinition& module) {
-    auto& libSceLibcInternal = module.AddLibrary("libSceLibcInternal", 1, "libSceLibcInternal");
-    LIB_FUNCTION(libSceLibcInternal, "5Xa2ACNECdo", internal_strcpy_s);
-    LIB_FUNCTION(libSceLibcInternal, "K+gcnFFJKVc", internal_strcat_s);
-    LIB_FUNCTION(libSceLibcInternal, "Ovb2dSJOAuE", internal_strcmp);
-    LIB_FUNCTION(libSceLibcInternal, "aesyjrHVWy4", internal_strncmp);
-    LIB_FUNCTION(libSceLibcInternal, "j4ViWNHEgww", internal_strlen);
-    LIB_FUNCTION(libSceLibcInternal, "6sJWiWSRuqk", internal_strncpy);
-    LIB_FUNCTION(libSceLibcInternal, "YNzNkJzYqEg", internal_strncpy_s);
-    LIB_FUNCTION(libSceLibcInternal, "Ls4tzzhimqQ", internal_strcat);
-    LIB_FUNCTION(libSceLibcInternal, "ob5xAW4ln-0", internal_strchr);
+    module.AddExports("libSceLibcInternal", 1, "libSceLibcInternal",
+                      Hle::Export::Func<&internal_strcpy_s, "5Xa2ACNECdo">,
+                      Hle::Export::Func<&internal_strcat_s, "K+gcnFFJKVc">,
+                      Hle::Export::Func<&internal_strcmp, "Ovb2dSJOAuE">,
+                      Hle::Export::Func<&internal_strncmp, "aesyjrHVWy4">,
+                      Hle::Export::Func<&internal_strlen, "j4ViWNHEgww">,
+                      Hle::Export::Func<&internal_strncpy, "6sJWiWSRuqk">,
+                      Hle::Export::Func<&internal_strncpy_s, "YNzNkJzYqEg">,
+                      Hle::Export::Func<&internal_strcat, "Ls4tzzhimqQ">,
+                      Hle::Export::Func<&internal_strchr, "ob5xAW4ln-0">);
 }
 
 } // namespace Libraries::LibcInternal

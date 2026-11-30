@@ -646,60 +646,58 @@ s32 PS4_SYSV_ABI sceKernelDebugRaiseExceptionOnReleaseMode(u32 error, s64 unk) {
 }
 
 void RegisterException(HleModuleDefinition& module) {
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
-    auto& libkernel_unity = module.AddLibrary("libkernel_unity", 1, "libkernel");
-    auto& libkernel_psmkit = module.AddLibrary("libkernel_psmkit", 1, "libkernel");
-    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
-    LIB_OBJ(libkernel, "nQVWJEGHObc", &g_sigintr);
+    module.AddExports("libkernel", 1, "libkernel", Hle::Export::Obj<&g_sigintr, "nQVWJEGHObc">,
+                      Hle::Export::Func<&sceKernelDebugRaiseException, "OMDRKKAZ8I4">,
+                      Hle::Export::Func<&sceKernelDebugRaiseExceptionOnReleaseMode, "zE-wXIZjLoM">,
+                      Hle::Export::Func<&sceKernelInstallExceptionHandler, "WkwEd3N7w0Y">,
+                      Hle::Export::Func<&sceKernelRemoveExceptionHandler, "Qhv5ARAoOEc">,
+                      Hle::Export::Func<&posix_sigaction, "KiJEPEWRyUY">,
+                      Hle::Export::Func<&posix_signal, "VADc3MNQ3cM">,
+                      Hle::Export::Func<&posix_sigemptyset, "+F7C-hdk7+E">,
+                      Hle::Export::Func<&posix_sigfillset, "VkTAsrZDcJ0">,
+                      Hle::Export::Func<&posix_sigaddset, "JUimFtKe0Kc">,
+                      Hle::Export::Func<&posix_sigdelset, "Nd-u09VFSCA">,
+                      Hle::Export::Func<&posix_sigismember, "JnNl8Xr-z4Y">,
+                      Hle::Export::Func<&posix_sigprocmask, "aPcyptbOiZs">,
+                      Hle::Export::Func<&posix_pthread_kill, "yH-uQW3LbX0">,
+                      Hle::Export::Func<&posix_sigaltstack, "sHziAegVp74">,
+                      Hle::Export::Func<&posix_pthread_sigmask, "JZKw5+Wrnaw">,
+                      Hle::Export::Func<&posix_sigsuspend, "KZ-4qlqlpmo">,
+                      Hle::Export::Func<&posix_sigwait, "mrbHXqK8wkg">,
+                      Hle::Export::Func<&posix_sigpending, "hpoDTzy9Yy0">,
+                      Hle::Export::Func<&posix_raise, "0t0-MxQNwK4">);
 
-    LIB_FUNCTION(libkernel_unity, "il03nluKfMk", sceKernelRaiseException);
-    LIB_FUNCTION(libkernel_unity, "WkwEd3N7w0Y", sceKernelInstallExceptionHandler);
-    LIB_FUNCTION(libkernel_unity, "Qhv5ARAoOEc", sceKernelRemoveExceptionHandler);
-    LIB_FUNCTION(libkernel, "OMDRKKAZ8I4", sceKernelDebugRaiseException);
-    LIB_FUNCTION(libkernel, "zE-wXIZjLoM", sceKernelDebugRaiseExceptionOnReleaseMode);
-    LIB_FUNCTION(libkernel, "WkwEd3N7w0Y", sceKernelInstallExceptionHandler);
-    LIB_FUNCTION(libkernel, "Qhv5ARAoOEc", sceKernelRemoveExceptionHandler);
+    module.AddExports("libkernel_unity", 1, "libkernel",
+                      Hle::Export::Func<&sceKernelRaiseException, "il03nluKfMk">,
+                      Hle::Export::Func<&sceKernelInstallExceptionHandler, "WkwEd3N7w0Y">,
+                      Hle::Export::Func<&sceKernelRemoveExceptionHandler, "Qhv5ARAoOEc">);
 
-    LIB_FUNCTION(libkernel, "KiJEPEWRyUY", posix_sigaction);
-    LIB_FUNCTION(libkernel, "VADc3MNQ3cM", posix_signal);
-    LIB_FUNCTION(libkernel, "+F7C-hdk7+E", posix_sigemptyset);
-    LIB_FUNCTION(libkernel, "VkTAsrZDcJ0", posix_sigfillset);
-    LIB_FUNCTION(libkernel, "JUimFtKe0Kc", posix_sigaddset);
-    LIB_FUNCTION(libkernel, "Nd-u09VFSCA", posix_sigdelset);
-    LIB_FUNCTION(libkernel, "JnNl8Xr-z4Y", posix_sigismember);
-    LIB_FUNCTION(libkernel, "aPcyptbOiZs", posix_sigprocmask);
-    LIB_FUNCTION(libkernel, "yH-uQW3LbX0", posix_pthread_kill);
-    LIB_FUNCTION(libkernel, "sHziAegVp74", posix_sigaltstack);
-    LIB_FUNCTION(libkernel, "JZKw5+Wrnaw", posix_pthread_sigmask);
-    LIB_FUNCTION(libkernel, "KZ-4qlqlpmo", posix_sigsuspend);
-    LIB_FUNCTION(libkernel, "mrbHXqK8wkg", posix_sigwait);
-    LIB_FUNCTION(libkernel, "hpoDTzy9Yy0", posix_sigpending);
-    LIB_FUNCTION(libkernel, "0t0-MxQNwK4", posix_raise);
+    module.AddExports("libkernel_psmkit", 1, "libkernel",
+                      Hle::Export::Func<&posix_sigaction, "KiJEPEWRyUY">,
+                      Hle::Export::Func<&posix_signal, "VADc3MNQ3cM">,
+                      Hle::Export::Func<&posix_sigemptyset, "+F7C-hdk7+E">,
+                      Hle::Export::Func<&posix_sigfillset, "VkTAsrZDcJ0">,
+                      Hle::Export::Func<&posix_sigaddset, "JUimFtKe0Kc">,
+                      Hle::Export::Func<&posix_sigdelset, "Nd-u09VFSCA">,
+                      Hle::Export::Func<&posix_sigismember, "JnNl8Xr-z4Y">,
+                      Hle::Export::Func<&posix_sigprocmask, "aPcyptbOiZs">,
+                      Hle::Export::Func<&posix_pthread_kill, "yH-uQW3LbX0">,
+                      Hle::Export::Func<&posix_sigaltstack, "sHziAegVp74">);
 
-    LIB_FUNCTION(libkernel_psmkit, "KiJEPEWRyUY", posix_sigaction);
-    LIB_FUNCTION(libkernel_psmkit, "VADc3MNQ3cM", posix_signal);
-    LIB_FUNCTION(libkernel_psmkit, "+F7C-hdk7+E", posix_sigemptyset);
-    LIB_FUNCTION(libkernel_psmkit, "VkTAsrZDcJ0", posix_sigfillset);
-    LIB_FUNCTION(libkernel_psmkit, "JUimFtKe0Kc", posix_sigaddset);
-    LIB_FUNCTION(libkernel_psmkit, "Nd-u09VFSCA", posix_sigdelset);
-    LIB_FUNCTION(libkernel_psmkit, "JnNl8Xr-z4Y", posix_sigismember);
-    LIB_FUNCTION(libkernel_psmkit, "aPcyptbOiZs", posix_sigprocmask);
-    LIB_FUNCTION(libkernel_psmkit, "yH-uQW3LbX0", posix_pthread_kill);
-    LIB_FUNCTION(libkernel_psmkit, "sHziAegVp74", posix_sigaltstack);
-
-    LIB_FUNCTION(libScePosix, "KiJEPEWRyUY", posix_sigaction);
-    LIB_FUNCTION(libScePosix, "VADc3MNQ3cM", posix_signal);
-    LIB_FUNCTION(libScePosix, "+F7C-hdk7+E", posix_sigemptyset);
-    LIB_FUNCTION(libScePosix, "VkTAsrZDcJ0", posix_sigfillset);
-    LIB_FUNCTION(libScePosix, "JUimFtKe0Kc", posix_sigaddset);
-    LIB_FUNCTION(libScePosix, "Nd-u09VFSCA", posix_sigdelset);
-    LIB_FUNCTION(libScePosix, "JnNl8Xr-z4Y", posix_sigismember);
-    LIB_FUNCTION(libScePosix, "aPcyptbOiZs", posix_sigprocmask);
-    LIB_FUNCTION(libScePosix, "yH-uQW3LbX0", posix_pthread_kill);
-    LIB_FUNCTION(libScePosix, "sHziAegVp74", posix_sigaltstack);
-    LIB_FUNCTION(libScePosix, "JZKw5+Wrnaw", posix_pthread_sigmask);
-    LIB_FUNCTION(libScePosix, "hpoDTzy9Yy0", posix_sigpending);
-    LIB_FUNCTION(libScePosix, "0t0-MxQNwK4", posix_raise);
+    module.AddExports("libScePosix", 1, "libkernel",
+                      Hle::Export::Func<&posix_sigaction, "KiJEPEWRyUY">,
+                      Hle::Export::Func<&posix_signal, "VADc3MNQ3cM">,
+                      Hle::Export::Func<&posix_sigemptyset, "+F7C-hdk7+E">,
+                      Hle::Export::Func<&posix_sigfillset, "VkTAsrZDcJ0">,
+                      Hle::Export::Func<&posix_sigaddset, "JUimFtKe0Kc">,
+                      Hle::Export::Func<&posix_sigdelset, "Nd-u09VFSCA">,
+                      Hle::Export::Func<&posix_sigismember, "JnNl8Xr-z4Y">,
+                      Hle::Export::Func<&posix_sigprocmask, "aPcyptbOiZs">,
+                      Hle::Export::Func<&posix_pthread_kill, "yH-uQW3LbX0">,
+                      Hle::Export::Func<&posix_sigaltstack, "sHziAegVp74">,
+                      Hle::Export::Func<&posix_pthread_sigmask, "JZKw5+Wrnaw">,
+                      Hle::Export::Func<&posix_sigpending, "hpoDTzy9Yy0">,
+                      Hle::Export::Func<&posix_raise, "0t0-MxQNwK4">);
 }
 
 } // namespace Libraries::Kernel

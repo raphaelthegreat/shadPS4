@@ -398,73 +398,75 @@ int PS4_SYSV_ABI sceNgs2VoiceRunCommands() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceNgs2 = module.AddLibrary("libSceNgs2", 1, "libSceNgs2");
-    LIB_FUNCTION(libSceNgs2, "3pCNbVM11UA", sceNgs2CalcWaveformBlock);
-    LIB_FUNCTION(libSceNgs2, "6qN1zaEZuN0", sceNgs2CustomRackGetModuleInfo);
-    LIB_FUNCTION(libSceNgs2, "Kg1MA5j7KFk", sceNgs2FftInit);
-    LIB_FUNCTION(libSceNgs2, "D8eCqBxSojA", sceNgs2FftProcess);
-    LIB_FUNCTION(libSceNgs2, "-YNfTO6KOMY", sceNgs2FftQuerySize);
-    LIB_FUNCTION(libSceNgs2, "eF8yRCC6W64", sceNgs2GeomApply);
-    LIB_FUNCTION(libSceNgs2, "1WsleK-MTkE", sceNgs2GeomCalcListener);
-    LIB_FUNCTION(libSceNgs2, "7Lcfo8SmpsU", sceNgs2GeomResetListenerParam);
-    LIB_FUNCTION(libSceNgs2, "0lbbayqDNoE", sceNgs2GeomResetSourceParam);
-    LIB_FUNCTION(libSceNgs2, "ekGJmmoc8j4", sceNgs2GetWaveformFrameInfo);
-    LIB_FUNCTION(libSceNgs2, "BcoPfWfpvVI", sceNgs2JobSchedulerResetOption);
-    LIB_FUNCTION(libSceNgs2, "EEemGEQCjO8", sceNgs2ModuleArrayEnumItems);
-    LIB_FUNCTION(libSceNgs2, "TaoNtmMKkXQ", sceNgs2ModuleEnumConfigs);
-    LIB_FUNCTION(libSceNgs2, "ve6bZi+1sYQ", sceNgs2ModuleQueueEnumItems);
-    LIB_FUNCTION(libSceNgs2, "gbMKV+8Enuo", sceNgs2PanGetVolumeMatrix);
-    LIB_FUNCTION(libSceNgs2, "xa8oL9dmXkM", sceNgs2PanInit);
-    LIB_FUNCTION(libSceNgs2, "hyVLT2VlOYk", sceNgs2ParseWaveformData);
-    LIB_FUNCTION(libSceNgs2, "iprCTXPVWMI", sceNgs2ParseWaveformFile);
-    LIB_FUNCTION(libSceNgs2, "t9T0QM17Kvo", sceNgs2ParseWaveformUser);
-    LIB_FUNCTION(libSceNgs2, "cLV4aiT9JpA", sceNgs2RackCreate);
-    LIB_FUNCTION(libSceNgs2, "U546k6orxQo", sceNgs2RackCreateWithAllocator);
-    LIB_FUNCTION(libSceNgs2, "lCqD7oycmIM", sceNgs2RackDestroy);
-    LIB_FUNCTION(libSceNgs2, "M4LYATRhRUE", sceNgs2RackGetInfo);
-    LIB_FUNCTION(libSceNgs2, "Mn4XNDg03XY", sceNgs2RackGetUserData);
-    LIB_FUNCTION(libSceNgs2, "MwmHz8pAdAo", sceNgs2RackGetVoiceHandle);
-    LIB_FUNCTION(libSceNgs2, "MzTa7VLjogY", sceNgs2RackLock);
-    LIB_FUNCTION(libSceNgs2, "0eFLVCfWVds", sceNgs2RackQueryBufferSize);
-    LIB_FUNCTION(libSceNgs2, "TZqb8E-j3dY", sceNgs2RackQueryInfo);
-    LIB_FUNCTION(libSceNgs2, "MI2VmBx2RbM", sceNgs2RackRunCommands);
-    LIB_FUNCTION(libSceNgs2, "JNTMIaBIbV4", sceNgs2RackSetUserData);
-    LIB_FUNCTION(libSceNgs2, "++YZ7P9e87U", sceNgs2RackUnlock);
-    LIB_FUNCTION(libSceNgs2, "uBIN24Tv2MI", sceNgs2ReportRegisterHandler);
-    LIB_FUNCTION(libSceNgs2, "nPzb7Ly-VjE", sceNgs2ReportUnregisterHandler);
-    LIB_FUNCTION(libSceNgs2, "koBbCMvOKWw", sceNgs2SystemCreate);
-    LIB_FUNCTION(libSceNgs2, "mPYgU4oYpuY", sceNgs2SystemCreateWithAllocator);
-    LIB_FUNCTION(libSceNgs2, "u-WrYDaJA3k", sceNgs2SystemDestroy);
-    LIB_FUNCTION(libSceNgs2, "vubFP0T6MP0", sceNgs2SystemEnumHandles);
-    LIB_FUNCTION(libSceNgs2, "U-+7HsswcIs", sceNgs2SystemEnumRackHandles);
-    LIB_FUNCTION(libSceNgs2, "vU7TQ62pItw", sceNgs2SystemGetInfo);
-    LIB_FUNCTION(libSceNgs2, "4lFaRxd-aLs", sceNgs2SystemGetUserData);
-    LIB_FUNCTION(libSceNgs2, "gThZqM5PYlQ", sceNgs2SystemLock);
-    LIB_FUNCTION(libSceNgs2, "pgFAiLR5qT4", sceNgs2SystemQueryBufferSize);
-    LIB_FUNCTION(libSceNgs2, "3oIK7y7O4k0", sceNgs2SystemQueryInfo);
-    LIB_FUNCTION(libSceNgs2, "i0VnXM-C9fc", sceNgs2SystemRender);
-    LIB_FUNCTION(libSceNgs2, "AQkj7C0f3PY", sceNgs2SystemResetOption);
-    LIB_FUNCTION(libSceNgs2, "gXiormHoZZ4", sceNgs2SystemRunCommands);
-    LIB_FUNCTION(libSceNgs2, "l4Q2dWEH6UM", sceNgs2SystemSetGrainSamples);
-    LIB_FUNCTION(libSceNgs2, "Wdlx0ZFTV9s", sceNgs2SystemSetLoudThreshold);
-    LIB_FUNCTION(libSceNgs2, "-tbc2SxQD60", sceNgs2SystemSetSampleRate);
-    LIB_FUNCTION(libSceNgs2, "GZB2v0XnG0k", sceNgs2SystemSetUserData);
-    LIB_FUNCTION(libSceNgs2, "JXRC5n0RQls", sceNgs2SystemUnlock);
-    LIB_FUNCTION(libSceNgs2, "sU2St3agdjg", sceNgs2StreamCreate);
-    LIB_FUNCTION(libSceNgs2, "I+RLwaauggA", sceNgs2StreamCreateWithAllocator);
-    LIB_FUNCTION(libSceNgs2, "bfoMXnTRtwE", sceNgs2StreamDestroy);
-    LIB_FUNCTION(libSceNgs2, "dxulc33msHM", sceNgs2StreamQueryBufferSize);
-    LIB_FUNCTION(libSceNgs2, "rfw6ufRsmow", sceNgs2StreamQueryInfo);
-    LIB_FUNCTION(libSceNgs2, "q+2W8YdK0F8", sceNgs2StreamResetOption);
-    LIB_FUNCTION(libSceNgs2, "qQHCi9pjDps", sceNgs2StreamRunCommands);
-    LIB_FUNCTION(libSceNgs2, "uu94irFOGpA", sceNgs2VoiceControl);
-    LIB_FUNCTION(libSceNgs2, "jjBVvPN9964", sceNgs2VoiceGetMatrixInfo);
-    LIB_FUNCTION(libSceNgs2, "W-Z8wWMBnhk", sceNgs2VoiceGetOwner);
-    LIB_FUNCTION(libSceNgs2, "WCayTgob7-o", sceNgs2VoiceGetPortInfo);
-    LIB_FUNCTION(libSceNgs2, "-TOuuAQ-buE", sceNgs2VoiceGetState);
-    LIB_FUNCTION(libSceNgs2, "rEh728kXk3w", sceNgs2VoiceGetStateFlags);
-    LIB_FUNCTION(libSceNgs2, "9eic4AmjGVI", sceNgs2VoiceQueryInfo);
-    LIB_FUNCTION(libSceNgs2, "AbYvTOZ8Pts", sceNgs2VoiceRunCommands);
+    module.AddExports("libSceNgs2", 1, "libSceNgs2",
+                      Hle::Export::Func<&sceNgs2CalcWaveformBlock, "3pCNbVM11UA">,
+                      Hle::Export::Func<&sceNgs2CustomRackGetModuleInfo, "6qN1zaEZuN0">,
+                      Hle::Export::Func<&sceNgs2FftInit, "Kg1MA5j7KFk">,
+                      Hle::Export::Func<&sceNgs2FftProcess, "D8eCqBxSojA">,
+                      Hle::Export::Func<&sceNgs2FftQuerySize, "-YNfTO6KOMY">,
+                      Hle::Export::Func<&sceNgs2GeomApply, "eF8yRCC6W64">,
+                      Hle::Export::Func<&sceNgs2GeomCalcListener, "1WsleK-MTkE">,
+                      Hle::Export::Func<&sceNgs2GeomResetListenerParam, "7Lcfo8SmpsU">,
+                      Hle::Export::Func<&sceNgs2GeomResetSourceParam, "0lbbayqDNoE">,
+                      Hle::Export::Func<&sceNgs2GetWaveformFrameInfo, "ekGJmmoc8j4">,
+                      Hle::Export::Func<&sceNgs2JobSchedulerResetOption, "BcoPfWfpvVI">,
+                      Hle::Export::Func<&sceNgs2ModuleArrayEnumItems, "EEemGEQCjO8">,
+                      Hle::Export::Func<&sceNgs2ModuleEnumConfigs, "TaoNtmMKkXQ">,
+                      Hle::Export::Func<&sceNgs2ModuleQueueEnumItems, "ve6bZi+1sYQ">,
+                      Hle::Export::Func<&sceNgs2PanGetVolumeMatrix, "gbMKV+8Enuo">,
+                      Hle::Export::Func<&sceNgs2PanInit, "xa8oL9dmXkM">,
+                      Hle::Export::Func<&sceNgs2ParseWaveformData, "hyVLT2VlOYk">,
+                      Hle::Export::Func<&sceNgs2ParseWaveformFile, "iprCTXPVWMI">,
+                      Hle::Export::Func<&sceNgs2ParseWaveformUser, "t9T0QM17Kvo">,
+                      Hle::Export::Func<&sceNgs2RackCreate, "cLV4aiT9JpA">,
+                      Hle::Export::Func<&sceNgs2RackCreateWithAllocator, "U546k6orxQo">,
+                      Hle::Export::Func<&sceNgs2RackDestroy, "lCqD7oycmIM">,
+                      Hle::Export::Func<&sceNgs2RackGetInfo, "M4LYATRhRUE">,
+                      Hle::Export::Func<&sceNgs2RackGetUserData, "Mn4XNDg03XY">,
+                      Hle::Export::Func<&sceNgs2RackGetVoiceHandle, "MwmHz8pAdAo">,
+                      Hle::Export::Func<&sceNgs2RackLock, "MzTa7VLjogY">,
+                      Hle::Export::Func<&sceNgs2RackQueryBufferSize, "0eFLVCfWVds">,
+                      Hle::Export::Func<&sceNgs2RackQueryInfo, "TZqb8E-j3dY">,
+                      Hle::Export::Func<&sceNgs2RackRunCommands, "MI2VmBx2RbM">,
+                      Hle::Export::Func<&sceNgs2RackSetUserData, "JNTMIaBIbV4">,
+                      Hle::Export::Func<&sceNgs2RackUnlock, "++YZ7P9e87U">,
+                      Hle::Export::Func<&sceNgs2ReportRegisterHandler, "uBIN24Tv2MI">,
+                      Hle::Export::Func<&sceNgs2ReportUnregisterHandler, "nPzb7Ly-VjE">,
+                      Hle::Export::Func<&sceNgs2SystemCreate, "koBbCMvOKWw">,
+                      Hle::Export::Func<&sceNgs2SystemCreateWithAllocator, "mPYgU4oYpuY">,
+                      Hle::Export::Func<&sceNgs2SystemDestroy, "u-WrYDaJA3k">,
+                      Hle::Export::Func<&sceNgs2SystemEnumHandles, "vubFP0T6MP0">,
+                      Hle::Export::Func<&sceNgs2SystemEnumRackHandles, "U-+7HsswcIs">,
+                      Hle::Export::Func<&sceNgs2SystemGetInfo, "vU7TQ62pItw">,
+                      Hle::Export::Func<&sceNgs2SystemGetUserData, "4lFaRxd-aLs">,
+                      Hle::Export::Func<&sceNgs2SystemLock, "gThZqM5PYlQ">,
+                      Hle::Export::Func<&sceNgs2SystemQueryBufferSize, "pgFAiLR5qT4">,
+                      Hle::Export::Func<&sceNgs2SystemQueryInfo, "3oIK7y7O4k0">,
+                      Hle::Export::Func<&sceNgs2SystemRender, "i0VnXM-C9fc">,
+                      Hle::Export::Func<&sceNgs2SystemResetOption, "AQkj7C0f3PY">,
+                      Hle::Export::Func<&sceNgs2SystemRunCommands, "gXiormHoZZ4">,
+                      Hle::Export::Func<&sceNgs2SystemSetGrainSamples, "l4Q2dWEH6UM">,
+                      Hle::Export::Func<&sceNgs2SystemSetLoudThreshold, "Wdlx0ZFTV9s">,
+                      Hle::Export::Func<&sceNgs2SystemSetSampleRate, "-tbc2SxQD60">,
+                      Hle::Export::Func<&sceNgs2SystemSetUserData, "GZB2v0XnG0k">,
+                      Hle::Export::Func<&sceNgs2SystemUnlock, "JXRC5n0RQls">,
+                      Hle::Export::Func<&sceNgs2StreamCreate, "sU2St3agdjg">,
+                      Hle::Export::Func<&sceNgs2StreamCreateWithAllocator, "I+RLwaauggA">,
+                      Hle::Export::Func<&sceNgs2StreamDestroy, "bfoMXnTRtwE">,
+                      Hle::Export::Func<&sceNgs2StreamQueryBufferSize, "dxulc33msHM">,
+                      Hle::Export::Func<&sceNgs2StreamQueryInfo, "rfw6ufRsmow">,
+                      Hle::Export::Func<&sceNgs2StreamResetOption, "q+2W8YdK0F8">,
+                      Hle::Export::Func<&sceNgs2StreamRunCommands, "qQHCi9pjDps">,
+                      Hle::Export::Func<&sceNgs2VoiceControl, "uu94irFOGpA">,
+                      Hle::Export::Func<&sceNgs2VoiceGetMatrixInfo, "jjBVvPN9964">,
+                      Hle::Export::Func<&sceNgs2VoiceGetOwner, "W-Z8wWMBnhk">,
+                      Hle::Export::Func<&sceNgs2VoiceGetPortInfo, "WCayTgob7-o">,
+                      Hle::Export::Func<&sceNgs2VoiceGetState, "-TOuuAQ-buE">,
+                      Hle::Export::Func<&sceNgs2VoiceGetStateFlags, "rEh728kXk3w">);
+
+    module.AddExports("libSceNgs2", 1, "libSceNgs2",
+                      Hle::Export::Func<&sceNgs2VoiceQueryInfo, "9eic4AmjGVI">,
+                      Hle::Export::Func<&sceNgs2VoiceRunCommands, "AbYvTOZ8Pts">);
 };
 
 } // namespace Libraries::Ngs2

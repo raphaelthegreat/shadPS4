@@ -219,31 +219,30 @@ int PS4_SYSV_ABI sceAjmStrError() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceAjm = module.AddLibrary("libSceAjm", 1, "libSceAjm");
 
-
-    LIB_FUNCTION(libSceAjm, "NVDXiUesSbA", sceAjmBatchCancel);
-    LIB_FUNCTION(libSceAjm, "WfAiBW8Wcek", sceAjmBatchErrorDump);
-    LIB_FUNCTION(libSceAjm, "dmDybN--Fn8", sceAjmBatchJobControlBufferRa);
-    LIB_FUNCTION(libSceAjm, "stlghnic3Jc", sceAjmBatchJobInlineBuffer);
-    LIB_FUNCTION(libSceAjm, "ElslOCpOIns", sceAjmBatchJobRunBufferRa);
-    LIB_FUNCTION(libSceAjm, "7jdAXK+2fMo", sceAjmBatchJobRunSplitBufferRa);
-    LIB_FUNCTION(libSceAjm, "fFFkk0xfGWs", sceAjmBatchStartBuffer);
-    LIB_FUNCTION(libSceAjm, "-qLsfDAywIY", sceAjmBatchWait);
-    LIB_FUNCTION(libSceAjm, "1t3ixYNXyuc", sceAjmDecAt9ParseConfigData);
-    LIB_FUNCTION(libSceAjm, "eDFeTyi+G3Y", sceAjmDecMp3ParseFrame);
-    LIB_FUNCTION(libSceAjm, "MHur6qCsUus", sceAjmFinalize);
-    LIB_FUNCTION(libSceAjm, "dl+4eHSzUu4", sceAjmInitialize);
-    LIB_FUNCTION(libSceAjm, "diXjQNiMu-s", sceAjmInstanceCodecType);
-    LIB_FUNCTION(libSceAjm, "AxoDrINp4J8", sceAjmInstanceCreate);
-    LIB_FUNCTION(libSceAjm, "RbLbuKv8zho", sceAjmInstanceDestroy);
-    LIB_FUNCTION(libSceAjm, "YDFR0dDVGAg", sceAjmInstanceExtend);
-    LIB_FUNCTION(libSceAjm, "rgLjmfdXocI", sceAjmInstanceSwitch);
-    LIB_FUNCTION(libSceAjm, "bkRHEYG6lEM", sceAjmMemoryRegister);
-    LIB_FUNCTION(libSceAjm, "pIpGiaYkHkM", sceAjmMemoryUnregister);
-    LIB_FUNCTION(libSceAjm, "Q3dyFuwGn64", sceAjmModuleRegister);
-    LIB_FUNCTION(libSceAjm, "Wi7DtlLV+KI", sceAjmModuleUnregister);
-    LIB_FUNCTION(libSceAjm, "AxhcqVv5AYU", sceAjmStrError);
+    module.AddExports("libSceAjm", 1, "libSceAjm",
+                      Hle::Export::Func<&sceAjmBatchCancel, "NVDXiUesSbA">,
+                      Hle::Export::Func<&sceAjmBatchErrorDump, "WfAiBW8Wcek">,
+                      Hle::Export::Func<&sceAjmBatchJobControlBufferRa, "dmDybN--Fn8">,
+                      Hle::Export::Func<&sceAjmBatchJobInlineBuffer, "stlghnic3Jc">,
+                      Hle::Export::Func<&sceAjmBatchJobRunBufferRa, "ElslOCpOIns">,
+                      Hle::Export::Func<&sceAjmBatchJobRunSplitBufferRa, "7jdAXK+2fMo">,
+                      Hle::Export::Func<&sceAjmBatchStartBuffer, "fFFkk0xfGWs">,
+                      Hle::Export::Func<&sceAjmBatchWait, "-qLsfDAywIY">,
+                      Hle::Export::Func<&sceAjmDecAt9ParseConfigData, "1t3ixYNXyuc">,
+                      Hle::Export::Func<&sceAjmDecMp3ParseFrame, "eDFeTyi+G3Y">,
+                      Hle::Export::Func<&sceAjmFinalize, "MHur6qCsUus">,
+                      Hle::Export::Func<&sceAjmInitialize, "dl+4eHSzUu4">,
+                      Hle::Export::Func<&sceAjmInstanceCodecType, "diXjQNiMu-s">,
+                      Hle::Export::Func<&sceAjmInstanceCreate, "AxoDrINp4J8">,
+                      Hle::Export::Func<&sceAjmInstanceDestroy, "RbLbuKv8zho">,
+                      Hle::Export::Func<&sceAjmInstanceExtend, "YDFR0dDVGAg">,
+                      Hle::Export::Func<&sceAjmInstanceSwitch, "rgLjmfdXocI">,
+                      Hle::Export::Func<&sceAjmMemoryRegister, "bkRHEYG6lEM">,
+                      Hle::Export::Func<&sceAjmMemoryUnregister, "pIpGiaYkHkM">,
+                      Hle::Export::Func<&sceAjmModuleRegister, "Q3dyFuwGn64">,
+                      Hle::Export::Func<&sceAjmModuleUnregister, "Wi7DtlLV+KI">,
+                      Hle::Export::Func<&sceAjmStrError, "AxhcqVv5AYU">);
 };
 
 } // namespace Libraries::Ajm

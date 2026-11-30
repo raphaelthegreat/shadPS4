@@ -881,33 +881,34 @@ int PS4_SYSV_ABI sceKernelDeleteFileEvent(OrbisKernelEqueue eq, int fd) {
 }
 
 void RegisterEventQueue(HleModuleDefinition& module) {
-    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
-    LIB_FUNCTION(libScePosix, "nh2IFMgKTv8", posix_kqueue);
-    LIB_FUNCTION(libScePosix, "RW-GEfpnsqg", posix_kevent);
-    LIB_FUNCTION(libkernel, "D0OdFMjp46I", sceKernelCreateEqueue);
-    LIB_FUNCTION(libkernel, "jpFjmgAC5AE", sceKernelDeleteEqueue);
-    LIB_FUNCTION(libkernel, "fzyMKs9kim0", sceKernelWaitEqueue);
-    LIB_FUNCTION(libkernel, "vz+pg2zdopI", sceKernelGetEventUserData);
-    LIB_FUNCTION(libkernel, "4R6-OvI2cEA", sceKernelAddUserEvent);
-    LIB_FUNCTION(libkernel, "WDszmSbWuDk", sceKernelAddUserEventEdge);
-    LIB_FUNCTION(libkernel, "R74tt43xP6k", sceKernelAddHRTimerEvent);
-    LIB_FUNCTION(libkernel, "J+LF6LwObXU", sceKernelDeleteHRTimerEvent);
-    LIB_FUNCTION(libkernel, "57ZK+ODEXWY", sceKernelAddTimerEvent);
-    LIB_FUNCTION(libkernel, "YWQFUyXIVdU", sceKernelDeleteTimerEvent);
-    LIB_FUNCTION(libkernel, "F6e0kwo4cnk", sceKernelTriggerUserEvent);
-    LIB_FUNCTION(libkernel, "LJDwdSNTnDg", sceKernelDeleteUserEvent);
-    LIB_FUNCTION(libkernel, "VHCS3rCd0PM", sceKernelAddReadEvent);
-    LIB_FUNCTION(libkernel, "JxJ4tfgKlXA", sceKernelDeleteReadEvent);
-    LIB_FUNCTION(libkernel, "R-tyYMpYaxY", sceKernelAddWriteEvent);
-    LIB_FUNCTION(libkernel, "cBGTk8S92XM", sceKernelDeleteWriteEvent);
-    LIB_FUNCTION(libkernel, "cG3t15OK4Ow", sceKernelAddFileEvent);
-    LIB_FUNCTION(libkernel, "UmXngHKB6is", sceKernelDeleteFileEvent);
-    LIB_FUNCTION(libkernel, "mJ7aghmgvfc", sceKernelGetEventId);
-    LIB_FUNCTION(libkernel, "23CPPI1tyBY", sceKernelGetEventFilter);
-    LIB_FUNCTION(libkernel, "kwGyyjohI50", sceKernelGetEventData);
-    LIB_FUNCTION(libkernel, "Q0qr9AyqJSk", sceKernelGetEventFflags);
-    LIB_FUNCTION(libkernel, "Uu-iDFC9aUc", sceKernelGetEventError);
+    module.AddExports("libScePosix", 1, "libkernel",
+                      Hle::Export::Func<&posix_kqueue, "nh2IFMgKTv8">,
+                      Hle::Export::Func<&posix_kevent, "RW-GEfpnsqg">);
+
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&sceKernelCreateEqueue, "D0OdFMjp46I">,
+                      Hle::Export::Func<&sceKernelDeleteEqueue, "jpFjmgAC5AE">,
+                      Hle::Export::Func<&sceKernelWaitEqueue, "fzyMKs9kim0">,
+                      Hle::Export::Func<&sceKernelGetEventUserData, "vz+pg2zdopI">,
+                      Hle::Export::Func<&sceKernelAddUserEvent, "4R6-OvI2cEA">,
+                      Hle::Export::Func<&sceKernelAddUserEventEdge, "WDszmSbWuDk">,
+                      Hle::Export::Func<&sceKernelAddHRTimerEvent, "R74tt43xP6k">,
+                      Hle::Export::Func<&sceKernelDeleteHRTimerEvent, "J+LF6LwObXU">,
+                      Hle::Export::Func<&sceKernelAddTimerEvent, "57ZK+ODEXWY">,
+                      Hle::Export::Func<&sceKernelDeleteTimerEvent, "YWQFUyXIVdU">,
+                      Hle::Export::Func<&sceKernelTriggerUserEvent, "F6e0kwo4cnk">,
+                      Hle::Export::Func<&sceKernelDeleteUserEvent, "LJDwdSNTnDg">,
+                      Hle::Export::Func<&sceKernelAddReadEvent, "VHCS3rCd0PM">,
+                      Hle::Export::Func<&sceKernelDeleteReadEvent, "JxJ4tfgKlXA">,
+                      Hle::Export::Func<&sceKernelAddWriteEvent, "R-tyYMpYaxY">,
+                      Hle::Export::Func<&sceKernelDeleteWriteEvent, "cBGTk8S92XM">,
+                      Hle::Export::Func<&sceKernelAddFileEvent, "cG3t15OK4Ow">,
+                      Hle::Export::Func<&sceKernelDeleteFileEvent, "UmXngHKB6is">,
+                      Hle::Export::Func<&sceKernelGetEventId, "mJ7aghmgvfc">,
+                      Hle::Export::Func<&sceKernelGetEventFilter, "23CPPI1tyBY">,
+                      Hle::Export::Func<&sceKernelGetEventData, "kwGyyjohI50">,
+                      Hle::Export::Func<&sceKernelGetEventFflags, "Q0qr9AyqJSk">,
+                      Hle::Export::Func<&sceKernelGetEventError, "Uu-iDFC9aUc">);
 }
 
 } // namespace Libraries::Kernel

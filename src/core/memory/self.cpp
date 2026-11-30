@@ -410,7 +410,7 @@ static s32 LoadSelfImage(Image& obj, SelfImageKind kind, bool wire = false,
             obj.rtld_flags |= RtldFlagsAppModule;
         }
     }
-    const bool fixed = /*!shared && type != ET_SCE_DYNEXEC*/false;
+    const bool fixed = /*!shared && type != ET_SCE_DYNEXEC*/ false;
     VAddr image_base = fixed ? imgp.min_addr : 0x400000ULL;
     if (shared) {
         image_base = budget == BudgetPtype::System ? 0x800000000ULL : 0x80000000ULL;

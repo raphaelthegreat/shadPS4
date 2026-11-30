@@ -388,25 +388,26 @@ s32 PS4_SYSV_ABI scePlayGoTerminate() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceDbgPlayGo = module.AddLibrary("libSceDbgPlayGo", 1, "libScePlayGo");
-    auto& libScePlayGo = module.AddLibrary("libScePlayGo", 1, "libScePlayGo");
-    LIB_FUNCTION(libSceDbgPlayGo, "uEqMfMITvEI", sceDbgPlayGoRequestNextChunk);
-    LIB_FUNCTION(libSceDbgPlayGo, "vU+FqrH+pEY", sceDbgPlayGoSnapshot);
-    LIB_FUNCTION(libScePlayGo, "Uco1I0dlDi8", scePlayGoClose);
-    LIB_FUNCTION(libScePlayGo, "73fF1MFU8hA", scePlayGoGetChunkId);
-    LIB_FUNCTION(libScePlayGo, "v6EZ-YWRdMs", scePlayGoGetEta);
-    LIB_FUNCTION(libScePlayGo, "rvBSfTimejE", scePlayGoGetInstallSpeed);
-    LIB_FUNCTION(libScePlayGo, "3OMbYZBaa50", scePlayGoGetLanguageMask);
-    LIB_FUNCTION(libScePlayGo, "uWIYLFkkwqk", scePlayGoGetLocus);
-    LIB_FUNCTION(libScePlayGo, "-RJWNMK3fC8", scePlayGoGetProgress);
-    LIB_FUNCTION(libScePlayGo, "Nn7zKwnA5q0", scePlayGoGetToDoList);
-    LIB_FUNCTION(libScePlayGo, "ts6GlZOKRrE", scePlayGoInitialize);
-    LIB_FUNCTION(libScePlayGo, "M1Gma1ocrGE", scePlayGoOpen);
-    LIB_FUNCTION(libScePlayGo, "-Q1-u1a7p0g", scePlayGoPrefetch);
-    LIB_FUNCTION(libScePlayGo, "4AAcTU9R3XM", scePlayGoSetInstallSpeed);
-    LIB_FUNCTION(libScePlayGo, "LosLlHOpNqQ", scePlayGoSetLanguageMask);
-    LIB_FUNCTION(libScePlayGo, "gUPGiOQ1tmQ", scePlayGoSetToDoList);
-    LIB_FUNCTION(libScePlayGo, "MPe0EeBGM-E", scePlayGoTerminate);
+    module.AddExports("libSceDbgPlayGo", 1, "libScePlayGo",
+                      Hle::Export::Func<&sceDbgPlayGoRequestNextChunk, "uEqMfMITvEI">,
+                      Hle::Export::Func<&sceDbgPlayGoSnapshot, "vU+FqrH+pEY">);
+
+    module.AddExports("libScePlayGo", 1, "libScePlayGo",
+                      Hle::Export::Func<&scePlayGoClose, "Uco1I0dlDi8">,
+                      Hle::Export::Func<&scePlayGoGetChunkId, "73fF1MFU8hA">,
+                      Hle::Export::Func<&scePlayGoGetEta, "v6EZ-YWRdMs">,
+                      Hle::Export::Func<&scePlayGoGetInstallSpeed, "rvBSfTimejE">,
+                      Hle::Export::Func<&scePlayGoGetLanguageMask, "3OMbYZBaa50">,
+                      Hle::Export::Func<&scePlayGoGetLocus, "uWIYLFkkwqk">,
+                      Hle::Export::Func<&scePlayGoGetProgress, "-RJWNMK3fC8">,
+                      Hle::Export::Func<&scePlayGoGetToDoList, "Nn7zKwnA5q0">,
+                      Hle::Export::Func<&scePlayGoInitialize, "ts6GlZOKRrE">,
+                      Hle::Export::Func<&scePlayGoOpen, "M1Gma1ocrGE">,
+                      Hle::Export::Func<&scePlayGoPrefetch, "-Q1-u1a7p0g">,
+                      Hle::Export::Func<&scePlayGoSetInstallSpeed, "4AAcTU9R3XM">,
+                      Hle::Export::Func<&scePlayGoSetLanguageMask, "LosLlHOpNqQ">,
+                      Hle::Export::Func<&scePlayGoSetToDoList, "gUPGiOQ1tmQ">,
+                      Hle::Export::Func<&scePlayGoTerminate, "MPe0EeBGM-E">);
 };
 
 } // namespace Libraries::PlayGo

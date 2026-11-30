@@ -347,24 +347,24 @@ s32 PS4_SYSV_ABI sceVdecswGetHevcPictureInfo(const OrbisVdecswOutputInfo* output
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceVdecsw = module.AddLibrary("libSceVdecsw", 1, "libSceVdecsw");
-    LIB_FUNCTION(libSceVdecsw, "hIgrg5h4V6s", sceVdecswAllocateComputeQueue);
-    LIB_FUNCTION(libSceVdecsw, "+L5ArV1tPGA", sceVdecswCreateDecoder);
-    LIB_FUNCTION(libSceVdecsw, "ecUtPX+dBYk", sceVdecswDeleteDecoder);
-    LIB_FUNCTION(libSceVdecsw, "5Y6nZqIZvBg", sceVdecswFinalizeDecodeSequence);
-    LIB_FUNCTION(libSceVdecsw, "ihNT-uuEAr4", sceVdecswGetAvcPictureInfo);
-    LIB_FUNCTION(libSceVdecsw, "PzF+L5zXoyg", sceVdecswGetHevcPictureInfo);
-    LIB_FUNCTION(libSceVdecsw, "FzECy3Wxxas", sceVdecswGetPictureInfo);
-    LIB_FUNCTION(libSceVdecsw, "0moTubWCsTM", sceVdecswQueryComputeMemoryInfo);
-    LIB_FUNCTION(libSceVdecsw, "A+2M7EivuOU", sceVdecswQueryDecoderMemoryInfo);
-    LIB_FUNCTION(libSceVdecsw, "fX-zOOefbbs", sceVdecswReleaseComputeQueue);
-    LIB_FUNCTION(libSceVdecsw, "veb-YBrOqo0", sceVdecswResetDecoder);
-    LIB_FUNCTION(libSceVdecsw, "aqMiF0AgUYI", sceVdecswSetDecodeInput);
-    LIB_FUNCTION(libSceVdecsw, "rgtMCOpyBSc", sceVdecswSetDecodeOutput);
-    LIB_FUNCTION(libSceVdecsw, "AAMM-Q1X0g0", sceVdecswSyncDecodeInput);
-    LIB_FUNCTION(libSceVdecsw, "tWiSgXov8GM", sceVdecswSyncDecodeOutput);
-    LIB_FUNCTION(libSceVdecsw, "l4sQYy5wPkc", sceVdecswTrySyncDecodeInput);
-    LIB_FUNCTION(libSceVdecsw, "kMBw37oH8nI", sceVdecswTrySyncDecodeOutput);
+    module.AddExports("libSceVdecsw", 1, "libSceVdecsw",
+                      Hle::Export::Func<&sceVdecswAllocateComputeQueue, "hIgrg5h4V6s">,
+                      Hle::Export::Func<&sceVdecswCreateDecoder, "+L5ArV1tPGA">,
+                      Hle::Export::Func<&sceVdecswDeleteDecoder, "ecUtPX+dBYk">,
+                      Hle::Export::Func<&sceVdecswFinalizeDecodeSequence, "5Y6nZqIZvBg">,
+                      Hle::Export::Func<&sceVdecswGetAvcPictureInfo, "ihNT-uuEAr4">,
+                      Hle::Export::Func<&sceVdecswGetHevcPictureInfo, "PzF+L5zXoyg">,
+                      Hle::Export::Func<&sceVdecswGetPictureInfo, "FzECy3Wxxas">,
+                      Hle::Export::Func<&sceVdecswQueryComputeMemoryInfo, "0moTubWCsTM">,
+                      Hle::Export::Func<&sceVdecswQueryDecoderMemoryInfo, "A+2M7EivuOU">,
+                      Hle::Export::Func<&sceVdecswReleaseComputeQueue, "fX-zOOefbbs">,
+                      Hle::Export::Func<&sceVdecswResetDecoder, "veb-YBrOqo0">,
+                      Hle::Export::Func<&sceVdecswSetDecodeInput, "aqMiF0AgUYI">,
+                      Hle::Export::Func<&sceVdecswSetDecodeOutput, "rgtMCOpyBSc">,
+                      Hle::Export::Func<&sceVdecswSyncDecodeInput, "AAMM-Q1X0g0">,
+                      Hle::Export::Func<&sceVdecswSyncDecodeOutput, "tWiSgXov8GM">,
+                      Hle::Export::Func<&sceVdecswTrySyncDecodeInput, "l4sQYy5wPkc">,
+                      Hle::Export::Func<&sceVdecswTrySyncDecodeOutput, "kMBw37oH8nI">);
 }
 
 } // namespace Libraries::Vdecsw

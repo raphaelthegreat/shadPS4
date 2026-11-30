@@ -864,145 +864,150 @@ s32 PS4_SYSV_ABI Func_FF2E0E53015FE231() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceHmd = module.AddLibrary("libSceHmd", 1, "libSceHmd");
-    Libraries::Kernel::sceKernelGetCompiledSdkVersion(&g_firmware_version);
-    LIB_FUNCTION(libSceHmd, "6biw1XHTSqQ", sceHmdClose);
-    LIB_FUNCTION(libSceHmd, "BWY-qKM5hxE", sceHmdGet2DEyeOffset);
-    LIB_FUNCTION(libSceHmd, "Yx+CuF11D3Q", sceHmdGetAssyError);
-    LIB_FUNCTION(libSceHmd, "thDt9upZlp8", sceHmdGetDeviceInformation);
-    LIB_FUNCTION(libSceHmd, "1pxQfif1rkE", sceHmdGetDeviceInformationByHandle);
-    LIB_FUNCTION(libSceHmd, "NPQwYFqi0bs", sceHmdGetFieldOfView);
-    LIB_FUNCTION(libSceHmd, "rU3HK9Q0r8o", sceHmdGetInertialSensorData);
-    LIB_FUNCTION(libSceHmd, "K4KnH0QkT2c", sceHmdInitialize);
-    LIB_FUNCTION(libSceHmd, "s-J66ar9g50", sceHmdInitialize315);
-    LIB_FUNCTION(libSceHmd, "riPQfAdebHk", sceHmdInternal3dAudioClose);
-    LIB_FUNCTION(libSceHmd, "wHnZU1qtiqw", sceHmdInternal3dAudioOpen);
-    LIB_FUNCTION(libSceHmd, "NuEjeN8WCBA", sceHmdInternal3dAudioSendData);
-    LIB_FUNCTION(libSceHmd, "QasPTUPWVZE", sceHmdInternalAnotherScreenClose);
-    LIB_FUNCTION(libSceHmd, "Wr5KVtyVDG0", sceHmdInternalAnotherScreenGetAudioStatus);
-    LIB_FUNCTION(libSceHmd, "whRxl6Hhrzg", sceHmdInternalAnotherScreenGetFadeState);
-    LIB_FUNCTION(libSceHmd, "w8BEUsIYn8w", sceHmdInternalAnotherScreenGetVideoStatus);
-    LIB_FUNCTION(libSceHmd, "0cQDAbkOt2A", sceHmdInternalAnotherScreenOpen);
-    LIB_FUNCTION(libSceHmd, "Asczi8gw1NM", sceHmdInternalAnotherScreenSendAudio);
-    LIB_FUNCTION(libSceHmd, "6+v7m1vwE+0", sceHmdInternalAnotherScreenSendVideo);
-    LIB_FUNCTION(libSceHmd, "E0BLvy57IiQ", sceHmdInternalAnotherScreenSetFadeAndSwitch);
-    LIB_FUNCTION(libSceHmd, "UTqrWB+1+SU", sceHmdInternalBindDeviceWithUserId);
-    LIB_FUNCTION(libSceHmd, "ego1YdqNGpI", sceHmdInternalCheckDeviceModelMk3);
-    LIB_FUNCTION(libSceHmd, "WR7XsLdjcqQ", sceHmdInternalCheckS3dPassModeAvailable);
-    LIB_FUNCTION(libSceHmd, "eMI1Hq+NEwY", sceHmdInternalCrashReportCancel);
-    LIB_FUNCTION(libSceHmd, "dI3StPLQlMM", sceHmdInternalCrashReportClose);
-    LIB_FUNCTION(libSceHmd, "lqPT-Bf1s4I", sceHmdInternalCrashReportOpen);
-    LIB_FUNCTION(libSceHmd, "QxhJs6zHUmU", sceHmdInternalCrashReportReadData);
-    LIB_FUNCTION(libSceHmd, "A2jWOLPzHHE", sceHmdInternalCrashReportReadDataSize);
-    LIB_FUNCTION(libSceHmd, "E9scVxt0DNg", sceHmdInternalCreateSharedMemory);
-    LIB_FUNCTION(libSceHmd, "6RclvsKxr3I", sceHmdInternalDfuCheckAfterPvt);
-    LIB_FUNCTION(libSceHmd, "cE99PJR6b8w", sceHmdInternalDfuCheckPartialUpdateAvailable);
-    LIB_FUNCTION(libSceHmd, "SuE90Qscg0s", sceHmdInternalDfuClose);
-    LIB_FUNCTION(libSceHmd, "5f-6lp7L5cY", sceHmdInternalDfuGetStatus);
-    LIB_FUNCTION(libSceHmd, "dv2RqD7ZBd4", sceHmdInternalDfuOpen);
-    LIB_FUNCTION(libSceHmd, "pN0HjRU86Jo", sceHmdInternalDfuReset);
-    LIB_FUNCTION(libSceHmd, "mdc++HCXSsQ", sceHmdInternalDfuSend);
-    LIB_FUNCTION(libSceHmd, "gjyqnphjGZE", sceHmdInternalDfuSendSize);
-    LIB_FUNCTION(libSceHmd, "bl4MkWNLxKs", sceHmdInternalDfuSetMode);
-    LIB_FUNCTION(libSceHmd, "a1LmvXhZ6TM", sceHmdInternalDfuStart);
-    LIB_FUNCTION(libSceHmd, "+UzzSnc0z9A", sceHmdInternalEventInitialize);
-    LIB_FUNCTION(libSceHmd, "uQc9P8Hrr6U", sceHmdInternalGetBrightness);
-    LIB_FUNCTION(libSceHmd, "nK1g+MwMV10", sceHmdInternalGetCrashDumpInfo);
-    LIB_FUNCTION(libSceHmd, "L5WZgOTw41Y", sceHmdInternalGetDebugMode);
-    LIB_FUNCTION(libSceHmd, "3w8SkMfCHY0", sceHmdInternalGetDebugSocialScreenMode);
-    LIB_FUNCTION(libSceHmd, "1Xmb76MHXug", sceHmdInternalGetDebugTextMode);
-    LIB_FUNCTION(libSceHmd, "S0ITgPRkfUg", sceHmdInternalGetDefaultLedData);
-    LIB_FUNCTION(libSceHmd, "mxjolbeBa78", sceHmdInternalGetDemoMode);
-    LIB_FUNCTION(libSceHmd, "RFIi20Wp9j0", sceHmdInternalGetDeviceInformation);
-    LIB_FUNCTION(libSceHmd, "P04LQJQZ43Y", sceHmdInternalGetDeviceInformationByHandle);
-    LIB_FUNCTION(libSceHmd, "PPCqsD8B5uM", sceHmdInternalGetDeviceStatus);
-    LIB_FUNCTION(libSceHmd, "-u82z1UhOq4", sceHmdInternalGetEyeStatus);
-    LIB_FUNCTION(libSceHmd, "iINSFzCIaB8", sceHmdInternalGetHmuOpticalParam);
-    LIB_FUNCTION(libSceHmd, "Csuvq2MMXHU", sceHmdInternalGetHmuPowerStatusForDebug);
-    LIB_FUNCTION(libSceHmd, "UhFPniZvm8U", sceHmdInternalGetHmuSerialNumber);
-    LIB_FUNCTION(libSceHmd, "aTg7K0466r8", Func_69383B2B4E3AEABF);
-    LIB_FUNCTION(libSceHmd, "9exeDpk7JU8", sceHmdInternalGetIPD);
-    LIB_FUNCTION(libSceHmd, "yNtYRsxZ6-A", sceHmdInternalGetIpdSettingEnableForSystemService);
-    LIB_FUNCTION(libSceHmd, "EKn+IFVsz0M", sceHmdInternalGetPuBuildNumber);
-    LIB_FUNCTION(libSceHmd, "AxQ6HtktYfQ", sceHmdInternalGetPuPositionParam);
-    LIB_FUNCTION(libSceHmd, "ynKv9QCSbto", sceHmdInternalGetPuRevision);
-    LIB_FUNCTION(libSceHmd, "3jcyx7XOm7A", sceHmdInternalGetPUSerialNumber);
-    LIB_FUNCTION(libSceHmd, "+PDyXnclP5w", sceHmdInternalGetPUVersion);
-    LIB_FUNCTION(libSceHmd, "67q17ERGBuw", sceHmdInternalGetRequiredPUPVersion);
-    LIB_FUNCTION(libSceHmd, "uGyN1CkvwYU", sceHmdInternalGetStatusReport);
-    LIB_FUNCTION(libSceHmd, "p9lSvZujLuo", sceHmdInternalGetTv4kCapability);
-    LIB_FUNCTION(libSceHmd, "-Z+-9u98m9o", sceHmdInternalGetVirtualDisplayDepth);
-    LIB_FUNCTION(libSceHmd, "df+b0FQnnVQ", sceHmdInternalGetVirtualDisplayHeight);
-    LIB_FUNCTION(libSceHmd, "i6yROd9ygJs", sceHmdInternalGetVirtualDisplaySize);
-    LIB_FUNCTION(libSceHmd, "Aajiktl6JXU", sceHmdInternalGetVr2dData);
-    LIB_FUNCTION(libSceHmd, "GwFVF2KkIT4", sceHmdInternalIsCommonDlgMiniAppVr2d);
-    LIB_FUNCTION(libSceHmd, "LWQpWHOSUvk", sceHmdInternalIsCommonDlgVr2d);
-    LIB_FUNCTION(libSceHmd, "YiIVBPLxmfE", sceHmdInternalIsGameVr2d);
-    LIB_FUNCTION(libSceHmd, "LMlWs+oKHTg", sceHmdInternalIsMiniAppVr2d);
-    LIB_FUNCTION(libSceHmd, "nBv4CKUGX0Y", sceHmdInternalMapSharedMemory);
-    LIB_FUNCTION(libSceHmd, "4hTD8I3CyAk", sceHmdInternalMirroringModeSetAspect);
-    LIB_FUNCTION(libSceHmd, "EJwPtSSZykY", sceHmdInternalMirroringModeSetAspectDebug);
-    LIB_FUNCTION(libSceHmd, "r7f7M5q3snU", sceHmdInternalMmapGetCount);
-    LIB_FUNCTION(libSceHmd, "gCjTEtEsOOw", sceHmdInternalMmapGetModeId);
-    LIB_FUNCTION(libSceHmd, "HAr740Mt9Hs", sceHmdInternalMmapGetSensorCalibrationData);
-    LIB_FUNCTION(libSceHmd, "1PNiQR-7L6k", sceHmdInternalMmapIsConnect);
-    LIB_FUNCTION(libSceHmd, "9-jaAXUNG-A", sceHmdInternalPushVr2dData);
-    LIB_FUNCTION(libSceHmd, "1gkbLH5+kxU", sceHmdInternalRegisterEventCallback);
-    LIB_FUNCTION(libSceHmd, "6kHBllapJas", sceHmdInternalResetInertialSensor);
-    LIB_FUNCTION(libSceHmd, "k1W6RPkd0mc", sceHmdInternalResetLedForVrTracker);
-    LIB_FUNCTION(libSceHmd, "dp1wu22jSGc", sceHmdInternalResetLedForVsh);
-    LIB_FUNCTION(libSceHmd, "d2TeoKeqM5U", sceHmdInternalSeparateModeClose);
-    LIB_FUNCTION(libSceHmd, "WxsnAsjPF7Q", sceHmdInternalSeparateModeGetAudioStatus);
-    LIB_FUNCTION(libSceHmd, "eOOeG9SpEuc", sceHmdInternalSeparateModeGetVideoStatus);
-    LIB_FUNCTION(libSceHmd, "gA4Xnn+NSGk", sceHmdInternalSeparateModeOpen);
-    LIB_FUNCTION(libSceHmd, "stQ7AsondmE", sceHmdInternalSeparateModeSendAudio);
-    LIB_FUNCTION(libSceHmd, "jfnS-OoDayM", sceHmdInternalSeparateModeSendVideo);
-    LIB_FUNCTION(libSceHmd, "roHN4ml+tB8", sceHmdInternalSetBrightness);
-    LIB_FUNCTION(libSceHmd, "0z2qLqedQH0", sceHmdInternalSetCrashReportCommand);
-    LIB_FUNCTION(libSceHmd, "xhx5rVZEpnw", sceHmdInternalSetDebugGpo);
-    LIB_FUNCTION(libSceHmd, "e7laRxRGCHc", sceHmdInternalSetDebugMode);
-    LIB_FUNCTION(libSceHmd, "CRyJ7Q-ap3g", sceHmdInternalSetDebugSocialScreenMode);
-    LIB_FUNCTION(libSceHmd, "dG4XPW4juU4", sceHmdInternalSetDebugTextMode);
-    LIB_FUNCTION(libSceHmd, "rAXmGoO-VmE", sceHmdInternalSetDefaultLedData);
-    LIB_FUNCTION(libSceHmd, "lu9I7jnUvWQ", sceHmdInternalSetDemoMode);
-    LIB_FUNCTION(libSceHmd, "hyATMTuQSoQ", sceHmdInternalSetDeviceConnection);
-    LIB_FUNCTION(libSceHmd, "c4mSi64bXUw", sceHmdInternalSetForcedCrash);
-    LIB_FUNCTION(libSceHmd, "U9kPT4g1mFE", sceHmdInternalSetHmuPowerControl);
-    LIB_FUNCTION(libSceHmd, "dX-MVpXIPwQ", sceHmdInternalSetHmuPowerControlForDebug);
-    LIB_FUNCTION(libSceHmd, "4KIjvAf8PCA", sceHmdInternalSetIPD);
-    LIB_FUNCTION(libSceHmd, "NbxTfUKO184", sceHmdInternalSetIpdSettingEnableForSystemService);
-    LIB_FUNCTION(libSceHmd, "NnRKjf+hxW4", sceHmdInternalSetLedOn);
-    LIB_FUNCTION(libSceHmd, "4AP0X9qGhqw", sceHmdInternalSetM2LedBrightness);
-    LIB_FUNCTION(libSceHmd, "Mzzz2HPWM+8", sceHmdInternalSetM2LedOn);
-    LIB_FUNCTION(libSceHmd, "LkBkse9Pit0", sceHmdInternalSetPortConnection);
-    LIB_FUNCTION(libSceHmd, "v243mvYg0Y0", sceHmdInternalSetPortStatus);
-    LIB_FUNCTION(libSceHmd, "EwXvkZpo9Go", sceHmdInternalSetS3dPassMode);
-    LIB_FUNCTION(libSceHmd, "g3DKNOy1tYw", sceHmdInternalSetSidetone);
-    LIB_FUNCTION(libSceHmd, "mjMsl838XM8", sceHmdInternalSetUserType);
-    LIB_FUNCTION(libSceHmd, "8IS0KLkDNQY", sceHmdInternalSetVirtualDisplayDepth);
-    LIB_FUNCTION(libSceHmd, "afhK5KcJOJY", sceHmdInternalSetVirtualDisplayHeight);
-    LIB_FUNCTION(libSceHmd, "+zPvzIiB+BU", sceHmdInternalSetVirtualDisplaySize);
-    LIB_FUNCTION(libSceHmd, "9z8Lc64NF1c", sceHmdInternalSetVRMode);
-    LIB_FUNCTION(libSceHmd, "s5EqYh5kbwM", sceHmdInternalSocialScreenGetFadeState);
-    LIB_FUNCTION(libSceHmd, "a1LMFZtK9b0", sceHmdInternalSocialScreenSetFadeAndSwitch);
-    LIB_FUNCTION(libSceHmd, "-6FjKlMA+Yc", sceHmdInternalSocialScreenSetOutput);
-    LIB_FUNCTION(libSceHmd, "d2g5Ij7EUzo", sceHmdOpen);
-    LIB_FUNCTION(libSceHmd, "z-RMILqP6tE", sceHmdTerminate);
-    LIB_FUNCTION(libSceHmd, "IC0NGmh-zS8", Func_202D0D1A687FCD2F);
-    LIB_FUNCTION(libSceHmd, "NY2-gYo9ihI", Func_358DBF818A3D8A12);
-    LIB_FUNCTION(libSceHmd, "XMutp2-o9A4", Func_5CCBADA76FE8F40E);
-    LIB_FUNCTION(libSceHmd, "Y9QDFn3AjPA", Func_63D403167DC08CF0);
-    LIB_FUNCTION(libSceHmd, "eRVgwy9PbWg", Func_791560C32F4F6D68);
-    LIB_FUNCTION(libSceHmd, "fJVZYeqFttM", Func_7C955961EA85B6D3);
-    LIB_FUNCTION(libSceHmd, "mVIneDkja6c", Func_9952277839236BA7);
-    LIB_FUNCTION(libSceHmd, "miduc55U7q8", Func_9A276E739E54EEAF);
-    LIB_FUNCTION(libSceHmd, "nlAZlOKJy+c", Func_9E501994E289CBE7);
-    LIB_FUNCTION(libSceHmd, "ox9NqLO9LhI", Func_A31F4DA8B3BD2E12);
-    LIB_FUNCTION(libSceHmd, "qS18I6w2SZM", Func_A92D7C23AC364993);
-    LIB_FUNCTION(libSceHmd, "rczCXLh2-b4", Func_ADCCC25CB876FDBE);
-    LIB_FUNCTION(libSceHmd, "sWZSZB-mnw4", Func_B16652641FE69F0E);
-    LIB_FUNCTION(libSceHmd, "-Bk71lPyry4", Func_FC193BD653F2AF2E);
-    LIB_FUNCTION(libSceHmd, "-y4OUwFf4jE", Func_FF2E0E53015FE231);
+    g_firmware_version = Core::GetGuestCompiledSdkVersion();
+    module.AddExports(
+        "libSceHmd", 1, "libSceHmd", Hle::Export::Func<&sceHmdClose, "6biw1XHTSqQ">,
+        Hle::Export::Func<&sceHmdGet2DEyeOffset, "BWY-qKM5hxE">,
+        Hle::Export::Func<&sceHmdGetAssyError, "Yx+CuF11D3Q">,
+        Hle::Export::Func<&sceHmdGetDeviceInformation, "thDt9upZlp8">,
+        Hle::Export::Func<&sceHmdGetDeviceInformationByHandle, "1pxQfif1rkE">,
+        Hle::Export::Func<&sceHmdGetFieldOfView, "NPQwYFqi0bs">,
+        Hle::Export::Func<&sceHmdGetInertialSensorData, "rU3HK9Q0r8o">,
+        Hle::Export::Func<&sceHmdInitialize, "K4KnH0QkT2c">,
+        Hle::Export::Func<&sceHmdInitialize315, "s-J66ar9g50">,
+        Hle::Export::Func<&sceHmdInternal3dAudioClose, "riPQfAdebHk">,
+        Hle::Export::Func<&sceHmdInternal3dAudioOpen, "wHnZU1qtiqw">,
+        Hle::Export::Func<&sceHmdInternal3dAudioSendData, "NuEjeN8WCBA">,
+        Hle::Export::Func<&sceHmdInternalAnotherScreenClose, "QasPTUPWVZE">,
+        Hle::Export::Func<&sceHmdInternalAnotherScreenGetAudioStatus, "Wr5KVtyVDG0">,
+        Hle::Export::Func<&sceHmdInternalAnotherScreenGetFadeState, "whRxl6Hhrzg">,
+        Hle::Export::Func<&sceHmdInternalAnotherScreenGetVideoStatus, "w8BEUsIYn8w">,
+        Hle::Export::Func<&sceHmdInternalAnotherScreenOpen, "0cQDAbkOt2A">,
+        Hle::Export::Func<&sceHmdInternalAnotherScreenSendAudio, "Asczi8gw1NM">,
+        Hle::Export::Func<&sceHmdInternalAnotherScreenSendVideo, "6+v7m1vwE+0">,
+        Hle::Export::Func<&sceHmdInternalAnotherScreenSetFadeAndSwitch, "E0BLvy57IiQ">,
+        Hle::Export::Func<&sceHmdInternalBindDeviceWithUserId, "UTqrWB+1+SU">,
+        Hle::Export::Func<&sceHmdInternalCheckDeviceModelMk3, "ego1YdqNGpI">,
+        Hle::Export::Func<&sceHmdInternalCheckS3dPassModeAvailable, "WR7XsLdjcqQ">,
+        Hle::Export::Func<&sceHmdInternalCrashReportCancel, "eMI1Hq+NEwY">,
+        Hle::Export::Func<&sceHmdInternalCrashReportClose, "dI3StPLQlMM">,
+        Hle::Export::Func<&sceHmdInternalCrashReportOpen, "lqPT-Bf1s4I">,
+        Hle::Export::Func<&sceHmdInternalCrashReportReadData, "QxhJs6zHUmU">,
+        Hle::Export::Func<&sceHmdInternalCrashReportReadDataSize, "A2jWOLPzHHE">,
+        Hle::Export::Func<&sceHmdInternalCreateSharedMemory, "E9scVxt0DNg">,
+        Hle::Export::Func<&sceHmdInternalDfuCheckAfterPvt, "6RclvsKxr3I">,
+        Hle::Export::Func<&sceHmdInternalDfuCheckPartialUpdateAvailable, "cE99PJR6b8w">,
+        Hle::Export::Func<&sceHmdInternalDfuClose, "SuE90Qscg0s">,
+        Hle::Export::Func<&sceHmdInternalDfuGetStatus, "5f-6lp7L5cY">,
+        Hle::Export::Func<&sceHmdInternalDfuOpen, "dv2RqD7ZBd4">,
+        Hle::Export::Func<&sceHmdInternalDfuReset, "pN0HjRU86Jo">,
+        Hle::Export::Func<&sceHmdInternalDfuSend, "mdc++HCXSsQ">,
+        Hle::Export::Func<&sceHmdInternalDfuSendSize, "gjyqnphjGZE">,
+        Hle::Export::Func<&sceHmdInternalDfuSetMode, "bl4MkWNLxKs">,
+        Hle::Export::Func<&sceHmdInternalDfuStart, "a1LmvXhZ6TM">,
+        Hle::Export::Func<&sceHmdInternalEventInitialize, "+UzzSnc0z9A">,
+        Hle::Export::Func<&sceHmdInternalGetBrightness, "uQc9P8Hrr6U">,
+        Hle::Export::Func<&sceHmdInternalGetCrashDumpInfo, "nK1g+MwMV10">,
+        Hle::Export::Func<&sceHmdInternalGetDebugMode, "L5WZgOTw41Y">,
+        Hle::Export::Func<&sceHmdInternalGetDebugSocialScreenMode, "3w8SkMfCHY0">,
+        Hle::Export::Func<&sceHmdInternalGetDebugTextMode, "1Xmb76MHXug">,
+        Hle::Export::Func<&sceHmdInternalGetDefaultLedData, "S0ITgPRkfUg">,
+        Hle::Export::Func<&sceHmdInternalGetDemoMode, "mxjolbeBa78">,
+        Hle::Export::Func<&sceHmdInternalGetDeviceInformation, "RFIi20Wp9j0">,
+        Hle::Export::Func<&sceHmdInternalGetDeviceInformationByHandle, "P04LQJQZ43Y">,
+        Hle::Export::Func<&sceHmdInternalGetDeviceStatus, "PPCqsD8B5uM">,
+        Hle::Export::Func<&sceHmdInternalGetEyeStatus, "-u82z1UhOq4">,
+        Hle::Export::Func<&sceHmdInternalGetHmuOpticalParam, "iINSFzCIaB8">,
+        Hle::Export::Func<&sceHmdInternalGetHmuPowerStatusForDebug, "Csuvq2MMXHU">,
+        Hle::Export::Func<&sceHmdInternalGetHmuSerialNumber, "UhFPniZvm8U">,
+        Hle::Export::Func<&Func_69383B2B4E3AEABF, "aTg7K0466r8">,
+        Hle::Export::Func<&sceHmdInternalGetIPD, "9exeDpk7JU8">,
+        Hle::Export::Func<&sceHmdInternalGetIpdSettingEnableForSystemService, "yNtYRsxZ6-A">,
+        Hle::Export::Func<&sceHmdInternalGetPuBuildNumber, "EKn+IFVsz0M">,
+        Hle::Export::Func<&sceHmdInternalGetPuPositionParam, "AxQ6HtktYfQ">,
+        Hle::Export::Func<&sceHmdInternalGetPuRevision, "ynKv9QCSbto">,
+        Hle::Export::Func<&sceHmdInternalGetPUSerialNumber, "3jcyx7XOm7A">,
+        Hle::Export::Func<&sceHmdInternalGetPUVersion, "+PDyXnclP5w">,
+        Hle::Export::Func<&sceHmdInternalGetRequiredPUPVersion, "67q17ERGBuw">,
+        Hle::Export::Func<&sceHmdInternalGetStatusReport, "uGyN1CkvwYU">);
+
+    module.AddExports(
+        "libSceHmd", 1, "libSceHmd",
+        Hle::Export::Func<&sceHmdInternalGetTv4kCapability, "p9lSvZujLuo">,
+        Hle::Export::Func<&sceHmdInternalGetVirtualDisplayDepth, "-Z+-9u98m9o">,
+        Hle::Export::Func<&sceHmdInternalGetVirtualDisplayHeight, "df+b0FQnnVQ">,
+        Hle::Export::Func<&sceHmdInternalGetVirtualDisplaySize, "i6yROd9ygJs">,
+        Hle::Export::Func<&sceHmdInternalGetVr2dData, "Aajiktl6JXU">,
+        Hle::Export::Func<&sceHmdInternalIsCommonDlgMiniAppVr2d, "GwFVF2KkIT4">,
+        Hle::Export::Func<&sceHmdInternalIsCommonDlgVr2d, "LWQpWHOSUvk">,
+        Hle::Export::Func<&sceHmdInternalIsGameVr2d, "YiIVBPLxmfE">,
+        Hle::Export::Func<&sceHmdInternalIsMiniAppVr2d, "LMlWs+oKHTg">,
+        Hle::Export::Func<&sceHmdInternalMapSharedMemory, "nBv4CKUGX0Y">,
+        Hle::Export::Func<&sceHmdInternalMirroringModeSetAspect, "4hTD8I3CyAk">,
+        Hle::Export::Func<&sceHmdInternalMirroringModeSetAspectDebug, "EJwPtSSZykY">,
+        Hle::Export::Func<&sceHmdInternalMmapGetCount, "r7f7M5q3snU">,
+        Hle::Export::Func<&sceHmdInternalMmapGetModeId, "gCjTEtEsOOw">,
+        Hle::Export::Func<&sceHmdInternalMmapGetSensorCalibrationData, "HAr740Mt9Hs">,
+        Hle::Export::Func<&sceHmdInternalMmapIsConnect, "1PNiQR-7L6k">,
+        Hle::Export::Func<&sceHmdInternalPushVr2dData, "9-jaAXUNG-A">,
+        Hle::Export::Func<&sceHmdInternalRegisterEventCallback, "1gkbLH5+kxU">,
+        Hle::Export::Func<&sceHmdInternalResetInertialSensor, "6kHBllapJas">,
+        Hle::Export::Func<&sceHmdInternalResetLedForVrTracker, "k1W6RPkd0mc">,
+        Hle::Export::Func<&sceHmdInternalResetLedForVsh, "dp1wu22jSGc">,
+        Hle::Export::Func<&sceHmdInternalSeparateModeClose, "d2TeoKeqM5U">,
+        Hle::Export::Func<&sceHmdInternalSeparateModeGetAudioStatus, "WxsnAsjPF7Q">,
+        Hle::Export::Func<&sceHmdInternalSeparateModeGetVideoStatus, "eOOeG9SpEuc">,
+        Hle::Export::Func<&sceHmdInternalSeparateModeOpen, "gA4Xnn+NSGk">,
+        Hle::Export::Func<&sceHmdInternalSeparateModeSendAudio, "stQ7AsondmE">,
+        Hle::Export::Func<&sceHmdInternalSeparateModeSendVideo, "jfnS-OoDayM">,
+        Hle::Export::Func<&sceHmdInternalSetBrightness, "roHN4ml+tB8">,
+        Hle::Export::Func<&sceHmdInternalSetCrashReportCommand, "0z2qLqedQH0">,
+        Hle::Export::Func<&sceHmdInternalSetDebugGpo, "xhx5rVZEpnw">,
+        Hle::Export::Func<&sceHmdInternalSetDebugMode, "e7laRxRGCHc">,
+        Hle::Export::Func<&sceHmdInternalSetDebugSocialScreenMode, "CRyJ7Q-ap3g">,
+        Hle::Export::Func<&sceHmdInternalSetDebugTextMode, "dG4XPW4juU4">,
+        Hle::Export::Func<&sceHmdInternalSetDefaultLedData, "rAXmGoO-VmE">,
+        Hle::Export::Func<&sceHmdInternalSetDemoMode, "lu9I7jnUvWQ">,
+        Hle::Export::Func<&sceHmdInternalSetDeviceConnection, "hyATMTuQSoQ">,
+        Hle::Export::Func<&sceHmdInternalSetForcedCrash, "c4mSi64bXUw">,
+        Hle::Export::Func<&sceHmdInternalSetHmuPowerControl, "U9kPT4g1mFE">,
+        Hle::Export::Func<&sceHmdInternalSetHmuPowerControlForDebug, "dX-MVpXIPwQ">,
+        Hle::Export::Func<&sceHmdInternalSetIPD, "4KIjvAf8PCA">,
+        Hle::Export::Func<&sceHmdInternalSetIpdSettingEnableForSystemService, "NbxTfUKO184">,
+        Hle::Export::Func<&sceHmdInternalSetLedOn, "NnRKjf+hxW4">,
+        Hle::Export::Func<&sceHmdInternalSetM2LedBrightness, "4AP0X9qGhqw">,
+        Hle::Export::Func<&sceHmdInternalSetM2LedOn, "Mzzz2HPWM+8">,
+        Hle::Export::Func<&sceHmdInternalSetPortConnection, "LkBkse9Pit0">,
+        Hle::Export::Func<&sceHmdInternalSetPortStatus, "v243mvYg0Y0">,
+        Hle::Export::Func<&sceHmdInternalSetS3dPassMode, "EwXvkZpo9Go">,
+        Hle::Export::Func<&sceHmdInternalSetSidetone, "g3DKNOy1tYw">,
+        Hle::Export::Func<&sceHmdInternalSetUserType, "mjMsl838XM8">,
+        Hle::Export::Func<&sceHmdInternalSetVirtualDisplayDepth, "8IS0KLkDNQY">,
+        Hle::Export::Func<&sceHmdInternalSetVirtualDisplayHeight, "afhK5KcJOJY">,
+        Hle::Export::Func<&sceHmdInternalSetVirtualDisplaySize, "+zPvzIiB+BU">,
+        Hle::Export::Func<&sceHmdInternalSetVRMode, "9z8Lc64NF1c">,
+        Hle::Export::Func<&sceHmdInternalSocialScreenGetFadeState, "s5EqYh5kbwM">,
+        Hle::Export::Func<&sceHmdInternalSocialScreenSetFadeAndSwitch, "a1LMFZtK9b0">,
+        Hle::Export::Func<&sceHmdInternalSocialScreenSetOutput, "-6FjKlMA+Yc">,
+        Hle::Export::Func<&sceHmdOpen, "d2g5Ij7EUzo">,
+        Hle::Export::Func<&sceHmdTerminate, "z-RMILqP6tE">,
+        Hle::Export::Func<&Func_202D0D1A687FCD2F, "IC0NGmh-zS8">,
+        Hle::Export::Func<&Func_358DBF818A3D8A12, "NY2-gYo9ihI">,
+        Hle::Export::Func<&Func_5CCBADA76FE8F40E, "XMutp2-o9A4">,
+        Hle::Export::Func<&Func_63D403167DC08CF0, "Y9QDFn3AjPA">,
+        Hle::Export::Func<&Func_791560C32F4F6D68, "eRVgwy9PbWg">,
+        Hle::Export::Func<&Func_7C955961EA85B6D3, "fJVZYeqFttM">);
+
+    module.AddExports("libSceHmd", 1, "libSceHmd",
+                      Hle::Export::Func<&Func_9952277839236BA7, "mVIneDkja6c">,
+                      Hle::Export::Func<&Func_9A276E739E54EEAF, "miduc55U7q8">,
+                      Hle::Export::Func<&Func_9E501994E289CBE7, "nlAZlOKJy+c">,
+                      Hle::Export::Func<&Func_A31F4DA8B3BD2E12, "ox9NqLO9LhI">,
+                      Hle::Export::Func<&Func_A92D7C23AC364993, "qS18I6w2SZM">,
+                      Hle::Export::Func<&Func_ADCCC25CB876FDBE, "rczCXLh2-b4">,
+                      Hle::Export::Func<&Func_B16652641FE69F0E, "sWZSZB-mnw4">,
+                      Hle::Export::Func<&Func_FC193BD653F2AF2E, "-Bk71lPyry4">,
+                      Hle::Export::Func<&Func_FF2E0E53015FE231, "-y4OUwFf4jE">);
 
     RegisterDistortion(module);
     RegisterReprojection(module);

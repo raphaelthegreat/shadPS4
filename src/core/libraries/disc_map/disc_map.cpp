@@ -35,12 +35,12 @@ int PS4_SYSV_ABI Func_E7EBCE96E92F91F8() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceDiscMap = module.AddLibrary("libSceDiscMap", 1, "libSceDiscMap");
-    LIB_FUNCTION(libSceDiscMap, "fl1eoDnwQ4s", sceDiscMapGetPackageSize);
-    LIB_FUNCTION(libSceDiscMap, "lbQKqsERhtE", sceDiscMapIsRequestOnHDD);
-    LIB_FUNCTION(libSceDiscMap, "fJgP+wqifno", Func_7C980FFB0AA27E7A);
-    LIB_FUNCTION(libSceDiscMap, "ioKMruft1ek", Func_8A828CAEE7EDD5E9);
-    LIB_FUNCTION(libSceDiscMap, "5+vOlukvkfg", Func_E7EBCE96E92F91F8);
+    module.AddExports("libSceDiscMap", 1, "libSceDiscMap",
+                      Hle::Export::Func<&sceDiscMapGetPackageSize, "fl1eoDnwQ4s">,
+                      Hle::Export::Func<&sceDiscMapIsRequestOnHDD, "lbQKqsERhtE">,
+                      Hle::Export::Func<&Func_7C980FFB0AA27E7A, "fJgP+wqifno">,
+                      Hle::Export::Func<&Func_8A828CAEE7EDD5E9, "ioKMruft1ek">,
+                      Hle::Export::Func<&Func_E7EBCE96E92F91F8, "5+vOlukvkfg">);
 };
 
 } // namespace Libraries::DiscMap

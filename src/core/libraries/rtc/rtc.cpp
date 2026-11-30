@@ -13,6 +13,24 @@
 
 namespace Libraries::Rtc {
 
+struct LibkernelImports {
+    Hle::Import::Func<&Kernel::__Error, "9BcDykPmo1I"> __Error;
+    Hle::Import::Func<&Kernel::sceKernelClockGettime, "QBi7HCK03hw"> sceKernelClockGettime;
+    Hle::Import::Func<&Kernel::sceKernelConvertLocaltimeToUtc, "0NTHN1NKONI">
+        sceKernelConvertLocaltimeToUtc;
+    Hle::Import::Func<&Kernel::sceKernelGetCompiledSdkVersion, "WB66evu8bsU">
+        sceKernelGetCompiledSdkVersion;
+    Hle::Import::Func<&Kernel::sceKernelGettimezone, "kOcnerypnQA"> sceKernelGettimezone;
+    Hle::Import::Func<&Kernel::sceKernelSettimeofday, "ChCOChPU-YM"> sceKernelSettimeofday;
+};
+
+struct LibkernelPosixImports {
+    Hle::Import::Func<&Kernel::posix_clock_settime, "d7nUj1LOdDU"> posix_clock_settime;
+};
+
+static const LibkernelImports* g_libkernel{};
+static const LibkernelPosixImports* g_libkernel_posix{};
+
 int PS4_SYSV_ABI sceRtcCheckValid(OrbisRtcDateTime* pTime) {
     LOG_TRACE(Lib_Rtc, "called");
 
@@ -75,7 +93,7 @@ int PS4_SYSV_ABI sceRtcConvertLocalTimeToUtc(OrbisRtcTick* pTickLocal, OrbisRtcT
     time_t seconds;
     Kernel::OrbisKernelTimezone timezone;
 
-    int convertValue = Kernel::sceKernelConvertLocaltimeToUtc(
+    int convertValue = g_libkernel->sceKernelConvertLocaltimeToUtc(
         (pTickLocal->tick - UNIX_EPOCH_TICKS) / 1000000, 0xffffffff, &seconds, &timezone, 0);
 
     if (convertValue >= 0) {
@@ -93,7 +111,7 @@ int PS4_SYSV_ABI sceRtcConvertUtcToLocalTime(OrbisRtcTick* pTickUtc, OrbisRtcTic
         return ORBIS_RTC_ERROR_INVALID_POINTER;
 
     Kernel::OrbisKernelTimezone timeZone;
-    int returnValue = Kernel::sceKernelGettimezone(&timeZone);
+    int returnValue = g_libkernel->sceKernelGettimezone(&timeZone);
 
     sceRtcTickAddMinutes(pTickLocal, pTickUtc, timeZone.tz_minuteswest + timeZone.tz_dsttime);
 
@@ -259,7 +277,7 @@ int PS4_SYSV_ABI sceRtcFormatRFC2822LocalTime(char* pszDateTime, const OrbisRtcT
     LOG_TRACE(Lib_Rtc, "called");
 
     Kernel::OrbisKernelTimezone timeZone;
-    Kernel::sceKernelGettimezone(&timeZone);
+    g_libkernel->sceKernelGettimezone(&timeZone);
 
     return sceRtcFormatRFC2822(pszDateTime, pTickUtc,
                                timeZone.tz_minuteswest + timeZone.tz_dsttime);
@@ -275,7 +293,7 @@ int PS4_SYSV_ABI sceRtcFormatRFC3339LocalTime(char* pszDateTime, const OrbisRtcT
     LOG_TRACE(Lib_Rtc, "called");
 
     Kernel::OrbisKernelTimezone timeZone;
-    Kernel::sceKernelGettimezone(&timeZone);
+    g_libkernel->sceKernelGettimezone(&timeZone);
 
     return sceRtcFormatRFC3339(pszDateTime, pTickUtc,
                                timeZone.tz_minuteswest + timeZone.tz_dsttime);
@@ -381,7 +399,7 @@ int PS4_SYSV_ABI sceRtcFormatRFC3339PreciseLocalTime(char* pszDateTime,
     LOG_TRACE(Lib_Rtc, "called");
 
     Kernel::OrbisKernelTimezone timeZone;
-    Kernel::sceKernelGettimezone(&timeZone);
+    g_libkernel->sceKernelGettimezone(&timeZone);
 
     return sceRtcFormatRFC3339Precise(pszDateTime, pTickUtc,
                                       timeZone.tz_minuteswest + timeZone.tz_dsttime);
@@ -394,7 +412,7 @@ int PS4_SYSV_ABI sceRtcGetCurrentAdNetworkTick(OrbisRtcTick* pTick) {
         return ORBIS_RTC_ERROR_INVALID_POINTER;
 
     Kernel::OrbisKernelTimespec clocktime;
-    int returnValue = Kernel::sceKernelClockGettime(Kernel::ORBIS_CLOCK_REALTIME, &clocktime);
+    int returnValue = g_libkernel->sceKernelClockGettime(Kernel::ORBIS_CLOCK_REALTIME, &clocktime);
 
     if (returnValue == ORBIS_OK) {
         pTick->tick = clocktime.tv_nsec / 1000 + clocktime.tv_sec * 1000000 + UNIX_EPOCH_TICKS;
@@ -412,7 +430,7 @@ int PS4_SYSV_ABI sceRtcGetCurrentClock(OrbisRtcDateTime* pTime, int timeZone) {
         return ORBIS_RTC_ERROR_DATETIME_UNINITIALIZED;
 
     Kernel::OrbisKernelTimespec clocktime;
-    int returnValue = Kernel::sceKernelClockGettime(Kernel::ORBIS_CLOCK_REALTIME, &clocktime);
+    int returnValue = g_libkernel->sceKernelClockGettime(Kernel::ORBIS_CLOCK_REALTIME, &clocktime);
 
     if (returnValue == ORBIS_OK) {
         OrbisRtcTick clockTick;
@@ -432,7 +450,7 @@ int PS4_SYSV_ABI sceRtcGetCurrentClockLocalTime(OrbisRtcDateTime* pTime) {
         return ORBIS_RTC_ERROR_DATETIME_UNINITIALIZED;
 
     Kernel::OrbisKernelTimezone timeZone;
-    int returnValue = Kernel::sceKernelGettimezone(&timeZone);
+    int returnValue = g_libkernel->sceKernelGettimezone(&timeZone);
 
     if (returnValue >= 0) {
         Kernel::OrbisKernelTimespec clocktime;
@@ -458,7 +476,7 @@ int PS4_SYSV_ABI sceRtcGetCurrentDebugNetworkTick(OrbisRtcTick* pTick) {
         return ORBIS_RTC_ERROR_INVALID_POINTER;
 
     Kernel::OrbisKernelTimespec clocktime;
-    int returnValue = Kernel::sceKernelClockGettime(Kernel::ORBIS_CLOCK_REALTIME, &clocktime);
+    int returnValue = g_libkernel->sceKernelClockGettime(Kernel::ORBIS_CLOCK_REALTIME, &clocktime);
 
     if (returnValue == ORBIS_OK) {
         pTick->tick = clocktime.tv_nsec / 1000 + clocktime.tv_sec * 1000000 + UNIX_EPOCH_TICKS;
@@ -476,7 +494,7 @@ int PS4_SYSV_ABI sceRtcGetCurrentNetworkTick(OrbisRtcTick* pTick) {
         return ORBIS_RTC_ERROR_INVALID_POINTER;
 
     Kernel::OrbisKernelTimespec clocktime;
-    int returnValue = Kernel::sceKernelClockGettime(Kernel::ORBIS_CLOCK_REALTIME, &clocktime);
+    int returnValue = g_libkernel->sceKernelClockGettime(Kernel::ORBIS_CLOCK_REALTIME, &clocktime);
 
     if (returnValue == ORBIS_OK) {
         pTick->tick = clocktime.tv_nsec / 1000 + clocktime.tv_sec * 1000000 + UNIX_EPOCH_TICKS;
@@ -494,7 +512,7 @@ int PS4_SYSV_ABI sceRtcGetCurrentRawNetworkTick(OrbisRtcTick* pTick) {
         return ORBIS_RTC_ERROR_INVALID_POINTER;
 
     Kernel::OrbisKernelTimespec clocktime;
-    int returnValue = Kernel::sceKernelClockGettime(Kernel::ORBIS_CLOCK_REALTIME, &clocktime);
+    int returnValue = g_libkernel->sceKernelClockGettime(Kernel::ORBIS_CLOCK_REALTIME, &clocktime);
 
     if (returnValue == ORBIS_OK) {
         pTick->tick = clocktime.tv_nsec / 1000 + clocktime.tv_sec * 1000000 + UNIX_EPOCH_TICKS;
@@ -512,7 +530,7 @@ int PS4_SYSV_ABI sceRtcGetCurrentTick(OrbisRtcTick* pTick) {
         return ORBIS_RTC_ERROR_DATETIME_UNINITIALIZED;
 
     Kernel::OrbisKernelTimespec clocktime;
-    int returnValue = Kernel::sceKernelClockGettime(Kernel::ORBIS_CLOCK_REALTIME, &clocktime);
+    int returnValue = g_libkernel->sceKernelClockGettime(Kernel::ORBIS_CLOCK_REALTIME, &clocktime);
 
     if (returnValue >= 0) {
         pTick->tick = clocktime.tv_nsec / 1000 + clocktime.tv_sec * 1000000 + UNIX_EPOCH_TICKS;
@@ -525,7 +543,7 @@ int PS4_SYSV_ABI sceRtcGetDayOfWeek(int year, int month, int day) {
     LOG_TRACE(Lib_Rtc, "called");
 
     int sdk_version = 0;
-    int sdkResult = Kernel::sceKernelGetCompiledSdkVersion(&sdk_version);
+    int sdkResult = g_libkernel->sceKernelGetCompiledSdkVersion(&sdk_version);
     if (sdkResult != ORBIS_OK) {
         sdk_version = 0;
     }
@@ -836,7 +854,7 @@ int PS4_SYSV_ABI sceRtcParseRFC3339(OrbisRtcTick* pTickUtc, const char* pszDateT
 void PS4_SYSV_ABI sceRtcSetConf(void* p1, void* p2, s32 minuteswest, s32 dsttime) {
     LOG_INFO(Lib_Rtc, "called");
     Kernel::OrbisKernelTimezone tz{minuteswest, dsttime};
-    Kernel::sceKernelSettimeofday(0, &tz);
+    g_libkernel->sceKernelSettimeofday(0, &tz);
     return;
 }
 
@@ -849,12 +867,12 @@ int PS4_SYSV_ABI sceRtcSetCurrentAdNetworkTick(OrbisRtcTick* pTick) {
     if (pTick != nullptr) {
         u64 temp = pTick->tick - UNIX_EPOCH_TICKS;
         Kernel::OrbisKernelTimespec ts(temp / 1000000, temp % 1000000);
-        ret = Kernel::posix_clock_settime(ORBIS_RTC_CLOCK_ID_AD_NETWORK, &ts);
+        ret = g_libkernel_posix->posix_clock_settime(ORBIS_RTC_CLOCK_ID_AD_NETWORK, &ts);
     } else {
-        ret = Kernel::posix_clock_settime(ORBIS_RTC_CLOCK_ID_AD_NETWORK, nullptr);
+        ret = g_libkernel_posix->posix_clock_settime(ORBIS_RTC_CLOCK_ID_AD_NETWORK, nullptr);
     }
     if (ret < 0) {
-        return Kernel::ErrnoToSceKernelError(*Kernel::__Error());
+        return Kernel::ErrnoToSceKernelError(*g_libkernel->__Error());
     }
     return ret;
 }
@@ -868,12 +886,12 @@ int PS4_SYSV_ABI sceRtcSetCurrentDebugNetworkTick(OrbisRtcTick* pTick) {
     if (pTick != nullptr) {
         u64 temp = pTick->tick - UNIX_EPOCH_TICKS;
         Kernel::OrbisKernelTimespec ts(temp / 1000000, temp % 1000000);
-        ret = Kernel::posix_clock_settime(ORBIS_RTC_CLOCK_ID_DEBUG_NETWORK, &ts);
+        ret = g_libkernel_posix->posix_clock_settime(ORBIS_RTC_CLOCK_ID_DEBUG_NETWORK, &ts);
     } else {
-        ret = Kernel::posix_clock_settime(ORBIS_RTC_CLOCK_ID_DEBUG_NETWORK, nullptr);
+        ret = g_libkernel_posix->posix_clock_settime(ORBIS_RTC_CLOCK_ID_DEBUG_NETWORK, nullptr);
     }
     if (ret < 0) {
-        return Kernel::ErrnoToSceKernelError(*Kernel::__Error());
+        return Kernel::ErrnoToSceKernelError(*g_libkernel->__Error());
     }
     return ret;
 }
@@ -887,12 +905,12 @@ int PS4_SYSV_ABI sceRtcSetCurrentNetworkTick(OrbisRtcTick* pTick) {
     if (pTick != nullptr) {
         u64 temp = pTick->tick - UNIX_EPOCH_TICKS;
         Kernel::OrbisKernelTimespec ts(temp / 1000000, temp % 1000000);
-        ret = Kernel::posix_clock_settime(ORBIS_RTC_CLOCK_ID_NETWORK, &ts);
+        ret = g_libkernel_posix->posix_clock_settime(ORBIS_RTC_CLOCK_ID_NETWORK, &ts);
     } else {
-        ret = Kernel::posix_clock_settime(ORBIS_RTC_CLOCK_ID_NETWORK, nullptr);
+        ret = g_libkernel_posix->posix_clock_settime(ORBIS_RTC_CLOCK_ID_NETWORK, nullptr);
     }
     if (ret < 0) {
-        return Kernel::ErrnoToSceKernelError(*Kernel::__Error());
+        return Kernel::ErrnoToSceKernelError(*g_libkernel->__Error());
     }
     return ret;
 }
@@ -907,7 +925,7 @@ int PS4_SYSV_ABI sceRtcSetCurrentTick(OrbisRtcTick* pTick) {
     }
     s64 temp = pTick->tick - UNIX_EPOCH_TICKS;
     Kernel::OrbisKernelTimeval tv(temp / 1000000, temp % 1000000);
-    return Kernel::sceKernelSettimeofday(&tv, nullptr);
+    return g_libkernel->sceKernelSettimeofday(&tv, nullptr);
 }
 
 int PS4_SYSV_ABI sceRtcSetDosTime(OrbisRtcDateTime* pTime, u32 dosTime) {
@@ -985,7 +1003,7 @@ int PS4_SYSV_ABI sceRtcSetTime_t(OrbisRtcDateTime* pTime, time_t llTime) {
         return ORBIS_RTC_ERROR_INVALID_POINTER;
 
     int sdk_version;
-    int sdkResult = Kernel::sceKernelGetCompiledSdkVersion(&sdk_version);
+    int sdkResult = g_libkernel->sceKernelGetCompiledSdkVersion(&sdk_version);
     if (sdkResult != ORBIS_OK) {
         sdk_version = 0;
     }
@@ -1181,54 +1199,57 @@ int PS4_SYSV_ABI sceRtcTickAddYears(OrbisRtcTick* pTick1, OrbisRtcTick* pTick2, 
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceRtc = module.AddLibrary("libSceRtc", 1, "libSceRtc");
-    LIB_FUNCTION(libSceRtc, "lPEBYdVX0XQ", sceRtcCheckValid);
-    LIB_FUNCTION(libSceRtc, "fNaZ4DbzHAE", sceRtcCompareTick);
-    LIB_FUNCTION(libSceRtc, "8Yr143yEnRo", sceRtcConvertLocalTimeToUtc);
-    LIB_FUNCTION(libSceRtc, "M1TvFst-jrM", sceRtcConvertUtcToLocalTime);
-    LIB_FUNCTION(libSceRtc, "8SljQx6pDP8", sceRtcEnd);
-    LIB_FUNCTION(libSceRtc, "eiuobaF-hK4", sceRtcFormatRFC2822);
-    LIB_FUNCTION(libSceRtc, "AxHBk3eat04", sceRtcFormatRFC2822LocalTime);
-    LIB_FUNCTION(libSceRtc, "WJ3rqFwymew", sceRtcFormatRFC3339);
-    LIB_FUNCTION(libSceRtc, "DwuHIlLGW8I", sceRtcFormatRFC3339LocalTime);
-    LIB_FUNCTION(libSceRtc, "lja0nNPWojg", sceRtcFormatRFC3339Precise);
-    LIB_FUNCTION(libSceRtc, "tOZ6fwwHZOA", sceRtcFormatRFC3339PreciseLocalTime);
-    LIB_FUNCTION(libSceRtc, "LN3Zcb72Q0c", sceRtcGetCurrentAdNetworkTick);
-    LIB_FUNCTION(libSceRtc, "8lfvnRMqwEM", sceRtcGetCurrentClock);
-    LIB_FUNCTION(libSceRtc, "ZPD1YOKI+Kw", sceRtcGetCurrentClockLocalTime);
-    LIB_FUNCTION(libSceRtc, "Ot1DE3gif84", sceRtcGetCurrentDebugNetworkTick);
-    LIB_FUNCTION(libSceRtc, "zO9UL3qIINQ", sceRtcGetCurrentNetworkTick);
-    LIB_FUNCTION(libSceRtc, "HWxHOdbM-Pg", sceRtcGetCurrentRawNetworkTick);
-    LIB_FUNCTION(libSceRtc, "18B2NS1y9UU", sceRtcGetCurrentTick);
-    LIB_FUNCTION(libSceRtc, "CyIK-i4XdgQ", sceRtcGetDayOfWeek);
-    LIB_FUNCTION(libSceRtc, "3O7Ln8AqJ1o", sceRtcGetDaysInMonth);
-    LIB_FUNCTION(libSceRtc, "E7AR4o7Ny7E", sceRtcGetDosTime);
-    LIB_FUNCTION(libSceRtc, "8w-H19ip48I", sceRtcGetTick);
-    LIB_FUNCTION(libSceRtc, "jMNwqYr4R-k", sceRtcGetTickResolution);
-    LIB_FUNCTION(libSceRtc, "BtqmpTRXHgk", sceRtcGetTime_t);
-    LIB_FUNCTION(libSceRtc, "jfRO0uTjtzA", sceRtcGetWin32FileTime);
-    LIB_FUNCTION(libSceRtc, "LlodCMDbk3o", sceRtcInit);
-    LIB_FUNCTION(libSceRtc, "Ug8pCwQvh0c", sceRtcIsLeapYear);
-    LIB_FUNCTION(libSceRtc, "NxEI1KByvCI", sceRtcParseDateTime);
-    LIB_FUNCTION(libSceRtc, "99bMGglFW3I", sceRtcParseRFC3339);
-    LIB_FUNCTION(libSceRtc, "fFLgmNUpChg", sceRtcSetConf);
-    LIB_FUNCTION(libSceRtc, "sV2tK+yOhBU", sceRtcSetCurrentAdNetworkTick);
-    LIB_FUNCTION(libSceRtc, "VLDUPKmw5L8", sceRtcSetCurrentDebugNetworkTick);
-    LIB_FUNCTION(libSceRtc, "qhDBtIo+auw", sceRtcSetCurrentNetworkTick);
-    LIB_FUNCTION(libSceRtc, "d4fHLCGmY80", sceRtcSetCurrentTick);
-    LIB_FUNCTION(libSceRtc, "aYPCd1cChyg", sceRtcSetDosTime);
-    LIB_FUNCTION(libSceRtc, "ueega6v3GUw", sceRtcSetTick);
-    LIB_FUNCTION(libSceRtc, "bDEVVP4bTjQ", sceRtcSetTime_t);
-    LIB_FUNCTION(libSceRtc, "n5JiAJXsbcs", sceRtcSetWin32FileTime);
-    LIB_FUNCTION(libSceRtc, "NR1J0N7L2xY", sceRtcTickAddDays);
-    LIB_FUNCTION(libSceRtc, "MDc5cd8HfCA", sceRtcTickAddHours);
-    LIB_FUNCTION(libSceRtc, "XPIiw58C+GM", sceRtcTickAddMicroseconds);
-    LIB_FUNCTION(libSceRtc, "mn-tf4QiFzk", sceRtcTickAddMinutes);
-    LIB_FUNCTION(libSceRtc, "CL6y9q-XbuQ", sceRtcTickAddMonths);
-    LIB_FUNCTION(libSceRtc, "07O525HgICs", sceRtcTickAddSeconds);
-    LIB_FUNCTION(libSceRtc, "AqVMssr52Rc", sceRtcTickAddTicks);
-    LIB_FUNCTION(libSceRtc, "gI4t194c2W8", sceRtcTickAddWeeks);
-    LIB_FUNCTION(libSceRtc, "-5y2uJ62qS8", sceRtcTickAddYears);
+    g_libkernel = &module.AddImports<LibkernelImports>("libkernel", "libkernel", 1);
+    g_libkernel_posix = &module.AddImports<LibkernelPosixImports>("libkernel", "libScePosix", 1);
+
+    module.AddExports("libSceRtc", 1, "libSceRtc",
+                      Hle::Export::Func<&sceRtcCheckValid, "lPEBYdVX0XQ">,
+                      Hle::Export::Func<&sceRtcCompareTick, "fNaZ4DbzHAE">,
+                      Hle::Export::Func<&sceRtcConvertLocalTimeToUtc, "8Yr143yEnRo">,
+                      Hle::Export::Func<&sceRtcConvertUtcToLocalTime, "M1TvFst-jrM">,
+                      Hle::Export::Func<&sceRtcEnd, "8SljQx6pDP8">,
+                      Hle::Export::Func<&sceRtcFormatRFC2822, "eiuobaF-hK4">,
+                      Hle::Export::Func<&sceRtcFormatRFC2822LocalTime, "AxHBk3eat04">,
+                      Hle::Export::Func<&sceRtcFormatRFC3339, "WJ3rqFwymew">,
+                      Hle::Export::Func<&sceRtcFormatRFC3339LocalTime, "DwuHIlLGW8I">,
+                      Hle::Export::Func<&sceRtcFormatRFC3339Precise, "lja0nNPWojg">,
+                      Hle::Export::Func<&sceRtcFormatRFC3339PreciseLocalTime, "tOZ6fwwHZOA">,
+                      Hle::Export::Func<&sceRtcGetCurrentAdNetworkTick, "LN3Zcb72Q0c">,
+                      Hle::Export::Func<&sceRtcGetCurrentClock, "8lfvnRMqwEM">,
+                      Hle::Export::Func<&sceRtcGetCurrentClockLocalTime, "ZPD1YOKI+Kw">,
+                      Hle::Export::Func<&sceRtcGetCurrentDebugNetworkTick, "Ot1DE3gif84">,
+                      Hle::Export::Func<&sceRtcGetCurrentNetworkTick, "zO9UL3qIINQ">,
+                      Hle::Export::Func<&sceRtcGetCurrentRawNetworkTick, "HWxHOdbM-Pg">,
+                      Hle::Export::Func<&sceRtcGetCurrentTick, "18B2NS1y9UU">,
+                      Hle::Export::Func<&sceRtcGetDayOfWeek, "CyIK-i4XdgQ">,
+                      Hle::Export::Func<&sceRtcGetDaysInMonth, "3O7Ln8AqJ1o">,
+                      Hle::Export::Func<&sceRtcGetDosTime, "E7AR4o7Ny7E">,
+                      Hle::Export::Func<&sceRtcGetTick, "8w-H19ip48I">,
+                      Hle::Export::Func<&sceRtcGetTickResolution, "jMNwqYr4R-k">,
+                      Hle::Export::Func<&sceRtcGetTime_t, "BtqmpTRXHgk">,
+                      Hle::Export::Func<&sceRtcGetWin32FileTime, "jfRO0uTjtzA">,
+                      Hle::Export::Func<&sceRtcInit, "LlodCMDbk3o">,
+                      Hle::Export::Func<&sceRtcIsLeapYear, "Ug8pCwQvh0c">,
+                      Hle::Export::Func<&sceRtcParseDateTime, "NxEI1KByvCI">,
+                      Hle::Export::Func<&sceRtcParseRFC3339, "99bMGglFW3I">,
+                      Hle::Export::Func<&sceRtcSetConf, "fFLgmNUpChg">,
+                      Hle::Export::Func<&sceRtcSetCurrentAdNetworkTick, "sV2tK+yOhBU">,
+                      Hle::Export::Func<&sceRtcSetCurrentDebugNetworkTick, "VLDUPKmw5L8">,
+                      Hle::Export::Func<&sceRtcSetCurrentNetworkTick, "qhDBtIo+auw">,
+                      Hle::Export::Func<&sceRtcSetCurrentTick, "d4fHLCGmY80">,
+                      Hle::Export::Func<&sceRtcSetDosTime, "aYPCd1cChyg">,
+                      Hle::Export::Func<&sceRtcSetTick, "ueega6v3GUw">,
+                      Hle::Export::Func<&sceRtcSetTime_t, "bDEVVP4bTjQ">,
+                      Hle::Export::Func<&sceRtcSetWin32FileTime, "n5JiAJXsbcs">,
+                      Hle::Export::Func<&sceRtcTickAddDays, "NR1J0N7L2xY">,
+                      Hle::Export::Func<&sceRtcTickAddHours, "MDc5cd8HfCA">,
+                      Hle::Export::Func<&sceRtcTickAddMicroseconds, "XPIiw58C+GM">,
+                      Hle::Export::Func<&sceRtcTickAddMinutes, "mn-tf4QiFzk">,
+                      Hle::Export::Func<&sceRtcTickAddMonths, "CL6y9q-XbuQ">,
+                      Hle::Export::Func<&sceRtcTickAddSeconds, "07O525HgICs">,
+                      Hle::Export::Func<&sceRtcTickAddTicks, "AqVMssr52Rc">,
+                      Hle::Export::Func<&sceRtcTickAddWeeks, "gI4t194c2W8">,
+                      Hle::Export::Func<&sceRtcTickAddYears, "-5y2uJ62qS8">);
 };
 
 } // namespace Libraries::Rtc

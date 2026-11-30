@@ -114,31 +114,30 @@ s32 PS4_SYSV_ABI posix_pthread_barrierattr_setpshared(PthreadBarrierAttrT* attr,
 }
 
 void RegisterBarrier(HleModuleDefinition& module) {
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
-    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
-    LIB_FUNCTION(libkernel, "ZsXLFtd2jqQ", posix_pthread_barrier_init);
-    LIB_FUNCTION(libkernel, "CawZgCYqXWk", posix_pthread_barrier_wait);
-    LIB_FUNCTION(libkernel, "+Pqub9HZCPo", posix_pthread_barrier_destroy);
-    LIB_FUNCTION(libkernel, "4nqCnLJSvck", posix_pthread_barrierattr_init);
-    LIB_FUNCTION(libkernel, "AsCQCYTbe80", posix_pthread_barrierattr_destroy);
-    LIB_FUNCTION(libkernel, "a5JZMyjFV68", posix_pthread_barrierattr_getpshared);
-    LIB_FUNCTION(libkernel, "jqrGJJxFhmU", posix_pthread_barrierattr_setpshared);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&posix_pthread_barrier_init, "ZsXLFtd2jqQ">,
+                      Hle::Export::Func<&posix_pthread_barrier_wait, "CawZgCYqXWk">,
+                      Hle::Export::Func<&posix_pthread_barrier_destroy, "+Pqub9HZCPo">,
+                      Hle::Export::Func<&posix_pthread_barrierattr_init, "4nqCnLJSvck">,
+                      Hle::Export::Func<&posix_pthread_barrierattr_destroy, "AsCQCYTbe80">,
+                      Hle::Export::Func<&posix_pthread_barrierattr_getpshared, "a5JZMyjFV68">,
+                      Hle::Export::Func<&posix_pthread_barrierattr_setpshared, "jqrGJJxFhmU">,
+                      Hle::Export::Orbis<&scePthreadBarrierInit, "5dgOEPsEGqw">,
+                      Hle::Export::Func<&scePthreadBarrierWait, "t9vVyTglqHQ">,
+                      Hle::Export::Orbis<&posix_pthread_barrier_destroy, "HudB2Jv2MPY">,
+                      Hle::Export::Orbis<&posix_pthread_barrierattr_init, "SDkV9xhINKI">,
+                      Hle::Export::Orbis<&posix_pthread_barrierattr_destroy, "oT-j4DqJHY8">,
+                      Hle::Export::Orbis<&posix_pthread_barrierattr_getpshared, "SkutDtgqJ9g">,
+                      Hle::Export::Orbis<&posix_pthread_barrierattr_setpshared, "NpfpcLf5PYM">);
 
-    LIB_FUNCTION(libScePosix, "ZsXLFtd2jqQ", posix_pthread_barrier_init);
-    LIB_FUNCTION(libScePosix, "CawZgCYqXWk", posix_pthread_barrier_wait);
-    LIB_FUNCTION(libScePosix, "+Pqub9HZCPo", posix_pthread_barrier_destroy);
-    LIB_FUNCTION(libScePosix, "4nqCnLJSvck", posix_pthread_barrierattr_init);
-    LIB_FUNCTION(libScePosix, "AsCQCYTbe80", posix_pthread_barrierattr_destroy);
-    LIB_FUNCTION(libScePosix, "a5JZMyjFV68", posix_pthread_barrierattr_getpshared);
-    LIB_FUNCTION(libScePosix, "jqrGJJxFhmU", posix_pthread_barrierattr_setpshared);
-
-    ORBIS_FUNCTION(libkernel, "5dgOEPsEGqw", scePthreadBarrierInit);
-    LIB_FUNCTION(libkernel, "t9vVyTglqHQ", scePthreadBarrierWait);
-    ORBIS_FUNCTION(libkernel, "HudB2Jv2MPY", posix_pthread_barrier_destroy);
-    ORBIS_FUNCTION(libkernel, "SDkV9xhINKI", posix_pthread_barrierattr_init);
-    ORBIS_FUNCTION(libkernel, "oT-j4DqJHY8", posix_pthread_barrierattr_destroy);
-    ORBIS_FUNCTION(libkernel, "SkutDtgqJ9g", posix_pthread_barrierattr_getpshared);
-    ORBIS_FUNCTION(libkernel, "NpfpcLf5PYM", posix_pthread_barrierattr_setpshared);
+    module.AddExports("libScePosix", 1, "libkernel",
+                      Hle::Export::Func<&posix_pthread_barrier_init, "ZsXLFtd2jqQ">,
+                      Hle::Export::Func<&posix_pthread_barrier_wait, "CawZgCYqXWk">,
+                      Hle::Export::Func<&posix_pthread_barrier_destroy, "+Pqub9HZCPo">,
+                      Hle::Export::Func<&posix_pthread_barrierattr_init, "4nqCnLJSvck">,
+                      Hle::Export::Func<&posix_pthread_barrierattr_destroy, "AsCQCYTbe80">,
+                      Hle::Export::Func<&posix_pthread_barrierattr_getpshared, "a5JZMyjFV68">,
+                      Hle::Export::Func<&posix_pthread_barrierattr_setpshared, "jqrGJJxFhmU">);
 }
 
 } // namespace Libraries::Kernel

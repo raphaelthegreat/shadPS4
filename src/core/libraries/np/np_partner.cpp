@@ -59,11 +59,11 @@ s32 PS4_SYSV_ABI sceNpHasEAAccessSubscription(UserService::OrbisUserServiceUserI
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceNpPartner001 = module.AddLibrary("libSceNpPartner001", 1, "libSceNpPartner001");
-    LIB_FUNCTION(libSceNpPartner001, "pMxXhNozUX8", sceNpEAAccessTerminate);
-    LIB_FUNCTION(libSceNpPartner001, "pQfYTZHznMc", sceNpHasEAAccessSubscriptionAbortRequest);
-    LIB_FUNCTION(libSceNpPartner001, "7CxI50-xlCk", sceNpEAAccessInitialize);
-    LIB_FUNCTION(libSceNpPartner001, "+OnbUs1CV0M", sceNpHasEAAccessSubscription);
+    module.AddExports("libSceNpPartner001", 1, "libSceNpPartner001",
+                      Hle::Export::Func<&sceNpEAAccessTerminate, "pMxXhNozUX8">,
+                      Hle::Export::Func<&sceNpHasEAAccessSubscriptionAbortRequest, "pQfYTZHznMc">,
+                      Hle::Export::Func<&sceNpEAAccessInitialize, "7CxI50-xlCk">,
+                      Hle::Export::Func<&sceNpHasEAAccessSubscription, "+OnbUs1CV0M">);
 };
 
 } // namespace Libraries::Np::NpPartner

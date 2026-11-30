@@ -746,101 +746,104 @@ int PS4_SYSV_ABI Func_EF103E845B6F0420() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libScePad = module.AddLibrary("libScePad", 1, "libScePad");
+    module.AddLibrary("libScePad", 1, "libScePad");
     Common::Singleton<GameControllers>::Instance()->TryOpenSDLControllers();
 
-    LIB_FUNCTION(libScePad, "6ncge5+l5Qs", scePadClose);
-    LIB_FUNCTION(libScePad, "kazv1NzSB8c", scePadConnectPort);
-    LIB_FUNCTION(libScePad, "AcslpN1jHR8", scePadDeviceClassGetExtendedInformation);
-    LIB_FUNCTION(libScePad, "IHPqcbc0zCA", scePadDeviceClassParseData);
-    LIB_FUNCTION(libScePad, "d7bXuEBycDI", scePadDeviceOpen);
-    LIB_FUNCTION(libScePad, "0aziJjRZxqQ", scePadDisableVibration);
-    LIB_FUNCTION(libScePad, "pnZXireDoeI", scePadDisconnectDevice);
-    LIB_FUNCTION(libScePad, "9ez71nWSvD0", scePadDisconnectPort);
-    LIB_FUNCTION(libScePad, "77ooWxGOIVs", scePadEnableAutoDetect);
-    LIB_FUNCTION(libScePad, "+cE4Jx431wc", scePadEnableExtensionPort);
-    LIB_FUNCTION(libScePad, "E1KEw5XMGQQ", scePadEnableSpecificDeviceClass);
-    LIB_FUNCTION(libScePad, "DD-KiRLBqkQ", scePadEnableUsbConnection);
-    LIB_FUNCTION(libScePad, "Q66U8FdrMaw", scePadGetBluetoothAddress);
-    LIB_FUNCTION(libScePad, "qtasqbvwgV4", scePadGetCapability);
-    LIB_FUNCTION(libScePad, "gjP9-KQzoUk", scePadGetControllerInformation);
-    LIB_FUNCTION(libScePad, "Uq6LgTJEmQs", scePadGetDataInternal);
-    LIB_FUNCTION(libScePad, "hDgisSGkOgw", scePadGetDeviceId);
-    LIB_FUNCTION(libScePad, "4rS5zG7RFaM", scePadGetDeviceInfo);
-    LIB_FUNCTION(libScePad, "hGbf2QTBmqc", scePadGetExtControllerInformation);
-    LIB_FUNCTION(libScePad, "1DmZjZAuzEM", scePadGetExtensionUnitInfo);
-    LIB_FUNCTION(libScePad, "PZSoY8j0Pko", scePadGetFeatureReport);
-    LIB_FUNCTION(libScePad, "u1GRHp+oWoY", scePadGetHandle);
-    LIB_FUNCTION(libScePad, "kiA9bZhbnAg", scePadGetIdleCount);
-    LIB_FUNCTION(libScePad, "1Odcw19nADw", scePadGetInfo);
-    LIB_FUNCTION(libScePad, "4x5Im8pr0-4", scePadGetInfoByPortType);
-    LIB_FUNCTION(libScePad, "vegw8qax5MI", scePadGetLicenseControllerInformation);
-    LIB_FUNCTION(libScePad, "WPIB7zBWxVE", scePadGetMotionSensorPosition);
-    LIB_FUNCTION(libScePad, "k4+nDV9vbT0", scePadGetMotionTimerUnit);
-    LIB_FUNCTION(libScePad, "do-JDWX+zRs", scePadGetSphereRadius);
-    LIB_FUNCTION(libScePad, "QuOaoOcSOw0", scePadGetVersionInfo);
-    LIB_FUNCTION(libScePad, "hv1luiJrqQM", scePadInit);
-    LIB_FUNCTION(libScePad, "bi0WNvZ1nug", scePadIsBlasterConnected);
-    LIB_FUNCTION(libScePad, "mEC+xJKyIjQ", scePadIsDS4Connected);
-    LIB_FUNCTION(libScePad, "d2Qk-i8wGak", scePadIsLightBarBaseBrightnessControllable);
-    LIB_FUNCTION(libScePad, "4y9RNPSBsqg", scePadIsMoveConnected);
-    LIB_FUNCTION(libScePad, "9e56uLgk5y0", scePadIsMoveReproductionModel);
-    LIB_FUNCTION(libScePad, "pFTi-yOrVeQ", scePadIsValidHandle);
-    LIB_FUNCTION(libScePad, "CfwUlQtCFi4", scePadMbusInit);
-    LIB_FUNCTION(libScePad, "s7CvzS+9ZIs", scePadMbusTerm);
-    LIB_FUNCTION(libScePad, "xk0AcarP3V4", scePadOpen);
-    LIB_FUNCTION(libScePad, "WFIiSfXGUq8", scePadOpenExt);
-    LIB_FUNCTION(libScePad, "71E9e6n+2R8", scePadOpenExt2);
-    LIB_FUNCTION(libScePad, "DrUu8cPrje8", scePadOutputReport);
-    LIB_FUNCTION(libScePad, "q1cHNfGycLI", scePadRead);
-    LIB_FUNCTION(libScePad, "fm1r2vv5+OU", scePadReadBlasterForTracker);
-    LIB_FUNCTION(libScePad, "QjwkT2Ycmew", scePadReadExt);
-    LIB_FUNCTION(libScePad, "2NhkFTRnXHk", scePadReadForTracker);
-    LIB_FUNCTION(libScePad, "3u4M8ck9vJM", scePadReadHistory);
-    LIB_FUNCTION(libScePad, "YndgXqQVV7c", scePadReadState);
-    LIB_FUNCTION(libScePad, "5Wf4q349s+Q", scePadReadStateExt);
-    LIB_FUNCTION(libScePad, "DscD1i9HX1w", scePadResetLightBar);
-    LIB_FUNCTION(libScePad, "+4c9xRLmiXQ", scePadResetLightBarAll);
-    LIB_FUNCTION(libScePad, "+Yp6+orqf1M", scePadResetLightBarAllByPortType);
-    LIB_FUNCTION(libScePad, "rIZnR6eSpvk", scePadResetOrientation);
-    LIB_FUNCTION(libScePad, "jbAqAvLEP4A", scePadResetOrientationForTracker);
-    LIB_FUNCTION(libScePad, "KLmYx9ij2h0", scePadSetAngularVelocityBiasCorrectionState);
-    LIB_FUNCTION(libScePad, "r44mAxdSG+U", scePadSetAngularVelocityDeadbandState);
-    LIB_FUNCTION(libScePad, "ew647HuKi2Y", scePadSetAutoPowerOffCount);
-    LIB_FUNCTION(libScePad, "MbTt1EHYCTg", scePadSetButtonRemappingInfo);
-    LIB_FUNCTION(libScePad, "MLA06oNfF+4", scePadSetConnection);
-    LIB_FUNCTION(libScePad, "bsbHFI0bl5s", scePadSetExtensionReport);
-    LIB_FUNCTION(libScePad, "xqgVCEflEDY", scePadSetFeatureReport);
-    LIB_FUNCTION(libScePad, "lrjFx4xWnY8", scePadSetForceIntercepted);
-    LIB_FUNCTION(libScePad, "RR4novUEENY", scePadSetLightBar);
-    LIB_FUNCTION(libScePad, "dhQXEvmrVNQ", scePadSetLightBarBaseBrightness);
-    LIB_FUNCTION(libScePad, "etaQhgPHDRY", scePadSetLightBarBlinking);
-    LIB_FUNCTION(libScePad, "iHuOWdvQVpg", scePadSetLightBarForTracker);
-    LIB_FUNCTION(libScePad, "o-6Y99a8dKU", scePadSetLoginUserNumber);
-    LIB_FUNCTION(libScePad, "clVvL4ZDntw", scePadSetMotionSensorState);
-    LIB_FUNCTION(libScePad, "flYYxek1wy8", scePadSetProcessFocus);
-    LIB_FUNCTION(libScePad, "DmBx8K+jDWw", scePadSetProcessPrivilege);
-    LIB_FUNCTION(libScePad, "FbxEpTRDou8", scePadSetProcessPrivilegeOfButtonRemapping);
-    LIB_FUNCTION(libScePad, "yah8Bk4TcYY", scePadSetShareButtonMaskForRemotePlay);
-    LIB_FUNCTION(libScePad, "vDLMoJLde8I", scePadSetTiltCorrectionState);
-    LIB_FUNCTION(libScePad, "z+GEemoTxOo", scePadSetUserColor);
-    LIB_FUNCTION(libScePad, "yFVnOdGxvZY", scePadSetVibration);
-    LIB_FUNCTION(libScePad, "8BOObG94-tc", scePadSetVibrationForce);
-    LIB_FUNCTION(libScePad, "--jrY4SHfm8", scePadSetVrTrackingMode);
-    LIB_FUNCTION(libScePad, "zFJ35q3RVnY", scePadShareOutputData);
-    LIB_FUNCTION(libScePad, "80XdmVYsNPA", scePadStartRecording);
-    LIB_FUNCTION(libScePad, "gAHvg6JPIic", scePadStopRecording);
-    LIB_FUNCTION(libScePad, "Oi7FzRWFr0Y", scePadSwitchConnection);
-    LIB_FUNCTION(libScePad, "0MB5x-ieRGI", scePadVertualDeviceAddDevice);
-    LIB_FUNCTION(libScePad, "N7tpsjWQ87s", scePadVirtualDeviceAddDevice);
-    LIB_FUNCTION(libScePad, "PFec14-UhEQ", scePadVirtualDeviceDeleteDevice);
-    LIB_FUNCTION(libScePad, "pjPCronWdxI", scePadVirtualDeviceDisableButtonRemapping);
-    LIB_FUNCTION(libScePad, "LKXfw7VJYqg", scePadVirtualDeviceGetRemoteSetting);
-    LIB_FUNCTION(libScePad, "IWOyO5jKuZg", scePadVirtualDeviceInsertData);
-    LIB_FUNCTION(libScePad, "KY0hSB+Uyfo", Func_298D21481F94C9FA);
-    LIB_FUNCTION(libScePad, "UeUUvNOgXKU", Func_51E514BCD3A05CA5);
-    LIB_FUNCTION(libScePad, "ickjfjk9okM", Func_89C9237E393DA243);
-    LIB_FUNCTION(libScePad, "7xA+hFtvBCA", Func_EF103E845B6F0420);
+    module.AddExports(
+        "libScePad", 1, "libScePad", Hle::Export::Func<&scePadClose, "6ncge5+l5Qs">,
+        Hle::Export::Func<&scePadConnectPort, "kazv1NzSB8c">,
+        Hle::Export::Func<&scePadDeviceClassGetExtendedInformation, "AcslpN1jHR8">,
+        Hle::Export::Func<&scePadDeviceClassParseData, "IHPqcbc0zCA">,
+        Hle::Export::Func<&scePadDeviceOpen, "d7bXuEBycDI">,
+        Hle::Export::Func<&scePadDisableVibration, "0aziJjRZxqQ">,
+        Hle::Export::Func<&scePadDisconnectDevice, "pnZXireDoeI">,
+        Hle::Export::Func<&scePadDisconnectPort, "9ez71nWSvD0">,
+        Hle::Export::Func<&scePadEnableAutoDetect, "77ooWxGOIVs">,
+        Hle::Export::Func<&scePadEnableExtensionPort, "+cE4Jx431wc">,
+        Hle::Export::Func<&scePadEnableSpecificDeviceClass, "E1KEw5XMGQQ">,
+        Hle::Export::Func<&scePadEnableUsbConnection, "DD-KiRLBqkQ">,
+        Hle::Export::Func<&scePadGetBluetoothAddress, "Q66U8FdrMaw">,
+        Hle::Export::Func<&scePadGetCapability, "qtasqbvwgV4">,
+        Hle::Export::Func<&scePadGetControllerInformation, "gjP9-KQzoUk">,
+        Hle::Export::Func<&scePadGetDataInternal, "Uq6LgTJEmQs">,
+        Hle::Export::Func<&scePadGetDeviceId, "hDgisSGkOgw">,
+        Hle::Export::Func<&scePadGetDeviceInfo, "4rS5zG7RFaM">,
+        Hle::Export::Func<&scePadGetExtControllerInformation, "hGbf2QTBmqc">,
+        Hle::Export::Func<&scePadGetExtensionUnitInfo, "1DmZjZAuzEM">,
+        Hle::Export::Func<&scePadGetFeatureReport, "PZSoY8j0Pko">,
+        Hle::Export::Func<&scePadGetHandle, "u1GRHp+oWoY">,
+        Hle::Export::Func<&scePadGetIdleCount, "kiA9bZhbnAg">,
+        Hle::Export::Func<&scePadGetInfo, "1Odcw19nADw">,
+        Hle::Export::Func<&scePadGetInfoByPortType, "4x5Im8pr0-4">,
+        Hle::Export::Func<&scePadGetLicenseControllerInformation, "vegw8qax5MI">,
+        Hle::Export::Func<&scePadGetMotionSensorPosition, "WPIB7zBWxVE">,
+        Hle::Export::Func<&scePadGetMotionTimerUnit, "k4+nDV9vbT0">,
+        Hle::Export::Func<&scePadGetSphereRadius, "do-JDWX+zRs">,
+        Hle::Export::Func<&scePadGetVersionInfo, "QuOaoOcSOw0">,
+        Hle::Export::Func<&scePadInit, "hv1luiJrqQM">,
+        Hle::Export::Func<&scePadIsBlasterConnected, "bi0WNvZ1nug">,
+        Hle::Export::Func<&scePadIsDS4Connected, "mEC+xJKyIjQ">,
+        Hle::Export::Func<&scePadIsLightBarBaseBrightnessControllable, "d2Qk-i8wGak">,
+        Hle::Export::Func<&scePadIsMoveConnected, "4y9RNPSBsqg">,
+        Hle::Export::Func<&scePadIsMoveReproductionModel, "9e56uLgk5y0">,
+        Hle::Export::Func<&scePadIsValidHandle, "pFTi-yOrVeQ">,
+        Hle::Export::Func<&scePadMbusInit, "CfwUlQtCFi4">,
+        Hle::Export::Func<&scePadMbusTerm, "s7CvzS+9ZIs">,
+        Hle::Export::Func<&scePadOpen, "xk0AcarP3V4">,
+        Hle::Export::Func<&scePadOpenExt, "WFIiSfXGUq8">,
+        Hle::Export::Func<&scePadOpenExt2, "71E9e6n+2R8">,
+        Hle::Export::Func<&scePadOutputReport, "DrUu8cPrje8">,
+        Hle::Export::Func<&scePadRead, "q1cHNfGycLI">,
+        Hle::Export::Func<&scePadReadBlasterForTracker, "fm1r2vv5+OU">,
+        Hle::Export::Func<&scePadReadExt, "QjwkT2Ycmew">,
+        Hle::Export::Func<&scePadReadForTracker, "2NhkFTRnXHk">,
+        Hle::Export::Func<&scePadReadHistory, "3u4M8ck9vJM">,
+        Hle::Export::Func<&scePadReadState, "YndgXqQVV7c">,
+        Hle::Export::Func<&scePadReadStateExt, "5Wf4q349s+Q">,
+        Hle::Export::Func<&scePadResetLightBar, "DscD1i9HX1w">,
+        Hle::Export::Func<&scePadResetLightBarAll, "+4c9xRLmiXQ">,
+        Hle::Export::Func<&scePadResetLightBarAllByPortType, "+Yp6+orqf1M">,
+        Hle::Export::Func<&scePadResetOrientation, "rIZnR6eSpvk">,
+        Hle::Export::Func<&scePadResetOrientationForTracker, "jbAqAvLEP4A">,
+        Hle::Export::Func<&scePadSetAngularVelocityBiasCorrectionState, "KLmYx9ij2h0">,
+        Hle::Export::Func<&scePadSetAngularVelocityDeadbandState, "r44mAxdSG+U">,
+        Hle::Export::Func<&scePadSetAutoPowerOffCount, "ew647HuKi2Y">,
+        Hle::Export::Func<&scePadSetButtonRemappingInfo, "MbTt1EHYCTg">,
+        Hle::Export::Func<&scePadSetConnection, "MLA06oNfF+4">,
+        Hle::Export::Func<&scePadSetExtensionReport, "bsbHFI0bl5s">,
+        Hle::Export::Func<&scePadSetFeatureReport, "xqgVCEflEDY">,
+        Hle::Export::Func<&scePadSetForceIntercepted, "lrjFx4xWnY8">,
+        Hle::Export::Func<&scePadSetLightBar, "RR4novUEENY">);
+
+    module.AddExports("libScePad", 1, "libScePad",
+                      Hle::Export::Func<&scePadSetLightBarBaseBrightness, "dhQXEvmrVNQ">,
+                      Hle::Export::Func<&scePadSetLightBarBlinking, "etaQhgPHDRY">,
+                      Hle::Export::Func<&scePadSetLightBarForTracker, "iHuOWdvQVpg">,
+                      Hle::Export::Func<&scePadSetLoginUserNumber, "o-6Y99a8dKU">,
+                      Hle::Export::Func<&scePadSetMotionSensorState, "clVvL4ZDntw">,
+                      Hle::Export::Func<&scePadSetProcessFocus, "flYYxek1wy8">,
+                      Hle::Export::Func<&scePadSetProcessPrivilege, "DmBx8K+jDWw">,
+                      Hle::Export::Func<&scePadSetProcessPrivilegeOfButtonRemapping, "FbxEpTRDou8">,
+                      Hle::Export::Func<&scePadSetShareButtonMaskForRemotePlay, "yah8Bk4TcYY">,
+                      Hle::Export::Func<&scePadSetTiltCorrectionState, "vDLMoJLde8I">,
+                      Hle::Export::Func<&scePadSetUserColor, "z+GEemoTxOo">,
+                      Hle::Export::Func<&scePadSetVibration, "yFVnOdGxvZY">,
+                      Hle::Export::Func<&scePadSetVibrationForce, "8BOObG94-tc">,
+                      Hle::Export::Func<&scePadSetVrTrackingMode, "--jrY4SHfm8">,
+                      Hle::Export::Func<&scePadShareOutputData, "zFJ35q3RVnY">,
+                      Hle::Export::Func<&scePadStartRecording, "80XdmVYsNPA">,
+                      Hle::Export::Func<&scePadStopRecording, "gAHvg6JPIic">,
+                      Hle::Export::Func<&scePadSwitchConnection, "Oi7FzRWFr0Y">,
+                      Hle::Export::Func<&scePadVertualDeviceAddDevice, "0MB5x-ieRGI">,
+                      Hle::Export::Func<&scePadVirtualDeviceAddDevice, "N7tpsjWQ87s">,
+                      Hle::Export::Func<&scePadVirtualDeviceDeleteDevice, "PFec14-UhEQ">,
+                      Hle::Export::Func<&scePadVirtualDeviceDisableButtonRemapping, "pjPCronWdxI">,
+                      Hle::Export::Func<&scePadVirtualDeviceGetRemoteSetting, "LKXfw7VJYqg">,
+                      Hle::Export::Func<&scePadVirtualDeviceInsertData, "IWOyO5jKuZg">,
+                      Hle::Export::Func<&Func_298D21481F94C9FA, "KY0hSB+Uyfo">,
+                      Hle::Export::Func<&Func_51E514BCD3A05CA5, "UeUUvNOgXKU">,
+                      Hle::Export::Func<&Func_89C9237E393DA243, "ickjfjk9okM">,
+                      Hle::Export::Func<&Func_EF103E845B6F0420, "7xA+hFtvBCA">);
 };
 
 } // namespace Libraries::Pad

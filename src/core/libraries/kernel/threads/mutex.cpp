@@ -475,89 +475,91 @@ s32 PS4_SYSV_ABI posix_pthread_mutexattr_destroy(PthreadMutexAttrT* attr) {
 }
 
 void RegisterMutex(HleModuleDefinition& module) {
-    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
-    auto& libkernel_psmkit = module.AddLibrary("libkernel_psmkit", 1, "libkernel");
     // Posix
-    LIB_FUNCTION(libScePosix, "ttHNfU+qDBU", posix_pthread_mutex_init);
-    LIB_FUNCTION(libScePosix, "gKqzW-zWhvY", posix_pthread_mutex_isowned_np);
-    LIB_FUNCTION(libScePosix, "7H0iTOciTLo", posix_pthread_mutex_lock);
-    LIB_FUNCTION(libScePosix, "Io9+nTKXZtA", posix_pthread_mutex_timedlock);
-    LIB_FUNCTION(libScePosix, "K-jXhbt2gn4", posix_pthread_mutex_trylock);
-    LIB_FUNCTION(libScePosix, "2Z+PpY6CaJg", posix_pthread_mutex_unlock);
-    LIB_FUNCTION(libScePosix, "x4vQj3JKKmc", posix_pthread_mutex_getspinloops_np);
-    LIB_FUNCTION(libScePosix, "OxEIUqkByy4", posix_pthread_mutex_getyieldloops_np);
-    LIB_FUNCTION(libScePosix, "5-ncLMtL5+g", posix_pthread_mutex_setspinloops_np);
-    LIB_FUNCTION(libScePosix, "frFuGprJmPc", posix_pthread_mutex_setyieldloops_np);
-    LIB_FUNCTION(libScePosix, "ltCfaGr2JGE", posix_pthread_mutex_destroy);
-    LIB_FUNCTION(libScePosix, "dQHWEsJtoE4", posix_pthread_mutexattr_init);
-    LIB_FUNCTION(libScePosix, "U6SNV+RnyLQ", posix_pthread_mutexattr_getkind_np);
-    LIB_FUNCTION(libScePosix, "+m8+quqOwhM", posix_pthread_mutexattr_getprioceiling);
-    LIB_FUNCTION(libScePosix, "yDaWxUE50s0", posix_pthread_mutexattr_getprotocol);
-    LIB_FUNCTION(libScePosix, "PmL-TwKUzXI", posix_pthread_mutexattr_getpshared);
-    LIB_FUNCTION(libScePosix, "GZFlI7RhuQo", posix_pthread_mutexattr_gettype);
-    LIB_FUNCTION(libScePosix, "J9rlRuQ8H5s", posix_pthread_mutexattr_setkind_np);
-    LIB_FUNCTION(libScePosix, "ZLvf6lVAc4M", posix_pthread_mutexattr_setprioceiling);
-    LIB_FUNCTION(libScePosix, "5txKfcMUAok", posix_pthread_mutexattr_setprotocol);
-    LIB_FUNCTION(libScePosix, "EXv3ztGqtDM", posix_pthread_mutexattr_setpshared);
-    LIB_FUNCTION(libScePosix, "mDmgMOGVUqg", posix_pthread_mutexattr_settype);
-    LIB_FUNCTION(libScePosix, "HF7lK46xzjY", posix_pthread_mutexattr_destroy);
+    module.AddExports("libScePosix", 1, "libkernel",
+                      Hle::Export::Func<&posix_pthread_mutex_init, "ttHNfU+qDBU">,
+                      Hle::Export::Func<&posix_pthread_mutex_isowned_np, "gKqzW-zWhvY">,
+                      Hle::Export::Func<&posix_pthread_mutex_lock, "7H0iTOciTLo">,
+                      Hle::Export::Func<&posix_pthread_mutex_timedlock, "Io9+nTKXZtA">,
+                      Hle::Export::Func<&posix_pthread_mutex_trylock, "K-jXhbt2gn4">,
+                      Hle::Export::Func<&posix_pthread_mutex_unlock, "2Z+PpY6CaJg">,
+                      Hle::Export::Func<&posix_pthread_mutex_getspinloops_np, "x4vQj3JKKmc">,
+                      Hle::Export::Func<&posix_pthread_mutex_getyieldloops_np, "OxEIUqkByy4">,
+                      Hle::Export::Func<&posix_pthread_mutex_setspinloops_np, "5-ncLMtL5+g">,
+                      Hle::Export::Func<&posix_pthread_mutex_setyieldloops_np, "frFuGprJmPc">,
+                      Hle::Export::Func<&posix_pthread_mutex_destroy, "ltCfaGr2JGE">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_init, "dQHWEsJtoE4">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_getkind_np, "U6SNV+RnyLQ">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_getprioceiling, "+m8+quqOwhM">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_getprotocol, "yDaWxUE50s0">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_getpshared, "PmL-TwKUzXI">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_gettype, "GZFlI7RhuQo">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_setkind_np, "J9rlRuQ8H5s">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_setprioceiling, "ZLvf6lVAc4M">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_setprotocol, "5txKfcMUAok">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_setpshared, "EXv3ztGqtDM">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_settype, "mDmgMOGVUqg">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_destroy, "HF7lK46xzjY">);
 
     // Posix-Kernel
-    LIB_FUNCTION(libkernel, "ttHNfU+qDBU", posix_pthread_mutex_init);
-    LIB_FUNCTION(libkernel, "gKqzW-zWhvY", posix_pthread_mutex_isowned_np);
-    LIB_FUNCTION(libkernel, "7H0iTOciTLo", posix_pthread_mutex_lock);
-    LIB_FUNCTION(libkernel, "Io9+nTKXZtA", posix_pthread_mutex_timedlock);
-    LIB_FUNCTION(libkernel, "K-jXhbt2gn4", posix_pthread_mutex_trylock);
-    LIB_FUNCTION(libkernel, "2Z+PpY6CaJg", posix_pthread_mutex_unlock);
-    LIB_FUNCTION(libkernel, "x4vQj3JKKmc", posix_pthread_mutex_getspinloops_np);
-    LIB_FUNCTION(libkernel, "OxEIUqkByy4", posix_pthread_mutex_getyieldloops_np);
-    LIB_FUNCTION(libkernel, "5-ncLMtL5+g", posix_pthread_mutex_setspinloops_np);
-    LIB_FUNCTION(libkernel, "frFuGprJmPc", posix_pthread_mutex_setyieldloops_np);
-    LIB_FUNCTION(libkernel, "ltCfaGr2JGE", posix_pthread_mutex_destroy);
-    LIB_FUNCTION(libkernel, "dQHWEsJtoE4", posix_pthread_mutexattr_init);
-    LIB_FUNCTION(libkernel, "U6SNV+RnyLQ", posix_pthread_mutexattr_getkind_np);
-    LIB_FUNCTION(libkernel, "+m8+quqOwhM", posix_pthread_mutexattr_getprioceiling);
-    LIB_FUNCTION(libkernel, "yDaWxUE50s0", posix_pthread_mutexattr_getprotocol);
-    LIB_FUNCTION(libkernel, "PmL-TwKUzXI", posix_pthread_mutexattr_getpshared);
-    LIB_FUNCTION(libkernel, "GZFlI7RhuQo", posix_pthread_mutexattr_gettype);
-    LIB_FUNCTION(libkernel, "J9rlRuQ8H5s", posix_pthread_mutexattr_setkind_np);
-    LIB_FUNCTION(libkernel, "ZLvf6lVAc4M", posix_pthread_mutexattr_setprioceiling);
-    LIB_FUNCTION(libkernel, "5txKfcMUAok", posix_pthread_mutexattr_setprotocol);
-    LIB_FUNCTION(libkernel, "EXv3ztGqtDM", posix_pthread_mutexattr_setpshared);
-    LIB_FUNCTION(libkernel, "mDmgMOGVUqg", posix_pthread_mutexattr_settype);
-    LIB_FUNCTION(libkernel, "HF7lK46xzjY", posix_pthread_mutexattr_destroy);
-    LIB_FUNCTION(libkernel, "nTxZBp8YNGc", posix_pthread_mutex_setname_np);
-    LIB_FUNCTION(libkernel_psmkit, "nTxZBp8YNGc", posix_pthread_mutex_setname_np);
-    LIB_FUNCTION(libkernel, "nbQ0bXMRlhk", posix_pthread_mutex_reltimedlock_np);
-    LIB_FUNCTION(libkernel_psmkit, "nbQ0bXMRlhk", posix_pthread_mutex_reltimedlock_np);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&posix_pthread_mutex_init, "ttHNfU+qDBU">,
+                      Hle::Export::Func<&posix_pthread_mutex_isowned_np, "gKqzW-zWhvY">,
+                      Hle::Export::Func<&posix_pthread_mutex_lock, "7H0iTOciTLo">,
+                      Hle::Export::Func<&posix_pthread_mutex_timedlock, "Io9+nTKXZtA">,
+                      Hle::Export::Func<&posix_pthread_mutex_trylock, "K-jXhbt2gn4">,
+                      Hle::Export::Func<&posix_pthread_mutex_unlock, "2Z+PpY6CaJg">,
+                      Hle::Export::Func<&posix_pthread_mutex_getspinloops_np, "x4vQj3JKKmc">,
+                      Hle::Export::Func<&posix_pthread_mutex_getyieldloops_np, "OxEIUqkByy4">,
+                      Hle::Export::Func<&posix_pthread_mutex_setspinloops_np, "5-ncLMtL5+g">,
+                      Hle::Export::Func<&posix_pthread_mutex_setyieldloops_np, "frFuGprJmPc">,
+                      Hle::Export::Func<&posix_pthread_mutex_destroy, "ltCfaGr2JGE">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_init, "dQHWEsJtoE4">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_getkind_np, "U6SNV+RnyLQ">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_getprioceiling, "+m8+quqOwhM">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_getprotocol, "yDaWxUE50s0">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_getpshared, "PmL-TwKUzXI">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_gettype, "GZFlI7RhuQo">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_setkind_np, "J9rlRuQ8H5s">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_setprioceiling, "ZLvf6lVAc4M">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_setprotocol, "5txKfcMUAok">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_setpshared, "EXv3ztGqtDM">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_settype, "mDmgMOGVUqg">,
+                      Hle::Export::Func<&posix_pthread_mutexattr_destroy, "HF7lK46xzjY">,
+                      Hle::Export::Func<&posix_pthread_mutex_setname_np, "nTxZBp8YNGc">,
+                      Hle::Export::Func<&posix_pthread_mutex_reltimedlock_np, "nbQ0bXMRlhk">);
+
+    module.AddExports("libkernel_psmkit", 1, "libkernel",
+                      Hle::Export::Func<&posix_pthread_mutex_setname_np, "nTxZBp8YNGc">,
+                      Hle::Export::Func<&posix_pthread_mutex_reltimedlock_np, "nbQ0bXMRlhk">);
 
     // Orbis
-    ORBIS_FUNCTION(libkernel, "cmo1RIYva9o", scePthreadMutexInit);
-    ORBIS_FUNCTION(libkernel, "qH1gXoq71RY", posix_pthread_mutex_init);
-    ORBIS_FUNCTION(libkernel, "W6OrTBO95UY", posix_pthread_mutex_isowned_np);
-    ORBIS_FUNCTION(libkernel, "9UK1vLZQft4", posix_pthread_mutex_lock);
-    ORBIS_FUNCTION(libkernel, "IafI2PxcPnQ", posix_pthread_mutex_reltimedlock_np);
-    ORBIS_FUNCTION(libkernel, "upoVrzMHFeE", posix_pthread_mutex_trylock);
-    ORBIS_FUNCTION(libkernel, "tn3VlD0hG60", posix_pthread_mutex_unlock);
-    ORBIS_FUNCTION(libkernel, "pOmNmyRKlIE", posix_pthread_mutex_getspinloops_np);
-    ORBIS_FUNCTION(libkernel, "AWS3NyViL9o", posix_pthread_mutex_getyieldloops_np);
-    ORBIS_FUNCTION(libkernel, "42YkUouoMI0", posix_pthread_mutex_setspinloops_np);
-    ORBIS_FUNCTION(libkernel, "bP+cqFmBW+A", posix_pthread_mutex_setyieldloops_np);
-    ORBIS_FUNCTION(libkernel, "2Of0f+3mhhE", posix_pthread_mutex_destroy);
-    ORBIS_FUNCTION(libkernel, "n2MMpvU8igI", posix_pthread_mutexattr_init);
-    ORBIS_FUNCTION(libkernel, "F8bUHwAG284", posix_pthread_mutexattr_init);
-    ORBIS_FUNCTION(libkernel, "rH2mWEndluc", posix_pthread_mutexattr_getkind_np);
-    ORBIS_FUNCTION(libkernel, "SgjMpyH9Z9I", posix_pthread_mutexattr_getprioceiling);
-    ORBIS_FUNCTION(libkernel, "GoTmFeui+hQ", posix_pthread_mutexattr_getprotocol);
-    ORBIS_FUNCTION(libkernel, "losEubHc64c", posix_pthread_mutexattr_getpshared);
-    ORBIS_FUNCTION(libkernel, "gquEhBrS2iw", posix_pthread_mutexattr_gettype);
-    ORBIS_FUNCTION(libkernel, "UWZbVSFze24", posix_pthread_mutexattr_setkind_np);
-    ORBIS_FUNCTION(libkernel, "532IaQguwMg", posix_pthread_mutexattr_setprioceiling);
-    ORBIS_FUNCTION(libkernel, "1FGvU0i9saQ", posix_pthread_mutexattr_setprotocol);
-    ORBIS_FUNCTION(libkernel, "mxKx9bxXF2I", posix_pthread_mutexattr_setpshared);
-    ORBIS_FUNCTION(libkernel, "iMp8QpE+XO4", posix_pthread_mutexattr_settype);
-    ORBIS_FUNCTION(libkernel, "smWEktiyyG0", posix_pthread_mutexattr_destroy);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Orbis<&scePthreadMutexInit, "cmo1RIYva9o">,
+                      Hle::Export::Orbis<&posix_pthread_mutex_init, "qH1gXoq71RY">,
+                      Hle::Export::Orbis<&posix_pthread_mutex_isowned_np, "W6OrTBO95UY">,
+                      Hle::Export::Orbis<&posix_pthread_mutex_lock, "9UK1vLZQft4">,
+                      Hle::Export::Orbis<&posix_pthread_mutex_reltimedlock_np, "IafI2PxcPnQ">,
+                      Hle::Export::Orbis<&posix_pthread_mutex_trylock, "upoVrzMHFeE">,
+                      Hle::Export::Orbis<&posix_pthread_mutex_unlock, "tn3VlD0hG60">,
+                      Hle::Export::Orbis<&posix_pthread_mutex_getspinloops_np, "pOmNmyRKlIE">,
+                      Hle::Export::Orbis<&posix_pthread_mutex_getyieldloops_np, "AWS3NyViL9o">,
+                      Hle::Export::Orbis<&posix_pthread_mutex_setspinloops_np, "42YkUouoMI0">,
+                      Hle::Export::Orbis<&posix_pthread_mutex_setyieldloops_np, "bP+cqFmBW+A">,
+                      Hle::Export::Orbis<&posix_pthread_mutex_destroy, "2Of0f+3mhhE">,
+                      Hle::Export::Orbis<&posix_pthread_mutexattr_init, "n2MMpvU8igI">,
+                      Hle::Export::Orbis<&posix_pthread_mutexattr_init, "F8bUHwAG284">,
+                      Hle::Export::Orbis<&posix_pthread_mutexattr_getkind_np, "rH2mWEndluc">,
+                      Hle::Export::Orbis<&posix_pthread_mutexattr_getprioceiling, "SgjMpyH9Z9I">,
+                      Hle::Export::Orbis<&posix_pthread_mutexattr_getprotocol, "GoTmFeui+hQ">,
+                      Hle::Export::Orbis<&posix_pthread_mutexattr_getpshared, "losEubHc64c">,
+                      Hle::Export::Orbis<&posix_pthread_mutexattr_gettype, "gquEhBrS2iw">,
+                      Hle::Export::Orbis<&posix_pthread_mutexattr_setkind_np, "UWZbVSFze24">,
+                      Hle::Export::Orbis<&posix_pthread_mutexattr_setprioceiling, "532IaQguwMg">,
+                      Hle::Export::Orbis<&posix_pthread_mutexattr_setprotocol, "1FGvU0i9saQ">,
+                      Hle::Export::Orbis<&posix_pthread_mutexattr_setpshared, "mxKx9bxXF2I">,
+                      Hle::Export::Orbis<&posix_pthread_mutexattr_settype, "iMp8QpE+XO4">,
+                      Hle::Export::Orbis<&posix_pthread_mutexattr_destroy, "smWEktiyyG0">);
 }
 
 } // namespace Libraries::Kernel

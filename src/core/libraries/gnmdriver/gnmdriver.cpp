@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2024-2026 shadPS4 Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "core/libraries/kernel/equeue.h"
 #include "gnm_error.h"
 #include "gnmdriver.h"
 
@@ -13,8 +14,8 @@
 #include "core/emulator_settings.h"
 #include "core/libraries/gnmdriver/gnm_error.h"
 #include "core/libraries/gnmdriver/gnmdriver_init.h"
-#include "core/libraries/kernel/orbis_error.h"
 #include "core/libraries/kernel/memory.h"
+#include "core/libraries/kernel/orbis_error.h"
 #include "core/libraries/kernel/process.h"
 #include "core/libraries/libs.h"
 #include "core/libraries/videoout/video_out.h"
@@ -30,6 +31,21 @@ std::unique_ptr<Vulkan::Presenter> presenter;
 std::unique_ptr<AmdGpu::Liverpool> liverpool;
 
 namespace Libraries::GnmDriver {
+
+struct LibkernelImports {
+    Hle::Import::Func<&Kernel::sceKernelAllocateDirectMemory, "rTXw65xmLIA">
+        sceKernelAllocateDirectMemory;
+    Hle::Import::Func<&Kernel::sceKernelGetCompiledSdkVersion, "WB66evu8bsU">
+        sceKernelGetCompiledSdkVersion;
+    Hle::Import::Func<&Kernel::sceKernelGetEventData, "kwGyyjohI50"> sceKernelGetEventData;
+    Hle::Import::Func<&Kernel::sceKernelIsNeoMode, "WslcK1FQcGI"> sceKernelIsNeoMode;
+    Hle::Import::Func<&Kernel::sceKernelGetDirectMemorySize, "pO96TwzOm5E">
+        sceKernelGetDirectMemorySize;
+    Hle::Import::Func<&Kernel::sceKernelMapNamedDirectMemory, "NcaWUxfMNIQ">
+        sceKernelMapNamedDirectMemory;
+};
+
+static const LibkernelImports* g_libkernel{};
 
 using namespace AmdGpu;
 
@@ -441,7 +457,7 @@ u32 PS4_SYSV_ABI sceGnmDispatchInitDefaultHardwareState(u32* cmdbuf, u32 size) {
         cmdbuf, 0x217u,
         0xffffffffu); // COMPUTE_STATIC_THREAD_MGMT_SE1
 
-    if (sceKernelIsNeoMode()) {
+    if (g_libkernel->sceKernelIsNeoMode()) {
         cmdbuf = PM4CmdSetData::SetShReg<PM4ShaderType::ShaderCompute>(
             cmdbuf, 0x219u,
             0xffffffffu); // COMPUTE_STATIC_THREAD_MGMT_SE2
@@ -456,7 +472,7 @@ u32 PS4_SYSV_ABI sceGnmDispatchInitDefaultHardwareState(u32* cmdbuf, u32 size) {
     cmdbuf = WriteHeader<PM4ItOpcode::AcquireMem>(cmdbuf, 6);
     cmdbuf = WriteBody(cmdbuf, 0x28000000u, 0u, 0u, 0u, 0u, 0xau);
 
-    cmdbuf = WriteHeader<PM4ItOpcode::Nop>(cmdbuf, sceKernelIsNeoMode() ? 0xe9 : 0xef);
+    cmdbuf = WriteHeader<PM4ItOpcode::Nop>(cmdbuf, g_libkernel->sceKernelIsNeoMode() ? 0xe9 : 0xef);
     cmdbuf = WriteBody(cmdbuf, 0u);
     return HwInitPacketSize;
 }
@@ -474,7 +490,7 @@ s32 PS4_SYSV_ABI sceGnmDrawIndex(u32* cmdbuf, u32 size, u32 index_count, uintptr
         draw_index->index_base_lo = u32(index_addr);
         draw_index->index_base_hi = u32(index_addr >> 32);
         draw_index->index_count = index_count;
-        draw_index->draw_initiator = sceKernelIsNeoMode() ? flags & 0xe0000000u : 0;
+        draw_index->draw_initiator = g_libkernel->sceKernelIsNeoMode() ? flags & 0xe0000000u : 0;
 
         WriteNop<3>(cmdbuf + 6);
         return ORBIS_OK;
@@ -489,7 +505,7 @@ s32 PS4_SYSV_ABI sceGnmDrawIndexAuto(u32* cmdbuf, u32 size, u32 index_count, u32
         (flags & 0x1ffffffe) == 0) { // no predication will be set in the packet
         cmdbuf = WritePacket<PM4ItOpcode::DrawIndexAuto>(
             cmdbuf, PM4ShaderType::ShaderGraphics, index_count,
-            sceKernelIsNeoMode() ? flags & 0xe0000000u | 2u : 2u);
+            g_libkernel->sceKernelIsNeoMode() ? flags & 0xe0000000u | 2u : 2u);
         WriteNop<3>(cmdbuf);
         return ORBIS_OK;
     }
@@ -513,7 +529,7 @@ s32 PS4_SYSV_ABI sceGnmDrawIndexIndirect(u32* cmdbuf, u32 size, u32 data_offset,
         cmdbuf[0] = data_offset;
         cmdbuf[1] = vertex_sgpr_offset == 0 ? 0 : (vertex_sgpr_offset & 0xffffu) + sgpr_offset;
         cmdbuf[2] = instance_sgpr_offset == 0 ? 0 : (instance_sgpr_offset & 0xffffu) + sgpr_offset;
-        cmdbuf[3] = sceKernelIsNeoMode() ? flags & 0xe0000000u : 0u;
+        cmdbuf[3] = g_libkernel->sceKernelIsNeoMode() ? flags & 0xe0000000u : 0u;
 
         cmdbuf += 4;
         WriteNop<3>(cmdbuf);
@@ -528,7 +544,7 @@ s32 PS4_SYSV_ABI sceGnmDrawIndexIndirectCountMulti(u32* cmdbuf, u32 size, u32 da
                                                    u32 flags) {
     LOG_TRACE(Lib_GnmDriver, "called");
 
-    if ((!sceKernelIsNeoMode() || !UseNeoCompatSequences) && cmdbuf && (size == 16) &&
+    if ((!g_libkernel->sceKernelIsNeoMode() || !UseNeoCompatSequences) && cmdbuf && (size == 16) &&
         (vertex_sgpr_offset < 0x10u) && (instance_sgpr_offset < 0x10u) &&
         (shader_stage == ShaderStages::Vs || shader_stage == ShaderStages::Es ||
          shader_stage == ShaderStages::Ls)) {
@@ -548,7 +564,7 @@ s32 PS4_SYSV_ABI sceGnmDrawIndexIndirectCountMulti(u32* cmdbuf, u32 size, u32 da
         cmdbuf[4] = max_count;
         *(u64*)(&cmdbuf[5]) = count_addr;
         cmdbuf[7] = sizeof(DrawIndexedIndirectArgs);
-        cmdbuf[8] = sceKernelIsNeoMode() ? flags & 0xe0000000u : 0;
+        cmdbuf[8] = g_libkernel->sceKernelIsNeoMode() ? flags & 0xe0000000u : 0;
 
         cmdbuf += 9;
         WriteNop<2>(cmdbuf);
@@ -577,7 +593,7 @@ int PS4_SYSV_ABI sceGnmDrawIndexIndirectMulti(u32* cmdbuf, u32 size, u32 data_of
         cmdbuf[2] = instance_sgpr_offset == 0 ? 0 : (instance_sgpr_offset & 0xffffu) + sgpr_offset;
         cmdbuf[3] = max_count;
         cmdbuf[4] = sizeof(DrawIndexedIndirectArgs);
-        cmdbuf[5] = sceKernelIsNeoMode() ? flags & 0xe0000000u : 0;
+        cmdbuf[5] = g_libkernel->sceKernelIsNeoMode() ? flags & 0xe0000000u : 0;
 
         cmdbuf += 6;
         WriteNop<3>(cmdbuf);
@@ -601,7 +617,7 @@ s32 PS4_SYSV_ABI sceGnmDrawIndexOffset(u32* cmdbuf, u32 size, u32 index_offset, 
         cmdbuf = WriteHeader<PM4ItOpcode::DrawIndexOffset2>(
             cmdbuf, 4, PM4ShaderType::ShaderGraphics, predicate);
         cmdbuf = WriteBody(cmdbuf, index_count, index_offset, index_count,
-                           sceKernelIsNeoMode() ? flags & 0xe0000000u : 0u);
+                           g_libkernel->sceKernelIsNeoMode() ? flags & 0xe0000000u : 0u);
 
         WriteNop<3>(cmdbuf);
         return ORBIS_OK;
@@ -625,7 +641,7 @@ s32 PS4_SYSV_ABI sceGnmDrawIndirect(u32* cmdbuf, u32 size, u32 data_offset, u32 
         cmdbuf[0] = data_offset;
         cmdbuf[1] = vertex_sgpr_offset == 0 ? 0 : (vertex_sgpr_offset & 0xffffu) + sgpr_offset;
         cmdbuf[2] = instance_sgpr_offset == 0 ? 0 : (instance_sgpr_offset & 0xffffu) + sgpr_offset;
-        cmdbuf[3] = sceKernelIsNeoMode() ? flags & 0xe0000000u | 2u : 2u; // auto index
+        cmdbuf[3] = g_libkernel->sceKernelIsNeoMode() ? flags & 0xe0000000u | 2u : 2u; // auto index
 
         cmdbuf += 4;
         WriteNop<3>(cmdbuf);
@@ -658,7 +674,7 @@ s32 PS4_SYSV_ABI sceGnmDrawIndirectCountMulti(u32* cmdbuf, u32 size, u32 data_of
         cmdbuf[4] = max_count;
         *(u64*)(&cmdbuf[5]) = count_addr;
         cmdbuf[7] = sizeof(DrawIndirectArgs);
-        cmdbuf[8] = sceKernelIsNeoMode() ? flags & 0xe0000000u | 2u : 2u; // auto index
+        cmdbuf[8] = g_libkernel->sceKernelIsNeoMode() ? flags & 0xe0000000u | 2u : 2u; // auto index
 
         cmdbuf += 9;
         WriteNop<2>(cmdbuf);
@@ -684,7 +700,7 @@ s32 PS4_SYSV_ABI sceGnmDrawIndirectMulti(u32* cmdbuf, u32 size, u32 data_offset,
         cmdbuf[2] = instance_sgpr_offset == 0 ? 0 : (instance_sgpr_offset & 0xffffu) + sgpr_offset;
         cmdbuf[3] = max_count;
         cmdbuf[4] = sizeof(DrawIndirectArgs);
-        cmdbuf[5] = sceKernelIsNeoMode() ? flags & 0xe0000000u | 2u : 2u; // auto index
+        cmdbuf[5] = g_libkernel->sceKernelIsNeoMode() ? flags & 0xe0000000u | 2u : 2u; // auto index
 
         cmdbuf += 6;
         WriteNop<3>(cmdbuf);
@@ -749,7 +765,7 @@ u32 PS4_SYSV_ABI sceGnmDrawInitDefaultHardwareState200(u32* cmdbuf, u32 size) {
             cmdbuf = ClearContextState(cmdbuf);
         }
 
-        if (sceKernelIsNeoMode()) {
+        if (g_libkernel->sceKernelIsNeoMode()) {
             if (!UseNeoCompatSequences) {
                 std::memcpy(cmdbuf, &InitSequence200Neo[2], (InitSequence200Neo.size() - 2) * 4);
                 cmdbuf += InitSequence200Neo.size() - 2;
@@ -785,7 +801,7 @@ u32 PS4_SYSV_ABI sceGnmDrawInitDefaultHardwareState350(u32* cmdbuf, u32 size) {
             cmdbuf = ClearContextState(cmdbuf);
         }
 
-        if (sceKernelIsNeoMode()) {
+        if (g_libkernel->sceKernelIsNeoMode()) {
             if (!UseNeoCompatSequences) {
                 std::memcpy(cmdbuf, &InitSequence350Neo[2], (InitSequence350Neo.size() - 2) * 4);
                 cmdbuf += InitSequence350Neo.size() - 2;
@@ -816,7 +832,7 @@ u32 PS4_SYSV_ABI sceGnmDrawInitToDefaultContextState(u32* cmdbuf, u32 size) {
         return 0;
     }
 
-    if (sceKernelIsNeoMode()) {
+    if (g_libkernel->sceKernelIsNeoMode()) {
         std::memcpy(cmdbuf, CtxInitSequenceNeo.data(), CtxInitSequenceNeo.size() * 4);
     } else {
         std::memcpy(cmdbuf, CtxInitSequence.data(), CtxInitSequence.size() * 4);
@@ -832,7 +848,7 @@ u32 PS4_SYSV_ABI sceGnmDrawInitToDefaultContextState400(u32* cmdbuf, u32 size) {
         return 0;
     }
 
-    if (sceKernelIsNeoMode()) {
+    if (g_libkernel->sceKernelIsNeoMode()) {
         if (!UseNeoCompatSequences) {
             std::memcpy(cmdbuf, CtxInitSequence400Neo.data(), CtxInitSequence400Neo.size() * 4);
         } else {
@@ -961,7 +977,7 @@ int PS4_SYSV_ABI sceGnmGetDebugTimestamp() {
 
 int PS4_SYSV_ABI sceGnmGetEqEventType(const OrbisKernelEvent* ev) {
     LOG_TRACE(Lib_GnmDriver, "called");
-    return sceKernelGetEventData(ev);
+    return g_libkernel->sceKernelGetEventData(ev);
 }
 
 int PS4_SYSV_ABI sceGnmGetEqTimeStamp() {
@@ -978,7 +994,7 @@ int PS4_SYSV_ABI sceGnmGetGpuBlockStatus() {
 u32 PS4_SYSV_ABI sceGnmGetGpuCoreClockFrequency() {
     LOG_TRACE(Lib_GnmDriver, "called");
     // On console this uses an ioctl check, but we assume it is equal to just checking for neo mode.
-    return sceKernelIsNeoMode() ? 911'000'000 : 800'000'000;
+    return g_libkernel->sceKernelIsNeoMode() ? 911'000'000 : 800'000'000;
 }
 
 int PS4_SYSV_ABI sceGnmGetGpuInfoStatus() {
@@ -1491,7 +1507,7 @@ s32 PS4_SYSV_ABI sceGnmResetVgtControl(u32* cmdbuf, u32 size) {
     if (cmdbuf == nullptr || size != 3) {
         return -1;
     }
-    if (sceKernelIsNeoMode()) {
+    if (g_libkernel->sceKernelIsNeoMode()) {
         if (!UseNeoCompatSequences) {
             PM4CmdSetData::SetUconfigReg(cmdbuf, 0x40000258u, 0x6d007fu); // IA_MULTI_VGT_PARAM
         } else {
@@ -2002,7 +2018,7 @@ s32 PS4_SYSV_ABI sceGnmSetVgtControl(u32* cmdbuf, u32 size, u32 prim_group_sz_mi
         return -1;
     }
 
-    if (sceKernelIsNeoMode()) {
+    if (g_libkernel->sceKernelIsNeoMode()) {
         const u32 wd_switch_on_eop = u32(wd_switch_only_on_eop_mode != 0) << 0x14;
         const u32 switch_on_eoi = u32(wd_switch_only_on_eop_mode == 0) << 0x13;
         const u32 reg_value =
@@ -2299,7 +2315,7 @@ static inline s32 PerformSubmit(u32 count, const u32* dcb_gpu_addrs[], u32* dcb_
         if (sdk_version < Common::ElfInfo::FW_200) {
             liverpool->SubmitGfx(InitSequence, {});
         } else if (sdk_version < Common::ElfInfo::FW_400) {
-            if (sceKernelIsNeoMode()) {
+            if (g_libkernel->sceKernelIsNeoMode()) {
                 if (!UseNeoCompatSequences) {
                     liverpool->SubmitGfx(InitSequence200Neo, {});
                 } else {
@@ -2309,7 +2325,7 @@ static inline s32 PerformSubmit(u32 count, const u32* dcb_gpu_addrs[], u32* dcb_
                 liverpool->SubmitGfx(InitSequence200, {});
             }
         } else {
-            if (sceKernelIsNeoMode()) {
+            if (g_libkernel->sceKernelIsNeoMode()) {
                 if (!UseNeoCompatSequences) {
                     liverpool->SubmitGfx(InitSequence350Neo, {});
                 } else {
@@ -3037,20 +3053,20 @@ int PS4_SYSV_ABI Func_F916890425496553() {
 
 static s32 InitializeGnmDriver(u64, const void*, void*) {
     PAddr phys_addr{};
-    s32 result = Libraries::Kernel::sceKernelAllocateDirectMemory(
-        0, Libraries::Kernel::sceKernelGetDirectMemorySize(), 0x10000, 0x10000, 3, &phys_addr);
+    s32 result = g_libkernel->sceKernelAllocateDirectMemory(
+        0, g_libkernel->sceKernelGetDirectMemorySize(), 0x10000, 0x10000, 3, &phys_addr);
     if (result != ORBIS_OK) {
         return result;
     }
 
     VAddr addr = 0xfe0000000;
-    result = Libraries::Kernel::sceKernelMapNamedDirectMemory(
-        &addr, 0x10000, 0x13, 0, phys_addr, 0x10000, "SceGnmDriver");
+    result = g_libkernel->sceKernelMapNamedDirectMemory(&addr, 0x10000, 0x13, 0, phys_addr, 0x10000,
+                                                        "SceGnmDriver");
     if (result != ORBIS_OK) {
         return result;
     }
 
-    const s32 sdk_result = Libraries::Kernel::sceKernelGetCompiledSdkVersion(&sdk_version);
+    const s32 sdk_result = g_libkernel->sceKernelGetCompiledSdkVersion(&sdk_version);
     if (sdk_result != ORBIS_OK) {
         sdk_version = 0;
     }
@@ -3065,272 +3081,292 @@ static s32 InitializeGnmDriver(u64, const void*, void*) {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
+    g_libkernel = &module.AddImports<LibkernelImports>("libkernel", "libkernel", 1);
+
     LOG_INFO(Lib_GnmDriver, "Initializing presenter");
     liverpool = std::make_unique<AmdGpu::Liverpool>();
     presenter = std::make_unique<Vulkan::Presenter>(*g_window, liverpool.get());
 
     module.dt_init = InitializeGnmDriver;
-    auto& libSceGnmDriver = module.AddLibrary("libSceGnmDriver", 1, "libSceGnmDriver");
-    auto& libSceGnmDebugModuleReset = module.AddLibrary("libSceGnmDebugModuleReset", 1, "libSceGnmDriver");
-    auto& libSceGnmDebugReset = module.AddLibrary("libSceGnmDebugReset", 1, "libSceGnmDriver");
-    auto& libSceGnmDriverCompat = module.AddLibrary("libSceGnmDriverCompat", 1, "libSceGnmDriver");
-    auto& libSceGnmDriverResourceRegistration = module.AddLibrary("libSceGnmDriverResourceRegistration", 1, "libSceGnmDriver");
-    auto& libSceGnmGetGpuCoreClockFrequency = module.AddLibrary("libSceGnmGetGpuCoreClockFrequency", 1, "libSceGnmDriver");
-    auto& libSceGnmWaitFreeSubmit = module.AddLibrary("libSceGnmWaitFreeSubmit", 1, "libSceGnmDriver");
-    LIB_FUNCTION(libSceGnmDriver, "b0xyllnVY-I", sceGnmAddEqEvent);
-    LIB_FUNCTION(libSceGnmDriver, "b08AgtPlHPg", sceGnmAreSubmitsAllowed);
-    LIB_FUNCTION(libSceGnmDriver, "ihxrbsoSKWc", sceGnmBeginWorkload);
-    LIB_FUNCTION(libSceGnmDriver, "ffrNQOshows", sceGnmComputeWaitOnAddress);
-    LIB_FUNCTION(libSceGnmDriver, "EJapNl2+pgU", sceGnmComputeWaitSemaphore);
-    LIB_FUNCTION(libSceGnmDriver, "5udAm+6boVg", sceGnmCreateWorkloadStream);
-    LIB_FUNCTION(libSceGnmDriver, "jwCEzr7uEP4", sceGnmDebuggerGetAddressWatch);
-    LIB_FUNCTION(libSceGnmDriver, "PNf0G7gvFHQ", sceGnmDebuggerHaltWavefront);
-    LIB_FUNCTION(libSceGnmDriver, "nO-tMnaxJiE", sceGnmDebuggerReadGds);
-    LIB_FUNCTION(libSceGnmDriver, "t0HIQWnvK9E", sceGnmDebuggerReadSqIndirectRegister);
-    LIB_FUNCTION(libSceGnmDriver, "HsLtF4jKe48", sceGnmDebuggerResumeWavefront);
-    LIB_FUNCTION(libSceGnmDriver, "JRKSSV0YzwA", sceGnmDebuggerResumeWavefrontCreation);
-    LIB_FUNCTION(libSceGnmDriver, "jpTMyYB8UBI", sceGnmDebuggerSetAddressWatch);
-    LIB_FUNCTION(libSceGnmDriver, "MJG69Q7ti+s", sceGnmDebuggerWriteGds);
-    LIB_FUNCTION(libSceGnmDriver, "PaFw9w6f808", sceGnmDebuggerWriteSqIndirectRegister);
-    LIB_FUNCTION(libSceGnmDriver, "qpGITzPE+Zc", sceGnmDebugHardwareStatus);
-    LIB_FUNCTION(libSceGnmDriver, "PVT+fuoS9gU", sceGnmDeleteEqEvent);
-    LIB_FUNCTION(libSceGnmDriver, "UtObDRQiGbs", sceGnmDestroyWorkloadStream);
-    LIB_FUNCTION(libSceGnmDriver, "bX5IbRvECXk", sceGnmDingDong);
-    LIB_FUNCTION(libSceGnmDriver, "byXlqupd8cE", sceGnmDingDongForWorkload);
-    LIB_FUNCTION(libSceGnmDriver, "HHo1BAljZO8", sceGnmDisableMipStatsReport);
-    LIB_FUNCTION(libSceGnmDriver, "0BzLGljcwBo", sceGnmDispatchDirect);
-    LIB_FUNCTION(libSceGnmDriver, "Z43vKp5k7r0", sceGnmDispatchIndirect);
-    LIB_FUNCTION(libSceGnmDriver, "wED4ZXCFJT0", sceGnmDispatchIndirectOnMec);
-    LIB_FUNCTION(libSceGnmDriver, "nF6bFRUBRAU", sceGnmDispatchInitDefaultHardwareState);
-    LIB_FUNCTION(libSceGnmDriver, "HlTPoZ-oY7Y", sceGnmDrawIndex);
-    LIB_FUNCTION(libSceGnmDriver, "GGsn7jMTxw4", sceGnmDrawIndexAuto);
-    LIB_FUNCTION(libSceGnmDriver, "ED9-Fjr8Ta4", sceGnmDrawIndexIndirect);
-    LIB_FUNCTION(libSceGnmDriver, "thbPcG7E7qk", sceGnmDrawIndexIndirectCountMulti);
-    LIB_FUNCTION(libSceGnmDriver, "5q95ravnueg", sceGnmDrawIndexIndirectMulti);
-    LIB_FUNCTION(libSceGnmDriver, "jHdPvIzlpKc", sceGnmDrawIndexMultiInstanced);
-    LIB_FUNCTION(libSceGnmDriver, "oYM+YzfCm2Y", sceGnmDrawIndexOffset);
-    LIB_FUNCTION(libSceGnmDriver, "4v+otIIdjqg", sceGnmDrawIndirect);
-    LIB_FUNCTION(libSceGnmDriver, "cUCo8OvArrw", sceGnmDrawIndirectCountMulti);
-    LIB_FUNCTION(libSceGnmDriver, "f5QQLp9rzGk", sceGnmDrawIndirectMulti);
-    LIB_FUNCTION(libSceGnmDriver, "Idffwf3yh8s", sceGnmDrawInitDefaultHardwareState);
-    LIB_FUNCTION(libSceGnmDriver, "QhnyReteJ1M", sceGnmDrawInitDefaultHardwareState175);
-    LIB_FUNCTION(libSceGnmDriver, "0H2vBYbTLHI", sceGnmDrawInitDefaultHardwareState200);
-    LIB_FUNCTION(libSceGnmDriver, "yb2cRhagD1I", sceGnmDrawInitDefaultHardwareState350);
-    LIB_FUNCTION(libSceGnmDriver, "8lH54sfjfmU", sceGnmDrawInitToDefaultContextState);
-    LIB_FUNCTION(libSceGnmDriver, "im2ZuItabu4", sceGnmDrawInitToDefaultContextState400);
-    LIB_FUNCTION(libSceGnmDriver, "stDSYW2SBVM", sceGnmDrawOpaqueAuto);
-    LIB_FUNCTION(libSceGnmDriver, "TLV4mswiZ4A", sceGnmDriverCaptureInProgress);
-    LIB_FUNCTION(libSceGnmDriver, "ODEeJ1GfDtE", sceGnmDriverInternalRetrieveGnmInterface);
-    LIB_FUNCTION(libSceGnmDriver, "4LSXsEKPTsE", sceGnmDriverInternalRetrieveGnmInterfaceForGpuDebugger);
-    LIB_FUNCTION(libSceGnmDriver, "MpncRjHNYRE", sceGnmDriverInternalRetrieveGnmInterfaceForGpuException);
-    LIB_FUNCTION(libSceGnmDriver, "EwjWGcIOgeM", sceGnmDriverInternalRetrieveGnmInterfaceForHDRScopes);
-    LIB_FUNCTION(libSceGnmDriver, "3EXdrVC7WFk", sceGnmDriverInternalRetrieveGnmInterfaceForReplay);
-    LIB_FUNCTION(libSceGnmDriver, "P9iKqxAGeck", sceGnmDriverInternalRetrieveGnmInterfaceForResourceRegistration);
-    LIB_FUNCTION(libSceGnmDriver, "t-vIc5cTEzg", sceGnmDriverInternalRetrieveGnmInterfaceForValidation);
-    LIB_FUNCTION(libSceGnmDriver, "BvvO8Up88Zc", sceGnmDriverInternalVirtualQuery);
-    LIB_FUNCTION(libSceGnmDriver, "R6z1xM3pW-w", sceGnmDriverTraceInProgress);
-    LIB_FUNCTION(libSceGnmDriver, "d88anrgNoKY", sceGnmDriverTriggerCapture);
-    LIB_FUNCTION(libSceGnmDriver, "Fa3x75OOLRA", sceGnmEndWorkload);
-    LIB_FUNCTION(libSceGnmDriver, "4Mv9OXypBG8", sceGnmFindResourcesPublic);
-    LIB_FUNCTION(libSceGnmDriver, "iBt3Oe00Kvc", sceGnmFlushGarlic);
-    LIB_FUNCTION(libSceGnmDriver, "GviyYfFQIkc", sceGnmGetCoredumpAddress);
-    LIB_FUNCTION(libSceGnmDriver, "meiO-5ZCVIE", sceGnmGetCoredumpMode);
-    LIB_FUNCTION(libSceGnmDriver, "O-7nHKgcNSQ", sceGnmGetCoredumpProtectionFaultTimestamp);
-    LIB_FUNCTION(libSceGnmDriver, "bSJFzejYrJI", sceGnmGetDbgGcHandle);
-    LIB_FUNCTION(libSceGnmDriver, "pd4C7da6sEg", sceGnmGetDebugTimestamp);
-    LIB_FUNCTION(libSceGnmDriver, "UoYY0DWMC0U", sceGnmGetEqEventType);
-    LIB_FUNCTION(libSceGnmDriver, "H7-fgvEutM0", sceGnmGetEqTimeStamp);
-    LIB_FUNCTION(libSceGnmDriver, "oL4hGI1PMpw", sceGnmGetGpuBlockStatus);
-    LIB_FUNCTION(libSceGnmDriver, "Fwvh++m9IQI", sceGnmGetGpuCoreClockFrequency);
-    LIB_FUNCTION(libSceGnmDriver, "tZCSL5ulnB4", sceGnmGetGpuInfoStatus);
-    LIB_FUNCTION(libSceGnmDriver, "iFirFzgYsvw", sceGnmGetLastWaitedAddress);
-    LIB_FUNCTION(libSceGnmDriver, "KnldROUkWJY", sceGnmGetNumTcaUnits);
-    LIB_FUNCTION(libSceGnmDriver, "FFVZcCu3zWU", sceGnmGetOffChipTessellationBufferSize);
-    LIB_FUNCTION(libSceGnmDriver, "QJjPjlmPAL0", sceGnmGetOwnerName);
-    LIB_FUNCTION(libSceGnmDriver, "dewXw5roLs0", sceGnmGetPhysicalCounterFromVirtualized);
-    LIB_FUNCTION(libSceGnmDriver, "fzJdEihTFV4", sceGnmGetProtectionFaultTimeStamp);
-    LIB_FUNCTION(libSceGnmDriver, "4PKnYXOhcx4", sceGnmGetResourceBaseAddressAndSizeInBytes);
-    LIB_FUNCTION(libSceGnmDriver, "O0S96YnD04U", sceGnmGetResourceName);
-    LIB_FUNCTION(libSceGnmDriver, "UBv7FkVfzcQ", sceGnmGetResourceShaderGuid);
-    LIB_FUNCTION(libSceGnmDriver, "bdqdvIkLPIU", sceGnmGetResourceType);
-    LIB_FUNCTION(libSceGnmDriver, "UoBuWAhKk7U", sceGnmGetResourceUserData);
-    LIB_FUNCTION(libSceGnmDriver, "nEyFbYUloIM", sceGnmGetShaderProgramBaseAddress);
-    LIB_FUNCTION(libSceGnmDriver, "k7iGTvDQPLQ", sceGnmGetShaderStatus);
-    LIB_FUNCTION(libSceGnmDriver, "ln33zjBrfjk", sceGnmGetTheTessellationFactorRingBufferBaseAddress);
-    LIB_FUNCTION(libSceGnmDriver, "QLdG7G-PBZo", sceGnmGpuPaDebugEnter);
-    LIB_FUNCTION(libSceGnmDriver, "tVEdZe3wlbY", sceGnmGpuPaDebugLeave);
-    LIB_FUNCTION(libSceGnmDriver, "NfvOrNzy6sk", sceGnmInsertDingDongMarker);
-    LIB_FUNCTION(libSceGnmDriver, "7qZVNgEu+SY", sceGnmInsertPopMarker);
-    LIB_FUNCTION(libSceGnmDriver, "aPIZJTXC+cU", sceGnmInsertPushColorMarker);
-    LIB_FUNCTION(libSceGnmDriver, "W1Etj-jlW7Y", sceGnmInsertPushMarker);
-    LIB_FUNCTION(libSceGnmDriver, "aj3L-iaFmyk", sceGnmInsertSetColorMarker);
-    LIB_FUNCTION(libSceGnmDriver, "jiItzS6+22g", sceGnmInsertSetMarker);
-    LIB_FUNCTION(libSceGnmDriver, "URDgJcXhQOs", sceGnmInsertThreadTraceMarker);
-    LIB_FUNCTION(libSceGnmDriver, "1qXLHIpROPE", sceGnmInsertWaitFlipDone);
-    LIB_FUNCTION(libSceGnmDriver, "HRyNHoAjb6E", sceGnmIsCoredumpValid);
-    LIB_FUNCTION(libSceGnmDriver, "jg33rEKLfVs", sceGnmIsUserPaEnabled);
-    LIB_FUNCTION(libSceGnmDriver, "26PM5Mzl8zc", sceGnmLogicalCuIndexToPhysicalCuIndex);
-    LIB_FUNCTION(libSceGnmDriver, "RU74kek-N0c", sceGnmLogicalCuMaskToPhysicalCuMask);
-    LIB_FUNCTION(libSceGnmDriver, "Kl0Z3LH07QI", sceGnmLogicalTcaUnitToPhysical);
-    LIB_FUNCTION(libSceGnmDriver, "29oKvKXzEZo", sceGnmMapComputeQueue);
-    LIB_FUNCTION(libSceGnmDriver, "A+uGq+3KFtQ", sceGnmMapComputeQueueWithPriority);
-    LIB_FUNCTION(libSceGnmDriver, "+N+wrSYBLIw", sceGnmPaDisableFlipCallbacks);
-    LIB_FUNCTION(libSceGnmDriver, "8WDA9RiXLaw", sceGnmPaEnableFlipCallbacks);
-    LIB_FUNCTION(libSceGnmDriver, "tNuT48mApTc", sceGnmPaHeartbeat);
-    LIB_FUNCTION(libSceGnmDriver, "6IMbpR7nTzA", sceGnmQueryResourceRegistrationUserMemoryRequirements);
-    LIB_FUNCTION(libSceGnmDriver, "+rJnw2e9O+0", sceGnmRaiseUserExceptionEvent);
-    LIB_FUNCTION(libSceGnmDriver, "9Mv61HaMhfA", sceGnmRegisterGdsResource);
-    LIB_FUNCTION(libSceGnmDriver, "t7-VbMosbR4", sceGnmRegisterGnmLiveCallbackConfig);
-    LIB_FUNCTION(libSceGnmDriver, "ZFqKFl23aMc", sceGnmRegisterOwner);
-    LIB_FUNCTION(libSceGnmDriver, "nvEwfYAImTs", sceGnmRegisterResource);
-    LIB_FUNCTION(libSceGnmDriver, "gObODli-OH8", sceGnmRequestFlipAndSubmitDone);
-    LIB_FUNCTION(libSceGnmDriver, "6YRHhh5mHCs", sceGnmRequestFlipAndSubmitDoneForWorkload);
-    LIB_FUNCTION(libSceGnmDriver, "f85orjx7qts", sceGnmRequestMipStatsReportAndReset);
-    LIB_FUNCTION(libSceGnmDriver, "MYRtYhojKdA", sceGnmResetVgtControl);
-    LIB_FUNCTION(libSceGnmDriver, "hS0MKPRdNr0", sceGnmSdmaClose);
-    LIB_FUNCTION(libSceGnmDriver, "31G6PB2oRYQ", sceGnmSdmaConstFill);
-    LIB_FUNCTION(libSceGnmDriver, "Lg2isla2XeQ", sceGnmSdmaCopyLinear);
-    LIB_FUNCTION(libSceGnmDriver, "-Se2FY+UTsI", sceGnmSdmaCopyTiled);
-    LIB_FUNCTION(libSceGnmDriver, "OlFgKnBsALE", sceGnmSdmaCopyWindow);
-    LIB_FUNCTION(libSceGnmDriver, "LQQN0SwQv8c", sceGnmSdmaFlush);
-    LIB_FUNCTION(libSceGnmDriver, "suUlSjWr7CE", sceGnmSdmaGetMinCmdSize);
-    LIB_FUNCTION(libSceGnmDriver, "5AtqyMgO7fM", sceGnmSdmaOpen);
-    LIB_FUNCTION(libSceGnmDriver, "KXltnCwEJHQ", sceGnmSetCsShader);
-    LIB_FUNCTION(libSceGnmDriver, "Kx-h-nWQJ8A", sceGnmSetCsShaderWithModifier);
-    LIB_FUNCTION(libSceGnmDriver, "X9Omw9dwv5M", sceGnmSetEmbeddedPsShader);
-    LIB_FUNCTION(libSceGnmDriver, "+AFvOEXrKJk", sceGnmSetEmbeddedVsShader);
-    LIB_FUNCTION(libSceGnmDriver, "FUHG8sQ3R58", sceGnmSetEsShader);
-    LIB_FUNCTION(libSceGnmDriver, "jtkqXpAOY6w", sceGnmSetGsRingSizes);
-    LIB_FUNCTION(libSceGnmDriver, "UJwNuMBcUAk", sceGnmSetGsShader);
-    LIB_FUNCTION(libSceGnmDriver, "VJNjFtqiF5w", sceGnmSetHsShader);
-    LIB_FUNCTION(libSceGnmDriver, "vckdzbQ46SI", sceGnmSetLsShader);
-    LIB_FUNCTION(libSceGnmDriver, "bQVd5YzCal0", sceGnmSetPsShader);
-    LIB_FUNCTION(libSceGnmDriver, "5uFKckiJYRM", sceGnmSetPsShader350);
-    LIB_FUNCTION(libSceGnmDriver, "q-qhDxP67Hg", sceGnmSetResourceRegistrationUserMemory);
-    LIB_FUNCTION(libSceGnmDriver, "K3BKBBYKUSE", sceGnmSetResourceUserData);
-    LIB_FUNCTION(libSceGnmDriver, "0O3xxFaiObw", sceGnmSetSpiEnableSqCounters);
-    LIB_FUNCTION(libSceGnmDriver, "lN7Gk-p9u78", sceGnmSetSpiEnableSqCountersForUnitInstance);
-    LIB_FUNCTION(libSceGnmDriver, "+xuDhxlWRPg", sceGnmSetupMipStatsReport);
-    LIB_FUNCTION(libSceGnmDriver, "cFCp0NX8wf0", sceGnmSetVgtControl);
-    LIB_FUNCTION(libSceGnmDriver, "gAhCn6UiU4Y", sceGnmSetVsShader);
-    LIB_FUNCTION(libSceGnmDriver, "y+iI2lkX+qI", sceGnmSetWaveLimitMultiplier);
-    LIB_FUNCTION(libSceGnmDriver, "XiyzNZ9J4nQ", sceGnmSetWaveLimitMultipliers);
-    LIB_FUNCTION(libSceGnmDriver, "kkn+iy-mhyg", sceGnmSpmEndSpm);
-    LIB_FUNCTION(libSceGnmDriver, "aqhuK2Mj4X4", sceGnmSpmInit);
-    LIB_FUNCTION(libSceGnmDriver, "KHpZ9hJo1c0", sceGnmSpmInit2);
-    LIB_FUNCTION(libSceGnmDriver, "QEsMC+M3yjE", sceGnmSpmSetDelay);
-    LIB_FUNCTION(libSceGnmDriver, "hljMAxTLNF0", sceGnmSpmSetMuxRam);
-    LIB_FUNCTION(libSceGnmDriver, "bioGsp74SLM", sceGnmSpmSetMuxRam2);
-    LIB_FUNCTION(libSceGnmDriver, "cMWWYeqQQlM", sceGnmSpmSetSelectCounter);
-    LIB_FUNCTION(libSceGnmDriver, "-zJi8Vb4Du4", sceGnmSpmSetSpmSelects);
-    LIB_FUNCTION(libSceGnmDriver, "xTsOqp-1bE4", sceGnmSpmSetSpmSelects2);
-    LIB_FUNCTION(libSceGnmDriver, "AmmYLcJGTl0", sceGnmSpmStartSpm);
-    LIB_FUNCTION(libSceGnmDriver, "UHDiSFDxNao", sceGnmSqttFini);
-    LIB_FUNCTION(libSceGnmDriver, "a3tLC56vwug", sceGnmSqttFinishTrace);
-    LIB_FUNCTION(libSceGnmDriver, "L-owl1dSKKg", sceGnmSqttGetBcInfo);
-    LIB_FUNCTION(libSceGnmDriver, "LQtzqghKQm4", sceGnmSqttGetGpuClocks);
-    LIB_FUNCTION(libSceGnmDriver, "wYN5mmv6Ya8", sceGnmSqttGetHiWater);
-    LIB_FUNCTION(libSceGnmDriver, "9X4SkENMS0M", sceGnmSqttGetStatus);
-    LIB_FUNCTION(libSceGnmDriver, "lbMccQM2iqc", sceGnmSqttGetTraceCounter);
-    LIB_FUNCTION(libSceGnmDriver, "DYAC6JUeZvM", sceGnmSqttGetTraceWptr);
-    LIB_FUNCTION(libSceGnmDriver, "pS2tjBxzJr4", sceGnmSqttGetWrapCounts);
-    LIB_FUNCTION(libSceGnmDriver, "rXV8az6X+fM", sceGnmSqttGetWrapCounts2);
-    LIB_FUNCTION(libSceGnmDriver, "ARS+TNLopyk", sceGnmSqttGetWritebackLabels);
-    LIB_FUNCTION(libSceGnmDriver, "X6yCBYPP7HA", sceGnmSqttInit);
-    LIB_FUNCTION(libSceGnmDriver, "2IJhUyK8moE", sceGnmSqttSelectMode);
-    LIB_FUNCTION(libSceGnmDriver, "QA5h6Gh3r60", sceGnmSqttSelectTarget);
-    LIB_FUNCTION(libSceGnmDriver, "F5XJY1XHa3Y", sceGnmSqttSelectTokens);
-    LIB_FUNCTION(libSceGnmDriver, "wJtaTpNZfH4", sceGnmSqttSetCuPerfMask);
-    LIB_FUNCTION(libSceGnmDriver, "kY4dsQh+SH4", sceGnmSqttSetDceEventWrite);
-    LIB_FUNCTION(libSceGnmDriver, "7XRH1CIfNpI", sceGnmSqttSetHiWater);
-    LIB_FUNCTION(libSceGnmDriver, "05YzC2r3hHo", sceGnmSqttSetTraceBuffer2);
-    LIB_FUNCTION(libSceGnmDriver, "ASUric-2EnI", sceGnmSqttSetTraceBuffers);
-    LIB_FUNCTION(libSceGnmDriver, "gPxYzPp2wlo", sceGnmSqttSetUserData);
-    LIB_FUNCTION(libSceGnmDriver, "d-YcZX7SIQA", sceGnmSqttSetUserdataTimer);
-    LIB_FUNCTION(libSceGnmDriver, "ru8cb4he6O8", sceGnmSqttStartTrace);
-    LIB_FUNCTION(libSceGnmDriver, "gVuGo1nBnG8", sceGnmSqttStopTrace);
-    LIB_FUNCTION(libSceGnmDriver, "OpyolX6RwS0", sceGnmSqttSwitchTraceBuffer);
-    LIB_FUNCTION(libSceGnmDriver, "dl5u5eGBgNk", sceGnmSqttSwitchTraceBuffer2);
-    LIB_FUNCTION(libSceGnmDriver, "QLzOwOF0t+A", sceGnmSqttWaitForEvent);
-    LIB_FUNCTION(libSceGnmDriver, "xbxNatawohc", sceGnmSubmitAndFlipCommandBuffers);
-    LIB_FUNCTION(libSceGnmDriver, "Ga6r7H6Y0RI", sceGnmSubmitAndFlipCommandBuffersForWorkload);
-    LIB_FUNCTION(libSceGnmDriver, "zwY0YV91TTI", sceGnmSubmitCommandBuffers);
-    LIB_FUNCTION(libSceGnmDriver, "jRcI8VcgTz4", sceGnmSubmitCommandBuffersForWorkload);
-    LIB_FUNCTION(libSceGnmDriver, "yvZ73uQUqrk", sceGnmSubmitDone);
-    LIB_FUNCTION(libSceGnmDriver, "ArSg-TGinhk", sceGnmUnmapComputeQueue);
-    LIB_FUNCTION(libSceGnmDriver, "yhFCnaz5daw", sceGnmUnregisterAllResourcesForOwner);
-    LIB_FUNCTION(libSceGnmDriver, "fhKwCVVj9nk", sceGnmUnregisterOwnerAndResources);
-    LIB_FUNCTION(libSceGnmDriver, "k8EXkhIP+lM", sceGnmUnregisterResource);
-    LIB_FUNCTION(libSceGnmDriver, "nLM2i2+65hA", sceGnmUpdateGsShader);
-    LIB_FUNCTION(libSceGnmDriver, "GNlx+y7xPdE", sceGnmUpdateHsShader);
-    LIB_FUNCTION(libSceGnmDriver, "4MgRw-bVNQU", sceGnmUpdatePsShader);
-    LIB_FUNCTION(libSceGnmDriver, "mLVL7N7BVBg", sceGnmUpdatePsShader350);
-    LIB_FUNCTION(libSceGnmDriver, "V31V01UiScY", sceGnmUpdateVsShader);
-    LIB_FUNCTION(libSceGnmDriver, "iCO804ZgzdA", sceGnmValidateCommandBuffers);
-    LIB_FUNCTION(libSceGnmDriver, "SXw4dZEkgpA", sceGnmValidateDisableDiagnostics);
-    LIB_FUNCTION(libSceGnmDriver, "BgM3t3LvcNk", sceGnmValidateDisableDiagnostics2);
-    LIB_FUNCTION(libSceGnmDriver, "qGP74T5OWJc", sceGnmValidateDispatchCommandBuffers);
-    LIB_FUNCTION(libSceGnmDriver, "hsZPf1lON7E", sceGnmValidateDrawCommandBuffers);
-    LIB_FUNCTION(libSceGnmDriver, "RX7XCNSaL6I", sceGnmValidateGetDiagnosticInfo);
-    LIB_FUNCTION(libSceGnmDriver, "5SHGNwLXBV4", sceGnmValidateGetDiagnostics);
-    LIB_FUNCTION(libSceGnmDriver, "HzMN7ANqYEc", sceGnmValidateGetVersion);
-    LIB_FUNCTION(libSceGnmDriver, "rTIV11nMQuM", sceGnmValidateOnSubmitEnabled);
-    LIB_FUNCTION(libSceGnmDriver, "MBMa6EFu4Ko", sceGnmValidateResetState);
-    LIB_FUNCTION(libSceGnmDriver, "Q7t4VEYLafI", sceGnmValidationRegisterMemoryCheckCallback);
-    LIB_FUNCTION(libSceGnmDriver, "xeTLfxVIQO4", sceRazorCaptureCommandBuffersOnlyImmediate);
-    LIB_FUNCTION(libSceGnmDriver, "9thMn+uB1is", sceRazorCaptureCommandBuffersOnlySinceLastFlip);
-    LIB_FUNCTION(libSceGnmDriver, "u9YKpRRHe-M", sceRazorCaptureImmediate);
-    LIB_FUNCTION(libSceGnmDriver, "4UFagYlfuAM", sceRazorCaptureSinceLastFlip);
-    LIB_FUNCTION(libSceGnmDriver, "f33OrruQYbM", sceRazorIsLoaded);
-    LIB_FUNCTION(libSceGnmDriver, "Bj0GWi1jWcM", Func_063D065A2D6359C3);
-    LIB_FUNCTION(libSceGnmDriver, "DKusr7JYQp0", Func_0CABACAFB258429D);
-    LIB_FUNCTION(libSceGnmDriver, "FQzzNvwumaM", Func_150CF336FC2E99A3);
-    LIB_FUNCTION(libSceGnmDriver, "F8pof57lLUk", Func_17CA687F9EE52D49);
-    LIB_FUNCTION(libSceGnmDriver, "GHC4n3Wca0U", Func_1870B89F759C6B45);
-    LIB_FUNCTION(libSceGnmDriver, "JvkCnvaKlV4", Func_26F9029EF68A955E);
-    LIB_FUNCTION(libSceGnmDriver, "MB49u6sJLbA", Func_301E3DBBAB092DB0);
-    LIB_FUNCTION(libSceGnmDriver, "MLr+Fyrxf+8", Func_30BAFE172AF17FEF);
-    LIB_FUNCTION(libSceGnmDriver, "Pmo+ggPZUxc", Func_3E6A3E8203D95317);
-    LIB_FUNCTION(libSceGnmDriver, "QP7vDGU0xDQ", Func_40FEEF0C6534C434);
-    LIB_FUNCTION(libSceGnmDriver, "QWuQed5Mus4", Func_416B9079DE4CBACE);
-    LIB_FUNCTION(libSceGnmDriver, "R3TYO7Tdv5o", Func_4774D83BB4DDBF9A);
-    LIB_FUNCTION(libSceGnmDriver, "UGePHM7rmgA", Func_50678F1CCEEB9A00);
-    LIB_FUNCTION(libSceGnmDriver, "VKLsX6TGJBM", Func_54A2EC5FA4C62413);
-    LIB_FUNCTION(libSceGnmDriver, "WpxSyDE4rms", Func_5A9C52C83138AE6B);
-    LIB_FUNCTION(libSceGnmDriver, "XSIZOjHqEUI", Func_5D22193A31EA1142);
-    LIB_FUNCTION(libSceGnmDriver, "clo23rtglI0", Func_725A36DEBB60948D);
-    LIB_FUNCTION(libSceGnmDriver, "gCGlAvphubs", Func_8021A502FA61B9BB);
-    LIB_FUNCTION(libSceGnmDriver, "nQAv4PpA8OY", Func_9D002FE0FA40F0E6);
-    LIB_FUNCTION(libSceGnmDriver, "nSl-NqcCi3E", Func_9D297F36A7028B71);
-    LIB_FUNCTION(libSceGnmDriver, "otfsenvPebM", Func_A2D7EC7A7BCF79B3);
-    LIB_FUNCTION(libSceGnmDriver, "qhKjy4mQhUo", Func_AA12A3CB8990854A);
-    LIB_FUNCTION(libSceGnmDriver, "rcjdwAUCC8Y", Func_ADC8DDC005020BC6);
-    LIB_FUNCTION(libSceGnmDriver, "sKhoi2ectC0", Func_B0A8688B679CB42D);
-    LIB_FUNCTION(libSceGnmDriver, "tIkCC1FXpf8", Func_B489020B5157A5FF);
-    LIB_FUNCTION(libSceGnmDriver, "ut57TBmRQN0", Func_BADE7B4C199140DD);
-    LIB_FUNCTION(libSceGnmDriver, "0VEbnc-7Pdk", Func_D1511B9DCFFB3DD9);
-    LIB_FUNCTION(libSceGnmDriver, "1TRGZJsC5Y4", Func_D53446649B02E58E);
-    LIB_FUNCTION(libSceGnmDriver, "2Lbo4o4e8KM", Func_D8B6E8E28E1EF0A3);
-    LIB_FUNCTION(libSceGnmDriver, "2T1zOhnddFQ", Func_D93D733A19DD7454);
-    LIB_FUNCTION(libSceGnmDriver, "3plUQ7wqgxc", Func_DE995443BC2A8317);
-    LIB_FUNCTION(libSceGnmDriver, "326VKBUMI-8", Func_DF6E9528150C23FF);
-    LIB_FUNCTION(libSceGnmDriver, "7LTGukH+M1A", Func_ECB4C6BA41FE3350);
-    LIB_FUNCTION(libSceGnmDebugModuleReset, "dqPBvjFVpTA", sceGnmDebugModuleReset);
-    LIB_FUNCTION(libSceGnmDebugReset, "RNPAItiMLIg", sceGnmDebugReset);
-    LIB_FUNCTION(libSceGnmDebugReset, "xMMot887QXE", Func_C4C328B7CF3B4171);
-    LIB_FUNCTION(libSceGnmDriverCompat, "pF1HQjbmQJ0", sceGnmDrawInitToDefaultContextStateInternalCommand);
-    LIB_FUNCTION(libSceGnmDriverCompat, "jajhf-Gi3AI", sceGnmDrawInitToDefaultContextStateInternalSize);
-    LIB_FUNCTION(libSceGnmDriverResourceRegistration, "vbcR4Ken6AA", sceGnmFindResources);
-    LIB_FUNCTION(libSceGnmDriverResourceRegistration, "eLQbNsKeTkU", sceGnmGetResourceRegistrationBuffers);
-    LIB_FUNCTION(libSceGnmDriverResourceRegistration, "j6mSQs3UgaY", sceGnmRegisterOwnerForSystem);
-    LIB_FUNCTION(libSceGnmDriverResourceRegistration, "HEOIaxbuVTA", Func_1C43886B16EE5530);
-    LIB_FUNCTION(libSceGnmDriverResourceRegistration, "gQNwGezNDgE", Func_81037019ECCD0E01);
-    LIB_FUNCTION(libSceGnmDriverResourceRegistration, "v7QcBXR48L8", Func_BFB41C057478F0BF);
-    LIB_FUNCTION(libSceGnmDriverResourceRegistration, "5R1E24FRI4w", Func_E51D44DB8151238C);
-    LIB_FUNCTION(libSceGnmDriverResourceRegistration, "+RaJBCVJZVM", Func_F916890425496553);
-    LIB_FUNCTION(libSceGnmGetGpuCoreClockFrequency, "Fwvh++m9IQI", sceGnmGetGpuCoreClockFrequency);
-    LIB_FUNCTION(libSceGnmWaitFreeSubmit, "R3TYO7Tdv5o", Func_4774D83BB4DDBF9A);
-    LIB_FUNCTION(libSceGnmWaitFreeSubmit, "ut57TBmRQN0", Func_BADE7B4C199140DD);
+    module.AddExports(
+        "libSceGnmDriver", 1, "libSceGnmDriver",
+        Hle::Export::Func<&sceGnmAddEqEvent, "b0xyllnVY-I">,
+        Hle::Export::Func<&sceGnmAreSubmitsAllowed, "b08AgtPlHPg">,
+        Hle::Export::Func<&sceGnmBeginWorkload, "ihxrbsoSKWc">,
+        Hle::Export::Func<&sceGnmComputeWaitOnAddress, "ffrNQOshows">,
+        Hle::Export::Func<&sceGnmComputeWaitSemaphore, "EJapNl2+pgU">,
+        Hle::Export::Func<&sceGnmCreateWorkloadStream, "5udAm+6boVg">,
+        Hle::Export::Func<&sceGnmDebuggerGetAddressWatch, "jwCEzr7uEP4">,
+        Hle::Export::Func<&sceGnmDebuggerHaltWavefront, "PNf0G7gvFHQ">,
+        Hle::Export::Func<&sceGnmDebuggerReadGds, "nO-tMnaxJiE">,
+        Hle::Export::Func<&sceGnmDebuggerReadSqIndirectRegister, "t0HIQWnvK9E">,
+        Hle::Export::Func<&sceGnmDebuggerResumeWavefront, "HsLtF4jKe48">,
+        Hle::Export::Func<&sceGnmDebuggerResumeWavefrontCreation, "JRKSSV0YzwA">,
+        Hle::Export::Func<&sceGnmDebuggerSetAddressWatch, "jpTMyYB8UBI">,
+        Hle::Export::Func<&sceGnmDebuggerWriteGds, "MJG69Q7ti+s">,
+        Hle::Export::Func<&sceGnmDebuggerWriteSqIndirectRegister, "PaFw9w6f808">,
+        Hle::Export::Func<&sceGnmDebugHardwareStatus, "qpGITzPE+Zc">,
+        Hle::Export::Func<&sceGnmDeleteEqEvent, "PVT+fuoS9gU">,
+        Hle::Export::Func<&sceGnmDestroyWorkloadStream, "UtObDRQiGbs">,
+        Hle::Export::Func<&sceGnmDingDong, "bX5IbRvECXk">,
+        Hle::Export::Func<&sceGnmDingDongForWorkload, "byXlqupd8cE">,
+        Hle::Export::Func<&sceGnmDisableMipStatsReport, "HHo1BAljZO8">,
+        Hle::Export::Func<&sceGnmDispatchDirect, "0BzLGljcwBo">,
+        Hle::Export::Func<&sceGnmDispatchIndirect, "Z43vKp5k7r0">,
+        Hle::Export::Func<&sceGnmDispatchIndirectOnMec, "wED4ZXCFJT0">,
+        Hle::Export::Func<&sceGnmDispatchInitDefaultHardwareState, "nF6bFRUBRAU">,
+        Hle::Export::Func<&sceGnmDrawIndex, "HlTPoZ-oY7Y">,
+        Hle::Export::Func<&sceGnmDrawIndexAuto, "GGsn7jMTxw4">,
+        Hle::Export::Func<&sceGnmDrawIndexIndirect, "ED9-Fjr8Ta4">,
+        Hle::Export::Func<&sceGnmDrawIndexIndirectCountMulti, "thbPcG7E7qk">,
+        Hle::Export::Func<&sceGnmDrawIndexIndirectMulti, "5q95ravnueg">,
+        Hle::Export::Func<&sceGnmDrawIndexMultiInstanced, "jHdPvIzlpKc">,
+        Hle::Export::Func<&sceGnmDrawIndexOffset, "oYM+YzfCm2Y">,
+        Hle::Export::Func<&sceGnmDrawIndirect, "4v+otIIdjqg">,
+        Hle::Export::Func<&sceGnmDrawIndirectCountMulti, "cUCo8OvArrw">,
+        Hle::Export::Func<&sceGnmDrawIndirectMulti, "f5QQLp9rzGk">,
+        Hle::Export::Func<&sceGnmDrawInitDefaultHardwareState, "Idffwf3yh8s">,
+        Hle::Export::Func<&sceGnmDrawInitDefaultHardwareState175, "QhnyReteJ1M">,
+        Hle::Export::Func<&sceGnmDrawInitDefaultHardwareState200, "0H2vBYbTLHI">,
+        Hle::Export::Func<&sceGnmDrawInitDefaultHardwareState350, "yb2cRhagD1I">,
+        Hle::Export::Func<&sceGnmDrawInitToDefaultContextState, "8lH54sfjfmU">,
+        Hle::Export::Func<&sceGnmDrawInitToDefaultContextState400, "im2ZuItabu4">,
+        Hle::Export::Func<&sceGnmDrawOpaqueAuto, "stDSYW2SBVM">,
+        Hle::Export::Func<&sceGnmDriverCaptureInProgress, "TLV4mswiZ4A">,
+        Hle::Export::Func<&sceGnmDriverInternalRetrieveGnmInterface, "ODEeJ1GfDtE">,
+        Hle::Export::Func<&sceGnmDriverInternalRetrieveGnmInterfaceForGpuDebugger, "4LSXsEKPTsE">,
+        Hle::Export::Func<&sceGnmDriverInternalRetrieveGnmInterfaceForGpuException, "MpncRjHNYRE">,
+        Hle::Export::Func<&sceGnmDriverInternalRetrieveGnmInterfaceForHDRScopes, "EwjWGcIOgeM">,
+        Hle::Export::Func<&sceGnmDriverInternalRetrieveGnmInterfaceForReplay, "3EXdrVC7WFk">,
+        Hle::Export::Func<&sceGnmDriverInternalRetrieveGnmInterfaceForResourceRegistration,
+                          "P9iKqxAGeck">,
+        Hle::Export::Func<&sceGnmDriverInternalRetrieveGnmInterfaceForValidation, "t-vIc5cTEzg">,
+        Hle::Export::Func<&sceGnmDriverInternalVirtualQuery, "BvvO8Up88Zc">,
+        Hle::Export::Func<&sceGnmDriverTraceInProgress, "R6z1xM3pW-w">,
+        Hle::Export::Func<&sceGnmDriverTriggerCapture, "d88anrgNoKY">,
+        Hle::Export::Func<&sceGnmEndWorkload, "Fa3x75OOLRA">,
+        Hle::Export::Func<&sceGnmFindResourcesPublic, "4Mv9OXypBG8">,
+        Hle::Export::Func<&sceGnmFlushGarlic, "iBt3Oe00Kvc">,
+        Hle::Export::Func<&sceGnmGetCoredumpAddress, "GviyYfFQIkc">,
+        Hle::Export::Func<&sceGnmGetCoredumpMode, "meiO-5ZCVIE">,
+        Hle::Export::Func<&sceGnmGetCoredumpProtectionFaultTimestamp, "O-7nHKgcNSQ">,
+        Hle::Export::Func<&sceGnmGetDbgGcHandle, "bSJFzejYrJI">,
+        Hle::Export::Func<&sceGnmGetDebugTimestamp, "pd4C7da6sEg">,
+        Hle::Export::Func<&sceGnmGetEqEventType, "UoYY0DWMC0U">,
+        Hle::Export::Func<&sceGnmGetEqTimeStamp, "H7-fgvEutM0">,
+        Hle::Export::Func<&sceGnmGetGpuBlockStatus, "oL4hGI1PMpw">);
+
+    module.AddExports(
+        "libSceGnmDriver", 1, "libSceGnmDriver",
+        Hle::Export::Func<&sceGnmGetGpuCoreClockFrequency, "Fwvh++m9IQI">,
+        Hle::Export::Func<&sceGnmGetGpuInfoStatus, "tZCSL5ulnB4">,
+        Hle::Export::Func<&sceGnmGetLastWaitedAddress, "iFirFzgYsvw">,
+        Hle::Export::Func<&sceGnmGetNumTcaUnits, "KnldROUkWJY">,
+        Hle::Export::Func<&sceGnmGetOffChipTessellationBufferSize, "FFVZcCu3zWU">,
+        Hle::Export::Func<&sceGnmGetOwnerName, "QJjPjlmPAL0">,
+        Hle::Export::Func<&sceGnmGetPhysicalCounterFromVirtualized, "dewXw5roLs0">,
+        Hle::Export::Func<&sceGnmGetProtectionFaultTimeStamp, "fzJdEihTFV4">,
+        Hle::Export::Func<&sceGnmGetResourceBaseAddressAndSizeInBytes, "4PKnYXOhcx4">,
+        Hle::Export::Func<&sceGnmGetResourceName, "O0S96YnD04U">,
+        Hle::Export::Func<&sceGnmGetResourceShaderGuid, "UBv7FkVfzcQ">,
+        Hle::Export::Func<&sceGnmGetResourceType, "bdqdvIkLPIU">,
+        Hle::Export::Func<&sceGnmGetResourceUserData, "UoBuWAhKk7U">,
+        Hle::Export::Func<&sceGnmGetShaderProgramBaseAddress, "nEyFbYUloIM">,
+        Hle::Export::Func<&sceGnmGetShaderStatus, "k7iGTvDQPLQ">,
+        Hle::Export::Func<&sceGnmGetTheTessellationFactorRingBufferBaseAddress, "ln33zjBrfjk">,
+        Hle::Export::Func<&sceGnmGpuPaDebugEnter, "QLdG7G-PBZo">,
+        Hle::Export::Func<&sceGnmGpuPaDebugLeave, "tVEdZe3wlbY">,
+        Hle::Export::Func<&sceGnmInsertDingDongMarker, "NfvOrNzy6sk">,
+        Hle::Export::Func<&sceGnmInsertPopMarker, "7qZVNgEu+SY">,
+        Hle::Export::Func<&sceGnmInsertPushColorMarker, "aPIZJTXC+cU">,
+        Hle::Export::Func<&sceGnmInsertPushMarker, "W1Etj-jlW7Y">,
+        Hle::Export::Func<&sceGnmInsertSetColorMarker, "aj3L-iaFmyk">,
+        Hle::Export::Func<&sceGnmInsertSetMarker, "jiItzS6+22g">,
+        Hle::Export::Func<&sceGnmInsertThreadTraceMarker, "URDgJcXhQOs">,
+        Hle::Export::Func<&sceGnmInsertWaitFlipDone, "1qXLHIpROPE">,
+        Hle::Export::Func<&sceGnmIsCoredumpValid, "HRyNHoAjb6E">,
+        Hle::Export::Func<&sceGnmIsUserPaEnabled, "jg33rEKLfVs">,
+        Hle::Export::Func<&sceGnmLogicalCuIndexToPhysicalCuIndex, "26PM5Mzl8zc">,
+        Hle::Export::Func<&sceGnmLogicalCuMaskToPhysicalCuMask, "RU74kek-N0c">,
+        Hle::Export::Func<&sceGnmLogicalTcaUnitToPhysical, "Kl0Z3LH07QI">,
+        Hle::Export::Func<&sceGnmMapComputeQueue, "29oKvKXzEZo">,
+        Hle::Export::Func<&sceGnmMapComputeQueueWithPriority, "A+uGq+3KFtQ">,
+        Hle::Export::Func<&sceGnmPaDisableFlipCallbacks, "+N+wrSYBLIw">,
+        Hle::Export::Func<&sceGnmPaEnableFlipCallbacks, "8WDA9RiXLaw">,
+        Hle::Export::Func<&sceGnmPaHeartbeat, "tNuT48mApTc">,
+        Hle::Export::Func<&sceGnmQueryResourceRegistrationUserMemoryRequirements, "6IMbpR7nTzA">,
+        Hle::Export::Func<&sceGnmRaiseUserExceptionEvent, "+rJnw2e9O+0">,
+        Hle::Export::Func<&sceGnmRegisterGdsResource, "9Mv61HaMhfA">,
+        Hle::Export::Func<&sceGnmRegisterGnmLiveCallbackConfig, "t7-VbMosbR4">,
+        Hle::Export::Func<&sceGnmRegisterOwner, "ZFqKFl23aMc">,
+        Hle::Export::Func<&sceGnmRegisterResource, "nvEwfYAImTs">,
+        Hle::Export::Func<&sceGnmRequestFlipAndSubmitDone, "gObODli-OH8">,
+        Hle::Export::Func<&sceGnmRequestFlipAndSubmitDoneForWorkload, "6YRHhh5mHCs">,
+        Hle::Export::Func<&sceGnmRequestMipStatsReportAndReset, "f85orjx7qts">,
+        Hle::Export::Func<&sceGnmResetVgtControl, "MYRtYhojKdA">,
+        Hle::Export::Func<&sceGnmSdmaClose, "hS0MKPRdNr0">,
+        Hle::Export::Func<&sceGnmSdmaConstFill, "31G6PB2oRYQ">,
+        Hle::Export::Func<&sceGnmSdmaCopyLinear, "Lg2isla2XeQ">,
+        Hle::Export::Func<&sceGnmSdmaCopyTiled, "-Se2FY+UTsI">,
+        Hle::Export::Func<&sceGnmSdmaCopyWindow, "OlFgKnBsALE">,
+        Hle::Export::Func<&sceGnmSdmaFlush, "LQQN0SwQv8c">,
+        Hle::Export::Func<&sceGnmSdmaGetMinCmdSize, "suUlSjWr7CE">,
+        Hle::Export::Func<&sceGnmSdmaOpen, "5AtqyMgO7fM">,
+        Hle::Export::Func<&sceGnmSetCsShader, "KXltnCwEJHQ">,
+        Hle::Export::Func<&sceGnmSetCsShaderWithModifier, "Kx-h-nWQJ8A">,
+        Hle::Export::Func<&sceGnmSetEmbeddedPsShader, "X9Omw9dwv5M">,
+        Hle::Export::Func<&sceGnmSetEmbeddedVsShader, "+AFvOEXrKJk">,
+        Hle::Export::Func<&sceGnmSetEsShader, "FUHG8sQ3R58">,
+        Hle::Export::Func<&sceGnmSetGsRingSizes, "jtkqXpAOY6w">,
+        Hle::Export::Func<&sceGnmSetGsShader, "UJwNuMBcUAk">,
+        Hle::Export::Func<&sceGnmSetHsShader, "VJNjFtqiF5w">,
+        Hle::Export::Func<&sceGnmSetLsShader, "vckdzbQ46SI">,
+        Hle::Export::Func<&sceGnmSetPsShader, "bQVd5YzCal0">);
+
+    module.AddExports(
+        "libSceGnmDriver", 1, "libSceGnmDriver",
+        Hle::Export::Func<&sceGnmSetPsShader350, "5uFKckiJYRM">,
+        Hle::Export::Func<&sceGnmSetResourceRegistrationUserMemory, "q-qhDxP67Hg">,
+        Hle::Export::Func<&sceGnmSetResourceUserData, "K3BKBBYKUSE">,
+        Hle::Export::Func<&sceGnmSetSpiEnableSqCounters, "0O3xxFaiObw">,
+        Hle::Export::Func<&sceGnmSetSpiEnableSqCountersForUnitInstance, "lN7Gk-p9u78">,
+        Hle::Export::Func<&sceGnmSetupMipStatsReport, "+xuDhxlWRPg">,
+        Hle::Export::Func<&sceGnmSetVgtControl, "cFCp0NX8wf0">,
+        Hle::Export::Func<&sceGnmSetVsShader, "gAhCn6UiU4Y">,
+        Hle::Export::Func<&sceGnmSetWaveLimitMultiplier, "y+iI2lkX+qI">,
+        Hle::Export::Func<&sceGnmSetWaveLimitMultipliers, "XiyzNZ9J4nQ">,
+        Hle::Export::Func<&sceGnmSpmEndSpm, "kkn+iy-mhyg">,
+        Hle::Export::Func<&sceGnmSpmInit, "aqhuK2Mj4X4">,
+        Hle::Export::Func<&sceGnmSpmInit2, "KHpZ9hJo1c0">,
+        Hle::Export::Func<&sceGnmSpmSetDelay, "QEsMC+M3yjE">,
+        Hle::Export::Func<&sceGnmSpmSetMuxRam, "hljMAxTLNF0">,
+        Hle::Export::Func<&sceGnmSpmSetMuxRam2, "bioGsp74SLM">,
+        Hle::Export::Func<&sceGnmSpmSetSelectCounter, "cMWWYeqQQlM">,
+        Hle::Export::Func<&sceGnmSpmSetSpmSelects, "-zJi8Vb4Du4">,
+        Hle::Export::Func<&sceGnmSpmSetSpmSelects2, "xTsOqp-1bE4">,
+        Hle::Export::Func<&sceGnmSpmStartSpm, "AmmYLcJGTl0">,
+        Hle::Export::Func<&sceGnmSqttFini, "UHDiSFDxNao">,
+        Hle::Export::Func<&sceGnmSqttFinishTrace, "a3tLC56vwug">,
+        Hle::Export::Func<&sceGnmSqttGetBcInfo, "L-owl1dSKKg">,
+        Hle::Export::Func<&sceGnmSqttGetGpuClocks, "LQtzqghKQm4">,
+        Hle::Export::Func<&sceGnmSqttGetHiWater, "wYN5mmv6Ya8">,
+        Hle::Export::Func<&sceGnmSqttGetStatus, "9X4SkENMS0M">,
+        Hle::Export::Func<&sceGnmSqttGetTraceCounter, "lbMccQM2iqc">,
+        Hle::Export::Func<&sceGnmSqttGetTraceWptr, "DYAC6JUeZvM">,
+        Hle::Export::Func<&sceGnmSqttGetWrapCounts, "pS2tjBxzJr4">,
+        Hle::Export::Func<&sceGnmSqttGetWrapCounts2, "rXV8az6X+fM">,
+        Hle::Export::Func<&sceGnmSqttGetWritebackLabels, "ARS+TNLopyk">,
+        Hle::Export::Func<&sceGnmSqttInit, "X6yCBYPP7HA">,
+        Hle::Export::Func<&sceGnmSqttSelectMode, "2IJhUyK8moE">,
+        Hle::Export::Func<&sceGnmSqttSelectTarget, "QA5h6Gh3r60">,
+        Hle::Export::Func<&sceGnmSqttSelectTokens, "F5XJY1XHa3Y">,
+        Hle::Export::Func<&sceGnmSqttSetCuPerfMask, "wJtaTpNZfH4">,
+        Hle::Export::Func<&sceGnmSqttSetDceEventWrite, "kY4dsQh+SH4">,
+        Hle::Export::Func<&sceGnmSqttSetHiWater, "7XRH1CIfNpI">,
+        Hle::Export::Func<&sceGnmSqttSetTraceBuffer2, "05YzC2r3hHo">,
+        Hle::Export::Func<&sceGnmSqttSetTraceBuffers, "ASUric-2EnI">,
+        Hle::Export::Func<&sceGnmSqttSetUserData, "gPxYzPp2wlo">,
+        Hle::Export::Func<&sceGnmSqttSetUserdataTimer, "d-YcZX7SIQA">,
+        Hle::Export::Func<&sceGnmSqttStartTrace, "ru8cb4he6O8">,
+        Hle::Export::Func<&sceGnmSqttStopTrace, "gVuGo1nBnG8">,
+        Hle::Export::Func<&sceGnmSqttSwitchTraceBuffer, "OpyolX6RwS0">,
+        Hle::Export::Func<&sceGnmSqttSwitchTraceBuffer2, "dl5u5eGBgNk">,
+        Hle::Export::Func<&sceGnmSqttWaitForEvent, "QLzOwOF0t+A">,
+        Hle::Export::Func<&sceGnmSubmitAndFlipCommandBuffers, "xbxNatawohc">,
+        Hle::Export::Func<&sceGnmSubmitAndFlipCommandBuffersForWorkload, "Ga6r7H6Y0RI">,
+        Hle::Export::Func<&sceGnmSubmitCommandBuffers, "zwY0YV91TTI">,
+        Hle::Export::Func<&sceGnmSubmitCommandBuffersForWorkload, "jRcI8VcgTz4">,
+        Hle::Export::Func<&sceGnmSubmitDone, "yvZ73uQUqrk">,
+        Hle::Export::Func<&sceGnmUnmapComputeQueue, "ArSg-TGinhk">,
+        Hle::Export::Func<&sceGnmUnregisterAllResourcesForOwner, "yhFCnaz5daw">,
+        Hle::Export::Func<&sceGnmUnregisterOwnerAndResources, "fhKwCVVj9nk">,
+        Hle::Export::Func<&sceGnmUnregisterResource, "k8EXkhIP+lM">,
+        Hle::Export::Func<&sceGnmUpdateGsShader, "nLM2i2+65hA">,
+        Hle::Export::Func<&sceGnmUpdateHsShader, "GNlx+y7xPdE">,
+        Hle::Export::Func<&sceGnmUpdatePsShader, "4MgRw-bVNQU">,
+        Hle::Export::Func<&sceGnmUpdatePsShader350, "mLVL7N7BVBg">,
+        Hle::Export::Func<&sceGnmUpdateVsShader, "V31V01UiScY">,
+        Hle::Export::Func<&sceGnmValidateCommandBuffers, "iCO804ZgzdA">,
+        Hle::Export::Func<&sceGnmValidateDisableDiagnostics, "SXw4dZEkgpA">,
+        Hle::Export::Func<&sceGnmValidateDisableDiagnostics2, "BgM3t3LvcNk">);
+
+    module.AddExports(
+        "libSceGnmDriver", 1, "libSceGnmDriver",
+        Hle::Export::Func<&sceGnmValidateDispatchCommandBuffers, "qGP74T5OWJc">,
+        Hle::Export::Func<&sceGnmValidateDrawCommandBuffers, "hsZPf1lON7E">,
+        Hle::Export::Func<&sceGnmValidateGetDiagnosticInfo, "RX7XCNSaL6I">,
+        Hle::Export::Func<&sceGnmValidateGetDiagnostics, "5SHGNwLXBV4">,
+        Hle::Export::Func<&sceGnmValidateGetVersion, "HzMN7ANqYEc">,
+        Hle::Export::Func<&sceGnmValidateOnSubmitEnabled, "rTIV11nMQuM">,
+        Hle::Export::Func<&sceGnmValidateResetState, "MBMa6EFu4Ko">,
+        Hle::Export::Func<&sceGnmValidationRegisterMemoryCheckCallback, "Q7t4VEYLafI">,
+        Hle::Export::Func<&sceRazorCaptureCommandBuffersOnlyImmediate, "xeTLfxVIQO4">,
+        Hle::Export::Func<&sceRazorCaptureCommandBuffersOnlySinceLastFlip, "9thMn+uB1is">,
+        Hle::Export::Func<&sceRazorCaptureImmediate, "u9YKpRRHe-M">,
+        Hle::Export::Func<&sceRazorCaptureSinceLastFlip, "4UFagYlfuAM">,
+        Hle::Export::Func<&sceRazorIsLoaded, "f33OrruQYbM">,
+        Hle::Export::Func<&Func_063D065A2D6359C3, "Bj0GWi1jWcM">,
+        Hle::Export::Func<&Func_0CABACAFB258429D, "DKusr7JYQp0">,
+        Hle::Export::Func<&Func_150CF336FC2E99A3, "FQzzNvwumaM">,
+        Hle::Export::Func<&Func_17CA687F9EE52D49, "F8pof57lLUk">,
+        Hle::Export::Func<&Func_1870B89F759C6B45, "GHC4n3Wca0U">,
+        Hle::Export::Func<&Func_26F9029EF68A955E, "JvkCnvaKlV4">,
+        Hle::Export::Func<&Func_301E3DBBAB092DB0, "MB49u6sJLbA">,
+        Hle::Export::Func<&Func_30BAFE172AF17FEF, "MLr+Fyrxf+8">,
+        Hle::Export::Func<&Func_3E6A3E8203D95317, "Pmo+ggPZUxc">,
+        Hle::Export::Func<&Func_40FEEF0C6534C434, "QP7vDGU0xDQ">,
+        Hle::Export::Func<&Func_416B9079DE4CBACE, "QWuQed5Mus4">,
+        Hle::Export::Func<&Func_4774D83BB4DDBF9A, "R3TYO7Tdv5o">,
+        Hle::Export::Func<&Func_50678F1CCEEB9A00, "UGePHM7rmgA">,
+        Hle::Export::Func<&Func_54A2EC5FA4C62413, "VKLsX6TGJBM">,
+        Hle::Export::Func<&Func_5A9C52C83138AE6B, "WpxSyDE4rms">,
+        Hle::Export::Func<&Func_5D22193A31EA1142, "XSIZOjHqEUI">,
+        Hle::Export::Func<&Func_725A36DEBB60948D, "clo23rtglI0">,
+        Hle::Export::Func<&Func_8021A502FA61B9BB, "gCGlAvphubs">,
+        Hle::Export::Func<&Func_9D002FE0FA40F0E6, "nQAv4PpA8OY">,
+        Hle::Export::Func<&Func_9D297F36A7028B71, "nSl-NqcCi3E">,
+        Hle::Export::Func<&Func_A2D7EC7A7BCF79B3, "otfsenvPebM">,
+        Hle::Export::Func<&Func_AA12A3CB8990854A, "qhKjy4mQhUo">,
+        Hle::Export::Func<&Func_ADC8DDC005020BC6, "rcjdwAUCC8Y">,
+        Hle::Export::Func<&Func_B0A8688B679CB42D, "sKhoi2ectC0">,
+        Hle::Export::Func<&Func_B489020B5157A5FF, "tIkCC1FXpf8">,
+        Hle::Export::Func<&Func_BADE7B4C199140DD, "ut57TBmRQN0">,
+        Hle::Export::Func<&Func_D1511B9DCFFB3DD9, "0VEbnc-7Pdk">,
+        Hle::Export::Func<&Func_D53446649B02E58E, "1TRGZJsC5Y4">,
+        Hle::Export::Func<&Func_D8B6E8E28E1EF0A3, "2Lbo4o4e8KM">,
+        Hle::Export::Func<&Func_D93D733A19DD7454, "2T1zOhnddFQ">,
+        Hle::Export::Func<&Func_DE995443BC2A8317, "3plUQ7wqgxc">,
+        Hle::Export::Func<&Func_DF6E9528150C23FF, "326VKBUMI-8">,
+        Hle::Export::Func<&Func_ECB4C6BA41FE3350, "7LTGukH+M1A">);
+
+    module.AddExports("libSceGnmDebugModuleReset", 1, "libSceGnmDriver",
+                      Hle::Export::Func<&sceGnmDebugModuleReset, "dqPBvjFVpTA">);
+
+    module.AddExports("libSceGnmDebugReset", 1, "libSceGnmDriver",
+                      Hle::Export::Func<&sceGnmDebugReset, "RNPAItiMLIg">,
+                      Hle::Export::Func<&Func_C4C328B7CF3B4171, "xMMot887QXE">);
+
+    module.AddExports(
+        "libSceGnmDriverCompat", 1, "libSceGnmDriver",
+        Hle::Export::Func<&sceGnmDrawInitToDefaultContextStateInternalCommand, "pF1HQjbmQJ0">,
+        Hle::Export::Func<&sceGnmDrawInitToDefaultContextStateInternalSize, "jajhf-Gi3AI">);
+
+    module.AddExports("libSceGnmDriverResourceRegistration", 1, "libSceGnmDriver",
+                      Hle::Export::Func<&sceGnmFindResources, "vbcR4Ken6AA">,
+                      Hle::Export::Func<&sceGnmGetResourceRegistrationBuffers, "eLQbNsKeTkU">,
+                      Hle::Export::Func<&sceGnmRegisterOwnerForSystem, "j6mSQs3UgaY">,
+                      Hle::Export::Func<&Func_1C43886B16EE5530, "HEOIaxbuVTA">,
+                      Hle::Export::Func<&Func_81037019ECCD0E01, "gQNwGezNDgE">,
+                      Hle::Export::Func<&Func_BFB41C057478F0BF, "v7QcBXR48L8">,
+                      Hle::Export::Func<&Func_E51D44DB8151238C, "5R1E24FRI4w">,
+                      Hle::Export::Func<&Func_F916890425496553, "+RaJBCVJZVM">);
+
+    module.AddExports("libSceGnmGetGpuCoreClockFrequency", 1, "libSceGnmDriver",
+                      Hle::Export::Func<&sceGnmGetGpuCoreClockFrequency, "Fwvh++m9IQI">);
+
+    module.AddExports("libSceGnmWaitFreeSubmit", 1, "libSceGnmDriver",
+                      Hle::Export::Func<&Func_4774D83BB4DDBF9A, "R3TYO7Tdv5o">,
+                      Hle::Export::Func<&Func_BADE7B4C199140DD, "ut57TBmRQN0">);
 };
 
 } // namespace Libraries::GnmDriver

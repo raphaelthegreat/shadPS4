@@ -48,7 +48,7 @@ public:
 private:
     void LoadSystemModules(const std::string& game_serial);
     void PrepareGuestProcess(Proc& process, const ExecveImage& image, const std::string& title_id,
-                            const std::string& title);
+                             const std::string& title);
 
     Core::MemoryManager* memory;
     Input::GameControllers* controllers;

@@ -951,109 +951,114 @@ s32 PS4_SYSV_ABI sceNpWordFilterWaitAsync(OrbisNpWordFilterRequestId reqId, s32*
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceNpUtility = module.AddLibrary("libSceNpUtility", 1, "libSceNpUtility");
-    auto& libSceNpUtilityCompat = module.AddLibrary("libSceNpUtilityCompat", 1, "libSceNpUtility");
-    LIB_FUNCTION(libSceNpUtility, "Y797Sw9-jqY", sceNpAppInfoIntAbortRequest);
-    LIB_FUNCTION(libSceNpUtility, "UUhI+IUMrcE", sceNpAppInfoIntCheckAvailability);
-    LIB_FUNCTION(libSceNpUtility, "ASonnwltwEk", sceNpAppInfoIntCheckAvailabilityA);
-    LIB_FUNCTION(libSceNpUtility, "jXx0+2Wd1q8", sceNpAppInfoIntCheckAvailabilityAll);
-    LIB_FUNCTION(libSceNpUtility, "f1OwQ7jdqn0", sceNpAppInfoIntCheckAvailabilityAllA);
-    LIB_FUNCTION(libSceNpUtility, "1mfDBl40Dms", sceNpAppInfoIntCheckServiceAvailability);
-    LIB_FUNCTION(libSceNpUtility, "XAmDowAQhFs", sceNpAppInfoIntCheckServiceAvailabilityA);
-    LIB_FUNCTION(libSceNpUtility, "BaihFa8LBw0", sceNpAppInfoIntCheckServiceAvailabilityAll);
-    LIB_FUNCTION(libSceNpUtility, "JcqdKidhuK0", sceNpAppInfoIntCheckServiceAvailabilityAllA);
-    LIB_FUNCTION(libSceNpUtility, "cXpyESo49ko", sceNpAppInfoIntCreateRequest);
-    LIB_FUNCTION(libSceNpUtility, "pRgpBtHx8P4", sceNpAppInfoIntDestroyRequest);
-    LIB_FUNCTION(libSceNpUtility, "s9+zoKE8cBA", sceNpAppInfoIntFinalize);
-    LIB_FUNCTION(libSceNpUtility, "l6Dl+2zlua0", sceNpAppInfoIntInitialize);
-    LIB_FUNCTION(libSceNpUtility, "OHCO6MMFvdQ", sceNpAppLaunchLink2IntAbortRequest);
-    LIB_FUNCTION(libSceNpUtility, "B6IXdHGBL-g", sceNpAppLaunchLink2IntCreateRequest);
-    LIB_FUNCTION(libSceNpUtility, "0H0JBpVp03o", sceNpAppLaunchLink2IntDestroyRequest);
-    LIB_FUNCTION(libSceNpUtility, "FWonlDV6d5k", sceNpAppLaunchLink2IntFinalize);
-    LIB_FUNCTION(libSceNpUtility, "PdYx470F6B8", sceNpAppLaunchLink2IntGetCompatibleTitleIdList);
-    LIB_FUNCTION(libSceNpUtility, "tesM6ViaX6M", sceNpAppLaunchLink2IntGetCompatibleTitleIdNum);
-    LIB_FUNCTION(libSceNpUtility, "DK6xpBP1gxw", sceNpAppLaunchLink2IntInitialize);
-    LIB_FUNCTION(libSceNpUtility, "AQV4A8YFx44", sceNpAppLaunchLinkIntAbortRequest);
-    LIB_FUNCTION(libSceNpUtility, "9YhwG4DhwtU", sceNpAppLaunchLinkIntCreateRequest);
-    LIB_FUNCTION(libSceNpUtility, "-8Wn4YKZLMM", sceNpAppLaunchLinkIntDestroyRequest);
-    LIB_FUNCTION(libSceNpUtility, "TnQqJsyek5o", sceNpAppLaunchLinkIntFinalize);
-    LIB_FUNCTION(libSceNpUtility, "GB7Fhk5SUaA", sceNpAppLaunchLinkIntGetCompatibleTitleIdList);
-    LIB_FUNCTION(libSceNpUtility, "X4elOoiAtB4", sceNpAppLaunchLinkIntGetCompatibleTitleIdNum);
-    LIB_FUNCTION(libSceNpUtility, "1F4yweQoqgg", sceNpAppLaunchLinkIntInitialize);
-    LIB_FUNCTION(libSceNpUtility, "kvdMF48mB3Y", sceNpBandwidthTestAbort);
-    LIB_FUNCTION(libSceNpUtility, "DWWW02MbKdk", sceNpBandwidthTestDownloadOnlyInitStart);
-    LIB_FUNCTION(libSceNpUtility, "BYIZGKm6bO4", sceNpBandwidthTestGetStatus);
-    LIB_FUNCTION(libSceNpUtility, "jktww3yJXnc", sceNpBandwidthTestInitStart);
-    LIB_FUNCTION(libSceNpUtility, "hqzi1IHdQQQ", sceNpBandwidthTestInitStartDownload);
-    LIB_FUNCTION(libSceNpUtility, "mA0zsbqm+kA", sceNpBandwidthTestInitStartUpload);
-    LIB_FUNCTION(libSceNpUtility, "pLr1fEQS1z8", sceNpBandwidthTestShutdown);
-    LIB_FUNCTION(libSceNpUtility, "tyArYWj+1QE", sceNpBandwidthTestShutdownWithDetailedInfo);
-    LIB_FUNCTION(libSceNpUtility, "oXOyqxO8dX8", sceNpBandwidthTestUploadOnlyInitStart);
-    LIB_FUNCTION(libSceNpUtility, "eYz4v5Uek9U", sceNpLookupAbortRequest);
-    LIB_FUNCTION(libSceNpUtility, "JA4+sS39GMs", sceNpLookupCreateAsyncRequest);
-    LIB_FUNCTION(libSceNpUtility, "iQr9UxPHUFs", sceNpLookupCreateRequest);
-    LIB_FUNCTION(libSceNpUtility, "8533Q+LU7EQ", sceNpLookupCreateTitleCtx);
-    LIB_FUNCTION(libSceNpUtility, "vT9xhqPO6+0", sceNpLookupCreateTitleCtxA);
-    LIB_FUNCTION(libSceNpUtility, "wLaxchvEEnk", sceNpLookupDeleteRequest);
-    LIB_FUNCTION(libSceNpUtility, "mtqDK9zkoIE", sceNpLookupDeleteTitleCtx);
-    LIB_FUNCTION(libSceNpUtility, "1O96muPzhgU", sceNpLookupNetAbortRequest);
-    LIB_FUNCTION(libSceNpUtility, "N0iF180VjGk", sceNpLookupNetCensorComment);
-    LIB_FUNCTION(libSceNpUtility, "UI5t6Rx6s5I", sceNpLookupNetConvertJidToNpId);
-    LIB_FUNCTION(libSceNpUtility, "ieROYX4vspk", sceNpLookupNetConvertNpIdToJid);
-    LIB_FUNCTION(libSceNpUtility, "KUIRsku7EPk", sceNpLookupNetCreateRequest);
-    LIB_FUNCTION(libSceNpUtility, "8DPEdJh9RkE", sceNpLookupNetCreateTitleCtx);
-    LIB_FUNCTION(libSceNpUtility, "HL-venrRcnQ", sceNpLookupNetDeleteRequest);
-    LIB_FUNCTION(libSceNpUtility, "dxpUx7z9StY", sceNpLookupNetDeleteTitleCtx);
-    LIB_FUNCTION(libSceNpUtility, "zVZE+fAhgFY", sceNpLookupNetInit);
-    LIB_FUNCTION(libSceNpUtility, "DiUk6-mq--0", sceNpLookupNetInitWithFunctionPointer);
-    LIB_FUNCTION(libSceNpUtility, "cpnwZeVIq8E", sceNpLookupNetInitWithMemoryPool);
-    LIB_FUNCTION(libSceNpUtility, "ZXlTj9RRCFo", sceNpLookupNetIsInit);
-    LIB_FUNCTION(libSceNpUtility, "2nEVmFiV6OI", sceNpLookupNetNpId);
-    LIB_FUNCTION(libSceNpUtility, "jJH2P7KA4XU", sceNpLookupNetSanitizeComment);
-    LIB_FUNCTION(libSceNpUtility, "NWtf77WCXJs", sceNpLookupNetSetTimeout);
-    LIB_FUNCTION(libSceNpUtility, "Dbd5BY0QjG0", sceNpLookupNetTerm);
-    LIB_FUNCTION(libSceNpUtility, "T6tnM1Uti4g", sceNpLookupNpId);
-    LIB_FUNCTION(libSceNpUtility, "V4EVrruHuy8", sceNpLookupPollAsync);
-    LIB_FUNCTION(libSceNpUtility, "0MV72WO7V34", sceNpLookupSetTimeout);
-    LIB_FUNCTION(libSceNpUtility, "YX9dAus6baE", sceNpLookupWaitAsync);
-    LIB_FUNCTION(libSceNpUtility, "Kq+ftR9LHlE", sceNpServiceChecker2IntAbortRequest);
-    LIB_FUNCTION(libSceNpUtility, "IG1Kd+k6U3s", sceNpServiceChecker2IntCreateRequest);
-    LIB_FUNCTION(libSceNpUtility, "hBsBswrAiGM", sceNpServiceChecker2IntDestroyRequest);
-    LIB_FUNCTION(libSceNpUtility, "cvZrmlSlwn8", sceNpServiceChecker2IntFinalize);
-    LIB_FUNCTION(libSceNpUtility, "aUgLCb3pSOo", sceNpServiceChecker2IntGetServiceAvailability);
-    LIB_FUNCTION(libSceNpUtility, "Yp2yK5YXb78", sceNpServiceChecker2IntGetServiceAvailabilityA);
-    LIB_FUNCTION(libSceNpUtility, "-Afi-JoRZ-U", sceNpServiceChecker2IntInitialize);
-    LIB_FUNCTION(libSceNpUtility, "ukBq62OPAYA", sceNpServiceChecker2IntIsSetServiceType);
-    LIB_FUNCTION(libSceNpUtility, "waeEzwwYfZY", sceNpServiceCheckerIntAbortRequest);
-    LIB_FUNCTION(libSceNpUtility, "YLXt-vGw4Kg", sceNpServiceCheckerIntCreateRequest);
-    LIB_FUNCTION(libSceNpUtility, "85ZWdzWYgas", sceNpServiceCheckerIntDestroyRequest);
-    LIB_FUNCTION(libSceNpUtility, "LSQ3xApEoxY", sceNpServiceCheckerIntFinalize);
-    LIB_FUNCTION(libSceNpUtility, "wIX00Brskoc", sceNpServiceCheckerIntGetAvailability);
-    LIB_FUNCTION(libSceNpUtility, "MjOFdwXYRKY", sceNpServiceCheckerIntGetAvailabilityList);
-    LIB_FUNCTION(libSceNpUtility, "rT9Yk55JGho", sceNpServiceCheckerIntInitialize);
-    LIB_FUNCTION(libSceNpUtility, "az7fl9snOqw", sceNpServiceCheckerIntIsCached);
-    LIB_FUNCTION(libSceNpUtility, "rei4kjOSiyc", sceNpTitleMetadataIntAbortRequest);
-    LIB_FUNCTION(libSceNpUtility, "A1XQslLAA-Y", sceNpTitleMetadataIntCreateRequest);
-    LIB_FUNCTION(libSceNpUtility, "tynva-9jrtI", sceNpTitleMetadataIntDeleteRequest);
-    LIB_FUNCTION(libSceNpUtility, "-McDhX8tnWE", sceNpTitleMetadataIntGetInfo);
-    LIB_FUNCTION(libSceNpUtility, "LXHkrCV453o", sceNpTitleMetadataIntGetNpTitleId);
-    LIB_FUNCTION(libSceNpUtility, "W6iWw8aUQtA", sceNpUtilityInit);
-    LIB_FUNCTION(libSceNpUtility, "M5Jyo9TKYPI", sceNpUtilityTerm);
-    LIB_FUNCTION(libSceNpUtility, "rAOOqDAxBIk", sceNpWordFilterAbortRequest);
-    LIB_FUNCTION(libSceNpUtility, "1dMndqL-QgE", sceNpWordFilterCensorComment);
-    LIB_FUNCTION(libSceNpUtility, "IEB+vgVoQbw", sceNpWordFilterCreateAsyncRequest);
-    LIB_FUNCTION(libSceNpUtility, "iCq5xW5KQW4", sceNpWordFilterCreateRequest);
-    LIB_FUNCTION(libSceNpUtility, "r9BgI0PfJZg", sceNpWordFilterCreateTitleCtx);
-    LIB_FUNCTION(libSceNpUtility, "6p9jvljuvsw", sceNpWordFilterCreateTitleCtxA);
-    LIB_FUNCTION(libSceNpUtility, "PYFS1H70bDs", sceNpWordFilterDeleteRequest);
-    LIB_FUNCTION(libSceNpUtility, "t0P5z5yuFPA", sceNpWordFilterDeleteTitleCtx);
-    LIB_FUNCTION(libSceNpUtility, "ur5SShyG0dk", sceNpWordFilterPollAsync);
-    LIB_FUNCTION(libSceNpUtility, "Jj4mkpFO2gE", sceNpWordFilterSanitizeComment);
-    LIB_FUNCTION(libSceNpUtility, "Fa4dVWgmffk", sceNpWordFilterSetTimeout);
-    LIB_FUNCTION(libSceNpUtility, "87ivWj5yKzg", sceNpWordFilterWaitAsync);
-    LIB_FUNCTION(libSceNpUtilityCompat, "8533Q+LU7EQ", sceNpLookupCreateTitleCtx);
-    LIB_FUNCTION(libSceNpUtilityCompat, "T6tnM1Uti4g", sceNpLookupNpId);
-    LIB_FUNCTION(libSceNpUtilityCompat, "r9BgI0PfJZg", sceNpWordFilterCreateTitleCtx);
+    module.AddExports(
+        "libSceNpUtility", 1, "libSceNpUtility",
+        Hle::Export::Func<&sceNpAppInfoIntAbortRequest, "Y797Sw9-jqY">,
+        Hle::Export::Func<&sceNpAppInfoIntCheckAvailability, "UUhI+IUMrcE">,
+        Hle::Export::Func<&sceNpAppInfoIntCheckAvailabilityA, "ASonnwltwEk">,
+        Hle::Export::Func<&sceNpAppInfoIntCheckAvailabilityAll, "jXx0+2Wd1q8">,
+        Hle::Export::Func<&sceNpAppInfoIntCheckAvailabilityAllA, "f1OwQ7jdqn0">,
+        Hle::Export::Func<&sceNpAppInfoIntCheckServiceAvailability, "1mfDBl40Dms">,
+        Hle::Export::Func<&sceNpAppInfoIntCheckServiceAvailabilityA, "XAmDowAQhFs">,
+        Hle::Export::Func<&sceNpAppInfoIntCheckServiceAvailabilityAll, "BaihFa8LBw0">,
+        Hle::Export::Func<&sceNpAppInfoIntCheckServiceAvailabilityAllA, "JcqdKidhuK0">,
+        Hle::Export::Func<&sceNpAppInfoIntCreateRequest, "cXpyESo49ko">,
+        Hle::Export::Func<&sceNpAppInfoIntDestroyRequest, "pRgpBtHx8P4">,
+        Hle::Export::Func<&sceNpAppInfoIntFinalize, "s9+zoKE8cBA">,
+        Hle::Export::Func<&sceNpAppInfoIntInitialize, "l6Dl+2zlua0">,
+        Hle::Export::Func<&sceNpAppLaunchLink2IntAbortRequest, "OHCO6MMFvdQ">,
+        Hle::Export::Func<&sceNpAppLaunchLink2IntCreateRequest, "B6IXdHGBL-g">,
+        Hle::Export::Func<&sceNpAppLaunchLink2IntDestroyRequest, "0H0JBpVp03o">,
+        Hle::Export::Func<&sceNpAppLaunchLink2IntFinalize, "FWonlDV6d5k">,
+        Hle::Export::Func<&sceNpAppLaunchLink2IntGetCompatibleTitleIdList, "PdYx470F6B8">,
+        Hle::Export::Func<&sceNpAppLaunchLink2IntGetCompatibleTitleIdNum, "tesM6ViaX6M">,
+        Hle::Export::Func<&sceNpAppLaunchLink2IntInitialize, "DK6xpBP1gxw">,
+        Hle::Export::Func<&sceNpAppLaunchLinkIntAbortRequest, "AQV4A8YFx44">,
+        Hle::Export::Func<&sceNpAppLaunchLinkIntCreateRequest, "9YhwG4DhwtU">,
+        Hle::Export::Func<&sceNpAppLaunchLinkIntDestroyRequest, "-8Wn4YKZLMM">,
+        Hle::Export::Func<&sceNpAppLaunchLinkIntFinalize, "TnQqJsyek5o">,
+        Hle::Export::Func<&sceNpAppLaunchLinkIntGetCompatibleTitleIdList, "GB7Fhk5SUaA">,
+        Hle::Export::Func<&sceNpAppLaunchLinkIntGetCompatibleTitleIdNum, "X4elOoiAtB4">,
+        Hle::Export::Func<&sceNpAppLaunchLinkIntInitialize, "1F4yweQoqgg">,
+        Hle::Export::Func<&sceNpBandwidthTestAbort, "kvdMF48mB3Y">,
+        Hle::Export::Func<&sceNpBandwidthTestDownloadOnlyInitStart, "DWWW02MbKdk">,
+        Hle::Export::Func<&sceNpBandwidthTestGetStatus, "BYIZGKm6bO4">,
+        Hle::Export::Func<&sceNpBandwidthTestInitStart, "jktww3yJXnc">,
+        Hle::Export::Func<&sceNpBandwidthTestInitStartDownload, "hqzi1IHdQQQ">,
+        Hle::Export::Func<&sceNpBandwidthTestInitStartUpload, "mA0zsbqm+kA">,
+        Hle::Export::Func<&sceNpBandwidthTestShutdown, "pLr1fEQS1z8">,
+        Hle::Export::Func<&sceNpBandwidthTestShutdownWithDetailedInfo, "tyArYWj+1QE">,
+        Hle::Export::Func<&sceNpBandwidthTestUploadOnlyInitStart, "oXOyqxO8dX8">,
+        Hle::Export::Func<&sceNpLookupAbortRequest, "eYz4v5Uek9U">,
+        Hle::Export::Func<&sceNpLookupCreateAsyncRequest, "JA4+sS39GMs">,
+        Hle::Export::Func<&sceNpLookupCreateRequest, "iQr9UxPHUFs">,
+        Hle::Export::Func<&sceNpLookupCreateTitleCtx, "8533Q+LU7EQ">,
+        Hle::Export::Func<&sceNpLookupCreateTitleCtxA, "vT9xhqPO6+0">,
+        Hle::Export::Func<&sceNpLookupDeleteRequest, "wLaxchvEEnk">,
+        Hle::Export::Func<&sceNpLookupDeleteTitleCtx, "mtqDK9zkoIE">,
+        Hle::Export::Func<&sceNpLookupNetAbortRequest, "1O96muPzhgU">,
+        Hle::Export::Func<&sceNpLookupNetCensorComment, "N0iF180VjGk">,
+        Hle::Export::Func<&sceNpLookupNetConvertJidToNpId, "UI5t6Rx6s5I">,
+        Hle::Export::Func<&sceNpLookupNetConvertNpIdToJid, "ieROYX4vspk">,
+        Hle::Export::Func<&sceNpLookupNetCreateRequest, "KUIRsku7EPk">,
+        Hle::Export::Func<&sceNpLookupNetCreateTitleCtx, "8DPEdJh9RkE">,
+        Hle::Export::Func<&sceNpLookupNetDeleteRequest, "HL-venrRcnQ">,
+        Hle::Export::Func<&sceNpLookupNetDeleteTitleCtx, "dxpUx7z9StY">,
+        Hle::Export::Func<&sceNpLookupNetInit, "zVZE+fAhgFY">,
+        Hle::Export::Func<&sceNpLookupNetInitWithFunctionPointer, "DiUk6-mq--0">,
+        Hle::Export::Func<&sceNpLookupNetInitWithMemoryPool, "cpnwZeVIq8E">,
+        Hle::Export::Func<&sceNpLookupNetIsInit, "ZXlTj9RRCFo">,
+        Hle::Export::Func<&sceNpLookupNetNpId, "2nEVmFiV6OI">,
+        Hle::Export::Func<&sceNpLookupNetSanitizeComment, "jJH2P7KA4XU">,
+        Hle::Export::Func<&sceNpLookupNetSetTimeout, "NWtf77WCXJs">,
+        Hle::Export::Func<&sceNpLookupNetTerm, "Dbd5BY0QjG0">,
+        Hle::Export::Func<&sceNpLookupNpId, "T6tnM1Uti4g">,
+        Hle::Export::Func<&sceNpLookupPollAsync, "V4EVrruHuy8">,
+        Hle::Export::Func<&sceNpLookupSetTimeout, "0MV72WO7V34">,
+        Hle::Export::Func<&sceNpLookupWaitAsync, "YX9dAus6baE">,
+        Hle::Export::Func<&sceNpServiceChecker2IntAbortRequest, "Kq+ftR9LHlE">);
+
+    module.AddExports(
+        "libSceNpUtility", 1, "libSceNpUtility",
+        Hle::Export::Func<&sceNpServiceChecker2IntCreateRequest, "IG1Kd+k6U3s">,
+        Hle::Export::Func<&sceNpServiceChecker2IntDestroyRequest, "hBsBswrAiGM">,
+        Hle::Export::Func<&sceNpServiceChecker2IntFinalize, "cvZrmlSlwn8">,
+        Hle::Export::Func<&sceNpServiceChecker2IntGetServiceAvailability, "aUgLCb3pSOo">,
+        Hle::Export::Func<&sceNpServiceChecker2IntGetServiceAvailabilityA, "Yp2yK5YXb78">,
+        Hle::Export::Func<&sceNpServiceChecker2IntInitialize, "-Afi-JoRZ-U">,
+        Hle::Export::Func<&sceNpServiceChecker2IntIsSetServiceType, "ukBq62OPAYA">,
+        Hle::Export::Func<&sceNpServiceCheckerIntAbortRequest, "waeEzwwYfZY">,
+        Hle::Export::Func<&sceNpServiceCheckerIntCreateRequest, "YLXt-vGw4Kg">,
+        Hle::Export::Func<&sceNpServiceCheckerIntDestroyRequest, "85ZWdzWYgas">,
+        Hle::Export::Func<&sceNpServiceCheckerIntFinalize, "LSQ3xApEoxY">,
+        Hle::Export::Func<&sceNpServiceCheckerIntGetAvailability, "wIX00Brskoc">,
+        Hle::Export::Func<&sceNpServiceCheckerIntGetAvailabilityList, "MjOFdwXYRKY">,
+        Hle::Export::Func<&sceNpServiceCheckerIntInitialize, "rT9Yk55JGho">,
+        Hle::Export::Func<&sceNpServiceCheckerIntIsCached, "az7fl9snOqw">,
+        Hle::Export::Func<&sceNpTitleMetadataIntAbortRequest, "rei4kjOSiyc">,
+        Hle::Export::Func<&sceNpTitleMetadataIntCreateRequest, "A1XQslLAA-Y">,
+        Hle::Export::Func<&sceNpTitleMetadataIntDeleteRequest, "tynva-9jrtI">,
+        Hle::Export::Func<&sceNpTitleMetadataIntGetInfo, "-McDhX8tnWE">,
+        Hle::Export::Func<&sceNpTitleMetadataIntGetNpTitleId, "LXHkrCV453o">,
+        Hle::Export::Func<&sceNpUtilityInit, "W6iWw8aUQtA">,
+        Hle::Export::Func<&sceNpUtilityTerm, "M5Jyo9TKYPI">,
+        Hle::Export::Func<&sceNpWordFilterAbortRequest, "rAOOqDAxBIk">,
+        Hle::Export::Func<&sceNpWordFilterCensorComment, "1dMndqL-QgE">,
+        Hle::Export::Func<&sceNpWordFilterCreateAsyncRequest, "IEB+vgVoQbw">,
+        Hle::Export::Func<&sceNpWordFilterCreateRequest, "iCq5xW5KQW4">,
+        Hle::Export::Func<&sceNpWordFilterCreateTitleCtx, "r9BgI0PfJZg">,
+        Hle::Export::Func<&sceNpWordFilterCreateTitleCtxA, "6p9jvljuvsw">,
+        Hle::Export::Func<&sceNpWordFilterDeleteRequest, "PYFS1H70bDs">,
+        Hle::Export::Func<&sceNpWordFilterDeleteTitleCtx, "t0P5z5yuFPA">,
+        Hle::Export::Func<&sceNpWordFilterPollAsync, "ur5SShyG0dk">,
+        Hle::Export::Func<&sceNpWordFilterSanitizeComment, "Jj4mkpFO2gE">,
+        Hle::Export::Func<&sceNpWordFilterSetTimeout, "Fa4dVWgmffk">,
+        Hle::Export::Func<&sceNpWordFilterWaitAsync, "87ivWj5yKzg">);
+
+    module.AddExports("libSceNpUtilityCompat", 1, "libSceNpUtility",
+                      Hle::Export::Func<&sceNpLookupCreateTitleCtx, "8533Q+LU7EQ">,
+                      Hle::Export::Func<&sceNpLookupNpId, "T6tnM1Uti4g">,
+                      Hle::Export::Func<&sceNpWordFilterCreateTitleCtx, "r9BgI0PfJZg">);
 };
 
 } // namespace Libraries::Np::NpUtility

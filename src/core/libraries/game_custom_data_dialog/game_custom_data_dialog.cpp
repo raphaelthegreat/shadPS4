@@ -677,20 +677,20 @@ s32 PS4_SYSV_ABI sceGameCustomDataDialogGetResultA(OrbisGameCustomDataDialogResu
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceGameCustomDataDialog = module.AddLibrary("libSceGameCustomDataDialog", 1, "libGameCustomDataDialog");
-    auto& libSceGameCustomDataDialogCompat = module.AddLibrary("libSceGameCustomDataDialogCompat", 1, "libGameCustomDataDialog");
-    LIB_FUNCTION(libSceGameCustomDataDialog, "xtbb-2f703A", sceGameCustomDataDialogInitialize);
-    LIB_FUNCTION(libSceGameCustomDataDialog, "HwEtHFCpU5U", sceGameCustomDataDialogTerminate);
-    LIB_FUNCTION(libSceGameCustomDataDialog, "5TvttyRuU84", sceGameCustomDataDialogOpen);
-    LIB_FUNCTION(libSceGameCustomDataDialog, "QHFJB2F0p3k", sceGameCustomDataDialogOpenA);
-    LIB_FUNCTION(libSceGameCustomDataDialog, "3vyRmRU3CL8", sceGameCustomDataDialogClose);
-    LIB_FUNCTION(libSceGameCustomDataDialog, "PkdLsRA4ON0", sceGameCustomDataDialogUpdateStatus);
-    LIB_FUNCTION(libSceGameCustomDataDialog, "tcm8nRXZwNU", sceGameCustomDataDialogGetStatus);
-    LIB_FUNCTION(libSceGameCustomDataDialog, "sJptZwvs1is", sceGameCustomDataDialogGetResult);
-    LIB_FUNCTION(libSceGameCustomDataDialog, "TWi-wZVp5Pc", sceGameCustomDataDialogGetResultA);
+    module.AddExports("libSceGameCustomDataDialog", 1, "libGameCustomDataDialog",
+                      Hle::Export::Func<&sceGameCustomDataDialogInitialize, "xtbb-2f703A">,
+                      Hle::Export::Func<&sceGameCustomDataDialogTerminate, "HwEtHFCpU5U">,
+                      Hle::Export::Func<&sceGameCustomDataDialogOpen, "5TvttyRuU84">,
+                      Hle::Export::Func<&sceGameCustomDataDialogOpenA, "QHFJB2F0p3k">,
+                      Hle::Export::Func<&sceGameCustomDataDialogClose, "3vyRmRU3CL8">,
+                      Hle::Export::Func<&sceGameCustomDataDialogUpdateStatus, "PkdLsRA4ON0">,
+                      Hle::Export::Func<&sceGameCustomDataDialogGetStatus, "tcm8nRXZwNU">,
+                      Hle::Export::Func<&sceGameCustomDataDialogGetResult, "sJptZwvs1is">,
+                      Hle::Export::Func<&sceGameCustomDataDialogGetResultA, "TWi-wZVp5Pc">);
     // Older games link the non-A entry points through the compat library.
-    LIB_FUNCTION(libSceGameCustomDataDialogCompat, "5TvttyRuU84", sceGameCustomDataDialogOpen);
-    LIB_FUNCTION(libSceGameCustomDataDialogCompat, "sJptZwvs1is", sceGameCustomDataDialogGetResult);
+    module.AddExports("libSceGameCustomDataDialogCompat", 1, "libGameCustomDataDialog",
+                      Hle::Export::Func<&sceGameCustomDataDialogOpen, "5TvttyRuU84">,
+                      Hle::Export::Func<&sceGameCustomDataDialogGetResult, "sJptZwvs1is">);
 }
 
 } // namespace Libraries::GameCustomDataDialog

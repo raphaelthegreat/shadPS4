@@ -907,10 +907,10 @@ s32 PS4_SYSV_ABI sceKernelGetPrtAperture(s32 id, VAddr* address, u64* size) {
 }
 
 void RegisterMemory(HleModuleDefinition& module) {
-    auto& libkernel_dmem_aliasing2 = module.AddLibrary("libkernel_dmem_aliasing2", 1, "libkernel");
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
-    auto& libkernel_avlfmem = module.AddLibrary("libkernel_avlfmem", 1, "libkernel");
-    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
+    module.AddLibrary("libkernel_dmem_aliasing2", 1, "libkernel");
+    module.AddLibrary("libkernel", 1, "libkernel");
+    module.AddLibrary("libkernel_avlfmem", 1, "libkernel");
+    module.AddLibrary("libScePosix", 1, "libkernel");
     ASSERT_MSG(sceKernelGetCompiledSdkVersion(&g_sdk_version) == ORBIS_OK,
                "Failed to get compiled SDK verision.");
 
@@ -932,70 +932,78 @@ void RegisterMemory(HleModuleDefinition& module) {
     file->type = Core::FileSys::FileType::Blockpool;
     file->device = g_blockpool_device;
 
-    LIB_FUNCTION(libkernel_dmem_aliasing2, "usHTMoFoBTM", sceKernelEnableDmemAliasing);
-    LIB_FUNCTION(libkernel, "usHTMoFoBTM", sceKernelEnableDmemAliasing);
-    LIB_FUNCTION(libkernel, "rTXw65xmLIA", sceKernelAllocateDirectMemory);
-    LIB_FUNCTION(libkernel, "B+vc2AO2Zrc", sceKernelAllocateMainDirectMemory);
-    LIB_FUNCTION(libkernel, "C0f7TJcbfac", sceKernelAvailableDirectMemorySize);
-    LIB_FUNCTION(libkernel, "hwVSPCmp5tM", sceKernelCheckedReleaseDirectMemory);
-    LIB_FUNCTION(libkernel, "rVjRvHJ0X6c", sceKernelVirtualQuery);
-    LIB_FUNCTION(libkernel, "7oxv3PPCumo", sceKernelReserveVirtualRange);
-    LIB_FUNCTION(libkernel, "BC+OG5m9+bw", sceKernelGetDirectMemoryType);
-    LIB_FUNCTION(libkernel, "pO96TwzOm5E", sceKernelGetDirectMemorySize);
-    LIB_FUNCTION(libkernel, "yDBwVAolDgg", sceKernelIsStack);
-    LIB_FUNCTION(libkernel, "jh+8XiK4LeE", sceKernelIsAddressSanitizerEnabled);
-    LIB_FUNCTION(libkernel, "NcaWUxfMNIQ", sceKernelMapNamedDirectMemory);
-    LIB_FUNCTION(libkernel, "L-Q3LEjIbgA", sceKernelMapDirectMemory);
-    LIB_FUNCTION(libkernel, "BQQniolj9tQ", sceKernelMapDirectMemory2);
-    LIB_FUNCTION(libkernel, "xAKAe6kFk90", sceKernelInternalMapDirectMemory);
-    LIB_FUNCTION(libkernel, "0ttVHjPWLsE", sceKernelInternalMapNamedDirectMemory);
-    LIB_FUNCTION(libkernel, "WFcfL2lzido", sceKernelQueryMemoryProtection);
-    LIB_FUNCTION(libkernel, "BHouLQzh0X0", sceKernelDirectMemoryQuery);
-    LIB_FUNCTION(libkernel, "MBuItvba6z8", sceKernelReleaseDirectMemory);
-    LIB_FUNCTION(libkernel, "PGhQHd-dzv8", sceKernelMmap);
-    LIB_FUNCTION(libkernel, "cQke9UuBQOk", sceKernelMunmap);
-    LIB_FUNCTION(libkernel, "mL8NDH86iQI", sceKernelMapNamedFlexibleMemory);
-    LIB_FUNCTION(libkernel, "kc+LEEIYakc", sceKernelMapNamedSystemFlexibleMemory);
-    LIB_FUNCTION(libkernel, "aNz11fnnzi4", sceKernelAvailableFlexibleMemorySize);
-    LIB_FUNCTION(libkernel_avlfmem, "aNz11fnnzi4", sceKernelAvailableFlexibleMemorySize);
-    LIB_FUNCTION(libkernel, "IWIBBdTHit4", sceKernelMapFlexibleMemory);
-    LIB_FUNCTION(libkernel, "p5EcQeEeJAE", _sceKernelRtldSetApplicationHeapAPI);
-    LIB_FUNCTION(libkernel, "2SKEx6bSq-4", sceKernelBatchMap);
-    LIB_FUNCTION(libkernel, "kBJzF8x4SyE", sceKernelBatchMap2);
-    LIB_FUNCTION(libkernel, "DGMG3JshrZU", sceKernelSetVirtualRangeName);
-    LIB_FUNCTION(libkernel, "mkgXxsoxWHg", sceKernelClearVirtualRangeName);
-    LIB_FUNCTION(libkernel, "n1-v6FgU7MQ", sceKernelConfiguredFlexibleMemorySize);
+    module.AddExports("libkernel_dmem_aliasing2", 1, "libkernel",
+                      Hle::Export::Func<&sceKernelEnableDmemAliasing, "usHTMoFoBTM">);
 
-    LIB_FUNCTION(libkernel, "vSMAm3cxYTY", sceKernelMprotect);
-    LIB_FUNCTION(libkernel, "YQOfxL4QfeU", posix_mprotect);
-    LIB_FUNCTION(libScePosix, "YQOfxL4QfeU", posix_mprotect);
-    LIB_FUNCTION(libkernel, "9bfdLIyuwCY", sceKernelMtypeprotect);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&sceKernelEnableDmemAliasing, "usHTMoFoBTM">,
+                      Hle::Export::Func<&sceKernelAllocateDirectMemory, "rTXw65xmLIA">,
+                      Hle::Export::Func<&sceKernelAllocateMainDirectMemory, "B+vc2AO2Zrc">,
+                      Hle::Export::Func<&sceKernelAvailableDirectMemorySize, "C0f7TJcbfac">,
+                      Hle::Export::Func<&sceKernelCheckedReleaseDirectMemory, "hwVSPCmp5tM">,
+                      Hle::Export::Func<&sceKernelVirtualQuery, "rVjRvHJ0X6c">,
+                      Hle::Export::Func<&sceKernelReserveVirtualRange, "7oxv3PPCumo">,
+                      Hle::Export::Func<&sceKernelGetDirectMemoryType, "BC+OG5m9+bw">,
+                      Hle::Export::Func<&sceKernelGetDirectMemorySize, "pO96TwzOm5E">,
+                      Hle::Export::Func<&sceKernelIsStack, "yDBwVAolDgg">,
+                      Hle::Export::Func<&sceKernelIsAddressSanitizerEnabled, "jh+8XiK4LeE">,
+                      Hle::Export::Func<&sceKernelMapNamedDirectMemory, "NcaWUxfMNIQ">,
+                      Hle::Export::Func<&sceKernelMapDirectMemory, "L-Q3LEjIbgA">,
+                      Hle::Export::Func<&sceKernelMapDirectMemory2, "BQQniolj9tQ">,
+                      Hle::Export::Func<&sceKernelInternalMapDirectMemory, "xAKAe6kFk90">,
+                      Hle::Export::Func<&sceKernelInternalMapNamedDirectMemory, "0ttVHjPWLsE">,
+                      Hle::Export::Func<&sceKernelQueryMemoryProtection, "WFcfL2lzido">,
+                      Hle::Export::Func<&sceKernelDirectMemoryQuery, "BHouLQzh0X0">,
+                      Hle::Export::Func<&sceKernelReleaseDirectMemory, "MBuItvba6z8">,
+                      Hle::Export::Func<&sceKernelMmap, "PGhQHd-dzv8">,
+                      Hle::Export::Func<&sceKernelMunmap, "cQke9UuBQOk">,
+                      Hle::Export::Func<&sceKernelMapNamedFlexibleMemory, "mL8NDH86iQI">,
+                      Hle::Export::Func<&sceKernelMapNamedSystemFlexibleMemory, "kc+LEEIYakc">,
+                      Hle::Export::Func<&sceKernelAvailableFlexibleMemorySize, "aNz11fnnzi4">,
+                      Hle::Export::Func<&sceKernelMapFlexibleMemory, "IWIBBdTHit4">,
+                      Hle::Export::Func<&_sceKernelRtldSetApplicationHeapAPI, "p5EcQeEeJAE">,
+                      Hle::Export::Func<&sceKernelBatchMap, "2SKEx6bSq-4">,
+                      Hle::Export::Func<&sceKernelBatchMap2, "kBJzF8x4SyE">,
+                      Hle::Export::Func<&sceKernelSetVirtualRangeName, "DGMG3JshrZU">,
+                      Hle::Export::Func<&sceKernelClearVirtualRangeName, "mkgXxsoxWHg">,
+                      Hle::Export::Func<&sceKernelConfiguredFlexibleMemorySize, "n1-v6FgU7MQ">,
+                      Hle::Export::Func<&sceKernelMprotect, "vSMAm3cxYTY">,
+                      Hle::Export::Func<&posix_mprotect, "YQOfxL4QfeU">,
+                      Hle::Export::Func<&sceKernelMtypeprotect, "9bfdLIyuwCY">);
+
+    module.AddExports("libkernel_avlfmem", 1, "libkernel",
+                      Hle::Export::Func<&sceKernelAvailableFlexibleMemorySize, "aNz11fnnzi4">);
+
+    module.AddExports("libScePosix", 1, "libkernel",
+                      Hle::Export::Func<&posix_mprotect, "YQOfxL4QfeU">);
 
     // Memory pool
-    LIB_FUNCTION(libkernel, "qCSfqDILlns", sceKernelMemoryPoolExpand);
-    LIB_FUNCTION(libkernel, "pU-QydtGcGY", sceKernelMemoryPoolReserve);
-    LIB_FUNCTION(libkernel, "Vzl66WmfLvk", sceKernelMemoryPoolCommit);
-    LIB_FUNCTION(libkernel, "LXo1tpFqJGs", sceKernelMemoryPoolDecommit);
-    LIB_FUNCTION(libkernel, "YN878uKRBbE", sceKernelMemoryPoolBatch);
-    LIB_FUNCTION(libkernel, "bvD+95Q6asU", sceKernelMemoryPoolGetBlockStats);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&sceKernelMemoryPoolExpand, "qCSfqDILlns">,
+                      Hle::Export::Func<&sceKernelMemoryPoolReserve, "pU-QydtGcGY">,
+                      Hle::Export::Func<&sceKernelMemoryPoolCommit, "Vzl66WmfLvk">,
+                      Hle::Export::Func<&sceKernelMemoryPoolDecommit, "LXo1tpFqJGs">,
+                      Hle::Export::Func<&sceKernelMemoryPoolBatch, "YN878uKRBbE">,
+                      Hle::Export::Func<&sceKernelMemoryPoolGetBlockStats, "bvD+95Q6asU">,
+                      Hle::Export::Func<&posix_mmap, "BPE9s9vQQXo">,
+                      Hle::Export::Func<&posix_munmap, "UqDGjXA5yUM">,
+                      Hle::Export::Func<&sceKernelMlock, "3k6kx-zOOSQ">,
+                      Hle::Export::Func<&posix_mlock, "mTBZfEal2Bw">,
+                      Hle::Export::Func<&sceKernelMunlock, "xQIIfJ860sk">,
+                      Hle::Export::Func<&posix_munlock, "OG4RsDwLguo">,
+                      Hle::Export::Func<&sceKernelReleaseFlexibleMemory, "teiItL2boFw">,
+                      Hle::Export::Func<&posix_msync, "tZY4+SZNFhA">);
 
-    LIB_FUNCTION(libkernel, "BPE9s9vQQXo", posix_mmap);
-    LIB_FUNCTION(libScePosix, "BPE9s9vQQXo", posix_mmap);
-    LIB_FUNCTION(libkernel, "UqDGjXA5yUM", posix_munmap);
-    LIB_FUNCTION(libScePosix, "UqDGjXA5yUM", posix_munmap);
-    LIB_FUNCTION(libkernel, "3k6kx-zOOSQ", sceKernelMlock);
-    LIB_FUNCTION(libkernel, "mTBZfEal2Bw", posix_mlock);
-    LIB_FUNCTION(libScePosix, "mTBZfEal2Bw", posix_mlock);
-    LIB_FUNCTION(libkernel, "xQIIfJ860sk", sceKernelMunlock);
-    LIB_FUNCTION(libkernel, "OG4RsDwLguo", posix_munlock);
-    LIB_FUNCTION(libScePosix, "OG4RsDwLguo", posix_munlock);
-    LIB_FUNCTION(libkernel, "teiItL2boFw", sceKernelReleaseFlexibleMemory);
-    LIB_FUNCTION(libkernel, "tZY4+SZNFhA", posix_msync);
-    LIB_FUNCTION(libScePosix, "tZY4+SZNFhA", posix_msync);
+    module.AddExports("libScePosix", 1, "libkernel", Hle::Export::Func<&posix_mmap, "BPE9s9vQQXo">,
+                      Hle::Export::Func<&posix_munmap, "UqDGjXA5yUM">,
+                      Hle::Export::Func<&posix_mlock, "mTBZfEal2Bw">,
+                      Hle::Export::Func<&posix_munlock, "OG4RsDwLguo">,
+                      Hle::Export::Func<&posix_msync, "tZY4+SZNFhA">);
 
     // PRT memory management
-    LIB_FUNCTION(libkernel, "BohYr-F7-is", sceKernelSetPrtAperture);
-    LIB_FUNCTION(libkernel, "L0v2Go5jOuM", sceKernelGetPrtAperture);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&sceKernelSetPrtAperture, "BohYr-F7-is">,
+                      Hle::Export::Func<&sceKernelGetPrtAperture, "L0v2Go5jOuM">);
 }
 
 } // namespace Libraries::Kernel

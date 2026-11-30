@@ -92,6 +92,8 @@
 #include "core/libraries/web_browser_dialog/webbrowserdialog.h"
 #include "core/libraries/zlib/zlib_sce.h"
 
+#include "core/libraries/kernel/time.h"
+
 namespace Libraries {
 
 static void RegisterAudio3d(HleModuleDefinition& module) {
@@ -190,6 +192,7 @@ static constexpr HleSysModule HLE_LIBRARIES[] = {
 };
 #pragma clang optimize off
 void InitHLELibs(HleModuleRegistry& hle_modules) {
+    Core::InitializeGuestClock();
     LOG_INFO(Lib_Kernel, "Initializing HLE libraries");
 
     auto* game_info = Common::Singleton<Common::ElfInfo>::Instance();
@@ -205,12 +208,15 @@ void InitHLELibs(HleModuleRegistry& hle_modules) {
 
     for (const auto& lib : HLE_LIBRARIES) {
         auto filename = lib.module_name;
-        if (filename == "libSceGnmDriver.sprx" && Kernel::sceKernelIsNeoMode()) {
+        if (filename == "libSceGnmDriver.sprx" && Core::IsGuestNeoMode()) {
             filename = "libSceGnmDriverForNeoMode.sprx";
         }
         if (has_lle(filename)) {
             LOG_WARNING(Loader, "{} LLEd", filename);
-            continue;
+            // Other NP HLE modules also call NpCommon's host implementation.
+            if (filename != "libSceNpCommon.sprx") {
+                continue;
+            }
         }
         if (filename.ends_with(".sprx")) {
             filename.remove_suffix(5);

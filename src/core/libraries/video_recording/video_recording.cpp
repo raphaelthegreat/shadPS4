@@ -33,7 +33,7 @@ s32 PS4_SYSV_ABI sceVideoRecordingSetInfo(OrbisVideoRecordingInfo set_info, cons
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceVideoRecording = module.AddLibrary("libSceVideoRecording", 1, "libSceVideoRecording");
-    LIB_FUNCTION(libSceVideoRecording, "Fc8qxlKINYQ", sceVideoRecordingSetInfo);
+    module.AddExports("libSceVideoRecording", 1, "libSceVideoRecording",
+                      Hle::Export::Func<&sceVideoRecordingSetInfo, "Fc8qxlKINYQ">);
 }
 } // namespace Libraries::VideoRecording

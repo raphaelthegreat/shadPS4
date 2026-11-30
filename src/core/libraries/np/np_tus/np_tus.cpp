@@ -5028,194 +5028,201 @@ s32 PS4_SYSV_ABI sceNpTusSetTimeout() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceNpTus = module.AddLibrary("libSceNpTus", 1, "libSceNpTus");
-    auto& libSceNpTusCompat = module.AddLibrary("libSceNpTusCompat", 1, "libSceNpTus");
-    LIB_FUNCTION(libSceNpTus, "sRVb2Cf0GHg", sceNpTssCreateNpTitleCtx);
-    LIB_FUNCTION(libSceNpTus, "lBtrk+7lk14", sceNpTssCreateNpTitleCtxA);
-    LIB_FUNCTION(libSceNpTus, "-SUR+UoLS6c", sceNpTssGetData);
-    LIB_FUNCTION(libSceNpTus, "DS2yu3Sjj1o", sceNpTssGetDataAsync);
-    LIB_FUNCTION(libSceNpTus, "lL+Z3zCKNTs", sceNpTssGetSmallStorage);
-    LIB_FUNCTION(libSceNpTus, "f2Pe4LGS2II", sceNpTssGetSmallStorageAsync);
-    LIB_FUNCTION(libSceNpTus, "IVSbAEOxJ6I", sceNpTssGetStorage);
-    LIB_FUNCTION(libSceNpTus, "k5NZIzggbuk", sceNpTssGetStorageAsync);
-    LIB_FUNCTION(libSceNpTus, "2eq1bMwgZYo", sceNpTusAbortRequest);
-    LIB_FUNCTION(libSceNpTus, "cRVmNrJDbG8", sceNpTusAddAndGetVariable);
-    LIB_FUNCTION(libSceNpTus, "wPFah4-5Xec", sceNpTusAddAndGetVariableA);
-    LIB_FUNCTION(libSceNpTus, "2dB427dT3Iw", sceNpTusAddAndGetVariableAAsync);
-    LIB_FUNCTION(libSceNpTus, "Q2UmHdK04c8", sceNpTusAddAndGetVariableAsync);
-    LIB_FUNCTION(libSceNpTus, "Nt1runsPVJc", sceNpTusAddAndGetVariableAVUser);
-    LIB_FUNCTION(libSceNpTus, "GjlEgLCh4DY", sceNpTusAddAndGetVariableAVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "EPeq43CQKxY", sceNpTusAddAndGetVariableForCrossSave);
-    LIB_FUNCTION(libSceNpTus, "mXZi1D2xwZE", sceNpTusAddAndGetVariableForCrossSaveAsync);
-    LIB_FUNCTION(libSceNpTus, "4VLlu7EIjzk", sceNpTusAddAndGetVariableForCrossSaveVUser);
-    LIB_FUNCTION(libSceNpTus, "6Lu9geO5TiA", sceNpTusAddAndGetVariableForCrossSaveVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "ukr6FBSrkJw", sceNpTusAddAndGetVariableVUser);
-    LIB_FUNCTION(libSceNpTus, "lliK9T6ylJg", sceNpTusAddAndGetVariableVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "wjNhItL2wzg", sceNpTusChangeModeForOtherSaveDataOwners);
-    LIB_FUNCTION(libSceNpTus, "BIkMmUfNKWM", sceNpTusCreateNpTitleCtx);
-    LIB_FUNCTION(libSceNpTus, "1n-dGukBgnY", sceNpTusCreateNpTitleCtxA);
-    LIB_FUNCTION(libSceNpTus, "3bh2aBvvmvM", sceNpTusCreateRequest);
-    LIB_FUNCTION(libSceNpTus, "hhy8+oecGac", sceNpTusCreateTitleCtx);
-    LIB_FUNCTION(libSceNpTus, "0DT5bP6YzBo", sceNpTusDeleteMultiSlotData);
-    LIB_FUNCTION(libSceNpTus, "iXzUOM9sXU0", sceNpTusDeleteMultiSlotDataA);
-    LIB_FUNCTION(libSceNpTus, "6-+Yqc-NppQ", sceNpTusDeleteMultiSlotDataAAsync);
-    LIB_FUNCTION(libSceNpTus, "OCozl1ZtxRY", sceNpTusDeleteMultiSlotDataAsync);
-    LIB_FUNCTION(libSceNpTus, "xutwCvsydkk", sceNpTusDeleteMultiSlotDataVUser);
-    LIB_FUNCTION(libSceNpTus, "zDeH4tr+0cQ", sceNpTusDeleteMultiSlotDataVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "mYhbiRtkE1Y", sceNpTusDeleteMultiSlotVariable);
-    LIB_FUNCTION(libSceNpTus, "pwnE9Oa1uF8", sceNpTusDeleteMultiSlotVariableA);
-    LIB_FUNCTION(libSceNpTus, "NQIw7tzo0Ow", sceNpTusDeleteMultiSlotVariableAAsync);
-    LIB_FUNCTION(libSceNpTus, "0nDVqcYECoM", sceNpTusDeleteMultiSlotVariableAsync);
-    LIB_FUNCTION(libSceNpTus, "o02Mtf8G6V0", sceNpTusDeleteMultiSlotVariableVUser);
-    LIB_FUNCTION(libSceNpTus, "WCzd3cxhubo", sceNpTusDeleteMultiSlotVariableVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "H3uq7x0sZOI", sceNpTusDeleteNpTitleCtx);
-    LIB_FUNCTION(libSceNpTus, "CcIH40dYS88", sceNpTusDeleteRequest);
-    LIB_FUNCTION(libSceNpTus, "XOzszO4ONWU", sceNpTusGetData);
-    LIB_FUNCTION(libSceNpTus, "yWEHUFkY1qI", sceNpTusGetDataA);
-    LIB_FUNCTION(libSceNpTus, "xzG8mG9YlKY", sceNpTusGetDataAAsync);
-    LIB_FUNCTION(libSceNpTus, "uHtKS5V1T5k", sceNpTusGetDataAsync);
-    LIB_FUNCTION(libSceNpTus, "iaH+Sxlw32k", sceNpTusGetDataAVUser);
-    LIB_FUNCTION(libSceNpTus, "uoFvgzwawAY", sceNpTusGetDataAVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "1TE3OvH61qo", sceNpTusGetDataForCrossSave);
-    LIB_FUNCTION(libSceNpTus, "CFPx3eyaT34", sceNpTusGetDataForCrossSaveAsync);
-    LIB_FUNCTION(libSceNpTus, "-LxFGYCJwww", sceNpTusGetDataForCrossSaveVUser);
-    LIB_FUNCTION(libSceNpTus, "B7rBR0CoYLI", sceNpTusGetDataForCrossSaveVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "GQHCksS7aLs", sceNpTusGetDataVUser);
-    LIB_FUNCTION(libSceNpTus, "5R6kI-8f+Hk", sceNpTusGetDataVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "DXigwIBTjWE", sceNpTusGetFriendsDataStatus);
-    LIB_FUNCTION(libSceNpTus, "yixh7HDKWfk", sceNpTusGetFriendsDataStatusA);
-    LIB_FUNCTION(libSceNpTus, "OheijxY5RYE", sceNpTusGetFriendsDataStatusAAsync);
-    LIB_FUNCTION(libSceNpTus, "LUwvy0MOSqw", sceNpTusGetFriendsDataStatusAsync);
-    LIB_FUNCTION(libSceNpTus, "TDoqRD+CE+M", sceNpTusGetFriendsDataStatusForCrossSave);
-    LIB_FUNCTION(libSceNpTus, "68B6XDgSANk", sceNpTusGetFriendsDataStatusForCrossSaveAsync);
-    LIB_FUNCTION(libSceNpTus, "cy+pAALkHp8", sceNpTusGetFriendsVariable);
-    LIB_FUNCTION(libSceNpTus, "C8TY-UnQoXg", sceNpTusGetFriendsVariableA);
-    LIB_FUNCTION(libSceNpTus, "wrImtTqUSGM", sceNpTusGetFriendsVariableAAsync);
-    LIB_FUNCTION(libSceNpTus, "YFYWOwYI6DY", sceNpTusGetFriendsVariableAsync);
-    LIB_FUNCTION(libSceNpTus, "mD6s8HtMdpk", sceNpTusGetFriendsVariableForCrossSave);
-    LIB_FUNCTION(libSceNpTus, "FabW3QpY3gQ", sceNpTusGetFriendsVariableForCrossSaveAsync);
-    LIB_FUNCTION(libSceNpTus, "pgcNwFHoOL4", sceNpTusGetMultiSlotDataStatus);
-    LIB_FUNCTION(libSceNpTus, "833Y2TnyonE", sceNpTusGetMultiSlotDataStatusA);
-    LIB_FUNCTION(libSceNpTus, "7uLPqiNvNLc", sceNpTusGetMultiSlotDataStatusAAsync);
-    LIB_FUNCTION(libSceNpTus, "Qyek420uZmM", sceNpTusGetMultiSlotDataStatusAsync);
-    LIB_FUNCTION(libSceNpTus, "azmjx3jBAZA", sceNpTusGetMultiSlotDataStatusAVUser);
-    LIB_FUNCTION(libSceNpTus, "668Ij9MYKEU", sceNpTusGetMultiSlotDataStatusAVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "DgpRToHWN40", sceNpTusGetMultiSlotDataStatusForCrossSave);
-    LIB_FUNCTION(libSceNpTus, "LQ6CoHcp+ug", sceNpTusGetMultiSlotDataStatusForCrossSaveAsync);
-    LIB_FUNCTION(libSceNpTus, "KBfBmtxCdmI", sceNpTusGetMultiSlotDataStatusForCrossSaveVUser);
-    LIB_FUNCTION(libSceNpTus, "4UF2uu2eDCo", sceNpTusGetMultiSlotDataStatusForCrossSaveVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "NGCeFUl5ckM", sceNpTusGetMultiSlotDataStatusVUser);
-    LIB_FUNCTION(libSceNpTus, "bHWFSg6jvXc", sceNpTusGetMultiSlotDataStatusVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "F+eQlfcka98", sceNpTusGetMultiSlotVariable);
-    LIB_FUNCTION(libSceNpTus, "GDXlRTxgd+M", sceNpTusGetMultiSlotVariableA);
-    LIB_FUNCTION(libSceNpTus, "2BnPSY1Oxd8", sceNpTusGetMultiSlotVariableAAsync);
-    LIB_FUNCTION(libSceNpTus, "bcPB2rnhQqo", sceNpTusGetMultiSlotVariableAsync);
-    LIB_FUNCTION(libSceNpTus, "AsziNQ9X2uk", sceNpTusGetMultiSlotVariableAVUser);
-    LIB_FUNCTION(libSceNpTus, "y-DJK+d+leg", sceNpTusGetMultiSlotVariableAVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "m9XZnxw9AmE", sceNpTusGetMultiSlotVariableForCrossSave);
-    LIB_FUNCTION(libSceNpTus, "DFlBYT+Lm2I", sceNpTusGetMultiSlotVariableForCrossSaveAsync);
-    LIB_FUNCTION(libSceNpTus, "wTuuw4-6HI8", sceNpTusGetMultiSlotVariableForCrossSaveVUser);
-    LIB_FUNCTION(libSceNpTus, "DPcu0qWsd7Q", sceNpTusGetMultiSlotVariableForCrossSaveVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "uFxVYJEkcmc", sceNpTusGetMultiSlotVariableVUser);
-    LIB_FUNCTION(libSceNpTus, "qp-rTrq1klk", sceNpTusGetMultiSlotVariableVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "NvHjFkx2rnU", sceNpTusGetMultiUserDataStatus);
-    LIB_FUNCTION(libSceNpTus, "lxNDPDnWfMc", sceNpTusGetMultiUserDataStatusA);
-    LIB_FUNCTION(libSceNpTus, "kt+k6jegYZ8", sceNpTusGetMultiUserDataStatusAAsync);
-    LIB_FUNCTION(libSceNpTus, "0zkr0T+NYvI", sceNpTusGetMultiUserDataStatusAsync);
-    LIB_FUNCTION(libSceNpTus, "fJU2TZId210", sceNpTusGetMultiUserDataStatusAVUser);
-    LIB_FUNCTION(libSceNpTus, "WBh3zfrjS38", sceNpTusGetMultiUserDataStatusAVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "cVeBif6zdZ4", sceNpTusGetMultiUserDataStatusForCrossSave);
-    LIB_FUNCTION(libSceNpTus, "lq0Anwhj0wY", sceNpTusGetMultiUserDataStatusForCrossSaveAsync);
-    LIB_FUNCTION(libSceNpTus, "w-c7U0MW2KY", sceNpTusGetMultiUserDataStatusForCrossSaveVUser);
-    LIB_FUNCTION(libSceNpTus, "H6sQJ99usfE", sceNpTusGetMultiUserDataStatusForCrossSaveVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "xwJIlK0bHgA", sceNpTusGetMultiUserDataStatusVUser);
-    LIB_FUNCTION(libSceNpTus, "I5dlIKkHNkQ", sceNpTusGetMultiUserDataStatusVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "6G9+4eIb+cY", sceNpTusGetMultiUserVariable);
-    LIB_FUNCTION(libSceNpTus, "Gjixv5hqRVY", sceNpTusGetMultiUserVariableA);
-    LIB_FUNCTION(libSceNpTus, "eGunerNP9n0", sceNpTusGetMultiUserVariableAAsync);
-    LIB_FUNCTION(libSceNpTus, "YRje5yEXS0U", sceNpTusGetMultiUserVariableAsync);
-    LIB_FUNCTION(libSceNpTus, "fVvocpq4mG4", sceNpTusGetMultiUserVariableAVUser);
-    LIB_FUNCTION(libSceNpTus, "V8ZA3hHrAbw", sceNpTusGetMultiUserVariableAVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "Q5uQeScvTPE", sceNpTusGetMultiUserVariableForCrossSave);
-    LIB_FUNCTION(libSceNpTus, "oZ8DMeTU-50", sceNpTusGetMultiUserVariableForCrossSaveAsync);
-    LIB_FUNCTION(libSceNpTus, "Djuj2+1VNL0", sceNpTusGetMultiUserVariableForCrossSaveVUser);
-    LIB_FUNCTION(libSceNpTus, "82RP7itI-zI", sceNpTusGetMultiUserVariableForCrossSaveVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "zB0vaHTzA6g", sceNpTusGetMultiUserVariableVUser);
-    LIB_FUNCTION(libSceNpTus, "xZXQuNSTC6o", sceNpTusGetMultiUserVariableVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "t7b6dmpQNiI", sceNpTusPollAsync);
-    LIB_FUNCTION(libSceNpTus, "4NrufkNCkiE", sceNpTusSetData);
-    LIB_FUNCTION(libSceNpTus, "VzxN3tOouj8", sceNpTusSetDataA);
-    LIB_FUNCTION(libSceNpTus, "4u58d6g6uwU", sceNpTusSetDataAAsync);
-    LIB_FUNCTION(libSceNpTus, "G68xdfQuiyU", sceNpTusSetDataAsync);
-    LIB_FUNCTION(libSceNpTus, "kbWqOt3QjKU", sceNpTusSetDataAVUser);
-    LIB_FUNCTION(libSceNpTus, "Fmx4tapJGzo", sceNpTusSetDataAVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "+RhzSuuXwxo", sceNpTusSetDataVUser);
-    LIB_FUNCTION(libSceNpTus, "E4BCVfx-YfM", sceNpTusSetDataVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "c6aYoa47YgI", sceNpTusSetMultiSlotVariable);
-    LIB_FUNCTION(libSceNpTus, "cf-WMA0jYCc", sceNpTusSetMultiSlotVariableA);
-    LIB_FUNCTION(libSceNpTus, "ypMObSwfcns", sceNpTusSetMultiSlotVariableAAsync);
-    LIB_FUNCTION(libSceNpTus, "5J9GGMludxY", sceNpTusSetMultiSlotVariableAsync);
-    LIB_FUNCTION(libSceNpTus, "1Cz0hTJFyh4", sceNpTusSetMultiSlotVariableVUser);
-    LIB_FUNCTION(libSceNpTus, "CJAxTxQdwHM", sceNpTusSetMultiSlotVariableVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "6GKDdRCFx8c", sceNpTusSetThreadParam);
-    LIB_FUNCTION(libSceNpTus, "KMlHj+tgfdQ", sceNpTusSetTimeout);
-    LIB_FUNCTION(libSceNpTus, "ukC55HsotJ4", sceNpTusTryAndSetVariable);
-    LIB_FUNCTION(libSceNpTus, "0up4MP1wNtc", sceNpTusTryAndSetVariableA);
-    LIB_FUNCTION(libSceNpTus, "bGTjTkHPHTE", sceNpTusTryAndSetVariableAAsync);
-    LIB_FUNCTION(libSceNpTus, "xQfR51i4kck", sceNpTusTryAndSetVariableAsync);
-    LIB_FUNCTION(libSceNpTus, "oGIcxlUabSA", sceNpTusTryAndSetVariableAVUser);
-    LIB_FUNCTION(libSceNpTus, "uf77muc5Bog", sceNpTusTryAndSetVariableAVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "MGvSJEHwyL8", sceNpTusTryAndSetVariableForCrossSave);
-    LIB_FUNCTION(libSceNpTus, "JKGYZ2F1yT8", sceNpTusTryAndSetVariableForCrossSaveAsync);
-    LIB_FUNCTION(libSceNpTus, "fcCwKpi4CbU", sceNpTusTryAndSetVariableForCrossSaveVUser);
-    LIB_FUNCTION(libSceNpTus, "CjVIpztpTNc", sceNpTusTryAndSetVariableForCrossSaveVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "ZbitD262GhY", sceNpTusTryAndSetVariableVUser);
-    LIB_FUNCTION(libSceNpTus, "trZ6QGW6jHs", sceNpTusTryAndSetVariableVUserAsync);
-    LIB_FUNCTION(libSceNpTus, "hYPJFWzFPjA", sceNpTusWaitAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "sRVb2Cf0GHg", sceNpTssCreateNpTitleCtx);
-    LIB_FUNCTION(libSceNpTusCompat, "cRVmNrJDbG8", sceNpTusAddAndGetVariable);
-    LIB_FUNCTION(libSceNpTusCompat, "Q2UmHdK04c8", sceNpTusAddAndGetVariableAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "ukr6FBSrkJw", sceNpTusAddAndGetVariableVUser);
-    LIB_FUNCTION(libSceNpTusCompat, "lliK9T6ylJg", sceNpTusAddAndGetVariableVUserAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "BIkMmUfNKWM", sceNpTusCreateNpTitleCtx);
-    LIB_FUNCTION(libSceNpTusCompat, "0DT5bP6YzBo", sceNpTusDeleteMultiSlotData);
-    LIB_FUNCTION(libSceNpTusCompat, "OCozl1ZtxRY", sceNpTusDeleteMultiSlotDataAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "mYhbiRtkE1Y", sceNpTusDeleteMultiSlotVariable);
-    LIB_FUNCTION(libSceNpTusCompat, "0nDVqcYECoM", sceNpTusDeleteMultiSlotVariableAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "XOzszO4ONWU", sceNpTusGetData);
-    LIB_FUNCTION(libSceNpTusCompat, "uHtKS5V1T5k", sceNpTusGetDataAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "GQHCksS7aLs", sceNpTusGetDataVUser);
-    LIB_FUNCTION(libSceNpTusCompat, "5R6kI-8f+Hk", sceNpTusGetDataVUserAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "DXigwIBTjWE", sceNpTusGetFriendsDataStatus);
-    LIB_FUNCTION(libSceNpTusCompat, "LUwvy0MOSqw", sceNpTusGetFriendsDataStatusAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "cy+pAALkHp8", sceNpTusGetFriendsVariable);
-    LIB_FUNCTION(libSceNpTusCompat, "YFYWOwYI6DY", sceNpTusGetFriendsVariableAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "pgcNwFHoOL4", sceNpTusGetMultiSlotDataStatus);
-    LIB_FUNCTION(libSceNpTusCompat, "Qyek420uZmM", sceNpTusGetMultiSlotDataStatusAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "NGCeFUl5ckM", sceNpTusGetMultiSlotDataStatusVUser);
-    LIB_FUNCTION(libSceNpTusCompat, "bHWFSg6jvXc", sceNpTusGetMultiSlotDataStatusVUserAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "F+eQlfcka98", sceNpTusGetMultiSlotVariable);
-    LIB_FUNCTION(libSceNpTusCompat, "bcPB2rnhQqo", sceNpTusGetMultiSlotVariableAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "uFxVYJEkcmc", sceNpTusGetMultiSlotVariableVUser);
-    LIB_FUNCTION(libSceNpTusCompat, "qp-rTrq1klk", sceNpTusGetMultiSlotVariableVUserAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "NvHjFkx2rnU", sceNpTusGetMultiUserDataStatus);
-    LIB_FUNCTION(libSceNpTusCompat, "0zkr0T+NYvI", sceNpTusGetMultiUserDataStatusAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "xwJIlK0bHgA", sceNpTusGetMultiUserDataStatusVUser);
-    LIB_FUNCTION(libSceNpTusCompat, "I5dlIKkHNkQ", sceNpTusGetMultiUserDataStatusVUserAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "6G9+4eIb+cY", sceNpTusGetMultiUserVariable);
-    LIB_FUNCTION(libSceNpTusCompat, "YRje5yEXS0U", sceNpTusGetMultiUserVariableAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "zB0vaHTzA6g", sceNpTusGetMultiUserVariableVUser);
-    LIB_FUNCTION(libSceNpTusCompat, "xZXQuNSTC6o", sceNpTusGetMultiUserVariableVUserAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "4NrufkNCkiE", sceNpTusSetData);
-    LIB_FUNCTION(libSceNpTusCompat, "G68xdfQuiyU", sceNpTusSetDataAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "+RhzSuuXwxo", sceNpTusSetDataVUser);
-    LIB_FUNCTION(libSceNpTusCompat, "E4BCVfx-YfM", sceNpTusSetDataVUserAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "c6aYoa47YgI", sceNpTusSetMultiSlotVariable);
-    LIB_FUNCTION(libSceNpTusCompat, "5J9GGMludxY", sceNpTusSetMultiSlotVariableAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "ukC55HsotJ4", sceNpTusTryAndSetVariable);
-    LIB_FUNCTION(libSceNpTusCompat, "xQfR51i4kck", sceNpTusTryAndSetVariableAsync);
-    LIB_FUNCTION(libSceNpTusCompat, "ZbitD262GhY", sceNpTusTryAndSetVariableVUser);
-    LIB_FUNCTION(libSceNpTusCompat, "trZ6QGW6jHs", sceNpTusTryAndSetVariableVUserAsync);
+    module.AddExports(
+        "libSceNpTus", 1, "libSceNpTus",
+        Hle::Export::Func<&sceNpTssCreateNpTitleCtx, "sRVb2Cf0GHg">,
+        Hle::Export::Func<&sceNpTssCreateNpTitleCtxA, "lBtrk+7lk14">,
+        Hle::Export::Func<&sceNpTssGetData, "-SUR+UoLS6c">,
+        Hle::Export::Func<&sceNpTssGetDataAsync, "DS2yu3Sjj1o">,
+        Hle::Export::Func<&sceNpTssGetSmallStorage, "lL+Z3zCKNTs">,
+        Hle::Export::Func<&sceNpTssGetSmallStorageAsync, "f2Pe4LGS2II">,
+        Hle::Export::Func<&sceNpTssGetStorage, "IVSbAEOxJ6I">,
+        Hle::Export::Func<&sceNpTssGetStorageAsync, "k5NZIzggbuk">,
+        Hle::Export::Func<&sceNpTusAbortRequest, "2eq1bMwgZYo">,
+        Hle::Export::Func<&sceNpTusAddAndGetVariable, "cRVmNrJDbG8">,
+        Hle::Export::Func<&sceNpTusAddAndGetVariableA, "wPFah4-5Xec">,
+        Hle::Export::Func<&sceNpTusAddAndGetVariableAAsync, "2dB427dT3Iw">,
+        Hle::Export::Func<&sceNpTusAddAndGetVariableAsync, "Q2UmHdK04c8">,
+        Hle::Export::Func<&sceNpTusAddAndGetVariableAVUser, "Nt1runsPVJc">,
+        Hle::Export::Func<&sceNpTusAddAndGetVariableAVUserAsync, "GjlEgLCh4DY">,
+        Hle::Export::Func<&sceNpTusAddAndGetVariableForCrossSave, "EPeq43CQKxY">,
+        Hle::Export::Func<&sceNpTusAddAndGetVariableForCrossSaveAsync, "mXZi1D2xwZE">,
+        Hle::Export::Func<&sceNpTusAddAndGetVariableForCrossSaveVUser, "4VLlu7EIjzk">,
+        Hle::Export::Func<&sceNpTusAddAndGetVariableForCrossSaveVUserAsync, "6Lu9geO5TiA">,
+        Hle::Export::Func<&sceNpTusAddAndGetVariableVUser, "ukr6FBSrkJw">,
+        Hle::Export::Func<&sceNpTusAddAndGetVariableVUserAsync, "lliK9T6ylJg">,
+        Hle::Export::Func<&sceNpTusChangeModeForOtherSaveDataOwners, "wjNhItL2wzg">,
+        Hle::Export::Func<&sceNpTusCreateNpTitleCtx, "BIkMmUfNKWM">,
+        Hle::Export::Func<&sceNpTusCreateNpTitleCtxA, "1n-dGukBgnY">,
+        Hle::Export::Func<&sceNpTusCreateRequest, "3bh2aBvvmvM">,
+        Hle::Export::Func<&sceNpTusCreateTitleCtx, "hhy8+oecGac">,
+        Hle::Export::Func<&sceNpTusDeleteMultiSlotData, "0DT5bP6YzBo">,
+        Hle::Export::Func<&sceNpTusDeleteMultiSlotDataA, "iXzUOM9sXU0">,
+        Hle::Export::Func<&sceNpTusDeleteMultiSlotDataAAsync, "6-+Yqc-NppQ">,
+        Hle::Export::Func<&sceNpTusDeleteMultiSlotDataAsync, "OCozl1ZtxRY">,
+        Hle::Export::Func<&sceNpTusDeleteMultiSlotDataVUser, "xutwCvsydkk">,
+        Hle::Export::Func<&sceNpTusDeleteMultiSlotDataVUserAsync, "zDeH4tr+0cQ">,
+        Hle::Export::Func<&sceNpTusDeleteMultiSlotVariable, "mYhbiRtkE1Y">,
+        Hle::Export::Func<&sceNpTusDeleteMultiSlotVariableA, "pwnE9Oa1uF8">,
+        Hle::Export::Func<&sceNpTusDeleteMultiSlotVariableAAsync, "NQIw7tzo0Ow">,
+        Hle::Export::Func<&sceNpTusDeleteMultiSlotVariableAsync, "0nDVqcYECoM">,
+        Hle::Export::Func<&sceNpTusDeleteMultiSlotVariableVUser, "o02Mtf8G6V0">,
+        Hle::Export::Func<&sceNpTusDeleteMultiSlotVariableVUserAsync, "WCzd3cxhubo">,
+        Hle::Export::Func<&sceNpTusDeleteNpTitleCtx, "H3uq7x0sZOI">,
+        Hle::Export::Func<&sceNpTusDeleteRequest, "CcIH40dYS88">,
+        Hle::Export::Func<&sceNpTusGetData, "XOzszO4ONWU">,
+        Hle::Export::Func<&sceNpTusGetDataA, "yWEHUFkY1qI">,
+        Hle::Export::Func<&sceNpTusGetDataAAsync, "xzG8mG9YlKY">,
+        Hle::Export::Func<&sceNpTusGetDataAsync, "uHtKS5V1T5k">,
+        Hle::Export::Func<&sceNpTusGetDataAVUser, "iaH+Sxlw32k">,
+        Hle::Export::Func<&sceNpTusGetDataAVUserAsync, "uoFvgzwawAY">,
+        Hle::Export::Func<&sceNpTusGetDataForCrossSave, "1TE3OvH61qo">,
+        Hle::Export::Func<&sceNpTusGetDataForCrossSaveAsync, "CFPx3eyaT34">,
+        Hle::Export::Func<&sceNpTusGetDataForCrossSaveVUser, "-LxFGYCJwww">,
+        Hle::Export::Func<&sceNpTusGetDataForCrossSaveVUserAsync, "B7rBR0CoYLI">,
+        Hle::Export::Func<&sceNpTusGetDataVUser, "GQHCksS7aLs">,
+        Hle::Export::Func<&sceNpTusGetDataVUserAsync, "5R6kI-8f+Hk">,
+        Hle::Export::Func<&sceNpTusGetFriendsDataStatus, "DXigwIBTjWE">,
+        Hle::Export::Func<&sceNpTusGetFriendsDataStatusA, "yixh7HDKWfk">,
+        Hle::Export::Func<&sceNpTusGetFriendsDataStatusAAsync, "OheijxY5RYE">,
+        Hle::Export::Func<&sceNpTusGetFriendsDataStatusAsync, "LUwvy0MOSqw">,
+        Hle::Export::Func<&sceNpTusGetFriendsDataStatusForCrossSave, "TDoqRD+CE+M">,
+        Hle::Export::Func<&sceNpTusGetFriendsDataStatusForCrossSaveAsync, "68B6XDgSANk">,
+        Hle::Export::Func<&sceNpTusGetFriendsVariable, "cy+pAALkHp8">,
+        Hle::Export::Func<&sceNpTusGetFriendsVariableA, "C8TY-UnQoXg">,
+        Hle::Export::Func<&sceNpTusGetFriendsVariableAAsync, "wrImtTqUSGM">,
+        Hle::Export::Func<&sceNpTusGetFriendsVariableAsync, "YFYWOwYI6DY">,
+        Hle::Export::Func<&sceNpTusGetFriendsVariableForCrossSave, "mD6s8HtMdpk">,
+        Hle::Export::Func<&sceNpTusGetFriendsVariableForCrossSaveAsync, "FabW3QpY3gQ">);
+
+    module.AddExports(
+        "libSceNpTus", 1, "libSceNpTus",
+        Hle::Export::Func<&sceNpTusGetMultiSlotDataStatus, "pgcNwFHoOL4">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotDataStatusA, "833Y2TnyonE">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotDataStatusAAsync, "7uLPqiNvNLc">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotDataStatusAsync, "Qyek420uZmM">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotDataStatusAVUser, "azmjx3jBAZA">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotDataStatusAVUserAsync, "668Ij9MYKEU">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotDataStatusForCrossSave, "DgpRToHWN40">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotDataStatusForCrossSaveAsync, "LQ6CoHcp+ug">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotDataStatusForCrossSaveVUser, "KBfBmtxCdmI">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotDataStatusForCrossSaveVUserAsync, "4UF2uu2eDCo">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotDataStatusVUser, "NGCeFUl5ckM">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotDataStatusVUserAsync, "bHWFSg6jvXc">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotVariable, "F+eQlfcka98">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotVariableA, "GDXlRTxgd+M">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotVariableAAsync, "2BnPSY1Oxd8">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotVariableAsync, "bcPB2rnhQqo">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotVariableAVUser, "AsziNQ9X2uk">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotVariableAVUserAsync, "y-DJK+d+leg">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotVariableForCrossSave, "m9XZnxw9AmE">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotVariableForCrossSaveAsync, "DFlBYT+Lm2I">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotVariableForCrossSaveVUser, "wTuuw4-6HI8">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotVariableForCrossSaveVUserAsync, "DPcu0qWsd7Q">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotVariableVUser, "uFxVYJEkcmc">,
+        Hle::Export::Func<&sceNpTusGetMultiSlotVariableVUserAsync, "qp-rTrq1klk">,
+        Hle::Export::Func<&sceNpTusGetMultiUserDataStatus, "NvHjFkx2rnU">,
+        Hle::Export::Func<&sceNpTusGetMultiUserDataStatusA, "lxNDPDnWfMc">,
+        Hle::Export::Func<&sceNpTusGetMultiUserDataStatusAAsync, "kt+k6jegYZ8">,
+        Hle::Export::Func<&sceNpTusGetMultiUserDataStatusAsync, "0zkr0T+NYvI">,
+        Hle::Export::Func<&sceNpTusGetMultiUserDataStatusAVUser, "fJU2TZId210">,
+        Hle::Export::Func<&sceNpTusGetMultiUserDataStatusAVUserAsync, "WBh3zfrjS38">,
+        Hle::Export::Func<&sceNpTusGetMultiUserDataStatusForCrossSave, "cVeBif6zdZ4">,
+        Hle::Export::Func<&sceNpTusGetMultiUserDataStatusForCrossSaveAsync, "lq0Anwhj0wY">,
+        Hle::Export::Func<&sceNpTusGetMultiUserDataStatusForCrossSaveVUser, "w-c7U0MW2KY">,
+        Hle::Export::Func<&sceNpTusGetMultiUserDataStatusForCrossSaveVUserAsync, "H6sQJ99usfE">,
+        Hle::Export::Func<&sceNpTusGetMultiUserDataStatusVUser, "xwJIlK0bHgA">,
+        Hle::Export::Func<&sceNpTusGetMultiUserDataStatusVUserAsync, "I5dlIKkHNkQ">,
+        Hle::Export::Func<&sceNpTusGetMultiUserVariable, "6G9+4eIb+cY">,
+        Hle::Export::Func<&sceNpTusGetMultiUserVariableA, "Gjixv5hqRVY">,
+        Hle::Export::Func<&sceNpTusGetMultiUserVariableAAsync, "eGunerNP9n0">,
+        Hle::Export::Func<&sceNpTusGetMultiUserVariableAsync, "YRje5yEXS0U">,
+        Hle::Export::Func<&sceNpTusGetMultiUserVariableAVUser, "fVvocpq4mG4">,
+        Hle::Export::Func<&sceNpTusGetMultiUserVariableAVUserAsync, "V8ZA3hHrAbw">,
+        Hle::Export::Func<&sceNpTusGetMultiUserVariableForCrossSave, "Q5uQeScvTPE">,
+        Hle::Export::Func<&sceNpTusGetMultiUserVariableForCrossSaveAsync, "oZ8DMeTU-50">,
+        Hle::Export::Func<&sceNpTusGetMultiUserVariableForCrossSaveVUser, "Djuj2+1VNL0">,
+        Hle::Export::Func<&sceNpTusGetMultiUserVariableForCrossSaveVUserAsync, "82RP7itI-zI">,
+        Hle::Export::Func<&sceNpTusGetMultiUserVariableVUser, "zB0vaHTzA6g">,
+        Hle::Export::Func<&sceNpTusGetMultiUserVariableVUserAsync, "xZXQuNSTC6o">,
+        Hle::Export::Func<&sceNpTusPollAsync, "t7b6dmpQNiI">,
+        Hle::Export::Func<&sceNpTusSetData, "4NrufkNCkiE">,
+        Hle::Export::Func<&sceNpTusSetDataA, "VzxN3tOouj8">,
+        Hle::Export::Func<&sceNpTusSetDataAAsync, "4u58d6g6uwU">,
+        Hle::Export::Func<&sceNpTusSetDataAsync, "G68xdfQuiyU">,
+        Hle::Export::Func<&sceNpTusSetDataAVUser, "kbWqOt3QjKU">,
+        Hle::Export::Func<&sceNpTusSetDataAVUserAsync, "Fmx4tapJGzo">,
+        Hle::Export::Func<&sceNpTusSetDataVUser, "+RhzSuuXwxo">,
+        Hle::Export::Func<&sceNpTusSetDataVUserAsync, "E4BCVfx-YfM">,
+        Hle::Export::Func<&sceNpTusSetMultiSlotVariable, "c6aYoa47YgI">,
+        Hle::Export::Func<&sceNpTusSetMultiSlotVariableA, "cf-WMA0jYCc">,
+        Hle::Export::Func<&sceNpTusSetMultiSlotVariableAAsync, "ypMObSwfcns">,
+        Hle::Export::Func<&sceNpTusSetMultiSlotVariableAsync, "5J9GGMludxY">,
+        Hle::Export::Func<&sceNpTusSetMultiSlotVariableVUser, "1Cz0hTJFyh4">,
+        Hle::Export::Func<&sceNpTusSetMultiSlotVariableVUserAsync, "CJAxTxQdwHM">,
+        Hle::Export::Func<&sceNpTusSetThreadParam, "6GKDdRCFx8c">);
+
+    module.AddExports(
+        "libSceNpTus", 1, "libSceNpTus", Hle::Export::Func<&sceNpTusSetTimeout, "KMlHj+tgfdQ">,
+        Hle::Export::Func<&sceNpTusTryAndSetVariable, "ukC55HsotJ4">,
+        Hle::Export::Func<&sceNpTusTryAndSetVariableA, "0up4MP1wNtc">,
+        Hle::Export::Func<&sceNpTusTryAndSetVariableAAsync, "bGTjTkHPHTE">,
+        Hle::Export::Func<&sceNpTusTryAndSetVariableAsync, "xQfR51i4kck">,
+        Hle::Export::Func<&sceNpTusTryAndSetVariableAVUser, "oGIcxlUabSA">,
+        Hle::Export::Func<&sceNpTusTryAndSetVariableAVUserAsync, "uf77muc5Bog">,
+        Hle::Export::Func<&sceNpTusTryAndSetVariableForCrossSave, "MGvSJEHwyL8">,
+        Hle::Export::Func<&sceNpTusTryAndSetVariableForCrossSaveAsync, "JKGYZ2F1yT8">,
+        Hle::Export::Func<&sceNpTusTryAndSetVariableForCrossSaveVUser, "fcCwKpi4CbU">,
+        Hle::Export::Func<&sceNpTusTryAndSetVariableForCrossSaveVUserAsync, "CjVIpztpTNc">,
+        Hle::Export::Func<&sceNpTusTryAndSetVariableVUser, "ZbitD262GhY">,
+        Hle::Export::Func<&sceNpTusTryAndSetVariableVUserAsync, "trZ6QGW6jHs">,
+        Hle::Export::Func<&sceNpTusWaitAsync, "hYPJFWzFPjA">);
+
+    module.AddExports("libSceNpTusCompat", 1, "libSceNpTus",
+                      Hle::Export::Func<&sceNpTssCreateNpTitleCtx, "sRVb2Cf0GHg">,
+                      Hle::Export::Func<&sceNpTusAddAndGetVariable, "cRVmNrJDbG8">,
+                      Hle::Export::Func<&sceNpTusAddAndGetVariableAsync, "Q2UmHdK04c8">,
+                      Hle::Export::Func<&sceNpTusAddAndGetVariableVUser, "ukr6FBSrkJw">,
+                      Hle::Export::Func<&sceNpTusAddAndGetVariableVUserAsync, "lliK9T6ylJg">,
+                      Hle::Export::Func<&sceNpTusCreateNpTitleCtx, "BIkMmUfNKWM">,
+                      Hle::Export::Func<&sceNpTusDeleteMultiSlotData, "0DT5bP6YzBo">,
+                      Hle::Export::Func<&sceNpTusDeleteMultiSlotDataAsync, "OCozl1ZtxRY">,
+                      Hle::Export::Func<&sceNpTusDeleteMultiSlotVariable, "mYhbiRtkE1Y">,
+                      Hle::Export::Func<&sceNpTusDeleteMultiSlotVariableAsync, "0nDVqcYECoM">,
+                      Hle::Export::Func<&sceNpTusGetData, "XOzszO4ONWU">,
+                      Hle::Export::Func<&sceNpTusGetDataAsync, "uHtKS5V1T5k">,
+                      Hle::Export::Func<&sceNpTusGetDataVUser, "GQHCksS7aLs">,
+                      Hle::Export::Func<&sceNpTusGetDataVUserAsync, "5R6kI-8f+Hk">,
+                      Hle::Export::Func<&sceNpTusGetFriendsDataStatus, "DXigwIBTjWE">,
+                      Hle::Export::Func<&sceNpTusGetFriendsDataStatusAsync, "LUwvy0MOSqw">,
+                      Hle::Export::Func<&sceNpTusGetFriendsVariable, "cy+pAALkHp8">,
+                      Hle::Export::Func<&sceNpTusGetFriendsVariableAsync, "YFYWOwYI6DY">,
+                      Hle::Export::Func<&sceNpTusGetMultiSlotDataStatus, "pgcNwFHoOL4">,
+                      Hle::Export::Func<&sceNpTusGetMultiSlotDataStatusAsync, "Qyek420uZmM">,
+                      Hle::Export::Func<&sceNpTusGetMultiSlotDataStatusVUser, "NGCeFUl5ckM">,
+                      Hle::Export::Func<&sceNpTusGetMultiSlotDataStatusVUserAsync, "bHWFSg6jvXc">,
+                      Hle::Export::Func<&sceNpTusGetMultiSlotVariable, "F+eQlfcka98">,
+                      Hle::Export::Func<&sceNpTusGetMultiSlotVariableAsync, "bcPB2rnhQqo">,
+                      Hle::Export::Func<&sceNpTusGetMultiSlotVariableVUser, "uFxVYJEkcmc">,
+                      Hle::Export::Func<&sceNpTusGetMultiSlotVariableVUserAsync, "qp-rTrq1klk">,
+                      Hle::Export::Func<&sceNpTusGetMultiUserDataStatus, "NvHjFkx2rnU">,
+                      Hle::Export::Func<&sceNpTusGetMultiUserDataStatusAsync, "0zkr0T+NYvI">,
+                      Hle::Export::Func<&sceNpTusGetMultiUserDataStatusVUser, "xwJIlK0bHgA">,
+                      Hle::Export::Func<&sceNpTusGetMultiUserDataStatusVUserAsync, "I5dlIKkHNkQ">,
+                      Hle::Export::Func<&sceNpTusGetMultiUserVariable, "6G9+4eIb+cY">,
+                      Hle::Export::Func<&sceNpTusGetMultiUserVariableAsync, "YRje5yEXS0U">,
+                      Hle::Export::Func<&sceNpTusGetMultiUserVariableVUser, "zB0vaHTzA6g">,
+                      Hle::Export::Func<&sceNpTusGetMultiUserVariableVUserAsync, "xZXQuNSTC6o">,
+                      Hle::Export::Func<&sceNpTusSetData, "4NrufkNCkiE">,
+                      Hle::Export::Func<&sceNpTusSetDataAsync, "G68xdfQuiyU">,
+                      Hle::Export::Func<&sceNpTusSetDataVUser, "+RhzSuuXwxo">,
+                      Hle::Export::Func<&sceNpTusSetDataVUserAsync, "E4BCVfx-YfM">,
+                      Hle::Export::Func<&sceNpTusSetMultiSlotVariable, "c6aYoa47YgI">,
+                      Hle::Export::Func<&sceNpTusSetMultiSlotVariableAsync, "5J9GGMludxY">,
+                      Hle::Export::Func<&sceNpTusTryAndSetVariable, "ukC55HsotJ4">,
+                      Hle::Export::Func<&sceNpTusTryAndSetVariableAsync, "xQfR51i4kck">,
+                      Hle::Export::Func<&sceNpTusTryAndSetVariableVUser, "ZbitD262GhY">,
+                      Hle::Export::Func<&sceNpTusTryAndSetVariableVUserAsync, "trZ6QGW6jHs">);
 };
 
 } // namespace Libraries::Np::NpTus

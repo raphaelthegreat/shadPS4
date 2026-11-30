@@ -44,11 +44,7 @@ s32 PS4_SYSV_ABI sceKernelIsAuthenticNeo() {
 }
 
 s32 PS4_SYSV_ABI sceKernelIsNeoMode() {
-    if (g_neo_mode == -1) {
-        g_neo_mode = EmulatorSettings.IsNeo() &&
-                     Common::ElfInfo::Instance().GetPSFAttributes().support_neo_mode;
-    }
-    return g_neo_mode;
+    return Core::IsGuestNeoMode();
 }
 
 s32 PS4_SYSV_ABI sceKernelSwitchToNeoMode(u32 flags) {
@@ -89,8 +85,7 @@ s32 PS4_SYSV_ABI sceKernelGetCompiledSdkVersion(s32* ver) {
     if (!ver) {
         return ORBIS_KERNEL_ERROR_EINVAL;
     }
-    const auto& dl = Core::CurProc().p_dynlib;
-    *ver = dl.libprogram ? dl.sdk_version : Common::ElfInfo::Instance().CompiledSdkVer();
+    *ver = Core::GetGuestCompiledSdkVersion();
     return ORBIS_OK;
 }
 
@@ -448,8 +443,7 @@ static VAddr OrbisRtldEntry(Core::Proc& process, VAddr stack_base) {
         if (object->is_hle && object->hle_dt_init) {
             void* module_start = dl.Dlsym(object->id, "module_start");
             object->hle_dt_init(0, nullptr, module_start);
-        } else if (const VAddr init_addr = object->init_proc_addr;
-                   init_addr != 0) {
+        } else if (const VAddr init_addr = object->init_proc_addr; init_addr != 0) {
             void* module_start = dl.Dlsym(object->id, "module_start");
             reinterpret_cast<InitProc>(init_addr)(0, nullptr, module_start);
         }
@@ -488,51 +482,66 @@ static VAddr OrbisRtldEntry(Core::Proc& process, VAddr stack_base) {
 }
 
 void RegisterProcess(HleModuleDefinition& module) {
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
-    LIB_OBJ(libkernel, "+2thxYZ4syk", &g_guest_environ);
-    LIB_OBJ(libkernel, "djxxOmW6-aw", &g_guest_progname);
-    auto& libkernel_psmkit = module.AddLibrary("libkernel_psmkit", 1, "libkernel");
-    auto& libkernel_cpumode_platform =
-        module.AddLibrary("libkernel_cpumode_platform", 1, "libkernel");
-    auto& libkernel_module_info = module.AddLibrary("libkernel_module_info", 1, "libkernel");
-    LIB_FUNCTION(libkernel, "-W4xI5aVI8w", sceKernelSetProcessProperty);
-    LIB_FUNCTION(libkernel_psmkit, "-W4xI5aVI8w", sceKernelSetProcessProperty);
-    LIB_FUNCTION(libkernel, "xeu-pV8wkKs", sceKernelIsInSandbox);
-    LIB_FUNCTION(libkernel, "WB66evu8bsU", sceKernelGetCompiledSdkVersion);
-    LIB_FUNCTION(libkernel, "WslcK1FQcGI", sceKernelIsNeoMode);
-    LIB_FUNCTION(libkernel, "rNRtm1uioyY", sceKernelHasNeoMode);
-    LIB_FUNCTION(libkernel, "cbn9Di01j0k", sceKernelIsAuthenticNeo);
-    LIB_FUNCTION(libkernel, "+DVcq4YF6Xg", sceKernelSwitchToNeoMode);
-    LIB_FUNCTION(libkernel, "QNjGUdj1HPM", sceKernelIsDevkit);
-    LIB_FUNCTION(libkernel, "mpxAdqW7dKY", sceKernelIsProspero);
-    LIB_FUNCTION(libkernel_cpumode_platform, "mpxAdqW7dKY", sceKernelIsProspero);
-    LIB_FUNCTION(libkernel, "8aCOCGoRkUI", sceKernelIsCEX);
-    LIB_FUNCTION(libkernel, "0vTn5IDMU9A", sceKernelGetMainSocId);
-    LIB_FUNCTION(libkernel, "VOx8NGmHXTs", sceKernelGetCpumode);
-    LIB_FUNCTION(libkernel, "g0VTBxfJyu0", sceKernelGetCurrentCpu);
-    LIB_FUNCTION(libkernel, "959qrazPIrg", sceKernelGetProcParam);
-    LIB_FUNCTION(libkernel, "wzvqT4UqKX8", sceKernelLoadStartModule);
-    LIB_FUNCTION(libkernel, "Gg3+yWL6DWU", sceKernelLoadStartModuleForSysmodule);
-    LIB_FUNCTION(libkernel, "nZHk+lpqwVQ", SysDynlibLoadPrx);
-    LIB_FUNCTION(libkernel, "6eh9QGpaRWw", SysDynlibGetObjMember);
-    LIB_FUNCTION(libkernel, "QKd0qM58Qes", sceKernelStopUnloadModule);
-    LIB_FUNCTION(libkernel, "LwG8g3niqwA", sceKernelDlsym);
-    LIB_FUNCTION(libkernel, "RpQJJVKTiFM", sceKernelGetModuleInfoForUnwind);
-    LIB_FUNCTION(libkernel, "f7KBOafysXo", sceKernelGetModuleInfoFromAddr);
-    LIB_FUNCTION(libkernel_psmkit, "f7KBOafysXo", sceKernelGetModuleInfoFromAddr);
-    LIB_FUNCTION(libkernel, "kUpgrXIrz7Q", sceKernelGetModuleInfo);
-    LIB_FUNCTION(libkernel, "QgsKEUfkqMA", sceKernelGetModuleInfo2);
-    LIB_FUNCTION(libkernel_module_info, "QgsKEUfkqMA", sceKernelGetModuleInfo2);
-    LIB_FUNCTION(libkernel, "HZO7xOos4xc", sceKernelGetModuleInfoInternal);
-    LIB_FUNCTION(libkernel, "IuxnUuXk6Bg", sceKernelGetModuleList);
-    LIB_FUNCTION(libkernel, "ZzzC3ZGVAkc", sceKernelGetModuleList2);
-    LIB_FUNCTION(libkernel_module_info, "ZzzC3ZGVAkc", sceKernelGetModuleList2);
-    LIB_FUNCTION(libkernel, "wJABa1X4+ec", sceKernelGetExecutableModuleHandle);
-    LIB_FUNCTION(libkernel, "nG-FYqFutUo", __sys_get_proc_type_info);
-    LIB_FUNCTION(libkernel, "iKJMWrAumPE", getargc);
-    LIB_FUNCTION(libkernel, "FJmglmTMdr4", getargv);
-    LIB_FUNCTION(libkernel, "kg4x8Prhfxw", posix_getuid);
-    LIB_FUNCTION(libkernel, "6Z83sYWFlA8", exit);
+    module.AddExports(
+        "libkernel", 1, "libkernel", Hle::Export::Obj<&g_guest_environ, "+2thxYZ4syk">,
+        Hle::Export::Obj<&g_guest_progname, "djxxOmW6-aw">,
+        Hle::Export::Func<&sceKernelSetProcessProperty, "-W4xI5aVI8w">,
+        Hle::Export::Func<&sceKernelIsInSandbox, "xeu-pV8wkKs">,
+        Hle::Export::Func<&sceKernelGetCompiledSdkVersion, "WB66evu8bsU">,
+        Hle::Export::Func<&sceKernelIsNeoMode, "WslcK1FQcGI">,
+        Hle::Export::Func<&sceKernelHasNeoMode, "rNRtm1uioyY">,
+        Hle::Export::Func<&sceKernelIsAuthenticNeo, "cbn9Di01j0k">,
+        Hle::Export::Func<&sceKernelSwitchToNeoMode, "+DVcq4YF6Xg">,
+        Hle::Export::Func<&sceKernelIsDevkit, "QNjGUdj1HPM">,
+        Hle::Export::Func<&sceKernelIsProspero, "mpxAdqW7dKY">,
+        Hle::Export::Func<&sceKernelIsCEX, "8aCOCGoRkUI">,
+        Hle::Export::Func<&sceKernelGetMainSocId, "0vTn5IDMU9A">,
+        Hle::Export::Func<&sceKernelGetCpumode, "VOx8NGmHXTs">,
+        Hle::Export::Func<&sceKernelGetCurrentCpu, "g0VTBxfJyu0">,
+        Hle::Export::Func<&sceKernelGetProcParam, "959qrazPIrg">,
+        Hle::Export::Func<&sceKernelLoadStartModule, "wzvqT4UqKX8">,
+        Hle::Export::Func<&sceKernelLoadStartModuleForSysmodule, "Gg3+yWL6DWU">,
+        Hle::Export::Func<&SysDynlibLoadPrx, "nZHk+lpqwVQ">,
+        Hle::Export::Func<&SysDynlibGetObjMember, "6eh9QGpaRWw">,
+        Hle::Export::Func<&sceKernelStopUnloadModule, "QKd0qM58Qes">,
+        Hle::Export::Func<&sceKernelDlsym, "LwG8g3niqwA">,
+        Hle::Export::Func<&sceKernelGetModuleInfoForUnwind, "RpQJJVKTiFM">,
+        Hle::Export::Func<&sceKernelGetModuleInfoFromAddr, "f7KBOafysXo">,
+        Hle::Export::Func<&sceKernelGetModuleInfo, "kUpgrXIrz7Q">,
+        Hle::Export::Func<&sceKernelGetModuleInfo2, "QgsKEUfkqMA">,
+        Hle::Export::Func<&sceKernelGetModuleInfoInternal, "HZO7xOos4xc">,
+        Hle::Export::Func<&sceKernelGetModuleList, "IuxnUuXk6Bg">,
+        Hle::Export::Func<&sceKernelGetModuleList2, "ZzzC3ZGVAkc">,
+        Hle::Export::Func<&sceKernelGetExecutableModuleHandle, "wJABa1X4+ec">,
+        Hle::Export::Func<&__sys_get_proc_type_info, "nG-FYqFutUo">,
+        Hle::Export::Func<&getargc, "iKJMWrAumPE">, Hle::Export::Func<&getargv, "FJmglmTMdr4">,
+        Hle::Export::Func<&posix_getuid, "kg4x8Prhfxw">, Hle::Export::Func<&exit, "6Z83sYWFlA8">);
+    module.AddExports("libkernel_psmkit", 1, "libkernel",
+                      Hle::Export::Func<&sceKernelSetProcessProperty, "-W4xI5aVI8w">,
+                      Hle::Export::Func<&sceKernelGetModuleInfoFromAddr, "f7KBOafysXo">);
+    module.AddExports("libkernel_cpumode_platform", 1, "libkernel",
+                      Hle::Export::Func<&sceKernelIsProspero, "mpxAdqW7dKY">);
+    module.AddExports("libkernel_module_info", 1, "libkernel",
+                      Hle::Export::Func<&sceKernelGetModuleInfo2, "QgsKEUfkqMA">,
+                      Hle::Export::Func<&sceKernelGetModuleList2, "ZzzC3ZGVAkc">);
 }
 
 } // namespace Libraries::Kernel
+
+namespace Core {
+
+s32 IsGuestNeoMode() {
+    using Libraries::Kernel::g_neo_mode;
+    if (g_neo_mode == -1) {
+        g_neo_mode = EmulatorSettings.IsNeo() &&
+                     Common::ElfInfo::Instance().GetPSFAttributes().support_neo_mode;
+    }
+    return g_neo_mode;
+}
+
+s32 GetGuestCompiledSdkVersion() {
+    const auto& dl = CurProc().p_dynlib;
+    return dl.libprogram ? dl.sdk_version : Common::ElfInfo::Instance().CompiledSdkVer();
+}
+
+} // namespace Core

@@ -107,11 +107,12 @@ s32 PS4_SYSV_ABI sceVideoCoreReleaseDecoderResourceForBeWrapper(u32 resource_id)
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceVideoCoreServerInterface = module.AddLibrary("libSceVideoCoreServerInterface", 1, "libSceVideoCoreServerInterface");
-    LIB_FUNCTION(libSceVideoCoreServerInterface, "vDenqj6dzGk", sceVideoCoreAcquireDecoderResourceForBeWrapper);
-    LIB_FUNCTION(libSceVideoCoreServerInterface, "dlG8cpQGq64", sceVideoCoreReleaseDecoderResourceForBeWrapper);
-    LIB_FUNCTION(libSceVideoCoreServerInterface, "9eP06So7cfY", sceVideoCoreAcquireDecoderResource);
-    LIB_FUNCTION(libSceVideoCoreServerInterface, "k2ZyhP7QdaA", sceVideoCoreReleaseDecoderResource);
+    module.AddExports(
+        "libSceVideoCoreServerInterface", 1, "libSceVideoCoreServerInterface",
+        Hle::Export::Func<&sceVideoCoreAcquireDecoderResourceForBeWrapper, "vDenqj6dzGk">,
+        Hle::Export::Func<&sceVideoCoreReleaseDecoderResourceForBeWrapper, "dlG8cpQGq64">,
+        Hle::Export::Func<&sceVideoCoreAcquireDecoderResource, "9eP06So7cfY">,
+        Hle::Export::Func<&sceVideoCoreReleaseDecoderResource, "k2ZyhP7QdaA">);
 }
 
 } // namespace Libraries::VideoCoreServer

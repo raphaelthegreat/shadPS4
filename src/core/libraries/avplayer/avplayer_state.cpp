@@ -7,10 +7,18 @@
 #include "core/libraries/avplayer/avplayer_error.h"
 #include "core/libraries/avplayer/avplayer_state.h"
 #include "core/libraries/kernel/process.h"
+#include "core/libraries/libs.h"
 
 #include <magic_enum/magic_enum.hpp>
 
 namespace Libraries::AvPlayer {
+
+struct LibkernelImports {
+    Hle::Import::Func<&Kernel::sceKernelGetCompiledSdkVersion, "WB66evu8bsU">
+        sceKernelGetCompiledSdkVersion;
+};
+
+static const LibkernelImports* g_libkernel{};
 
 void PS4_SYSV_ABI AvPlayerState::AutoPlayEventCallback(void* opaque, AvPlayerEvents event_id,
                                                        s32 source_id, void* event_data) {
@@ -141,7 +149,7 @@ bool AvPlayerState::AddSource(std::string_view path, AvPlayerSourceType source_t
         }
 
         s32 sdk_ver{};
-        Libraries::Kernel::sceKernelGetCompiledSdkVersion(&sdk_ver);
+        g_libkernel->sceKernelGetCompiledSdkVersion(&sdk_ver);
         m_up_source = std::make_unique<AvPlayerSource>(*this);
         if (!m_up_source->Init(m_init_data, path)) {
             SetState(AvState::Error);
@@ -576,6 +584,10 @@ bool AvPlayerState::IsStateTransitionValid(AvState state) {
     default:
         return true;
     }
+}
+
+void RegisterAvplayerStateImports(HleModuleDefinition& module) {
+    g_libkernel = &module.AddImports<LibkernelImports>("libkernel", "libkernel", 1);
 }
 
 } // namespace Libraries::AvPlayer

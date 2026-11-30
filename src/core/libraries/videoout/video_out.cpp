@@ -466,40 +466,43 @@ s32 PS4_SYSV_ABI sceVideoOutSetWindowModeMargins(s32 handle, s32 top, s32 bottom
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceVideoOut = module.AddLibrary("libSceVideoOut", 1, "libSceVideoOut");
+    module.AddLibrary("libSceVideoOut", 1, "libSceVideoOut");
     driver = std::make_unique<VideoOutDriver>(EmulatorSettings.GetInternalScreenWidth(),
                                               EmulatorSettings.GetInternalScreenHeight());
 
-    LIB_FUNCTION(libSceVideoOut, "SbU3dwp80lQ", sceVideoOutGetFlipStatus);
-    LIB_FUNCTION(libSceVideoOut, "U46NwOiJpys", sceVideoOutSubmitFlip);
-    LIB_FUNCTION(libSceVideoOut, "w3BY+tAEiQY", sceVideoOutRegisterBuffers);
-    LIB_FUNCTION(libSceVideoOut, "HXzjK9yI30k", sceVideoOutAddFlipEvent);
-    LIB_FUNCTION(libSceVideoOut, "Xru92wHJRmg", sceVideoOutAddVblankEvent);
-    LIB_FUNCTION(libSceVideoOut, "CBiu4mCE1DA", sceVideoOutSetFlipRate);
-    LIB_FUNCTION(libSceVideoOut, "i6-sR91Wt-4", sceVideoOutSetBufferAttribute);
-    LIB_FUNCTION(libSceVideoOut, "6kPnj51T62Y", sceVideoOutGetResolutionStatus);
-    LIB_FUNCTION(libSceVideoOut, "8XGijEoThE0", sceVideoOutGetResolutionStatus); // sceVideoOutSysGetResolutionStatus
-    LIB_FUNCTION(libSceVideoOut, "Ek+VR4lcJQI", sceVideoOutAddVblankEvent); // sceVideoOutSysAddVblankEvent
-    LIB_FUNCTION(libSceVideoOut, "Up36PTk687E", sceVideoOutOpen);
-    LIB_FUNCTION(libSceVideoOut, "zgXifHT9ErY", sceVideoOutIsFlipPending);
-    LIB_FUNCTION(libSceVideoOut, "N5KDtkIjjJ4", sceVideoOutUnregisterBuffers);
-    LIB_FUNCTION(libSceVideoOut, "OcQybQejHEY", sceVideoOutGetBufferLabelAddress);
-    LIB_FUNCTION(libSceVideoOut, "uquVH4-Du78", sceVideoOutClose);
-    LIB_FUNCTION(libSceVideoOut, "1FZBKy8HeNU", sceVideoOutGetVblankStatus);
-    LIB_FUNCTION(libSceVideoOut, "d1AjT2uZJn0", sceVideoOutGetVblankStatus);
-    LIB_FUNCTION(libSceVideoOut, "kGVLc3htQE8", sceVideoOutGetDeviceCapabilityInfo);
-    LIB_FUNCTION(libSceVideoOut, "j6RaAUlaLv0", sceVideoOutWaitVblank);
-    LIB_FUNCTION(libSceVideoOut, "U2JJtSqNKZI", sceVideoOutGetEventId);
-    LIB_FUNCTION(libSceVideoOut, "rWUTcKdkUzQ", sceVideoOutGetEventData);
-    LIB_FUNCTION(libSceVideoOut, "Mt4QHHkxkOc", sceVideoOutGetEventCount);
-    LIB_FUNCTION(libSceVideoOut, "DYhhWbJSeRg", sceVideoOutColorSettingsSetGamma);
-    LIB_FUNCTION(libSceVideoOut, "pv9CI5VC+R0", sceVideoOutAdjustColor);
-    LIB_FUNCTION(libSceVideoOut, "-Ozn0F1AFRg", sceVideoOutDeleteFlipEvent);
-    LIB_FUNCTION(libSceVideoOut, "oNOQn3knW6s", sceVideoOutDeleteVblankEvent);
-    LIB_FUNCTION(libSceVideoOut, "pjkDsgxli6c", sceVideoOutModeSetAny_);
-    LIB_FUNCTION(libSceVideoOut, "N1bEoJ4SRw4", sceVideoOutConfigureOutputMode_);
-    LIB_FUNCTION(libSceVideoOut, "MTxxrOCeSig", sceVideoOutSetWindowModeMargins);
-    LIB_FUNCTION(libSceVideoOut, "IOdgHlCGU-k", sceVideoOutSubmitChangeBufferAttribute);
+    module.AddExports("libSceVideoOut", 1, "libSceVideoOut",
+                      Hle::Export::Func<&sceVideoOutGetFlipStatus, "SbU3dwp80lQ">,
+                      Hle::Export::Func<&sceVideoOutSubmitFlip, "U46NwOiJpys">,
+                      Hle::Export::Func<&sceVideoOutRegisterBuffers, "w3BY+tAEiQY">,
+                      Hle::Export::Func<&sceVideoOutAddFlipEvent, "HXzjK9yI30k">,
+                      Hle::Export::Func<&sceVideoOutAddVblankEvent, "Xru92wHJRmg">,
+                      Hle::Export::Func<&sceVideoOutSetFlipRate, "CBiu4mCE1DA">,
+                      Hle::Export::Func<&sceVideoOutSetBufferAttribute, "i6-sR91Wt-4">,
+                      Hle::Export::Func<&sceVideoOutGetResolutionStatus, "6kPnj51T62Y">,
+                      Hle::Export::Func<&sceVideoOutGetResolutionStatus,
+                                        "8XGijEoThE0">, // sceVideoOutSysGetResolutionStatus
+                      Hle::Export::Func<&sceVideoOutAddVblankEvent,
+                                        "Ek+VR4lcJQI">, // sceVideoOutSysAddVblankEvent
+                      Hle::Export::Func<&sceVideoOutOpen, "Up36PTk687E">,
+                      Hle::Export::Func<&sceVideoOutIsFlipPending, "zgXifHT9ErY">,
+                      Hle::Export::Func<&sceVideoOutUnregisterBuffers, "N5KDtkIjjJ4">,
+                      Hle::Export::Func<&sceVideoOutGetBufferLabelAddress, "OcQybQejHEY">,
+                      Hle::Export::Func<&sceVideoOutClose, "uquVH4-Du78">,
+                      Hle::Export::Func<&sceVideoOutGetVblankStatus, "1FZBKy8HeNU">,
+                      Hle::Export::Func<&sceVideoOutGetVblankStatus, "d1AjT2uZJn0">,
+                      Hle::Export::Func<&sceVideoOutGetDeviceCapabilityInfo, "kGVLc3htQE8">,
+                      Hle::Export::Func<&sceVideoOutWaitVblank, "j6RaAUlaLv0">,
+                      Hle::Export::Func<&sceVideoOutGetEventId, "U2JJtSqNKZI">,
+                      Hle::Export::Func<&sceVideoOutGetEventData, "rWUTcKdkUzQ">,
+                      Hle::Export::Func<&sceVideoOutGetEventCount, "Mt4QHHkxkOc">,
+                      Hle::Export::Func<&sceVideoOutColorSettingsSetGamma, "DYhhWbJSeRg">,
+                      Hle::Export::Func<&sceVideoOutAdjustColor, "pv9CI5VC+R0">,
+                      Hle::Export::Func<&sceVideoOutDeleteFlipEvent, "-Ozn0F1AFRg">,
+                      Hle::Export::Func<&sceVideoOutDeleteVblankEvent, "oNOQn3knW6s">,
+                      Hle::Export::Func<&sceVideoOutModeSetAny_, "pjkDsgxli6c">,
+                      Hle::Export::Func<&sceVideoOutConfigureOutputMode_, "N1bEoJ4SRw4">,
+                      Hle::Export::Func<&sceVideoOutSetWindowModeMargins, "MTxxrOCeSig">,
+                      Hle::Export::Func<&sceVideoOutSubmitChangeBufferAttribute, "IOdgHlCGU-k">);
 }
 
 } // namespace Libraries::VideoOut

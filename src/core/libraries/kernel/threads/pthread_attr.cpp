@@ -320,86 +320,87 @@ int PS4_SYSV_ABI scePthreadAttrSetaffinity(PthreadAttrT* attr, const u64 mask) {
 }
 
 void RegisterThreadAttr(HleModuleDefinition& module) {
-    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
     // Posix
-    LIB_FUNCTION(libScePosix, "wtkt-teR1so", posix_pthread_attr_init);
-    LIB_FUNCTION(libScePosix, "wtkt-teR1so", posix_pthread_attr_init);
-    LIB_FUNCTION(libScePosix, "Ucsu-OK+els", posix_pthread_attr_get_np);
-    LIB_FUNCTION(libScePosix, "-wzZ7dvA7UU", posix_pthread_attr_getaffinity_np);
-    LIB_FUNCTION(libScePosix, "VUT1ZSrHT0I", posix_pthread_attr_getdetachstate);
-    LIB_FUNCTION(libScePosix, "JNkVVsVDmOk", posix_pthread_attr_getguardsize);
-    LIB_FUNCTION(libScePosix, "oLjPqUKhzes", posix_pthread_attr_getinheritsched);
-    LIB_FUNCTION(libScePosix, "qlk9pSLsUmM", posix_pthread_attr_getschedparam);
-    LIB_FUNCTION(libScePosix, "RtLRV-pBTTY", posix_pthread_attr_getschedpolicy);
-    LIB_FUNCTION(libScePosix, "e2G+cdEkOmU", posix_pthread_attr_getscope);
-    LIB_FUNCTION(libScePosix, "vQm4fDEsWi8", posix_pthread_attr_getstack);
-    LIB_FUNCTION(libScePosix, "DxmIMUQ-wXY", posix_pthread_attr_getstackaddr);
-    LIB_FUNCTION(libScePosix, "0qOtCR-ZHck", posix_pthread_attr_getstacksize);
-    LIB_FUNCTION(libScePosix, "o8pd4juNbgc", posix_pthread_attr_setaffinity_np);
-    LIB_FUNCTION(libScePosix, "Q2y5IqSDZGs", posix_pthread_attr_setcreatesuspend_np);
-    LIB_FUNCTION(libScePosix, "E+tyo3lp5Lw", posix_pthread_attr_setdetachstate);
-    LIB_FUNCTION(libScePosix, "JKyG3SWyA10", posix_pthread_attr_setguardsize);
-    LIB_FUNCTION(libScePosix, "7ZlAakEf0Qg", posix_pthread_attr_setinheritsched);
-    LIB_FUNCTION(libScePosix, "euKRgm0Vn2M", posix_pthread_attr_setschedparam);
-    LIB_FUNCTION(libScePosix, "JarMIy8kKEY", posix_pthread_attr_setschedpolicy);
-    LIB_FUNCTION(libScePosix, "xesmlSI-KCI", posix_pthread_attr_setscope);
-    LIB_FUNCTION(libScePosix, "-SrbXpGR1f0", posix_pthread_attr_setstack);
-    LIB_FUNCTION(libScePosix, "suCrEbr0xIQ", posix_pthread_attr_setstackaddr);
-    LIB_FUNCTION(libScePosix, "2Q0z6rnBrTE", posix_pthread_attr_setstacksize);
-    LIB_FUNCTION(libScePosix, "zHchY8ft5pk", posix_pthread_attr_destroy);
+    module.AddExports("libScePosix", 1, "libkernel",
+                      Hle::Export::Func<&posix_pthread_attr_init, "wtkt-teR1so">,
+                      Hle::Export::Func<&posix_pthread_attr_init, "wtkt-teR1so">,
+                      Hle::Export::Func<&posix_pthread_attr_get_np, "Ucsu-OK+els">,
+                      Hle::Export::Func<&posix_pthread_attr_getaffinity_np, "-wzZ7dvA7UU">,
+                      Hle::Export::Func<&posix_pthread_attr_getdetachstate, "VUT1ZSrHT0I">,
+                      Hle::Export::Func<&posix_pthread_attr_getguardsize, "JNkVVsVDmOk">,
+                      Hle::Export::Func<&posix_pthread_attr_getinheritsched, "oLjPqUKhzes">,
+                      Hle::Export::Func<&posix_pthread_attr_getschedparam, "qlk9pSLsUmM">,
+                      Hle::Export::Func<&posix_pthread_attr_getschedpolicy, "RtLRV-pBTTY">,
+                      Hle::Export::Func<&posix_pthread_attr_getscope, "e2G+cdEkOmU">,
+                      Hle::Export::Func<&posix_pthread_attr_getstack, "vQm4fDEsWi8">,
+                      Hle::Export::Func<&posix_pthread_attr_getstackaddr, "DxmIMUQ-wXY">,
+                      Hle::Export::Func<&posix_pthread_attr_getstacksize, "0qOtCR-ZHck">,
+                      Hle::Export::Func<&posix_pthread_attr_setaffinity_np, "o8pd4juNbgc">,
+                      Hle::Export::Func<&posix_pthread_attr_setcreatesuspend_np, "Q2y5IqSDZGs">,
+                      Hle::Export::Func<&posix_pthread_attr_setdetachstate, "E+tyo3lp5Lw">,
+                      Hle::Export::Func<&posix_pthread_attr_setguardsize, "JKyG3SWyA10">,
+                      Hle::Export::Func<&posix_pthread_attr_setinheritsched, "7ZlAakEf0Qg">,
+                      Hle::Export::Func<&posix_pthread_attr_setschedparam, "euKRgm0Vn2M">,
+                      Hle::Export::Func<&posix_pthread_attr_setschedpolicy, "JarMIy8kKEY">,
+                      Hle::Export::Func<&posix_pthread_attr_setscope, "xesmlSI-KCI">,
+                      Hle::Export::Func<&posix_pthread_attr_setstack, "-SrbXpGR1f0">,
+                      Hle::Export::Func<&posix_pthread_attr_setstackaddr, "suCrEbr0xIQ">,
+                      Hle::Export::Func<&posix_pthread_attr_setstacksize, "2Q0z6rnBrTE">,
+                      Hle::Export::Func<&posix_pthread_attr_destroy, "zHchY8ft5pk">);
 
     // Posix-Kernel
-    LIB_FUNCTION(libkernel, "wtkt-teR1so", posix_pthread_attr_init);
-    LIB_FUNCTION(libkernel, "Ucsu-OK+els", posix_pthread_attr_get_np);
-    LIB_FUNCTION(libkernel, "-wzZ7dvA7UU", posix_pthread_attr_getaffinity_np);
-    LIB_FUNCTION(libkernel, "VUT1ZSrHT0I", posix_pthread_attr_getdetachstate);
-    LIB_FUNCTION(libkernel, "JNkVVsVDmOk", posix_pthread_attr_getguardsize);
-    LIB_FUNCTION(libkernel, "oLjPqUKhzes", posix_pthread_attr_getinheritsched);
-    LIB_FUNCTION(libkernel, "qlk9pSLsUmM", posix_pthread_attr_getschedparam);
-    LIB_FUNCTION(libkernel, "RtLRV-pBTTY", posix_pthread_attr_getschedpolicy);
-    LIB_FUNCTION(libkernel, "e2G+cdEkOmU", posix_pthread_attr_getscope);
-    LIB_FUNCTION(libkernel, "vQm4fDEsWi8", posix_pthread_attr_getstack);
-    LIB_FUNCTION(libkernel, "DxmIMUQ-wXY", posix_pthread_attr_getstackaddr);
-    LIB_FUNCTION(libkernel, "0qOtCR-ZHck", posix_pthread_attr_getstacksize);
-    LIB_FUNCTION(libkernel, "o8pd4juNbgc", posix_pthread_attr_setaffinity_np);
-    LIB_FUNCTION(libkernel, "Q2y5IqSDZGs", posix_pthread_attr_setcreatesuspend_np);
-    LIB_FUNCTION(libkernel, "E+tyo3lp5Lw", posix_pthread_attr_setdetachstate);
-    LIB_FUNCTION(libkernel, "JKyG3SWyA10", posix_pthread_attr_setguardsize);
-    LIB_FUNCTION(libkernel, "7ZlAakEf0Qg", posix_pthread_attr_setinheritsched);
-    LIB_FUNCTION(libkernel, "euKRgm0Vn2M", posix_pthread_attr_setschedparam);
-    LIB_FUNCTION(libkernel, "JarMIy8kKEY", posix_pthread_attr_setschedpolicy);
-    LIB_FUNCTION(libkernel, "xesmlSI-KCI", posix_pthread_attr_setscope);
-    LIB_FUNCTION(libkernel, "-SrbXpGR1f0", posix_pthread_attr_setstack);
-    LIB_FUNCTION(libkernel, "suCrEbr0xIQ", posix_pthread_attr_setstackaddr);
-    LIB_FUNCTION(libkernel, "2Q0z6rnBrTE", posix_pthread_attr_setstacksize);
-    LIB_FUNCTION(libkernel, "zHchY8ft5pk", posix_pthread_attr_destroy);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&posix_pthread_attr_init, "wtkt-teR1so">,
+                      Hle::Export::Func<&posix_pthread_attr_get_np, "Ucsu-OK+els">,
+                      Hle::Export::Func<&posix_pthread_attr_getaffinity_np, "-wzZ7dvA7UU">,
+                      Hle::Export::Func<&posix_pthread_attr_getdetachstate, "VUT1ZSrHT0I">,
+                      Hle::Export::Func<&posix_pthread_attr_getguardsize, "JNkVVsVDmOk">,
+                      Hle::Export::Func<&posix_pthread_attr_getinheritsched, "oLjPqUKhzes">,
+                      Hle::Export::Func<&posix_pthread_attr_getschedparam, "qlk9pSLsUmM">,
+                      Hle::Export::Func<&posix_pthread_attr_getschedpolicy, "RtLRV-pBTTY">,
+                      Hle::Export::Func<&posix_pthread_attr_getscope, "e2G+cdEkOmU">,
+                      Hle::Export::Func<&posix_pthread_attr_getstack, "vQm4fDEsWi8">,
+                      Hle::Export::Func<&posix_pthread_attr_getstackaddr, "DxmIMUQ-wXY">,
+                      Hle::Export::Func<&posix_pthread_attr_getstacksize, "0qOtCR-ZHck">,
+                      Hle::Export::Func<&posix_pthread_attr_setaffinity_np, "o8pd4juNbgc">,
+                      Hle::Export::Func<&posix_pthread_attr_setcreatesuspend_np, "Q2y5IqSDZGs">,
+                      Hle::Export::Func<&posix_pthread_attr_setdetachstate, "E+tyo3lp5Lw">,
+                      Hle::Export::Func<&posix_pthread_attr_setguardsize, "JKyG3SWyA10">,
+                      Hle::Export::Func<&posix_pthread_attr_setinheritsched, "7ZlAakEf0Qg">,
+                      Hle::Export::Func<&posix_pthread_attr_setschedparam, "euKRgm0Vn2M">,
+                      Hle::Export::Func<&posix_pthread_attr_setschedpolicy, "JarMIy8kKEY">,
+                      Hle::Export::Func<&posix_pthread_attr_setscope, "xesmlSI-KCI">,
+                      Hle::Export::Func<&posix_pthread_attr_setstack, "-SrbXpGR1f0">,
+                      Hle::Export::Func<&posix_pthread_attr_setstackaddr, "suCrEbr0xIQ">,
+                      Hle::Export::Func<&posix_pthread_attr_setstacksize, "2Q0z6rnBrTE">,
+                      Hle::Export::Func<&posix_pthread_attr_destroy, "zHchY8ft5pk">);
 
     // Orbis
-    ORBIS_FUNCTION(libkernel, "nsYoNRywwNg", posix_pthread_attr_init);
-    ORBIS_FUNCTION(libkernel, "x1X76arYMxU", posix_pthread_attr_get_np);
-    ORBIS_FUNCTION(libkernel, "8+s5BzZjxSg", scePthreadAttrGetaffinity);
-    ORBIS_FUNCTION(libkernel, "JaRMy+QcpeU", posix_pthread_attr_getdetachstate);
-    ORBIS_FUNCTION(libkernel, "txHtngJ+eyc", posix_pthread_attr_getguardsize);
-    ORBIS_FUNCTION(libkernel, "lpMP8HhkBbg", posix_pthread_attr_getinheritsched);
-    ORBIS_FUNCTION(libkernel, "FXPWHNk8Of0", posix_pthread_attr_getschedparam);
-    ORBIS_FUNCTION(libkernel, "NMyIQ9WgWbU", posix_pthread_attr_getschedpolicy);
-    ORBIS_FUNCTION(libkernel, "+7B2AEKKns8", posix_pthread_attr_getscope);
-    ORBIS_FUNCTION(libkernel, "-quPa4SEJUw", posix_pthread_attr_getstack);
-    ORBIS_FUNCTION(libkernel, "Ru36fiTtJzA", posix_pthread_attr_getstackaddr);
-    ORBIS_FUNCTION(libkernel, "-fA+7ZlGDQs", posix_pthread_attr_getstacksize);
-    ORBIS_FUNCTION(libkernel, "3qxgM4ezETA", scePthreadAttrSetaffinity);
-    ORBIS_FUNCTION(libkernel, "GZSR0Ooae9Q", posix_pthread_attr_setcreatesuspend_np);
-    ORBIS_FUNCTION(libkernel, "-Wreprtu0Qs", posix_pthread_attr_setdetachstate);
-    ORBIS_FUNCTION(libkernel, "El+cQ20DynU", posix_pthread_attr_setguardsize);
-    ORBIS_FUNCTION(libkernel, "eXbUSpEaTsA", posix_pthread_attr_setinheritsched);
-    ORBIS_FUNCTION(libkernel, "DzES9hQF4f4", posix_pthread_attr_setschedparam);
-    ORBIS_FUNCTION(libkernel, "4+h9EzwKF4I", posix_pthread_attr_setschedpolicy);
-    ORBIS_FUNCTION(libkernel, "YdZfEZfRnPk", posix_pthread_attr_setscope);
-    ORBIS_FUNCTION(libkernel, "Bvn74vj6oLo", posix_pthread_attr_setstack);
-    ORBIS_FUNCTION(libkernel, "F+yfmduIBB8", posix_pthread_attr_setstackaddr);
-    ORBIS_FUNCTION(libkernel, "UTXzJbWhhTE", posix_pthread_attr_setstacksize);
-    ORBIS_FUNCTION(libkernel, "62KCwEMmzcM", posix_pthread_attr_destroy);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Orbis<&posix_pthread_attr_init, "nsYoNRywwNg">,
+                      Hle::Export::Orbis<&posix_pthread_attr_get_np, "x1X76arYMxU">,
+                      Hle::Export::Orbis<&scePthreadAttrGetaffinity, "8+s5BzZjxSg">,
+                      Hle::Export::Orbis<&posix_pthread_attr_getdetachstate, "JaRMy+QcpeU">,
+                      Hle::Export::Orbis<&posix_pthread_attr_getguardsize, "txHtngJ+eyc">,
+                      Hle::Export::Orbis<&posix_pthread_attr_getinheritsched, "lpMP8HhkBbg">,
+                      Hle::Export::Orbis<&posix_pthread_attr_getschedparam, "FXPWHNk8Of0">,
+                      Hle::Export::Orbis<&posix_pthread_attr_getschedpolicy, "NMyIQ9WgWbU">,
+                      Hle::Export::Orbis<&posix_pthread_attr_getscope, "+7B2AEKKns8">,
+                      Hle::Export::Orbis<&posix_pthread_attr_getstack, "-quPa4SEJUw">,
+                      Hle::Export::Orbis<&posix_pthread_attr_getstackaddr, "Ru36fiTtJzA">,
+                      Hle::Export::Orbis<&posix_pthread_attr_getstacksize, "-fA+7ZlGDQs">,
+                      Hle::Export::Orbis<&scePthreadAttrSetaffinity, "3qxgM4ezETA">,
+                      Hle::Export::Orbis<&posix_pthread_attr_setcreatesuspend_np, "GZSR0Ooae9Q">,
+                      Hle::Export::Orbis<&posix_pthread_attr_setdetachstate, "-Wreprtu0Qs">,
+                      Hle::Export::Orbis<&posix_pthread_attr_setguardsize, "El+cQ20DynU">,
+                      Hle::Export::Orbis<&posix_pthread_attr_setinheritsched, "eXbUSpEaTsA">,
+                      Hle::Export::Orbis<&posix_pthread_attr_setschedparam, "DzES9hQF4f4">,
+                      Hle::Export::Orbis<&posix_pthread_attr_setschedpolicy, "4+h9EzwKF4I">,
+                      Hle::Export::Orbis<&posix_pthread_attr_setscope, "YdZfEZfRnPk">,
+                      Hle::Export::Orbis<&posix_pthread_attr_setstack, "Bvn74vj6oLo">,
+                      Hle::Export::Orbis<&posix_pthread_attr_setstackaddr, "F+yfmduIBB8">,
+                      Hle::Export::Orbis<&posix_pthread_attr_setstacksize, "UTXzJbWhhTE">,
+                      Hle::Export::Orbis<&posix_pthread_attr_destroy, "62KCwEMmzcM">);
 }
 
 } // namespace Libraries::Kernel

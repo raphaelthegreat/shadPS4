@@ -140,17 +140,17 @@ Status PS4_SYSV_ABI sceSaveDataDialogUpdateStatus() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceSaveDataDialog = module.AddLibrary("libSceSaveDataDialog", 1, "libSceSaveDataDialog");
-    LIB_FUNCTION(libSceSaveDataDialog, "fH46Lag88XY", sceSaveDataDialogClose);
-    LIB_FUNCTION(libSceSaveDataDialog, "yEiJ-qqr6Cg", sceSaveDataDialogGetResult);
-    LIB_FUNCTION(libSceSaveDataDialog, "ERKzksauAJA", sceSaveDataDialogGetStatus);
-    LIB_FUNCTION(libSceSaveDataDialog, "s9e3+YpRnzw", sceSaveDataDialogInitialize);
-    LIB_FUNCTION(libSceSaveDataDialog, "en7gNVnh878", sceSaveDataDialogIsReadyToDisplay);
-    LIB_FUNCTION(libSceSaveDataDialog, "4tPhsP6FpDI", sceSaveDataDialogOpen);
-    LIB_FUNCTION(libSceSaveDataDialog, "V-uEeFKARJU", sceSaveDataDialogProgressBarInc);
-    LIB_FUNCTION(libSceSaveDataDialog, "hay1CfTmLyA", sceSaveDataDialogProgressBarSetValue);
-    LIB_FUNCTION(libSceSaveDataDialog, "YuH2FA7azqQ", sceSaveDataDialogTerminate);
-    LIB_FUNCTION(libSceSaveDataDialog, "KK3Bdg1RWK0", sceSaveDataDialogUpdateStatus);
+    module.AddExports("libSceSaveDataDialog", 1, "libSceSaveDataDialog",
+                      Hle::Export::Func<&sceSaveDataDialogClose, "fH46Lag88XY">,
+                      Hle::Export::Func<&sceSaveDataDialogGetResult, "yEiJ-qqr6Cg">,
+                      Hle::Export::Func<&sceSaveDataDialogGetStatus, "ERKzksauAJA">,
+                      Hle::Export::Func<&sceSaveDataDialogInitialize, "s9e3+YpRnzw">,
+                      Hle::Export::Func<&sceSaveDataDialogIsReadyToDisplay, "en7gNVnh878">,
+                      Hle::Export::Func<&sceSaveDataDialogOpen, "4tPhsP6FpDI">,
+                      Hle::Export::Func<&sceSaveDataDialogProgressBarInc, "V-uEeFKARJU">,
+                      Hle::Export::Func<&sceSaveDataDialogProgressBarSetValue, "hay1CfTmLyA">,
+                      Hle::Export::Func<&sceSaveDataDialogTerminate, "YuH2FA7azqQ">,
+                      Hle::Export::Func<&sceSaveDataDialogUpdateStatus, "KK3Bdg1RWK0">);
 };
 
 } // namespace Libraries::SaveData::Dialog

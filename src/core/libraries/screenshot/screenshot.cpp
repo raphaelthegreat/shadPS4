@@ -79,22 +79,23 @@ int PS4_SYSV_ABI sceScreenShotSetDrcParam() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceScreenShot = module.AddLibrary("libSceScreenShot", 1, "libSceScreenShot");
-    auto& libSceScreenShotDrc = module.AddLibrary("libSceScreenShotDrc", 1, "libSceScreenShot");
-    LIB_FUNCTION(libSceScreenShot, "AS45QoYHjc4", _Z5dummyv);
-    LIB_FUNCTION(libSceScreenShot, "JuMLLmmvRgk", sceScreenShotCapture);
-    LIB_FUNCTION(libSceScreenShot, "tIYf0W5VTi8", sceScreenShotDisable);
-    LIB_FUNCTION(libSceScreenShot, "ysfza71rm9M", sceScreenShotDisableNotification);
-    LIB_FUNCTION(libSceScreenShot, "2xxUtuC-RzE", sceScreenShotEnable);
-    LIB_FUNCTION(libSceScreenShot, "BDUaqlVdSAY", sceScreenShotEnableNotification);
-    LIB_FUNCTION(libSceScreenShot, "hNmK4SdhPT0", sceScreenShotGetAppInfo);
-    LIB_FUNCTION(libSceScreenShot, "VlAQIgXa2R0", sceScreenShotGetDrcParam);
-    LIB_FUNCTION(libSceScreenShot, "-SV-oTNGFQk", sceScreenShotIsDisabled);
-    LIB_FUNCTION(libSceScreenShot, "ICNJ-1POs84", sceScreenShotIsVshScreenCaptureDisabled);
-    LIB_FUNCTION(libSceScreenShot, "ahHhOf+QNkQ", sceScreenShotSetOverlayImage);
-    LIB_FUNCTION(libSceScreenShot, "73WQ4Jj0nJI", sceScreenShotSetOverlayImageWithOrigin);
-    LIB_FUNCTION(libSceScreenShot, "G7KlmIYFIZc", sceScreenShotSetParam);
-    LIB_FUNCTION(libSceScreenShotDrc, "itlWFWV3Tzc", sceScreenShotSetDrcParam);
+    module.AddExports("libSceScreenShot", 1, "libSceScreenShot",
+                      Hle::Export::Func<&_Z5dummyv, "AS45QoYHjc4">,
+                      Hle::Export::Func<&sceScreenShotCapture, "JuMLLmmvRgk">,
+                      Hle::Export::Func<&sceScreenShotDisable, "tIYf0W5VTi8">,
+                      Hle::Export::Func<&sceScreenShotDisableNotification, "ysfza71rm9M">,
+                      Hle::Export::Func<&sceScreenShotEnable, "2xxUtuC-RzE">,
+                      Hle::Export::Func<&sceScreenShotEnableNotification, "BDUaqlVdSAY">,
+                      Hle::Export::Func<&sceScreenShotGetAppInfo, "hNmK4SdhPT0">,
+                      Hle::Export::Func<&sceScreenShotGetDrcParam, "VlAQIgXa2R0">,
+                      Hle::Export::Func<&sceScreenShotIsDisabled, "-SV-oTNGFQk">,
+                      Hle::Export::Func<&sceScreenShotIsVshScreenCaptureDisabled, "ICNJ-1POs84">,
+                      Hle::Export::Func<&sceScreenShotSetOverlayImage, "ahHhOf+QNkQ">,
+                      Hle::Export::Func<&sceScreenShotSetOverlayImageWithOrigin, "73WQ4Jj0nJI">,
+                      Hle::Export::Func<&sceScreenShotSetParam, "G7KlmIYFIZc">);
+
+    module.AddExports("libSceScreenShotDrc", 1, "libSceScreenShot",
+                      Hle::Export::Func<&sceScreenShotSetDrcParam, "itlWFWV3Tzc">);
 };
 
 } // namespace Libraries::ScreenShot

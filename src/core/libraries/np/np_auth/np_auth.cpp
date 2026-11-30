@@ -383,26 +383,26 @@ s32 PS4_SYSV_ABI sceNpAuthGetIdTokenV3(s32 req_id, const OrbisNpAuthGetIdTokenPa
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceNpAuth = module.AddLibrary("libSceNpAuth", 1, "libSceNpAuth");
-    auto& libSceNpAuthCompat = module.AddLibrary("libSceNpAuthCompat", 1, "libSceNpAuth");
     g_shadnet_enabled = EmulatorSettings.IsShadNetEnabled();
 
-    LIB_FUNCTION(libSceNpAuth, "6bwFkosYRQg", sceNpAuthCreateRequest);
-    LIB_FUNCTION(libSceNpAuth, "N+mr7GjTvr8", sceNpAuthCreateAsyncRequest);
-    LIB_FUNCTION(libSceNpAuth, "KxGkOrQJTqY", sceNpAuthGetAuthorizationCode);
-    LIB_FUNCTION(libSceNpAuth, "qAUXQ9GdWp8", sceNpAuthGetAuthorizationCodeA);
-    LIB_FUNCTION(libSceNpAuth, "KI4dHLlTNl0", sceNpAuthGetAuthorizationCodeV3);
-    LIB_FUNCTION(libSceNpAuth, "uaB-LoJqHis", sceNpAuthGetIdToken);
-    LIB_FUNCTION(libSceNpAuth, "CocbHVIKPE8", sceNpAuthGetIdTokenA);
-    LIB_FUNCTION(libSceNpAuth, "RdsFVsgSpZY", sceNpAuthGetIdTokenV3);
-    LIB_FUNCTION(libSceNpAuth, "PM3IZCw-7m0", sceNpAuthSetTimeout);
-    LIB_FUNCTION(libSceNpAuth, "cE7wIsqXdZ8", sceNpAuthAbortRequest);
-    LIB_FUNCTION(libSceNpAuth, "SK-S7daqJSE", sceNpAuthWaitAsync);
-    LIB_FUNCTION(libSceNpAuth, "gjSyfzSsDcE", sceNpAuthPollAsync);
-    LIB_FUNCTION(libSceNpAuth, "H8wG9Bk-nPc", sceNpAuthDeleteRequest);
+    module.AddExports("libSceNpAuth", 1, "libSceNpAuth",
+                      Hle::Export::Func<&sceNpAuthCreateRequest, "6bwFkosYRQg">,
+                      Hle::Export::Func<&sceNpAuthCreateAsyncRequest, "N+mr7GjTvr8">,
+                      Hle::Export::Func<&sceNpAuthGetAuthorizationCode, "KxGkOrQJTqY">,
+                      Hle::Export::Func<&sceNpAuthGetAuthorizationCodeA, "qAUXQ9GdWp8">,
+                      Hle::Export::Func<&sceNpAuthGetAuthorizationCodeV3, "KI4dHLlTNl0">,
+                      Hle::Export::Func<&sceNpAuthGetIdToken, "uaB-LoJqHis">,
+                      Hle::Export::Func<&sceNpAuthGetIdTokenA, "CocbHVIKPE8">,
+                      Hle::Export::Func<&sceNpAuthGetIdTokenV3, "RdsFVsgSpZY">,
+                      Hle::Export::Func<&sceNpAuthSetTimeout, "PM3IZCw-7m0">,
+                      Hle::Export::Func<&sceNpAuthAbortRequest, "cE7wIsqXdZ8">,
+                      Hle::Export::Func<&sceNpAuthWaitAsync, "SK-S7daqJSE">,
+                      Hle::Export::Func<&sceNpAuthPollAsync, "gjSyfzSsDcE">,
+                      Hle::Export::Func<&sceNpAuthDeleteRequest, "H8wG9Bk-nPc">);
 
-    LIB_FUNCTION(libSceNpAuthCompat, "KxGkOrQJTqY", sceNpAuthGetAuthorizationCode);
-    LIB_FUNCTION(libSceNpAuthCompat, "uaB-LoJqHis", sceNpAuthGetIdToken);
+    module.AddExports("libSceNpAuthCompat", 1, "libSceNpAuth",
+                      Hle::Export::Func<&sceNpAuthGetAuthorizationCode, "KxGkOrQJTqY">,
+                      Hle::Export::Func<&sceNpAuthGetIdToken, "uaB-LoJqHis">);
 };
 
 } // namespace Libraries::Np::NpAuth

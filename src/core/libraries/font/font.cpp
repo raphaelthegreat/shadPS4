@@ -564,6 +564,13 @@ namespace Internal = Libraries::Font::Internal;
 
 namespace Libraries::Font {
 
+struct LibkernelImports {
+    Hle::Import::Func<&Kernel::sceKernelGetCompiledSdkVersion, "WB66evu8bsU">
+        sceKernelGetCompiledSdkVersion;
+};
+
+static const LibkernelImports* g_libkernel{};
+
 using Internal::AcquireCachedStyleLock;
 using Internal::AcquireFontLock;
 using Internal::AcquireLibraryLock;
@@ -632,7 +639,7 @@ s32 PS4_SYSV_ABI sceFontAttachDeviceCacheBuffer(OrbisFontLib library, void* buff
                 break;
             }
         }
-        Libraries::Kernel::sceKernelUsleep(0x1e);
+        Core::SleepGuestHost(0x1e);
     }
 
     const auto alloc_fn =
@@ -908,7 +915,7 @@ s32 PS4_SYSV_ABI sceFontClearDeviceCache(OrbisFontLib library) {
                 break;
             }
         }
-        Libraries::Kernel::sceKernelUsleep(0x1e);
+        Core::SleepGuestHost(0x1e);
     }
 
     s32 rc = ORBIS_FONT_ERROR_NOT_ATTACHED_CACHE_BUFFER;
@@ -1063,7 +1070,7 @@ s32 PS4_SYSV_ABI sceFontCreateLibraryWithEdition(const OrbisFontMem* memory,
 
     s32 sdk_version = 0;
     u32 sdk_version_u32 = 0;
-    if (Libraries::Kernel::sceKernelGetCompiledSdkVersion(&sdk_version) == ORBIS_OK) {
+    if (g_libkernel->sceKernelGetCompiledSdkVersion(&sdk_version) == ORBIS_OK) {
         sdk_version_u32 = static_cast<u32>(sdk_version);
     }
     const u32 edition_hi = static_cast<u32>(edition >> 32);
@@ -1232,7 +1239,7 @@ s32 PS4_SYSV_ABI sceFontCreateRendererWithEdition(const OrbisFontMem* memory,
                         if (rc == ORBIS_OK) {
                             s32 sdk_version = 0;
                             u32 sdk_version_u32 = 0;
-                            if (Libraries::Kernel::sceKernelGetCompiledSdkVersion(&sdk_version) ==
+                            if (g_libkernel->sceKernelGetCompiledSdkVersion(&sdk_version) ==
                                 ORBIS_OK) {
                                 sdk_version_u32 = static_cast<u32>(sdk_version);
                             }
@@ -1539,7 +1546,7 @@ s32 PS4_SYSV_ABI sceFontDestroyRenderer(OrbisFontRenderer* pRenderer) {
                     break;
                 }
             }
-            Libraries::Kernel::sceKernelUsleep(0x1e);
+            Core::SleepGuestHost(0x1e);
         }
 
         if (selection_value == 0) {
@@ -2878,7 +2885,7 @@ s32 PS4_SYSV_ABI sceFontOpenFontFile(OrbisFontLib library, const char* guest_pat
                 break;
             }
         }
-        Libraries::Kernel::sceKernelUsleep(0x1e);
+        Core::SleepGuestHost(0x1e);
     }
 
     const u32 font_max = ext_header->max_entries;
@@ -3170,7 +3177,7 @@ s32 PS4_SYSV_ABI sceFontOpenFontFile(OrbisFontLib library, const char* guest_pat
                     break;
                 }
             }
-            Libraries::Kernel::sceKernelUsleep(0x1e);
+            Core::SleepGuestHost(0x1e);
         }
 
         auto* head_ptr = reinterpret_cast<OrbisFontHandle*>(list_ptr);
@@ -3436,7 +3443,7 @@ s32 PS4_SYSV_ABI sceFontOpenFontInstance(OrbisFontHandle fontHandle, OrbisFontHa
                         break;
                     }
                 }
-                Libraries::Kernel::sceKernelUsleep(0x1e);
+                Core::SleepGuestHost(0x1e);
             }
 
             auto unlock_entry = [&](u32 updated) { *lock_word_ptr = updated & 0x7fffffffu; };
@@ -3492,7 +3499,7 @@ s32 PS4_SYSV_ABI sceFontOpenFontInstance(OrbisFontHandle fontHandle, OrbisFontHa
                             break;
                         }
                     }
-                    Libraries::Kernel::sceKernelUsleep(0x1e);
+                    Core::SleepGuestHost(0x1e);
                 }
                 if ((prev_lock & 0x0FFFFFFFu) != 0) {
                     inc.second->refcount--;
@@ -3542,7 +3549,7 @@ s32 PS4_SYSV_ABI sceFontOpenFontInstance(OrbisFontHandle fontHandle, OrbisFontHa
                     break;
                 }
             }
-            Libraries::Kernel::sceKernelUsleep(0x1e);
+            Core::SleepGuestHost(0x1e);
         }
 
         auto* head_ptr = reinterpret_cast<OrbisFontHandle*>(list_ptr);
@@ -3759,7 +3766,7 @@ s32 PS4_SYSV_ABI sceFontOpenFontMemory(OrbisFontLib library, const void* fontAdd
                 break;
             }
         }
-        Libraries::Kernel::sceKernelUsleep(0x1e);
+        Core::SleepGuestHost(0x1e);
     }
 
     const u32 font_max = ext_header->max_entries;
@@ -3832,7 +3839,7 @@ s32 PS4_SYSV_ABI sceFontOpenFontMemory(OrbisFontLib library, const void* fontAdd
                 break;
             }
         }
-        Libraries::Kernel::sceKernelUsleep(0x1e);
+        Core::SleepGuestHost(0x1e);
     }
 
     auto release_entry_lock = [&] {
@@ -3977,7 +3984,7 @@ s32 PS4_SYSV_ABI sceFontOpenFontMemory(OrbisFontLib library, const void* fontAdd
                     break;
                 }
             }
-            Libraries::Kernel::sceKernelUsleep(0x1e);
+            Core::SleepGuestHost(0x1e);
         }
 
         auto* head_ptr = reinterpret_cast<OrbisFontHandle*>(list_ptr);
@@ -4635,7 +4642,7 @@ s32 PS4_SYSV_ABI sceFontOpenFontSet(OrbisFontLib library, u32 fontSetType, u32 o
                             break;
                         }
                     }
-                    Libraries::Kernel::sceKernelUsleep(0x1e);
+                    Core::SleepGuestHost(0x1e);
                 }
 
                 u32 entry_index = 0xffffffffu;
@@ -4961,7 +4968,7 @@ s32 PS4_SYSV_ABI sceFontOpenFontSet(OrbisFontLib library, u32 fontSetType, u32 o
                         break;
                     }
                 }
-                Libraries::Kernel::sceKernelUsleep(0x1e);
+                Core::SleepGuestHost(0x1e);
             }
 
             auto* head_ptr = reinterpret_cast<OrbisFontHandle*>(list_ptr);
@@ -7360,236 +7367,244 @@ s32 PS4_SYSV_ABI Func_FE7E5AE95D3058F5() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceFont = module.AddLibrary("libSceFont", 1, "libSceFont");
-    LIB_FUNCTION(libSceFont, "CUKn5pX-NVY", sceFontAttachDeviceCacheBuffer);
-    LIB_FUNCTION(libSceFont, "3OdRkSjOcog", sceFontBindRenderer);
-    LIB_FUNCTION(libSceFont, "6DFUkCwQLa8", sceFontCharacterGetBidiLevel);
-    LIB_FUNCTION(libSceFont, "coCrV6IWplE", sceFontCharacterGetSyllableStringState);
-    LIB_FUNCTION(libSceFont, "zN3+nuA0SFQ", sceFontCharacterGetTextFontCode);
-    LIB_FUNCTION(libSceFont, "mxgmMj-Mq-o", sceFontCharacterGetTextOrder);
-    LIB_FUNCTION(libSceFont, "-P6X35Rq2-E", sceFontCharacterLooksFormatCharacters);
-    LIB_FUNCTION(libSceFont, "SaRlqtqaCew", sceFontCharacterLooksWhiteSpace);
-    LIB_FUNCTION(libSceFont, "6Gqlv5KdTbU", sceFontCharacterRefersTextBack);
-    LIB_FUNCTION(libSceFont, "BkjBP+YC19w", sceFontCharacterRefersTextNext);
-    LIB_FUNCTION(libSceFont, "lVSR5ftvNag", sceFontCharactersRefersTextCodes);
-    LIB_FUNCTION(libSceFont, "I9R5VC6eZWo", sceFontClearDeviceCache);
-    LIB_FUNCTION(libSceFont, "vzHs3C8lWJk", sceFontCloseFont);
-    LIB_FUNCTION(libSceFont, "MpKSBaYKluo", sceFontControl);
-    LIB_FUNCTION(libSceFont, "WBNBaj9XiJU", sceFontCreateGraphicsDevice);
-    LIB_FUNCTION(libSceFont, "4So0MC3oBIM", sceFontCreateGraphicsService);
-    LIB_FUNCTION(libSceFont, "NlO5Qlhjkng", sceFontCreateGraphicsServiceWithEdition);
-    LIB_FUNCTION(libSceFont, "nWrfPI4Okmg", sceFontCreateLibrary);
-    LIB_FUNCTION(libSceFont, "n590hj5Oe-k", sceFontCreateLibraryWithEdition);
-    LIB_FUNCTION(libSceFont, "u5fZd3KZcs0", sceFontCreateRenderer);
-    LIB_FUNCTION(libSceFont, "WaSFJoRWXaI", sceFontCreateRendererWithEdition);
-    LIB_FUNCTION(libSceFont, "MO24vDhmS4E", sceFontCreateString);
-    LIB_FUNCTION(libSceFont, "cYrMGk1wrMA", sceFontCreateWords);
-    LIB_FUNCTION(libSceFont, "7rogx92EEyc", sceFontCreateWritingLine);
-    LIB_FUNCTION(libSceFont, "8h-SOB-asgk", sceFontDefineAttribute);
-    LIB_FUNCTION(libSceFont, "LHDoRWVFGqk", sceFontDeleteGlyph);
-    LIB_FUNCTION(libSceFont, "5QG71IjgOpQ", sceFontDestroyGraphicsDevice);
-    LIB_FUNCTION(libSceFont, "zZQD3EwJo3c", sceFontDestroyGraphicsService);
-    LIB_FUNCTION(libSceFont, "FXP359ygujs", sceFontDestroyLibrary);
-    LIB_FUNCTION(libSceFont, "exAxkyVLt0s", sceFontDestroyRenderer);
-    LIB_FUNCTION(libSceFont, "SSCaczu2aMQ", sceFontDestroyString);
-    LIB_FUNCTION(libSceFont, "hWE4AwNixqY", sceFontDestroyWords);
-    LIB_FUNCTION(libSceFont, "PEjv7CVDRYs", sceFontDestroyWritingLine);
-    LIB_FUNCTION(libSceFont, "UuY-OJF+f0k", sceFontDettachDeviceCacheBuffer);
-    LIB_FUNCTION(libSceFont, "C-4Qw5Srlyw", sceFontGenerateCharGlyph);
-    LIB_FUNCTION(libSceFont, "5kx49CAlO-M", sceFontGetAttribute);
-    LIB_FUNCTION(libSceFont, "OINC0X9HGBY", sceFontGetCharGlyphCode);
-    LIB_FUNCTION(libSceFont, "L97d+3OgMlE", sceFontGetCharGlyphMetrics);
-    LIB_FUNCTION(libSceFont, "ynSqYL8VpoA", sceFontGetEffectSlant);
-    LIB_FUNCTION(libSceFont, "d7dDgRY+Bzw", sceFontGetEffectWeight);
-    LIB_FUNCTION(libSceFont, "ZB8xRemRRG8", sceFontGetFontGlyphsCount);
-    LIB_FUNCTION(libSceFont, "4X14YSK4Ldk", sceFontGetFontGlyphsOutlineProfile);
-    LIB_FUNCTION(libSceFont, "eb9S3zNlV5o", sceFontGetFontMetrics);
-    LIB_FUNCTION(libSceFont, "tiIlroGki+g", sceFontGetFontResolution);
-    LIB_FUNCTION(libSceFont, "3hVv3SNoL6E", sceFontGetFontStyleInformation);
-    LIB_FUNCTION(libSceFont, "gVQpMBuB7fE", sceFontGetGlyphExpandBufferState);
-    LIB_FUNCTION(libSceFont, "imxVx8lm+KM", sceFontGetHorizontalLayout);
-    LIB_FUNCTION(libSceFont, "sDuhHGNhHvE", sceFontGetKerning);
-    LIB_FUNCTION(libSceFont, "LzmHDnlcwfQ", sceFontGetLibrary);
-    LIB_FUNCTION(libSceFont, "BozJej5T6fs", sceFontGetPixelResolution);
-    LIB_FUNCTION(libSceFont, "IQtleGLL5pQ", sceFontGetRenderCharGlyphMetrics);
-    LIB_FUNCTION(libSceFont, "Gqa5Pp7y4MU", sceFontGetRenderEffectSlant);
-    LIB_FUNCTION(libSceFont, "woOjHrkjIYg", sceFontGetRenderEffectWeight);
-    LIB_FUNCTION(libSceFont, "ryPlnDDI3rU", sceFontGetRenderScaledKerning);
-    LIB_FUNCTION(libSceFont, "EY38A01lq2k", sceFontGetRenderScalePixel);
-    LIB_FUNCTION(libSceFont, "FEafYUcxEGo", sceFontGetRenderScalePoint);
-    LIB_FUNCTION(libSceFont, "8REoLjNGCpM", sceFontGetResolutionDpi);
-    LIB_FUNCTION(libSceFont, "CkVmLoCNN-8", sceFontGetScalePixel);
-    LIB_FUNCTION(libSceFont, "GoF2bhB7LYk", sceFontGetScalePoint);
-    LIB_FUNCTION(libSceFont, "IrXeG0Lc6nA", sceFontGetScriptLanguage);
-    LIB_FUNCTION(libSceFont, "7-miUT6pNQw", sceFontGetTypographicDesign);
-    LIB_FUNCTION(libSceFont, "3BrWWFU+4ts", sceFontGetVerticalLayout);
-    LIB_FUNCTION(libSceFont, "8-zmgsxkBek", sceFontGlyphDefineAttribute);
-    LIB_FUNCTION(libSceFont, "oO33Uex4Ui0", sceFontGlyphGetAttribute);
-    LIB_FUNCTION(libSceFont, "PXlA0M8ax40", sceFontGlyphGetGlyphForm);
-    LIB_FUNCTION(libSceFont, "XUfSWpLhrUw", sceFontGlyphGetMetricsForm);
-    LIB_FUNCTION(libSceFont, "lNnUqa1zA-M", sceFontGlyphGetScalePixel);
-    LIB_FUNCTION(libSceFont, "ntrc3bEWlvQ", sceFontGlyphRefersMetrics);
-    LIB_FUNCTION(libSceFont, "9kTbF59TjLs", sceFontGlyphRefersMetricsHorizontal);
-    LIB_FUNCTION(libSceFont, "nJavPEdMDvM", sceFontGlyphRefersMetricsHorizontalAdvance);
-    LIB_FUNCTION(libSceFont, "JCnVgZgcucs", sceFontGlyphRefersMetricsHorizontalX);
-    LIB_FUNCTION(libSceFont, "R1T4i+DOhNY", sceFontGlyphRefersOutline);
-    LIB_FUNCTION(libSceFont, "RmkXfBcZnrM", sceFontGlyphRenderImage);
-    LIB_FUNCTION(libSceFont, "r4KEihtwxGs", sceFontGlyphRenderImageHorizontal);
-    LIB_FUNCTION(libSceFont, "n22d-HIdmMg", sceFontGlyphRenderImageVertical);
-    LIB_FUNCTION(libSceFont, "RL2cAQgyXR8", sceFontGraphicsBeginFrame);
-    LIB_FUNCTION(libSceFont, "dUmIK6QjT7E", sceFontGraphicsDrawingCancel);
-    LIB_FUNCTION(libSceFont, "X2Vl3yU19Zw", sceFontGraphicsDrawingFinish);
-    LIB_FUNCTION(libSceFont, "DOmdOwV3Aqw", sceFontGraphicsEndFrame);
-    LIB_FUNCTION(libSceFont, "zdYdKRQC3rw", sceFontGraphicsExchangeResource);
-    LIB_FUNCTION(libSceFont, "UkMUIoj-e9s", sceFontGraphicsFillMethodInit);
-    LIB_FUNCTION(libSceFont, "DJURdcnVUqo", sceFontGraphicsFillPlotInit);
-    LIB_FUNCTION(libSceFont, "eQac6ftmBQQ", sceFontGraphicsFillPlotSetLayout);
-    LIB_FUNCTION(libSceFont, "PEYQJa+MWnk", sceFontGraphicsFillPlotSetMapping);
-    LIB_FUNCTION(libSceFont, "21g4m4kYF6g", sceFontGraphicsFillRatesInit);
-    LIB_FUNCTION(libSceFont, "pJzji5FvdxU", sceFontGraphicsFillRatesSetFillEffect);
-    LIB_FUNCTION(libSceFont, "scaro-xEuUM", sceFontGraphicsFillRatesSetLayout);
-    LIB_FUNCTION(libSceFont, "W66Kqtt0xU0", sceFontGraphicsFillRatesSetMapping);
-    LIB_FUNCTION(libSceFont, "FzpLsBQEegQ", sceFontGraphicsGetDeviceUsage);
-    LIB_FUNCTION(libSceFont, "W80hs0g5d+E", sceFontGraphicsRegionInit);
-    LIB_FUNCTION(libSceFont, "S48+njg9p-o", sceFontGraphicsRegionInitCircular);
-    LIB_FUNCTION(libSceFont, "wcOQ8Fz73+M", sceFontGraphicsRegionInitRoundish);
-    LIB_FUNCTION(libSceFont, "YBaw2Yyfd5E", sceFontGraphicsRelease);
-    LIB_FUNCTION(libSceFont, "qkySrQ4FGe0", sceFontGraphicsRenderResource);
-    LIB_FUNCTION(libSceFont, "qzNjJYKVli0", sceFontGraphicsSetFramePolicy);
-    LIB_FUNCTION(libSceFont, "9iRbHCtcx-o", sceFontGraphicsSetupClipping);
-    LIB_FUNCTION(libSceFont, "KZ3qPyz5Opc", sceFontGraphicsSetupColorRates);
-    LIB_FUNCTION(libSceFont, "LqclbpVzRvM", sceFontGraphicsSetupFillMethod);
-    LIB_FUNCTION(libSceFont, "Wl4FiI4qKY0", sceFontGraphicsSetupFillRates);
-    LIB_FUNCTION(libSceFont, "WC7s95TccVo", sceFontGraphicsSetupGlyphFill);
-    LIB_FUNCTION(libSceFont, "zC6I4ty37NA", sceFontGraphicsSetupGlyphFillPlot);
-    LIB_FUNCTION(libSceFont, "drZUF0XKTEI", sceFontGraphicsSetupHandleDefault);
-    LIB_FUNCTION(libSceFont, "MEAmHMynQXE", sceFontGraphicsSetupLocation);
-    LIB_FUNCTION(libSceFont, "XRUOmQhnYO4", sceFontGraphicsSetupPositioning);
-    LIB_FUNCTION(libSceFont, "98XGr2Bkklg", sceFontGraphicsSetupRotation);
-    LIB_FUNCTION(libSceFont, "Nj-ZUVOVAvc", sceFontGraphicsSetupScaling);
-    LIB_FUNCTION(libSceFont, "p0avT2ggev0", sceFontGraphicsSetupShapeFill);
-    LIB_FUNCTION(libSceFont, "0C5aKg9KghY", sceFontGraphicsSetupShapeFillPlot);
-    LIB_FUNCTION(libSceFont, "4pA3qqAcYco", sceFontGraphicsStructureCanvas);
-    LIB_FUNCTION(libSceFont, "cpjgdlMYdOM", sceFontGraphicsStructureCanvasSequence);
-    LIB_FUNCTION(libSceFont, "774Mee21wKk", sceFontGraphicsStructureDesign);
-    LIB_FUNCTION(libSceFont, "Hp3NIFhUXvQ", sceFontGraphicsStructureDesignResource);
-    LIB_FUNCTION(libSceFont, "bhmZlml6NBs", sceFontGraphicsStructureSurfaceTexture);
-    LIB_FUNCTION(libSceFont, "5sAWgysOBfE", sceFontGraphicsUpdateClipping);
-    LIB_FUNCTION(libSceFont, "W4e8obm+w6o", sceFontGraphicsUpdateColorRates);
-    LIB_FUNCTION(libSceFont, "EgIn3QBajPs", sceFontGraphicsUpdateFillMethod);
-    LIB_FUNCTION(libSceFont, "MnUYAs2jVuU", sceFontGraphicsUpdateFillRates);
-    LIB_FUNCTION(libSceFont, "R-oVDMusYbc", sceFontGraphicsUpdateGlyphFill);
-    LIB_FUNCTION(libSceFont, "b9R+HQuHSMI", sceFontGraphicsUpdateGlyphFillPlot);
-    LIB_FUNCTION(libSceFont, "IN4P5pJADQY", sceFontGraphicsUpdateLocation);
-    LIB_FUNCTION(libSceFont, "U+LLXdr2DxM", sceFontGraphicsUpdatePositioning);
-    LIB_FUNCTION(libSceFont, "yStTYSeb4NM", sceFontGraphicsUpdateRotation);
-    LIB_FUNCTION(libSceFont, "eDxmMoxE5xU", sceFontGraphicsUpdateScaling);
-    LIB_FUNCTION(libSceFont, "Ax6LQJJq6HQ", sceFontGraphicsUpdateShapeFill);
-    LIB_FUNCTION(libSceFont, "I5Rf2rXvBKQ", sceFontGraphicsUpdateShapeFillPlot);
-    LIB_FUNCTION(libSceFont, "whrS4oksXc4", sceFontMemoryInit);
-    LIB_FUNCTION(libSceFont, "h6hIgxXEiEc", sceFontMemoryTerm);
-    LIB_FUNCTION(libSceFont, "RvXyHMUiLhE", sceFontOpenFontFile);
-    LIB_FUNCTION(libSceFont, "JzCH3SCFnAU", sceFontOpenFontInstance);
-    LIB_FUNCTION(libSceFont, "KXUpebrFk1U", sceFontOpenFontMemory);
-    LIB_FUNCTION(libSceFont, "cKYtVmeSTcw", sceFontOpenFontSet);
-    LIB_FUNCTION(libSceFont, "Z2cdsqJH+5k", sceFontRebindRenderer);
-    LIB_FUNCTION(libSceFont, "3G4zhgKuxE8", sceFontRenderCharGlyphImage);
-    LIB_FUNCTION(libSceFont, "kAenWy1Zw5o", sceFontRenderCharGlyphImageHorizontal);
-    LIB_FUNCTION(libSceFont, "i6UNdSig1uE", sceFontRenderCharGlyphImageVertical);
-    LIB_FUNCTION(libSceFont, "amcmrY62BD4", sceFontRendererGetOutlineBufferSize);
-    LIB_FUNCTION(libSceFont, "ai6AfGrBs4o", sceFontRendererResetOutlineBuffer);
-    LIB_FUNCTION(libSceFont, "ydF+WuH0fAk", sceFontRendererSetOutlineBufferPolicy);
-    LIB_FUNCTION(libSceFont, "gdUCnU0gHdI", sceFontRenderSurfaceInit);
-    LIB_FUNCTION(libSceFont, "vRxf4d0ulPs", sceFontRenderSurfaceSetScissor);
-    LIB_FUNCTION(libSceFont, "0hr-w30SjiI", sceFontRenderSurfaceSetStyleFrame);
-    LIB_FUNCTION(libSceFont, "TMtqoFQjjbA", sceFontSetEffectSlant);
-    LIB_FUNCTION(libSceFont, "v0phZwa4R5o", sceFontSetEffectWeight);
-    LIB_FUNCTION(libSceFont, "kihFGYJee7o", sceFontSetFontsOpenMode);
-    LIB_FUNCTION(libSceFont, "I1acwR7Qp8E", sceFontSetResolutionDpi);
-    LIB_FUNCTION(libSceFont, "N1EBMeGhf7E", sceFontSetScalePixel);
-    LIB_FUNCTION(libSceFont, "sw65+7wXCKE", sceFontSetScalePoint);
-    LIB_FUNCTION(libSceFont, "PxSR9UfJ+SQ", sceFontSetScriptLanguage);
-    LIB_FUNCTION(libSceFont, "SnsZua35ngs", sceFontSetTypographicDesign);
-    LIB_FUNCTION(libSceFont, "lz9y9UFO2UU", sceFontSetupRenderEffectSlant);
-    LIB_FUNCTION(libSceFont, "XIGorvLusDQ", sceFontSetupRenderEffectWeight);
-    LIB_FUNCTION(libSceFont, "6vGCkkQJOcI", sceFontSetupRenderScalePixel);
-    LIB_FUNCTION(libSceFont, "nMZid4oDfi4", sceFontSetupRenderScalePoint);
-    LIB_FUNCTION(libSceFont, "ObkDGDBsVtw", sceFontStringGetTerminateCode);
-    LIB_FUNCTION(libSceFont, "+B-xlbiWDJ4", sceFontStringGetTerminateOrder);
-    LIB_FUNCTION(libSceFont, "o1vIEHeb6tw", sceFontStringGetWritingForm);
-    LIB_FUNCTION(libSceFont, "hq5LffQjz-s", sceFontStringRefersRenderCharacters);
-    LIB_FUNCTION(libSceFont, "Avv7OApgCJk", sceFontStringRefersTextCharacters);
-    LIB_FUNCTION(libSceFont, "lOfduYnjgbo", sceFontStyleFrameGetEffectSlant);
-    LIB_FUNCTION(libSceFont, "HIUdjR-+Wl8", sceFontStyleFrameGetEffectWeight);
-    LIB_FUNCTION(libSceFont, "VSw18Aqzl0U", sceFontStyleFrameGetResolutionDpi);
-    LIB_FUNCTION(libSceFont, "2QfqfeLblbg", sceFontStyleFrameGetScalePixel);
-    LIB_FUNCTION(libSceFont, "7x2xKiiB7MA", sceFontStyleFrameGetScalePoint);
-    LIB_FUNCTION(libSceFont, "la2AOWnHEAc", sceFontStyleFrameInit);
-    LIB_FUNCTION(libSceFont, "394sckksiCU", sceFontStyleFrameSetEffectSlant);
-    LIB_FUNCTION(libSceFont, "faw77-pEBmU", sceFontStyleFrameSetEffectWeight);
-    LIB_FUNCTION(libSceFont, "dB4-3Wdwls8", sceFontStyleFrameSetResolutionDpi);
-    LIB_FUNCTION(libSceFont, "da4rQ4-+p-4", sceFontStyleFrameSetScalePixel);
-    LIB_FUNCTION(libSceFont, "O997laxY-Ys", sceFontStyleFrameSetScalePoint);
-    LIB_FUNCTION(libSceFont, "dUmABkAnVgk", sceFontStyleFrameUnsetEffectSlant);
-    LIB_FUNCTION(libSceFont, "hwsuXgmKdaw", sceFontStyleFrameUnsetEffectWeight);
-    LIB_FUNCTION(libSceFont, "bePC0L0vQWY", sceFontStyleFrameUnsetScale);
-    LIB_FUNCTION(libSceFont, "mz2iTY0MK4A", sceFontSupportExternalFonts);
-    LIB_FUNCTION(libSceFont, "71w5DzObuZI", sceFontSupportGlyphs);
-    LIB_FUNCTION(libSceFont, "SsRbbCiWoGw", sceFontSupportSystemFonts);
-    LIB_FUNCTION(libSceFont, "IPoYwwlMx-g", sceFontTextCodesStepBack);
-    LIB_FUNCTION(libSceFont, "olSmXY+XP1E", sceFontTextCodesStepNext);
-    LIB_FUNCTION(libSceFont, "oaJ1BpN2FQk", sceFontTextSourceInit);
-    LIB_FUNCTION(libSceFont, "VRFd3diReec", sceFontTextSourceRewind);
-    LIB_FUNCTION(libSceFont, "eCRMCSk96NU", sceFontTextSourceSetDefaultFont);
-    LIB_FUNCTION(libSceFont, "OqQKX0h5COw", sceFontTextSourceSetWritingForm);
-    LIB_FUNCTION(libSceFont, "1QjhKxrsOB8", sceFontUnbindRenderer);
-    LIB_FUNCTION(libSceFont, "H-FNq8isKE0", sceFontWordsFindWordCharacters);
-    LIB_FUNCTION(libSceFont, "fljdejMcG1c", sceFontWritingGetRenderMetrics);
-    LIB_FUNCTION(libSceFont, "fD5rqhEXKYQ", sceFontWritingInit);
-    LIB_FUNCTION(libSceFont, "1+DgKL0haWQ", sceFontWritingLineClear);
-    LIB_FUNCTION(libSceFont, "JQKWIsS9joE", sceFontWritingLineGetOrderingSpace);
-    LIB_FUNCTION(libSceFont, "nlU2VnfpqTM", sceFontWritingLineGetRenderMetrics);
-    LIB_FUNCTION(libSceFont, "+FYcYefsVX0", sceFontWritingLineRefersRenderStep);
-    LIB_FUNCTION(libSceFont, "wyKFUOWdu3Q", sceFontWritingLineWritesOrder);
-    LIB_FUNCTION(libSceFont, "W-2WOXEHGck", sceFontWritingRefersRenderStep);
-    LIB_FUNCTION(libSceFont, "f4Onl7efPEY", sceFontWritingRefersRenderStepCharacter);
-    LIB_FUNCTION(libSceFont, "BbCZjJizU4A", sceFontWritingSetMaskInvisible);
-    LIB_FUNCTION(libSceFont, "APTXePHIjLM", Func_00F4D778F1C88CB3);
-    LIB_FUNCTION(libSceFont, "A8ZQAl+7Dec", Func_03C650025FBB0DE7);
-    LIB_FUNCTION(libSceFont, "B+q4oWOyfho", Func_07EAB8A163B27E1A);
-    LIB_FUNCTION(libSceFont, "CUCOiOT5fOM", Func_09408E88E4F97CE3);
-    LIB_FUNCTION(libSceFont, "CfkpBe2CqBQ", Func_09F92905ED82A814);
-    LIB_FUNCTION(libSceFont, "DRQs7hqyGr4", Func_0D142CEE1AB21ABE);
-    LIB_FUNCTION(libSceFont, "FL0unhGcFvI", Func_14BD2E9E119C16F2);
-    LIB_FUNCTION(libSceFont, "GsU8nt6ujXU", Func_1AC53C9EDEAE8D75);
-    LIB_FUNCTION(libSceFont, "HUARhdXiTD0", Func_1D401185D5E24C3D);
-    LIB_FUNCTION(libSceFont, "HoPNIMLMmW8", Func_1E83CD20C2CC996F);
-    LIB_FUNCTION(libSceFont, "MUsfdluf54o", Func_314B1F765B9FE78A);
-    LIB_FUNCTION(libSceFont, "NQ5nJf7eKeE", Func_350E6725FEDE29E1);
-    LIB_FUNCTION(libSceFont, "Pbdz8KYEvzk", Func_3DB773F0A604BF39);
-    LIB_FUNCTION(libSceFont, "T-Sd0h4xGxw", Func_4FF49DD21E311B1C);
-    LIB_FUNCTION(libSceFont, "UmKHZkpJOYE", Func_526287664A493981);
-    LIB_FUNCTION(libSceFont, "VcpxjbyEpuk", Func_55CA718DBC84A6E9);
-    LIB_FUNCTION(libSceFont, "Vj-F8HBqi00", Func_563FC5F0706A8B4D);
-    LIB_FUNCTION(libSceFont, "Vp4uzTQpD0U", Func_569E2ECD34290F45);
-    LIB_FUNCTION(libSceFont, "WgR3W2vkdoU", Func_5A04775B6BE47685);
-    LIB_FUNCTION(libSceFont, "X9k7yrb3l1A", Func_5FD93BCAB6F79750);
-    LIB_FUNCTION(libSceFont, "YrU5j4ZL07Q", Func_62B5398F864BD3B4);
-    LIB_FUNCTION(libSceFont, "b5AQKU2CI2c", Func_6F9010294D822367);
-    LIB_FUNCTION(libSceFont, "d1fpR0I6emc", Func_7757E947423A7A67);
-    LIB_FUNCTION(libSceFont, "fga6Ugd-VPo", Func_7E06BA52077F54FA);
-    LIB_FUNCTION(libSceFont, "k7Nt6gITEdY", Func_93B36DEA021311D6);
-    LIB_FUNCTION(libSceFont, "lLCJHnERWYo", Func_94B0891E7111598A);
-    LIB_FUNCTION(libSceFont, "l4XJEowv580", Func_9785C9128C2FE7CD);
-    LIB_FUNCTION(libSceFont, "l9+8m2X7wOE", Func_97DFBC9B65FBC0E1);
-    LIB_FUNCTION(libSceFont, "rNlxdAXX08o", Func_ACD9717405D7D3CA);
-    LIB_FUNCTION(libSceFont, "sZqK7D-U8W8", Func_B19A8AEC3FD4F16F);
-    LIB_FUNCTION(libSceFont, "wQ9IitfPED0", Func_C10F488AD7CF103D);
-    LIB_FUNCTION(libSceFont, "0Mi1-0poJsc", Func_D0C8B5FF4A6826C7);
-    LIB_FUNCTION(libSceFont, "5I080Bw0KjM", Func_E48D3CD01C342A33);
-    LIB_FUNCTION(libSceFont, "6slrIYa3HhQ", Func_EAC96B2186B71E14);
-    LIB_FUNCTION(libSceFont, "-keIqW70YlY", Func_FE4788A96EF46256);
-    LIB_FUNCTION(libSceFont, "-n5a6V0wWPU", Func_FE7E5AE95D3058F5);
+    g_libkernel = &module.AddImports<LibkernelImports>("libkernel", "libkernel", 1);
+
+    module.AddExports("libSceFont", 1, "libSceFont",
+                      Hle::Export::Func<&sceFontAttachDeviceCacheBuffer, "CUKn5pX-NVY">,
+                      Hle::Export::Func<&sceFontBindRenderer, "3OdRkSjOcog">,
+                      Hle::Export::Func<&sceFontCharacterGetBidiLevel, "6DFUkCwQLa8">,
+                      Hle::Export::Func<&sceFontCharacterGetSyllableStringState, "coCrV6IWplE">,
+                      Hle::Export::Func<&sceFontCharacterGetTextFontCode, "zN3+nuA0SFQ">,
+                      Hle::Export::Func<&sceFontCharacterGetTextOrder, "mxgmMj-Mq-o">,
+                      Hle::Export::Func<&sceFontCharacterLooksFormatCharacters, "-P6X35Rq2-E">,
+                      Hle::Export::Func<&sceFontCharacterLooksWhiteSpace, "SaRlqtqaCew">,
+                      Hle::Export::Func<&sceFontCharacterRefersTextBack, "6Gqlv5KdTbU">,
+                      Hle::Export::Func<&sceFontCharacterRefersTextNext, "BkjBP+YC19w">,
+                      Hle::Export::Func<&sceFontCharactersRefersTextCodes, "lVSR5ftvNag">,
+                      Hle::Export::Func<&sceFontClearDeviceCache, "I9R5VC6eZWo">,
+                      Hle::Export::Func<&sceFontCloseFont, "vzHs3C8lWJk">,
+                      Hle::Export::Func<&sceFontControl, "MpKSBaYKluo">,
+                      Hle::Export::Func<&sceFontCreateGraphicsDevice, "WBNBaj9XiJU">,
+                      Hle::Export::Func<&sceFontCreateGraphicsService, "4So0MC3oBIM">,
+                      Hle::Export::Func<&sceFontCreateGraphicsServiceWithEdition, "NlO5Qlhjkng">,
+                      Hle::Export::Func<&sceFontCreateLibrary, "nWrfPI4Okmg">,
+                      Hle::Export::Func<&sceFontCreateLibraryWithEdition, "n590hj5Oe-k">,
+                      Hle::Export::Func<&sceFontCreateRenderer, "u5fZd3KZcs0">,
+                      Hle::Export::Func<&sceFontCreateRendererWithEdition, "WaSFJoRWXaI">,
+                      Hle::Export::Func<&sceFontCreateString, "MO24vDhmS4E">,
+                      Hle::Export::Func<&sceFontCreateWords, "cYrMGk1wrMA">,
+                      Hle::Export::Func<&sceFontCreateWritingLine, "7rogx92EEyc">,
+                      Hle::Export::Func<&sceFontDefineAttribute, "8h-SOB-asgk">,
+                      Hle::Export::Func<&sceFontDeleteGlyph, "LHDoRWVFGqk">,
+                      Hle::Export::Func<&sceFontDestroyGraphicsDevice, "5QG71IjgOpQ">,
+                      Hle::Export::Func<&sceFontDestroyGraphicsService, "zZQD3EwJo3c">,
+                      Hle::Export::Func<&sceFontDestroyLibrary, "FXP359ygujs">,
+                      Hle::Export::Func<&sceFontDestroyRenderer, "exAxkyVLt0s">,
+                      Hle::Export::Func<&sceFontDestroyString, "SSCaczu2aMQ">,
+                      Hle::Export::Func<&sceFontDestroyWords, "hWE4AwNixqY">,
+                      Hle::Export::Func<&sceFontDestroyWritingLine, "PEjv7CVDRYs">,
+                      Hle::Export::Func<&sceFontDettachDeviceCacheBuffer, "UuY-OJF+f0k">,
+                      Hle::Export::Func<&sceFontGenerateCharGlyph, "C-4Qw5Srlyw">,
+                      Hle::Export::Func<&sceFontGetAttribute, "5kx49CAlO-M">,
+                      Hle::Export::Func<&sceFontGetCharGlyphCode, "OINC0X9HGBY">,
+                      Hle::Export::Func<&sceFontGetCharGlyphMetrics, "L97d+3OgMlE">,
+                      Hle::Export::Func<&sceFontGetEffectSlant, "ynSqYL8VpoA">,
+                      Hle::Export::Func<&sceFontGetEffectWeight, "d7dDgRY+Bzw">,
+                      Hle::Export::Func<&sceFontGetFontGlyphsCount, "ZB8xRemRRG8">,
+                      Hle::Export::Func<&sceFontGetFontGlyphsOutlineProfile, "4X14YSK4Ldk">,
+                      Hle::Export::Func<&sceFontGetFontMetrics, "eb9S3zNlV5o">,
+                      Hle::Export::Func<&sceFontGetFontResolution, "tiIlroGki+g">,
+                      Hle::Export::Func<&sceFontGetFontStyleInformation, "3hVv3SNoL6E">,
+                      Hle::Export::Func<&sceFontGetGlyphExpandBufferState, "gVQpMBuB7fE">,
+                      Hle::Export::Func<&sceFontGetHorizontalLayout, "imxVx8lm+KM">,
+                      Hle::Export::Func<&sceFontGetKerning, "sDuhHGNhHvE">,
+                      Hle::Export::Func<&sceFontGetLibrary, "LzmHDnlcwfQ">,
+                      Hle::Export::Func<&sceFontGetPixelResolution, "BozJej5T6fs">,
+                      Hle::Export::Func<&sceFontGetRenderCharGlyphMetrics, "IQtleGLL5pQ">,
+                      Hle::Export::Func<&sceFontGetRenderEffectSlant, "Gqa5Pp7y4MU">,
+                      Hle::Export::Func<&sceFontGetRenderEffectWeight, "woOjHrkjIYg">,
+                      Hle::Export::Func<&sceFontGetRenderScaledKerning, "ryPlnDDI3rU">,
+                      Hle::Export::Func<&sceFontGetRenderScalePixel, "EY38A01lq2k">,
+                      Hle::Export::Func<&sceFontGetRenderScalePoint, "FEafYUcxEGo">,
+                      Hle::Export::Func<&sceFontGetResolutionDpi, "8REoLjNGCpM">,
+                      Hle::Export::Func<&sceFontGetScalePixel, "CkVmLoCNN-8">,
+                      Hle::Export::Func<&sceFontGetScalePoint, "GoF2bhB7LYk">,
+                      Hle::Export::Func<&sceFontGetScriptLanguage, "IrXeG0Lc6nA">,
+                      Hle::Export::Func<&sceFontGetTypographicDesign, "7-miUT6pNQw">,
+                      Hle::Export::Func<&sceFontGetVerticalLayout, "3BrWWFU+4ts">,
+                      Hle::Export::Func<&sceFontGlyphDefineAttribute, "8-zmgsxkBek">,
+                      Hle::Export::Func<&sceFontGlyphGetAttribute, "oO33Uex4Ui0">);
+
+    module.AddExports("libSceFont", 1, "libSceFont",
+                      Hle::Export::Func<&sceFontGlyphGetGlyphForm, "PXlA0M8ax40">,
+                      Hle::Export::Func<&sceFontGlyphGetMetricsForm, "XUfSWpLhrUw">,
+                      Hle::Export::Func<&sceFontGlyphGetScalePixel, "lNnUqa1zA-M">,
+                      Hle::Export::Func<&sceFontGlyphRefersMetrics, "ntrc3bEWlvQ">,
+                      Hle::Export::Func<&sceFontGlyphRefersMetricsHorizontal, "9kTbF59TjLs">,
+                      Hle::Export::Func<&sceFontGlyphRefersMetricsHorizontalAdvance, "nJavPEdMDvM">,
+                      Hle::Export::Func<&sceFontGlyphRefersMetricsHorizontalX, "JCnVgZgcucs">,
+                      Hle::Export::Func<&sceFontGlyphRefersOutline, "R1T4i+DOhNY">,
+                      Hle::Export::Func<&sceFontGlyphRenderImage, "RmkXfBcZnrM">,
+                      Hle::Export::Func<&sceFontGlyphRenderImageHorizontal, "r4KEihtwxGs">,
+                      Hle::Export::Func<&sceFontGlyphRenderImageVertical, "n22d-HIdmMg">,
+                      Hle::Export::Func<&sceFontGraphicsBeginFrame, "RL2cAQgyXR8">,
+                      Hle::Export::Func<&sceFontGraphicsDrawingCancel, "dUmIK6QjT7E">,
+                      Hle::Export::Func<&sceFontGraphicsDrawingFinish, "X2Vl3yU19Zw">,
+                      Hle::Export::Func<&sceFontGraphicsEndFrame, "DOmdOwV3Aqw">,
+                      Hle::Export::Func<&sceFontGraphicsExchangeResource, "zdYdKRQC3rw">,
+                      Hle::Export::Func<&sceFontGraphicsFillMethodInit, "UkMUIoj-e9s">,
+                      Hle::Export::Func<&sceFontGraphicsFillPlotInit, "DJURdcnVUqo">,
+                      Hle::Export::Func<&sceFontGraphicsFillPlotSetLayout, "eQac6ftmBQQ">,
+                      Hle::Export::Func<&sceFontGraphicsFillPlotSetMapping, "PEYQJa+MWnk">,
+                      Hle::Export::Func<&sceFontGraphicsFillRatesInit, "21g4m4kYF6g">,
+                      Hle::Export::Func<&sceFontGraphicsFillRatesSetFillEffect, "pJzji5FvdxU">,
+                      Hle::Export::Func<&sceFontGraphicsFillRatesSetLayout, "scaro-xEuUM">,
+                      Hle::Export::Func<&sceFontGraphicsFillRatesSetMapping, "W66Kqtt0xU0">,
+                      Hle::Export::Func<&sceFontGraphicsGetDeviceUsage, "FzpLsBQEegQ">,
+                      Hle::Export::Func<&sceFontGraphicsRegionInit, "W80hs0g5d+E">,
+                      Hle::Export::Func<&sceFontGraphicsRegionInitCircular, "S48+njg9p-o">,
+                      Hle::Export::Func<&sceFontGraphicsRegionInitRoundish, "wcOQ8Fz73+M">,
+                      Hle::Export::Func<&sceFontGraphicsRelease, "YBaw2Yyfd5E">,
+                      Hle::Export::Func<&sceFontGraphicsRenderResource, "qkySrQ4FGe0">,
+                      Hle::Export::Func<&sceFontGraphicsSetFramePolicy, "qzNjJYKVli0">,
+                      Hle::Export::Func<&sceFontGraphicsSetupClipping, "9iRbHCtcx-o">,
+                      Hle::Export::Func<&sceFontGraphicsSetupColorRates, "KZ3qPyz5Opc">,
+                      Hle::Export::Func<&sceFontGraphicsSetupFillMethod, "LqclbpVzRvM">,
+                      Hle::Export::Func<&sceFontGraphicsSetupFillRates, "Wl4FiI4qKY0">,
+                      Hle::Export::Func<&sceFontGraphicsSetupGlyphFill, "WC7s95TccVo">,
+                      Hle::Export::Func<&sceFontGraphicsSetupGlyphFillPlot, "zC6I4ty37NA">,
+                      Hle::Export::Func<&sceFontGraphicsSetupHandleDefault, "drZUF0XKTEI">,
+                      Hle::Export::Func<&sceFontGraphicsSetupLocation, "MEAmHMynQXE">,
+                      Hle::Export::Func<&sceFontGraphicsSetupPositioning, "XRUOmQhnYO4">,
+                      Hle::Export::Func<&sceFontGraphicsSetupRotation, "98XGr2Bkklg">,
+                      Hle::Export::Func<&sceFontGraphicsSetupScaling, "Nj-ZUVOVAvc">,
+                      Hle::Export::Func<&sceFontGraphicsSetupShapeFill, "p0avT2ggev0">,
+                      Hle::Export::Func<&sceFontGraphicsSetupShapeFillPlot, "0C5aKg9KghY">,
+                      Hle::Export::Func<&sceFontGraphicsStructureCanvas, "4pA3qqAcYco">,
+                      Hle::Export::Func<&sceFontGraphicsStructureCanvasSequence, "cpjgdlMYdOM">,
+                      Hle::Export::Func<&sceFontGraphicsStructureDesign, "774Mee21wKk">,
+                      Hle::Export::Func<&sceFontGraphicsStructureDesignResource, "Hp3NIFhUXvQ">,
+                      Hle::Export::Func<&sceFontGraphicsStructureSurfaceTexture, "bhmZlml6NBs">,
+                      Hle::Export::Func<&sceFontGraphicsUpdateClipping, "5sAWgysOBfE">,
+                      Hle::Export::Func<&sceFontGraphicsUpdateColorRates, "W4e8obm+w6o">,
+                      Hle::Export::Func<&sceFontGraphicsUpdateFillMethod, "EgIn3QBajPs">,
+                      Hle::Export::Func<&sceFontGraphicsUpdateFillRates, "MnUYAs2jVuU">,
+                      Hle::Export::Func<&sceFontGraphicsUpdateGlyphFill, "R-oVDMusYbc">,
+                      Hle::Export::Func<&sceFontGraphicsUpdateGlyphFillPlot, "b9R+HQuHSMI">,
+                      Hle::Export::Func<&sceFontGraphicsUpdateLocation, "IN4P5pJADQY">,
+                      Hle::Export::Func<&sceFontGraphicsUpdatePositioning, "U+LLXdr2DxM">,
+                      Hle::Export::Func<&sceFontGraphicsUpdateRotation, "yStTYSeb4NM">,
+                      Hle::Export::Func<&sceFontGraphicsUpdateScaling, "eDxmMoxE5xU">,
+                      Hle::Export::Func<&sceFontGraphicsUpdateShapeFill, "Ax6LQJJq6HQ">,
+                      Hle::Export::Func<&sceFontGraphicsUpdateShapeFillPlot, "I5Rf2rXvBKQ">,
+                      Hle::Export::Func<&sceFontMemoryInit, "whrS4oksXc4">,
+                      Hle::Export::Func<&sceFontMemoryTerm, "h6hIgxXEiEc">,
+                      Hle::Export::Func<&sceFontOpenFontFile, "RvXyHMUiLhE">);
+
+    module.AddExports("libSceFont", 1, "libSceFont",
+                      Hle::Export::Func<&sceFontOpenFontInstance, "JzCH3SCFnAU">,
+                      Hle::Export::Func<&sceFontOpenFontMemory, "KXUpebrFk1U">,
+                      Hle::Export::Func<&sceFontOpenFontSet, "cKYtVmeSTcw">,
+                      Hle::Export::Func<&sceFontRebindRenderer, "Z2cdsqJH+5k">,
+                      Hle::Export::Func<&sceFontRenderCharGlyphImage, "3G4zhgKuxE8">,
+                      Hle::Export::Func<&sceFontRenderCharGlyphImageHorizontal, "kAenWy1Zw5o">,
+                      Hle::Export::Func<&sceFontRenderCharGlyphImageVertical, "i6UNdSig1uE">,
+                      Hle::Export::Func<&sceFontRendererGetOutlineBufferSize, "amcmrY62BD4">,
+                      Hle::Export::Func<&sceFontRendererResetOutlineBuffer, "ai6AfGrBs4o">,
+                      Hle::Export::Func<&sceFontRendererSetOutlineBufferPolicy, "ydF+WuH0fAk">,
+                      Hle::Export::Func<&sceFontRenderSurfaceInit, "gdUCnU0gHdI">,
+                      Hle::Export::Func<&sceFontRenderSurfaceSetScissor, "vRxf4d0ulPs">,
+                      Hle::Export::Func<&sceFontRenderSurfaceSetStyleFrame, "0hr-w30SjiI">,
+                      Hle::Export::Func<&sceFontSetEffectSlant, "TMtqoFQjjbA">,
+                      Hle::Export::Func<&sceFontSetEffectWeight, "v0phZwa4R5o">,
+                      Hle::Export::Func<&sceFontSetFontsOpenMode, "kihFGYJee7o">,
+                      Hle::Export::Func<&sceFontSetResolutionDpi, "I1acwR7Qp8E">,
+                      Hle::Export::Func<&sceFontSetScalePixel, "N1EBMeGhf7E">,
+                      Hle::Export::Func<&sceFontSetScalePoint, "sw65+7wXCKE">,
+                      Hle::Export::Func<&sceFontSetScriptLanguage, "PxSR9UfJ+SQ">,
+                      Hle::Export::Func<&sceFontSetTypographicDesign, "SnsZua35ngs">,
+                      Hle::Export::Func<&sceFontSetupRenderEffectSlant, "lz9y9UFO2UU">,
+                      Hle::Export::Func<&sceFontSetupRenderEffectWeight, "XIGorvLusDQ">,
+                      Hle::Export::Func<&sceFontSetupRenderScalePixel, "6vGCkkQJOcI">,
+                      Hle::Export::Func<&sceFontSetupRenderScalePoint, "nMZid4oDfi4">,
+                      Hle::Export::Func<&sceFontStringGetTerminateCode, "ObkDGDBsVtw">,
+                      Hle::Export::Func<&sceFontStringGetTerminateOrder, "+B-xlbiWDJ4">,
+                      Hle::Export::Func<&sceFontStringGetWritingForm, "o1vIEHeb6tw">,
+                      Hle::Export::Func<&sceFontStringRefersRenderCharacters, "hq5LffQjz-s">,
+                      Hle::Export::Func<&sceFontStringRefersTextCharacters, "Avv7OApgCJk">,
+                      Hle::Export::Func<&sceFontStyleFrameGetEffectSlant, "lOfduYnjgbo">,
+                      Hle::Export::Func<&sceFontStyleFrameGetEffectWeight, "HIUdjR-+Wl8">,
+                      Hle::Export::Func<&sceFontStyleFrameGetResolutionDpi, "VSw18Aqzl0U">,
+                      Hle::Export::Func<&sceFontStyleFrameGetScalePixel, "2QfqfeLblbg">,
+                      Hle::Export::Func<&sceFontStyleFrameGetScalePoint, "7x2xKiiB7MA">,
+                      Hle::Export::Func<&sceFontStyleFrameInit, "la2AOWnHEAc">,
+                      Hle::Export::Func<&sceFontStyleFrameSetEffectSlant, "394sckksiCU">,
+                      Hle::Export::Func<&sceFontStyleFrameSetEffectWeight, "faw77-pEBmU">,
+                      Hle::Export::Func<&sceFontStyleFrameSetResolutionDpi, "dB4-3Wdwls8">,
+                      Hle::Export::Func<&sceFontStyleFrameSetScalePixel, "da4rQ4-+p-4">,
+                      Hle::Export::Func<&sceFontStyleFrameSetScalePoint, "O997laxY-Ys">,
+                      Hle::Export::Func<&sceFontStyleFrameUnsetEffectSlant, "dUmABkAnVgk">,
+                      Hle::Export::Func<&sceFontStyleFrameUnsetEffectWeight, "hwsuXgmKdaw">,
+                      Hle::Export::Func<&sceFontStyleFrameUnsetScale, "bePC0L0vQWY">,
+                      Hle::Export::Func<&sceFontSupportExternalFonts, "mz2iTY0MK4A">,
+                      Hle::Export::Func<&sceFontSupportGlyphs, "71w5DzObuZI">,
+                      Hle::Export::Func<&sceFontSupportSystemFonts, "SsRbbCiWoGw">,
+                      Hle::Export::Func<&sceFontTextCodesStepBack, "IPoYwwlMx-g">,
+                      Hle::Export::Func<&sceFontTextCodesStepNext, "olSmXY+XP1E">,
+                      Hle::Export::Func<&sceFontTextSourceInit, "oaJ1BpN2FQk">,
+                      Hle::Export::Func<&sceFontTextSourceRewind, "VRFd3diReec">,
+                      Hle::Export::Func<&sceFontTextSourceSetDefaultFont, "eCRMCSk96NU">,
+                      Hle::Export::Func<&sceFontTextSourceSetWritingForm, "OqQKX0h5COw">,
+                      Hle::Export::Func<&sceFontUnbindRenderer, "1QjhKxrsOB8">,
+                      Hle::Export::Func<&sceFontWordsFindWordCharacters, "H-FNq8isKE0">,
+                      Hle::Export::Func<&sceFontWritingGetRenderMetrics, "fljdejMcG1c">,
+                      Hle::Export::Func<&sceFontWritingInit, "fD5rqhEXKYQ">,
+                      Hle::Export::Func<&sceFontWritingLineClear, "1+DgKL0haWQ">,
+                      Hle::Export::Func<&sceFontWritingLineGetOrderingSpace, "JQKWIsS9joE">,
+                      Hle::Export::Func<&sceFontWritingLineGetRenderMetrics, "nlU2VnfpqTM">,
+                      Hle::Export::Func<&sceFontWritingLineRefersRenderStep, "+FYcYefsVX0">,
+                      Hle::Export::Func<&sceFontWritingLineWritesOrder, "wyKFUOWdu3Q">,
+                      Hle::Export::Func<&sceFontWritingRefersRenderStep, "W-2WOXEHGck">,
+                      Hle::Export::Func<&sceFontWritingRefersRenderStepCharacter, "f4Onl7efPEY">);
+
+    module.AddExports("libSceFont", 1, "libSceFont",
+                      Hle::Export::Func<&sceFontWritingSetMaskInvisible, "BbCZjJizU4A">,
+                      Hle::Export::Func<&Func_00F4D778F1C88CB3, "APTXePHIjLM">,
+                      Hle::Export::Func<&Func_03C650025FBB0DE7, "A8ZQAl+7Dec">,
+                      Hle::Export::Func<&Func_07EAB8A163B27E1A, "B+q4oWOyfho">,
+                      Hle::Export::Func<&Func_09408E88E4F97CE3, "CUCOiOT5fOM">,
+                      Hle::Export::Func<&Func_09F92905ED82A814, "CfkpBe2CqBQ">,
+                      Hle::Export::Func<&Func_0D142CEE1AB21ABE, "DRQs7hqyGr4">,
+                      Hle::Export::Func<&Func_14BD2E9E119C16F2, "FL0unhGcFvI">,
+                      Hle::Export::Func<&Func_1AC53C9EDEAE8D75, "GsU8nt6ujXU">,
+                      Hle::Export::Func<&Func_1D401185D5E24C3D, "HUARhdXiTD0">,
+                      Hle::Export::Func<&Func_1E83CD20C2CC996F, "HoPNIMLMmW8">,
+                      Hle::Export::Func<&Func_314B1F765B9FE78A, "MUsfdluf54o">,
+                      Hle::Export::Func<&Func_350E6725FEDE29E1, "NQ5nJf7eKeE">,
+                      Hle::Export::Func<&Func_3DB773F0A604BF39, "Pbdz8KYEvzk">,
+                      Hle::Export::Func<&Func_4FF49DD21E311B1C, "T-Sd0h4xGxw">,
+                      Hle::Export::Func<&Func_526287664A493981, "UmKHZkpJOYE">,
+                      Hle::Export::Func<&Func_55CA718DBC84A6E9, "VcpxjbyEpuk">,
+                      Hle::Export::Func<&Func_563FC5F0706A8B4D, "Vj-F8HBqi00">,
+                      Hle::Export::Func<&Func_569E2ECD34290F45, "Vp4uzTQpD0U">,
+                      Hle::Export::Func<&Func_5A04775B6BE47685, "WgR3W2vkdoU">,
+                      Hle::Export::Func<&Func_5FD93BCAB6F79750, "X9k7yrb3l1A">,
+                      Hle::Export::Func<&Func_62B5398F864BD3B4, "YrU5j4ZL07Q">,
+                      Hle::Export::Func<&Func_6F9010294D822367, "b5AQKU2CI2c">,
+                      Hle::Export::Func<&Func_7757E947423A7A67, "d1fpR0I6emc">,
+                      Hle::Export::Func<&Func_7E06BA52077F54FA, "fga6Ugd-VPo">,
+                      Hle::Export::Func<&Func_93B36DEA021311D6, "k7Nt6gITEdY">,
+                      Hle::Export::Func<&Func_94B0891E7111598A, "lLCJHnERWYo">,
+                      Hle::Export::Func<&Func_9785C9128C2FE7CD, "l4XJEowv580">,
+                      Hle::Export::Func<&Func_97DFBC9B65FBC0E1, "l9+8m2X7wOE">,
+                      Hle::Export::Func<&Func_ACD9717405D7D3CA, "rNlxdAXX08o">,
+                      Hle::Export::Func<&Func_B19A8AEC3FD4F16F, "sZqK7D-U8W8">,
+                      Hle::Export::Func<&Func_C10F488AD7CF103D, "wQ9IitfPED0">,
+                      Hle::Export::Func<&Func_D0C8B5FF4A6826C7, "0Mi1-0poJsc">,
+                      Hle::Export::Func<&Func_E48D3CD01C342A33, "5I080Bw0KjM">,
+                      Hle::Export::Func<&Func_EAC96B2186B71E14, "6slrIYa3HhQ">,
+                      Hle::Export::Func<&Func_FE4788A96EF46256, "-keIqW70YlY">,
+                      Hle::Export::Func<&Func_FE7E5AE95D3058F5, "-n5a6V0wWPU">);
 };
 
 } // namespace Libraries::Font

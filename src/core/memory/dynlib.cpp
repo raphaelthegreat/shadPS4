@@ -279,6 +279,9 @@ void DynlibsInfo::AbortExec() {
         delete entry;
     }
     while (auto* object = objects.unlink_after(nullptr)) {
+        if (object->hle_definition) {
+            object->hle_definition->imports_bound = false;
+        }
         ObjFree(object);
     }
     pending_exec.reset();
@@ -581,6 +584,7 @@ LibraryInfo* DynlibsInfo::CreateHleModule(const Libraries::HleModuleDefinition& 
     object->rtld_flags |= RtldFlagsSystem;
     object->hle_dt_init = definition.dt_init;
     object->hle_process_entry = definition.entry;
+    object->hle_definition = &definition;
     object->rel_data.str_table = string_table;
     object->rel_data.str_table_size = string_offset;
     object->rel_data.hash_table = hash_table;
@@ -713,6 +717,9 @@ s32 DynlibsInfo::ProcInitializeStep3(const Libraries::HleModuleRegistry& hle_mod
     }
 
     for (const auto& entry : list_main) {
+        if (const s32 error = BindHleImports(entry.obj->hle_definition); error != ORBIS_OK) {
+            return error;
+        }
         ++entry.obj->ref_count;
         if (const auto error = DynlibInitializePltGotEach(*entry.obj); error != ORBIS_OK) {
             return error;
@@ -743,7 +750,11 @@ static void SetLoadPrxFlags(LibraryInfo& object, u32 flags) {
 s32 DynlibsInfo::LoadHleModule(const Libraries::HleModuleDefinition& definition,
                                LibraryInfo*& object, bool& needs_init, u32 flags) {
     std::scoped_lock lock{sx_bind};
-    const auto path = EmulatorSettings.GetSysModulesDir() / definition.name;
+    std::string filename{definition.name};
+    if (!filename.ends_with(".sprx")) {
+        filename += ".sprx";
+    }
+    const auto path = EmulatorSettings.GetSysModulesDir() / filename;
     object = FindObjByPath(path);
     needs_init = object == nullptr;
     if (!object) {
@@ -751,6 +762,11 @@ s32 DynlibsInfo::LoadHleModule(const Libraries::HleModuleDefinition& definition,
         object = CreateHleModule(definition, error);
         if (!object) {
             return error;
+        }
+        if (const auto bind_error = BindHleImports(&definition); bind_error != ORBIS_OK) {
+            UnlinkObject(*object);
+            object = nullptr;
+            return bind_error;
         }
         SetLoadPrxFlags(*object, flags);
         list_global.push_back(*new ObjListEntry{}).obj = object;
@@ -1264,6 +1280,8 @@ struct SymLook {
     u32 hash{};
     bool in_plt{};
     bool encoded{};
+    std::optional<u16> library_version;
+    std::optional<u8> symbol_type;
     SymDef def;
 };
 
@@ -1293,7 +1311,8 @@ static void InitSymLookHash(SymLook& req) {
 static const elf_symbol* SymLookObj(const SymLook& req, LibraryInfo& obj) {
     const auto matches = [&](const elf_symbol& sym) {
         const auto type = sym.GetType();
-        if ((type > STT_FUN && type != STT_TLS && type != STT_SCE) ||
+        if ((req.symbol_type && type != *req.symbol_type) ||
+            (type > STT_FUN && type != STT_TLS && type != STT_SCE) ||
             (type == STT_SCE && sym.st_value == 0) ||
             (req.expanded && type < STT_SECTION && type != STT_TLS && sym.st_value == 0) ||
             (sym.st_shndx == 0 && (type != STT_FUN || req.in_plt))) {
@@ -1326,7 +1345,8 @@ static const elf_symbol* SymLookObj(const SymLook& req, LibraryInfo& obj) {
             return false;
         }
         return name && name->mangled == req.mangled && name->library == req.library &&
-               name->module == req.module;
+               name->module == req.module &&
+               (!req.library_version || name->library_version == *req.library_version);
     };
 
     const auto& rel = obj.rel_data;
@@ -1353,6 +1373,69 @@ static const elf_symbol* SymLookObj(const SymLook& req, LibraryInfo& obj) {
         }
     }
     return nullptr;
+}
+
+s32 DynlibsInfo::BindHleModuleImports(const Libraries::HleModuleDefinition& definition) {
+    std::scoped_lock lock{sx_bind};
+    return BindHleImports(&definition);
+}
+
+s32 DynlibsInfo::BindHleImports(const Libraries::HleModuleDefinition* definition) {
+    if (!definition || definition->imports_bound) {
+        return ORBIS_OK;
+    }
+    for (const auto& table : definition->imports) {
+        struct Context {
+            DynlibsInfo& dynlibs;
+            std::string_view consumer;
+            const Libraries::HleImportTable& table;
+        } context{*this, definition->name, table};
+
+        const auto resolve = +[](void* data, Libraries::HleImport import) -> s32 {
+            const auto& ctx = *static_cast<const Context*>(data);
+            SymLook request{
+                .refobj = nullptr,
+                .name = import.nid,
+                .library = ctx.table.library,
+                .module = ctx.table.module,
+                .mangled = true,
+                .in_plt = true,
+                .library_version = ctx.table.version,
+                .symbol_type = HleElfSymbolType(import.type),
+            };
+            InitSymLookHash(request);
+            const elf_symbol* weak = nullptr;
+            LibraryInfo* weak_provider = nullptr;
+            for (auto& provider : ctx.dynlibs.objects) {
+                if (ctx.table.module == "libkernel" && &provider != ctx.dynlibs.libkernel) {
+                    continue;
+                }
+                if (const auto* symbol = SymLookObj(request, provider)) {
+                    if (symbol->GetBind() != STB_WEAK) {
+                        *import.target = provider.GetRelocBase() + symbol->st_value;
+                        return ORBIS_OK;
+                    }
+                    if (!weak) {
+                        weak = symbol;
+                        weak_provider = &provider;
+                    }
+                }
+            }
+            if (weak) {
+                *import.target = weak_provider->GetRelocBase() + weak->st_value;
+                return ORBIS_OK;
+            }
+            LOG_ERROR(Core_Linker, "{} imports {} from {}:{} (version {})", ctx.consumer,
+                      import.nid, ctx.table.module, ctx.table.library, ctx.table.version);
+            return ORBIS_KERNEL_ERROR_ENOENT;
+        };
+        if (const s32 error = table.bind(table.storage.get(), &context, resolve);
+            error != ORBIS_OK) {
+            return error;
+        }
+    }
+    definition->imports_bound = true;
+    return ORBIS_OK;
 }
 
 struct DoneList {
@@ -1633,8 +1716,7 @@ s32 DynlibsInfo::RelocEntry(LibraryInfo& object, const elf_relocation& rela, u32
             case R_X86_64_TPOFF32:
                 return ORBIS_OK;
             default:
-                LOG_ERROR(Core_Linker, "Unresolved relocation symbol {} in {}", name,
-                          object.name);
+                LOG_ERROR(Core_Linker, "Unresolved relocation symbol {} in {}", name, object.name);
                 return ORBIS_KERNEL_ERROR_ENOEXEC;
             }
         }
@@ -1829,8 +1911,9 @@ bool DynlibsInfo::ResolveStub(std::string_view name, Libraries::HleExportType sy
     }
     const std::string_view nid_name = aeronid ? aeronid->name : "Unknown !!!";
     if (parsed->library != "libc" && parsed->library != "libSceFios2") {
-        //LOG_WARNING(Core_Linker, "Stub resolved {} as {} (lib: {}, mod: {})", parsed->nid, nid_name,
-        //            parsed->library, parsed->module);
+        // LOG_WARNING(Core_Linker, "Stub resolved {} as {} (lib: {}, mod: {})", parsed->nid,
+        // nid_name,
+        //             parsed->library, parsed->module);
     } else {
         if (parsed->library == "libc" && nid_name == "Need_sceLibc") {
             Libraries::SysModule::g_need_scelibc = true;

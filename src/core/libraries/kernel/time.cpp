@@ -56,8 +56,7 @@ u64 PS4_SYSV_ABI sceKernelGetCpuFrequency() {
 }
 
 u64 PS4_SYSV_ABI sceKernelGetProcessTime() {
-    // TODO: this timer should support suspends, so initial ptc needs to be updated on wake up
-    return clock->GetTimeUS(initial_host_uptime);
+    return Core::GetGuestProcessTime();
 }
 
 u64 PS4_SYSV_ABI sceKernelGetProcessTimeCounter() {
@@ -69,16 +68,7 @@ u64 PS4_SYSV_ABI sceKernelGetProcessTimeCounterFrequency() {
 }
 
 u64 PS4_SYSV_ABI sceKernelReadTsc() {
-#ifdef __SIZEOF_INT128__
-    const auto product = static_cast<unsigned __int128>(clock->GetUptime()) *
-                         static_cast<unsigned __int128>(Core::GetGuestTscMultiplier());
-    return static_cast<u64>(product >> Core::GuestTscMultiplierShift);
-#else
-    const u128 product =
-        Common::Multiply64Into128(clock->GetUptime(), Core::GetGuestTscMultiplier());
-    return (product[1] << (64 - Core::GuestTscMultiplierShift)) |
-           (product[0] >> Core::GuestTscMultiplierShift);
-#endif
+    return Core::ReadGuestTsc();
 }
 
 static s32 posix_nanosleep_impl(const OrbisKernelTimespec* rqtp, OrbisKernelTimespec* rmtp,
@@ -598,49 +588,76 @@ s32 PS4_SYSV_ABI sceKernelSettimeofday(OrbisKernelTimeval* _tv, OrbisKernelTimez
 }
 
 void RegisterTime(HleModuleDefinition& module) {
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
-    auto& libScePosix = module.AddLibrary("libScePosix", 1, "libkernel");
-    clock = std::make_unique<Common::NativeClock>();
-    initial_host_uptime = clock->GetUptime();
-    initial_ptc = sceKernelReadTsc();
-    network_boottime = std::chrono::system_clock::now();
-    initial_uptime = std::chrono::steady_clock::now();
-
-    // POSIX
-    LIB_FUNCTION(libkernel, "NhpspxdjEKU", posix_nanosleep);
-    LIB_FUNCTION(libScePosix, "NhpspxdjEKU", posix_nanosleep);
-    LIB_FUNCTION(libkernel, "yS8U2TGCe1A", posix_nanosleep);
-    LIB_FUNCTION(libScePosix, "yS8U2TGCe1A", posix_nanosleep);
-    LIB_FUNCTION(libkernel, "QcteRwbsnV0", posix_usleep);
-    LIB_FUNCTION(libScePosix, "QcteRwbsnV0", posix_usleep);
-    LIB_FUNCTION(libkernel, "0wu33hunNdE", posix_sleep);
-    LIB_FUNCTION(libScePosix, "0wu33hunNdE", posix_sleep);
-    LIB_FUNCTION(libkernel, "lLMT9vJAck0", posix_clock_gettime);
-    LIB_FUNCTION(libScePosix, "lLMT9vJAck0", posix_clock_gettime);
-    LIB_FUNCTION(libkernel, "smIj7eqzZE8", posix_clock_getres);
-    LIB_FUNCTION(libScePosix, "smIj7eqzZE8", posix_clock_getres);
-    LIB_FUNCTION(libkernel, "n88vx3C5nW8", posix_gettimeofday);
-    LIB_FUNCTION(libScePosix, "n88vx3C5nW8", posix_gettimeofday);
-    LIB_FUNCTION(libkernel, "ChCOChPU-YM", sceKernelSettimeofday);
-    LIB_FUNCTION(libScePosix, "VdXIDAbJ3tQ", posix_settimeofday);
-    LIB_FUNCTION(libScePosix, "d7nUj1LOdDU", posix_clock_settime);
-
-    // Orbis
-    LIB_FUNCTION(libkernel, "4J2sUJmuHZQ", sceKernelGetProcessTime);
-    LIB_FUNCTION(libkernel, "fgxnMeTNUtY", sceKernelGetProcessTimeCounter);
-    LIB_FUNCTION(libkernel, "BNowx2l588E", sceKernelGetProcessTimeCounterFrequency);
-    LIB_FUNCTION(libkernel, "-2IRUCO--PM", sceKernelReadTsc);
-    LIB_FUNCTION(libkernel, "1j3S3n-tTW4", sceKernelGetTscFrequency);
-    LIB_FUNCTION(libkernel, "iUohlUDiGac", sceKernelGetCpuFrequency);
-    LIB_FUNCTION(libkernel, "QvsZxomvUHs", sceKernelNanosleep);
-    LIB_FUNCTION(libkernel, "1jfXLRVzisc", sceKernelUsleep);
-    LIB_FUNCTION(libkernel, "-ZR+hG7aDHw", sceKernelSleep);
-    LIB_FUNCTION(libkernel, "QBi7HCK03hw", sceKernelClockGettime);
-    LIB_FUNCTION(libkernel, "wRYVA5Zolso", sceKernelClockGetres);
-    LIB_FUNCTION(libkernel, "ejekcaNQNq0", sceKernelGettimeofday);
-    LIB_FUNCTION(libkernel, "kOcnerypnQA", sceKernelGettimezone);
-    LIB_FUNCTION(libkernel, "0NTHN1NKONI", sceKernelConvertLocaltimeToUtc);
-    LIB_FUNCTION(libkernel, "-o5uEDpN+oY", sceKernelConvertUtcToLocaltime);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&posix_nanosleep, "NhpspxdjEKU">,
+                      Hle::Export::Func<&posix_nanosleep, "yS8U2TGCe1A">,
+                      Hle::Export::Func<&posix_usleep, "QcteRwbsnV0">,
+                      Hle::Export::Func<&posix_sleep, "0wu33hunNdE">,
+                      Hle::Export::Func<&posix_clock_gettime, "lLMT9vJAck0">,
+                      Hle::Export::Func<&posix_clock_getres, "smIj7eqzZE8">,
+                      Hle::Export::Func<&posix_gettimeofday, "n88vx3C5nW8">,
+                      Hle::Export::Func<&sceKernelSettimeofday, "ChCOChPU-YM">,
+                      Hle::Export::Func<&sceKernelGetProcessTime, "4J2sUJmuHZQ">,
+                      Hle::Export::Func<&sceKernelGetProcessTimeCounter, "fgxnMeTNUtY">,
+                      Hle::Export::Func<&sceKernelGetProcessTimeCounterFrequency, "BNowx2l588E">,
+                      Hle::Export::Func<&sceKernelReadTsc, "-2IRUCO--PM">,
+                      Hle::Export::Func<&sceKernelGetTscFrequency, "1j3S3n-tTW4">,
+                      Hle::Export::Func<&sceKernelGetCpuFrequency, "iUohlUDiGac">,
+                      Hle::Export::Func<&sceKernelNanosleep, "QvsZxomvUHs">,
+                      Hle::Export::Func<&sceKernelUsleep, "1jfXLRVzisc">,
+                      Hle::Export::Func<&sceKernelSleep, "-ZR+hG7aDHw">,
+                      Hle::Export::Func<&sceKernelClockGettime, "QBi7HCK03hw">,
+                      Hle::Export::Func<&sceKernelClockGetres, "wRYVA5Zolso">,
+                      Hle::Export::Func<&sceKernelGettimeofday, "ejekcaNQNq0">,
+                      Hle::Export::Func<&sceKernelGettimezone, "kOcnerypnQA">,
+                      Hle::Export::Func<&sceKernelConvertLocaltimeToUtc, "0NTHN1NKONI">,
+                      Hle::Export::Func<&sceKernelConvertUtcToLocaltime, "-o5uEDpN+oY">);
+    module.AddExports("libScePosix", 1, "libkernel",
+                      Hle::Export::Func<&posix_nanosleep, "NhpspxdjEKU">,
+                      Hle::Export::Func<&posix_nanosleep, "yS8U2TGCe1A">,
+                      Hle::Export::Func<&posix_usleep, "QcteRwbsnV0">,
+                      Hle::Export::Func<&posix_sleep, "0wu33hunNdE">,
+                      Hle::Export::Func<&posix_clock_gettime, "lLMT9vJAck0">,
+                      Hle::Export::Func<&posix_clock_getres, "smIj7eqzZE8">,
+                      Hle::Export::Func<&posix_gettimeofday, "n88vx3C5nW8">,
+                      Hle::Export::Func<&posix_settimeofday, "VdXIDAbJ3tQ">,
+                      Hle::Export::Func<&posix_clock_settime, "d7nUj1LOdDU">);
 }
 
 } // namespace Libraries::Kernel
+
+namespace Core {
+
+using namespace Libraries::Kernel;
+
+void InitializeGuestClock() {
+    Libraries::Kernel::clock = std::make_unique<Common::NativeClock>();
+    initial_host_uptime = Libraries::Kernel::clock->GetUptime();
+    initial_ptc = ReadGuestTsc();
+    network_boottime = std::chrono::system_clock::now();
+    initial_uptime = std::chrono::steady_clock::now();
+}
+
+u64 GetGuestProcessTime() {
+    // TODO: this timer should support suspends, so initial ptc needs to be updated on wake up
+    return Libraries::Kernel::clock->GetTimeUS(initial_host_uptime);
+}
+
+u64 ReadGuestTsc() {
+#ifdef __SIZEOF_INT128__
+    const auto product = static_cast<unsigned __int128>(Libraries::Kernel::clock->GetUptime()) *
+                         static_cast<unsigned __int128>(Core::GetGuestTscMultiplier());
+    return static_cast<u64>(product >> Core::GuestTscMultiplierShift);
+#else
+    const u128 product = Common::Multiply64Into128(Libraries::Kernel::clock->GetUptime(),
+                                                   Core::GetGuestTscMultiplier());
+    return (product[1] << (64 - Core::GuestTscMultiplierShift)) |
+           (product[0] >> Core::GuestTscMultiplierShift);
+#endif
+}
+
+void SleepGuestHost(u32 microseconds) {
+    Common::AccurateSleep(std::chrono::microseconds(microseconds), nullptr, false);
+}
+
+} // namespace Core

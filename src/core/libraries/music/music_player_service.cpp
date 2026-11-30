@@ -1098,39 +1098,40 @@ static s32 PS4_SYSV_ABI sceMusicPlayerServiceGetTrackListVersion(s32 player_id, 
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceMusicPlayerService = module.AddLibrary("libSceMusicPlayerService", 1, "libSceMusicPlayerService");
-    LIB_FUNCTION(libSceMusicPlayerService, "WypjBw-l+pE", sceMusicPlayerServiceInitialize);
-    LIB_FUNCTION(libSceMusicPlayerService, "xT55MQDY9lg", sceMusicPlayerServiceInitialize2);
-    LIB_FUNCTION(libSceMusicPlayerService, "sY8beqtqGv0", sceMusicPlayerServiceInitialize3);
-    LIB_FUNCTION(libSceMusicPlayerService, "uZXjTVsS-hU", sceMusicPlayerServiceTerminate);
-    LIB_FUNCTION(libSceMusicPlayerService, "JlbWOi1Webo", sceMusicPlayerServiceSetUsbStorageDeviceInfo);
-    LIB_FUNCTION(libSceMusicPlayerService, "-JE2KLnsg9I", sceMusicPlayerServiceRemoveAllData);
-    LIB_FUNCTION(libSceMusicPlayerService, "4cuKd4S83xw", sceMusicPlayerServiceSetTrackList);
-    LIB_FUNCTION(libSceMusicPlayerService, "iawJpYIQM7s", sceMusicPlayerServiceSetTrackList2);
-    LIB_FUNCTION(libSceMusicPlayerService, "KblnYfZ5AGM", sceMusicPlayerServicePlay);
-    LIB_FUNCTION(libSceMusicPlayerService, "kMb+qpZTQ18", sceMusicPlayerServicePlayStartByTime);
-    LIB_FUNCTION(libSceMusicPlayerService, "7Ayp3diNYnk", sceMusicPlayerServiceStop);
-    LIB_FUNCTION(libSceMusicPlayerService, "fIii6-0Adxc", sceMusicPlayerServicePause);
-    LIB_FUNCTION(libSceMusicPlayerService, "DLXiDjC1D1A", sceMusicPlayerServiceUnpause);
-    LIB_FUNCTION(libSceMusicPlayerService, "M76dl-GnCs8", sceMusicPlayerServiceNextTrack);
-    LIB_FUNCTION(libSceMusicPlayerService, "NuJT-nmTqrI", sceMusicPlayerServicePreviousTrack);
-    LIB_FUNCTION(libSceMusicPlayerService, "5LhFvqzrcug", sceMusicPlayerServiceSeek);
-    LIB_FUNCTION(libSceMusicPlayerService, "tMgpmzMA4Zc", sceMusicPlayerServiceSetAudioVolume);
-    LIB_FUNCTION(libSceMusicPlayerService, "3KChwrxsVPg", sceMusicPlayerServiceGetAudioVolume);
-    LIB_FUNCTION(libSceMusicPlayerService, "DMvAm4HFKg0", sceMusicPlayerServiceSetShuffle);
-    LIB_FUNCTION(libSceMusicPlayerService, "+uCwAp6KYtQ", sceMusicPlayerServiceSetRepeatMode);
-    LIB_FUNCTION(libSceMusicPlayerService, "TVe6T-UKcoc", sceMusicPlayerServiceGetPlayStatusExtension);
-    LIB_FUNCTION(libSceMusicPlayerService, "CNsRsR5a+qc", sceMusicPlayerServiceGetCurrentPlayStatus);
-    LIB_FUNCTION(libSceMusicPlayerService, "Py0XtCoi5IU", sceMusicPlayerServiceReceiveEvent);
-    LIB_FUNCTION(libSceMusicPlayerService, "1+KpQYgv1zk", sceMusicPlayerServiceGetPlaybackResults);
-    LIB_FUNCTION(libSceMusicPlayerService, "wHKiDjNLQwI", sceMusicPlayerServiceGetTrackInfo);
-    LIB_FUNCTION(libSceMusicPlayerService, "AbiIaBA50I0", sceMusicPlayerServiceBeginTransaction);
-    LIB_FUNCTION(libSceMusicPlayerService, "7SOVShNUDXo", sceMusicPlayerServiceEndTransaction);
-    LIB_FUNCTION(libSceMusicPlayerService, "mW3EHwAVHPA", sceMusicPlayerServiceCreateTrackList);
-    LIB_FUNCTION(libSceMusicPlayerService, "EF1lpApBn4s", sceMusicPlayerServiceRemoveTrackList);
-    LIB_FUNCTION(libSceMusicPlayerService, "R1SLegxzCGU", sceMusicPlayerServiceInsertTrackEntry);
-    LIB_FUNCTION(libSceMusicPlayerService, "QEIJRZErmxQ", sceMusicPlayerServiceRemoveTrackEntry);
-    LIB_FUNCTION(libSceMusicPlayerService, "qYbmAxRGuq8", sceMusicPlayerServiceGetTrackListVersion);
+    module.AddExports(
+        "libSceMusicPlayerService", 1, "libSceMusicPlayerService",
+        Hle::Export::Func<&sceMusicPlayerServiceInitialize, "WypjBw-l+pE">,
+        Hle::Export::Func<&sceMusicPlayerServiceInitialize2, "xT55MQDY9lg">,
+        Hle::Export::Func<&sceMusicPlayerServiceInitialize3, "sY8beqtqGv0">,
+        Hle::Export::Func<&sceMusicPlayerServiceTerminate, "uZXjTVsS-hU">,
+        Hle::Export::Func<&sceMusicPlayerServiceSetUsbStorageDeviceInfo, "JlbWOi1Webo">,
+        Hle::Export::Func<&sceMusicPlayerServiceRemoveAllData, "-JE2KLnsg9I">,
+        Hle::Export::Func<&sceMusicPlayerServiceSetTrackList, "4cuKd4S83xw">,
+        Hle::Export::Func<&sceMusicPlayerServiceSetTrackList2, "iawJpYIQM7s">,
+        Hle::Export::Func<&sceMusicPlayerServicePlay, "KblnYfZ5AGM">,
+        Hle::Export::Func<&sceMusicPlayerServicePlayStartByTime, "kMb+qpZTQ18">,
+        Hle::Export::Func<&sceMusicPlayerServiceStop, "7Ayp3diNYnk">,
+        Hle::Export::Func<&sceMusicPlayerServicePause, "fIii6-0Adxc">,
+        Hle::Export::Func<&sceMusicPlayerServiceUnpause, "DLXiDjC1D1A">,
+        Hle::Export::Func<&sceMusicPlayerServiceNextTrack, "M76dl-GnCs8">,
+        Hle::Export::Func<&sceMusicPlayerServicePreviousTrack, "NuJT-nmTqrI">,
+        Hle::Export::Func<&sceMusicPlayerServiceSeek, "5LhFvqzrcug">,
+        Hle::Export::Func<&sceMusicPlayerServiceSetAudioVolume, "tMgpmzMA4Zc">,
+        Hle::Export::Func<&sceMusicPlayerServiceGetAudioVolume, "3KChwrxsVPg">,
+        Hle::Export::Func<&sceMusicPlayerServiceSetShuffle, "DMvAm4HFKg0">,
+        Hle::Export::Func<&sceMusicPlayerServiceSetRepeatMode, "+uCwAp6KYtQ">,
+        Hle::Export::Func<&sceMusicPlayerServiceGetPlayStatusExtension, "TVe6T-UKcoc">,
+        Hle::Export::Func<&sceMusicPlayerServiceGetCurrentPlayStatus, "CNsRsR5a+qc">,
+        Hle::Export::Func<&sceMusicPlayerServiceReceiveEvent, "Py0XtCoi5IU">,
+        Hle::Export::Func<&sceMusicPlayerServiceGetPlaybackResults, "1+KpQYgv1zk">,
+        Hle::Export::Func<&sceMusicPlayerServiceGetTrackInfo, "wHKiDjNLQwI">,
+        Hle::Export::Func<&sceMusicPlayerServiceBeginTransaction, "AbiIaBA50I0">,
+        Hle::Export::Func<&sceMusicPlayerServiceEndTransaction, "7SOVShNUDXo">,
+        Hle::Export::Func<&sceMusicPlayerServiceCreateTrackList, "mW3EHwAVHPA">,
+        Hle::Export::Func<&sceMusicPlayerServiceRemoveTrackList, "EF1lpApBn4s">,
+        Hle::Export::Func<&sceMusicPlayerServiceInsertTrackEntry, "R1SLegxzCGU">,
+        Hle::Export::Func<&sceMusicPlayerServiceRemoveTrackEntry, "QEIJRZErmxQ">,
+        Hle::Export::Func<&sceMusicPlayerServiceGetTrackListVersion, "qYbmAxRGuq8">);
 }
 
 bool IsBgmPlaying() {

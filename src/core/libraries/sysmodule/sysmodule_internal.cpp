@@ -23,6 +23,7 @@
 #include "core/libraries/ngs2/ngs2.h"
 #include "core/libraries/rtc/rtc.h"
 #include "core/libraries/rudp/rudp.h"
+#include "core/libraries/sysmodule/libkernel_imports.h"
 #include "core/libraries/sysmodule/sysmodule_error.h"
 #include "core/libraries/sysmodule/sysmodule_internal.h"
 #include "core/libraries/sysmodule/sysmodule_table.h"
@@ -97,7 +98,7 @@ u32 ValidateModuleId(s32 id) {
     }
 
     s32 sdk_ver = 0;
-    ASSERT_MSG(!Kernel::sceKernelGetCompiledSdkVersion(&sdk_ver),
+    ASSERT_MSG(!g_libkernel->sceKernelGetCompiledSdkVersion(&sdk_ver),
                "Failed to retrieve compiled SDK version");
 
     // libSceGameCustomDialog isn't loadable on SDK >= 7.50
@@ -140,8 +141,8 @@ s32 LoadModuleInternal(s32 index, s32 argc, const void* argv, s32* res_out) {
     if ((mod.flags & OrbisSysmoduleModuleInternalFlags::IsGame) != 0) {
         std::string guest_path = std::string("/app0/sce_module/").append(mod.name);
         guest_path.append(".prx");
-        s32 result = Kernel::sceKernelLoadStartModuleForSysmodule(guest_path.c_str(), argc, argv, 0,
-                                                                  nullptr, &start_result);
+        s32 result = g_libkernel->sceKernelLoadStartModuleForSysmodule(
+            guest_path.c_str(), argc, argv, 0, nullptr, &start_result);
         // If the module is missing, the library prints a very helpful message for developers.
         // We'll just log an error.
         if (result < 0) {
@@ -178,7 +179,7 @@ s32 LoadModuleInternal(s32 index, s32 argc, const void* argv, s32* res_out) {
 
         if ((mod.flags & OrbisSysmoduleModuleInternalFlags::IsNeo) == 0 &&
             (mod.flags & OrbisSysmoduleModuleInternalFlags::IsNeoMode) != 0 &&
-            Kernel::sceKernelIsNeoMode() == 1) {
+            g_libkernel->sceKernelIsNeoMode() == 1) {
             // PS4 Pro running in enhanced mode
             mod_name.append("ForNeoMode");
         } else if ((mod.flags & OrbisSysmoduleModuleInternalFlags::IsNeo) != 0 &&
@@ -200,7 +201,7 @@ s32 LoadModuleInternal(s32 index, s32 argc, const void* argv, s32* res_out) {
                 // The requested module is present in the game-specific sys_modules, load it.
                 LOG_INFO(Loader, "Loading {} from game serial file {}", mod_name,
                          game_info->GameSerial());
-                s32 handle = Kernel::sceKernelLoadStartModuleForSysmodule(
+                s32 handle = g_libkernel->sceKernelLoadStartModuleForSysmodule(
                     game_specific_module_path.string().c_str(), argc, argv, 0, nullptr,
                     &start_result);
                 ASSERT_MSG(handle >= 0, "Failed to load module {}", mod_name);
@@ -217,44 +218,45 @@ s32 LoadModuleInternal(s32 index, s32 argc, const void* argv, s32* res_out) {
         // First, check if this is a module we allow LLE for.
         static s32 stub_handle = 100;
         constexpr HleSysModule ModulesToLoad[] = {
-             {"libSceNgs2.sprx", &Libraries::Ngs2::RegisterLib},
-             {"libSceUlt.sprx", nullptr},
-             {"libSceAvPlayer.sprx", &Libraries::AvPlayer::RegisterLib},
-             {"libSceAvPlayerStreaming.sprx", nullptr},
-             {"libSceRtc.sprx", &Libraries::Rtc::RegisterLib},
-             {"libSceJpegDec.sprx", &Libraries::JpegDec::RegisterLib},
-             {"libSceJpegEnc.sprx", &Libraries::JpegEnc::RegisterLib},
-             {"libScePngDec.sprx", &Libraries::PngDec::RegisterLib},
-             {"libScePngEnc.sprx", &Libraries::PngEnc::RegisterLib},
-             {"libSceJson.sprx", nullptr},
-             {"libSceJson2.sprx", nullptr},
-             {"libSceCesCs.sprx", nullptr},
-             {"libSceAt9Enc.sprx", nullptr},
-             {"libSceAudiodec.sprx", &Libraries::Audiodec::RegisterLib},
-             {"libSceAudiodecCpu.sprx", nullptr},
-             {"libSceAudiodecCpuDdp.sprx", nullptr},
-             {"libSceAudiodecCpuM4aac.sprx", nullptr},
-             {"libSceAudiodecCpuDtsHdLbr.sprx", nullptr},
-             {"libSceAudiodecCpuHevag.sprx", nullptr},
-             {"libSceFont.sprx", &Libraries::Font::RegisterLib},
-             {"libSceFontFt.sprx", &Libraries::FontFt::RegisterLib},
-             {"libSceFreeTypeOt.sprx", nullptr},
-             {"libSceFreeTypeOl.sprx", nullptr},
-             {"libSceFreeTypeOptOl.sprx", nullptr},
-             {"libSceBeisobmf.sprx", nullptr},
-             {"libSceBemp2sys.sprx", nullptr},
-             {"libSceVideoNativeExtEssential.sprx", nullptr},
-             {"libSceRudp.sprx", &Libraries::Rudp::RegisterLib},
-             {"libSceWkFontConfig.sprx", nullptr},
-             {"libScePsmKitSystem.sprx", nullptr},
-             {"libSceDepth.sprx", nullptr},
-             {"libScePadTracker.sprx", nullptr},
-             {"libSceMoveTracker.sprx", nullptr},
-             {"libSceSystemGesture.sprx", &Libraries::SystemGesture::RegisterLib},
-             {"libSceXml.sprx", nullptr},
+            {"libSceNgs2.sprx", &Libraries::Ngs2::RegisterLib},
+            {"libSceUlt.sprx", nullptr},
+            {"libSceAvPlayer.sprx", &Libraries::AvPlayer::RegisterLib},
+            {"libSceAvPlayerStreaming.sprx", nullptr},
+            {"libSceRtc.sprx", &Libraries::Rtc::RegisterLib},
+            {"libSceJpegDec.sprx", &Libraries::JpegDec::RegisterLib},
+            {"libSceJpegEnc.sprx", &Libraries::JpegEnc::RegisterLib},
+            {"libScePngDec.sprx", &Libraries::PngDec::RegisterLib},
+            {"libScePngEnc.sprx", &Libraries::PngEnc::RegisterLib},
+            {"libSceJson.sprx", nullptr},
+            {"libSceJson2.sprx", nullptr},
+            {"libSceCesCs.sprx", nullptr},
+            {"libSceAt9Enc.sprx", nullptr},
+            {"libSceAudiodec.sprx", &Libraries::Audiodec::RegisterLib},
+            {"libSceAudiodecCpu.sprx", nullptr},
+            {"libSceAudiodecCpuDdp.sprx", nullptr},
+            {"libSceAudiodecCpuM4aac.sprx", nullptr},
+            {"libSceAudiodecCpuDtsHdLbr.sprx", nullptr},
+            {"libSceAudiodecCpuHevag.sprx", nullptr},
+            {"libSceFont.sprx", &Libraries::Font::RegisterLib},
+            {"libSceFontFt.sprx", &Libraries::FontFt::RegisterLib},
+            {"libSceFreeTypeOt.sprx", nullptr},
+            {"libSceFreeTypeOl.sprx", nullptr},
+            {"libSceFreeTypeOptOl.sprx", nullptr},
+            {"libSceBeisobmf.sprx", nullptr},
+            {"libSceBemp2sys.sprx", nullptr},
+            {"libSceVideoNativeExtEssential.sprx", nullptr},
+            {"libSceRudp.sprx", &Libraries::Rudp::RegisterLib},
+            {"libSceWkFontConfig.sprx", nullptr},
+            {"libScePsmKitSystem.sprx", nullptr},
+            {"libSceDepth.sprx", nullptr},
+            {"libScePadTracker.sprx", nullptr},
+            {"libSceMoveTracker.sprx", nullptr},
+            {"libSceSystemGesture.sprx", &Libraries::SystemGesture::RegisterLib},
+            {"libSceXml.sprx", nullptr},
         };
 
-        if (mod_name == "libSceIpmi.sprx" || mod_name == "libSceMbus.sprx" || mod_name == "libSceRegMgr.sprx") {
+        if (mod_name == "libSceIpmi.sprx" || mod_name == "libSceMbus.sprx" ||
+            mod_name == "libSceRegMgr.sprx") {
             // Not an allowed LLE, stub success without warning.
             mod.is_loaded++;
             // Some internal checks rely on a handle, stub a valid one.
@@ -281,9 +283,9 @@ s32 LoadModuleInternal(s32 index, s32 argc, const void* argv, s32* res_out) {
 
         // Allowed module, check if it exists
         const auto& module_path = sys_module_path / mod_name;
-        if (true||std::filesystem::exists(module_path)) {
+        if (true || std::filesystem::exists(module_path)) {
             LOG_INFO(Loader, "Loading {}", mod_name);
-            s32 handle = Kernel::sceKernelLoadStartModuleForSysmodule(
+            s32 handle = g_libkernel->sceKernelLoadStartModuleForSysmodule(
                 module_path.string().c_str(), argc, argv, 0, nullptr, &start_result);
             if (handle < 0) {
                 // Not an allowed LLE, stub success without warning.
@@ -308,7 +310,7 @@ s32 LoadModuleInternal(s32 index, s32 argc, const void* argv, s32* res_out) {
                     init_func(definition);
                     hle_modules.RegisterModule(std::move(definition));
                 }
-                mod.handle = Kernel::sceKernelLoadStartModuleForSysmodule(
+                mod.handle = g_libkernel->sceKernelLoadStartModuleForSysmodule(
                     mod_name.c_str(), argc, argv, 0, nullptr, &start_result);
                 ASSERT_MSG(mod.handle >= 0, "Failed to load HLE module {}: {:#x}", mod_name,
                            mod.handle);
@@ -452,7 +454,7 @@ s32 PreloadModulesForLibkernel() {
     // As far as I can tell, g_preload_list_1 seems to be some sort of list with libs
     // that games don't typically use, and g_preload_list_2 is just a reorganized version of 3.
     s32 sdk_ver = 0;
-    ASSERT_MSG(Kernel::sceKernelGetCompiledSdkVersion(&sdk_ver) == 0,
+    ASSERT_MSG(g_libkernel->sceKernelGetCompiledSdkVersion(&sdk_ver) == 0,
                "Failed to get compiled SDK version");
     for (u32 module_index : g_preload_list_3) {
         // As per usual, these are arrays of indexes for g_modules_array

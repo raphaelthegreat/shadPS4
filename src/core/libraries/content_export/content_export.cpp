@@ -45,10 +45,10 @@ s32 PS4_SYSV_ABI sceContentExportTerm() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceContentExport = module.AddLibrary("libSceContentExport", 1, "libSceContentExport");
-    LIB_FUNCTION(libSceContentExport, "FzEWeYnAFlI", sceContentExportInit);
-    LIB_FUNCTION(libSceContentExport, "0GnN4QCgIfs", sceContentExportInit2);
-    LIB_FUNCTION(libSceContentExport, "+KDWny9Y-6k", sceContentExportTerm);
+    module.AddExports("libSceContentExport", 1, "libSceContentExport",
+                      Hle::Export::Func<&sceContentExportInit, "FzEWeYnAFlI">,
+                      Hle::Export::Func<&sceContentExportInit2, "0GnN4QCgIfs">,
+                      Hle::Export::Func<&sceContentExportTerm, "+KDWny9Y-6k">);
 }
 
 } // namespace Libraries::ContentExport

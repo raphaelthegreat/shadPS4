@@ -309,26 +309,27 @@ s32 PS4_SYSV_ABI sceKernelAioInitializeParam() {
 }
 
 void RegisterAio(HleModuleDefinition& module) {
-    auto& libkernel = module.AddLibrary("libkernel", 1, "libkernel");
+    module.AddLibrary("libkernel", 1, "libkernel");
     id_index = 1;
     id_state = reinterpret_cast<s32*>(malloc(sizeof(s32) * ORBIS_KERNEL_AIO_MAX_QUEUES));
     memset(id_state, 0, sizeof(s32) * ORBIS_KERNEL_AIO_MAX_QUEUES);
 
-    LIB_FUNCTION(libkernel, "fR521KIGgb8", sceKernelAioCancelRequest);
-    LIB_FUNCTION(libkernel, "3Lca1XBrQdY", sceKernelAioCancelRequests);
-    LIB_FUNCTION(libkernel, "5TgME6AYty4", sceKernelAioDeleteRequest);
-    LIB_FUNCTION(libkernel, "Ft3EtsZzAoY", sceKernelAioDeleteRequests);
-    LIB_FUNCTION(libkernel, "vYU8P9Td2Zo", sceKernelAioInitializeImpl);
-    LIB_FUNCTION(libkernel, "nu4a0-arQis", sceKernelAioInitializeParam);
-    LIB_FUNCTION(libkernel, "2pOuoWoCxdk", sceKernelAioPollRequest);
-    LIB_FUNCTION(libkernel, "o7O4z3jwKzo", sceKernelAioPollRequests);
-    LIB_FUNCTION(libkernel, "9WK-vhNXimw", sceKernelAioSetParam);
-    LIB_FUNCTION(libkernel, "HgX7+AORI58", sceKernelAioSubmitReadCommands);
-    LIB_FUNCTION(libkernel, "lXT0m3P-vs4", sceKernelAioSubmitReadCommandsMultiple);
-    LIB_FUNCTION(libkernel, "XQ8C8y+de+E", sceKernelAioSubmitWriteCommands);
-    LIB_FUNCTION(libkernel, "xT3Cpz0yh6Y", sceKernelAioSubmitWriteCommandsMultiple);
-    LIB_FUNCTION(libkernel, "KOF-oJbQVvc", sceKernelAioWaitRequest);
-    LIB_FUNCTION(libkernel, "lgK+oIWkJyA", sceKernelAioWaitRequests);
+    module.AddExports("libkernel", 1, "libkernel",
+                      Hle::Export::Func<&sceKernelAioCancelRequest, "fR521KIGgb8">,
+                      Hle::Export::Func<&sceKernelAioCancelRequests, "3Lca1XBrQdY">,
+                      Hle::Export::Func<&sceKernelAioDeleteRequest, "5TgME6AYty4">,
+                      Hle::Export::Func<&sceKernelAioDeleteRequests, "Ft3EtsZzAoY">,
+                      Hle::Export::Func<&sceKernelAioInitializeImpl, "vYU8P9Td2Zo">,
+                      Hle::Export::Func<&sceKernelAioInitializeParam, "nu4a0-arQis">,
+                      Hle::Export::Func<&sceKernelAioPollRequest, "2pOuoWoCxdk">,
+                      Hle::Export::Func<&sceKernelAioPollRequests, "o7O4z3jwKzo">,
+                      Hle::Export::Func<&sceKernelAioSetParam, "9WK-vhNXimw">,
+                      Hle::Export::Func<&sceKernelAioSubmitReadCommands, "HgX7+AORI58">,
+                      Hle::Export::Func<&sceKernelAioSubmitReadCommandsMultiple, "lXT0m3P-vs4">,
+                      Hle::Export::Func<&sceKernelAioSubmitWriteCommands, "XQ8C8y+de+E">,
+                      Hle::Export::Func<&sceKernelAioSubmitWriteCommandsMultiple, "xT3Cpz0yh6Y">,
+                      Hle::Export::Func<&sceKernelAioWaitRequest, "KOF-oJbQVvc">,
+                      Hle::Export::Func<&sceKernelAioWaitRequests, "lgK+oIWkJyA">);
 }
 
 } // namespace Libraries::Kernel

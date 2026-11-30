@@ -422,19 +422,20 @@ Libraries::CommonDialog::Error PS4_SYSV_ABI sceInvitationDialogInitialize() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceInvitationDialog = module.AddLibrary("libSceInvitationDialog", 1, "libSceInvitationDialog");
-    auto& libSceInvitationDialogCompat = module.AddLibrary("libSceInvitationDialogCompat", 1, "libSceInvitationDialog");
-    LIB_FUNCTION(libSceInvitationDialog, "WWtCL5lzi7Y", sceInvitationDialogClose);
-    LIB_FUNCTION(libSceInvitationDialog, "8XKR6wa64iQ", sceInvitationDialogGetResult);
-    LIB_FUNCTION(libSceInvitationDialog, "WuuUhuKOxwQ", sceInvitationDialogGetResultA);
-    LIB_FUNCTION(libSceInvitationDialog, "EiF92YDNHRA", sceInvitationDialogGetStatus);
-    LIB_FUNCTION(libSceInvitationDialog, "XvA5KS56wcs", sceInvitationDialogInitialize);
-    LIB_FUNCTION(libSceInvitationDialog, "0zU0G+wiVLA", sceInvitationDialogOpen);
-    LIB_FUNCTION(libSceInvitationDialog, "sAxbHhAWMXM", sceInvitationDialogOpenA);
-    LIB_FUNCTION(libSceInvitationDialog, "B6HVJtDYxEE", sceInvitationDialogTerminate);
-    LIB_FUNCTION(libSceInvitationDialog, "9+g9iOq+7kg", sceInvitationDialogUpdateStatus);
-    LIB_FUNCTION(libSceInvitationDialogCompat, "8XKR6wa64iQ", sceInvitationDialogGetResult);
-    LIB_FUNCTION(libSceInvitationDialogCompat, "0zU0G+wiVLA", sceInvitationDialogOpen);
+    module.AddExports("libSceInvitationDialog", 1, "libSceInvitationDialog",
+                      Hle::Export::Func<&sceInvitationDialogClose, "WWtCL5lzi7Y">,
+                      Hle::Export::Func<&sceInvitationDialogGetResult, "8XKR6wa64iQ">,
+                      Hle::Export::Func<&sceInvitationDialogGetResultA, "WuuUhuKOxwQ">,
+                      Hle::Export::Func<&sceInvitationDialogGetStatus, "EiF92YDNHRA">,
+                      Hle::Export::Func<&sceInvitationDialogInitialize, "XvA5KS56wcs">,
+                      Hle::Export::Func<&sceInvitationDialogOpen, "0zU0G+wiVLA">,
+                      Hle::Export::Func<&sceInvitationDialogOpenA, "sAxbHhAWMXM">,
+                      Hle::Export::Func<&sceInvitationDialogTerminate, "B6HVJtDYxEE">,
+                      Hle::Export::Func<&sceInvitationDialogUpdateStatus, "9+g9iOq+7kg">);
+
+    module.AddExports("libSceInvitationDialogCompat", 1, "libSceInvitationDialog",
+                      Hle::Export::Func<&sceInvitationDialogGetResult, "8XKR6wa64iQ">,
+                      Hle::Export::Func<&sceInvitationDialogOpen, "0zU0G+wiVLA">);
 };
 
 } // namespace Libraries::InvitationDialog

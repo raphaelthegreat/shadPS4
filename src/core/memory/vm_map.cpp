@@ -3,8 +3,8 @@
 
 #include "common/assert.h"
 #include "common/elf_info.h"
-#include "core/libraries/libs.h"
 #include "core/libraries/kernel/orbis_error.h"
+#include "core/libraries/libs.h"
 #include "core/memory/address_space.h"
 #include "core/memory/blockpool.h"
 #include "core/memory/dmem_map.h"

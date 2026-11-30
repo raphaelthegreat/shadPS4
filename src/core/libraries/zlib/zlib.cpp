@@ -173,12 +173,12 @@ s32 PS4_SYSV_ABI sceZlibFinalize() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceZlib = module.AddLibrary("libSceZlib", 1, "libSceZlib");
-    LIB_FUNCTION(libSceZlib, "m1YErdIXCp4", sceZlibInitialize);
-    LIB_FUNCTION(libSceZlib, "6na+Sa-B83w", sceZlibFinalize);
-    LIB_FUNCTION(libSceZlib, "TLar1HULv1Q", sceZlibInflate);
-    LIB_FUNCTION(libSceZlib, "uB8VlDD4e0s", sceZlibWaitForDone);
-    LIB_FUNCTION(libSceZlib, "2eDcGHC0YaM", sceZlibGetResult);
+    module.AddExports("libSceZlib", 1, "libSceZlib",
+                      Hle::Export::Func<&sceZlibInitialize, "m1YErdIXCp4">,
+                      Hle::Export::Func<&sceZlibFinalize, "6na+Sa-B83w">,
+                      Hle::Export::Func<&sceZlibInflate, "TLar1HULv1Q">,
+                      Hle::Export::Func<&sceZlibWaitForDone, "uB8VlDD4e0s">,
+                      Hle::Export::Func<&sceZlibGetResult, "2eDcGHC0YaM">);
 };
 
 } // namespace Libraries::Zlib

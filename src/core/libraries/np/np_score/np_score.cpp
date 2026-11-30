@@ -1796,73 +1796,74 @@ int PS4_SYSV_ABI sceNpScoreSetTimeout(s32 id, s32 resolveRetry, s32 resolveTimeo
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceNpScore = module.AddLibrary("libSceNpScore", 1, "libSceNpScore");
-    auto& libSceNpScoreCompat = module.AddLibrary("libSceNpScoreCompat", 1, "libSceNpScore");
-    ASSERT_MSG(Libraries::Kernel::sceKernelGetCompiledSdkVersion(&g_firmware_version) == ORBIS_OK,
-               "Failed to get compiled SDK version.");
+    g_firmware_version = Core::GetGuestCompiledSdkVersion();
 
-    LIB_FUNCTION(libSceNpScore, "1i7kmKbX6hk", sceNpScoreAbortRequest);
-    LIB_FUNCTION(libSceNpScore, "2b3TI0mDYiI", sceNpScoreCensorComment);
-    LIB_FUNCTION(libSceNpScore, "4eOvDyN-aZc", sceNpScoreCensorCommentAsync);
-    LIB_FUNCTION(libSceNpScore, "dTXC+YcePtM", sceNpScoreChangeModeForOtherSaveDataOwners);
-    LIB_FUNCTION(libSceNpScore, "KnNA1TEgtBI", sceNpScoreCreateNpTitleCtx);
-    LIB_FUNCTION(libSceNpScore, "GWnWQNXZH5M", sceNpScoreCreateNpTitleCtxA);
-    LIB_FUNCTION(libSceNpScore, "gW8qyjYrUbk", sceNpScoreCreateRequest);
-    LIB_FUNCTION(libSceNpScore, "qW9M0bQ-Zx0", sceNpScoreCreateTitleCtx);
-    LIB_FUNCTION(libSceNpScore, "G0pE+RNCwfk", sceNpScoreDeleteNpTitleCtx);
-    LIB_FUNCTION(libSceNpScore, "dK8-SgYf6r4", sceNpScoreDeleteRequest);
-    LIB_FUNCTION(libSceNpScore, "LoVMVrijVOk", sceNpScoreGetBoardInfo);
-    LIB_FUNCTION(libSceNpScore, "Q0Avi9kebsY", sceNpScoreGetBoardInfoAsync);
-    LIB_FUNCTION(libSceNpScore, "8kuIzUw6utQ", sceNpScoreGetFriendsRanking);
-    LIB_FUNCTION(libSceNpScore, "gMbOn+-6eXA", sceNpScoreGetFriendsRankingA);
-    LIB_FUNCTION(libSceNpScore, "6-G9OxL5DKg", sceNpScoreGetFriendsRankingAAsync);
-    LIB_FUNCTION(libSceNpScore, "7SuMUlN7Q6I", sceNpScoreGetFriendsRankingAsync);
-    LIB_FUNCTION(libSceNpScore, "AgcxgceaH8k", sceNpScoreGetFriendsRankingForCrossSave);
-    LIB_FUNCTION(libSceNpScore, "m6F7sE1HQZU", sceNpScoreGetFriendsRankingForCrossSaveAsync);
-    LIB_FUNCTION(libSceNpScore, "zKoVok6FFEI", sceNpScoreGetGameData);
-    LIB_FUNCTION(libSceNpScore, "JjOFRVPdQWc", sceNpScoreGetGameDataAsync);
-    LIB_FUNCTION(libSceNpScore, "Lmtc9GljeUA", sceNpScoreGetGameDataByAccountId);
-    LIB_FUNCTION(libSceNpScore, "PP9jx8s0574", sceNpScoreGetGameDataByAccountIdAsync);
-    LIB_FUNCTION(libSceNpScore, "K9tlODTQx3c", sceNpScoreGetRankingByAccountId);
-    LIB_FUNCTION(libSceNpScore, "dRszNNyGWkw", sceNpScoreGetRankingByAccountIdAsync);
-    LIB_FUNCTION(libSceNpScore, "3Ybj4E1qNtY", sceNpScoreGetRankingByAccountIdForCrossSave);
-    LIB_FUNCTION(libSceNpScore, "Kc+3QK84AKM", sceNpScoreGetRankingByAccountIdForCrossSaveAsync);
-    LIB_FUNCTION(libSceNpScore, "wJPWycVGzrs", sceNpScoreGetRankingByAccountIdPcId);
-    LIB_FUNCTION(libSceNpScore, "bFVjDgxFapc", sceNpScoreGetRankingByAccountIdPcIdAsync);
-    LIB_FUNCTION(libSceNpScore, "oXjVieH6ZGQ", sceNpScoreGetRankingByAccountIdPcIdForCrossSave);
-    LIB_FUNCTION(libSceNpScore, "nXaF1Bxb-Nw", sceNpScoreGetRankingByAccountIdPcIdForCrossSaveAsync);
-    LIB_FUNCTION(libSceNpScore, "9mZEgoiEq6Y", sceNpScoreGetRankingByNpId);
-    LIB_FUNCTION(libSceNpScore, "Rd27dqUFZV8", sceNpScoreGetRankingByNpIdAsync);
-    LIB_FUNCTION(libSceNpScore, "ETS-uM-vH9Q", sceNpScoreGetRankingByNpIdPcId);
-    LIB_FUNCTION(libSceNpScore, "FsouSN0ykN8", sceNpScoreGetRankingByNpIdPcIdAsync);
-    LIB_FUNCTION(libSceNpScore, "KBHxDjyk-jA", sceNpScoreGetRankingByRange);
-    LIB_FUNCTION(libSceNpScore, "MA9vSt7JImY", sceNpScoreGetRankingByRangeA);
-    LIB_FUNCTION(libSceNpScore, "y5ja7WI05rs", sceNpScoreGetRankingByRangeAAsync);
-    LIB_FUNCTION(libSceNpScore, "rShmqXHwoQE", sceNpScoreGetRankingByRangeAsync);
-    LIB_FUNCTION(libSceNpScore, "nRoYV2yeUuw", sceNpScoreGetRankingByRangeForCrossSave);
-    LIB_FUNCTION(libSceNpScore, "AZ4eAlGDy-Q", sceNpScoreGetRankingByRangeForCrossSaveAsync);
-    LIB_FUNCTION(libSceNpScore, "m1DfNRstkSQ", sceNpScorePollAsync);
-    LIB_FUNCTION(libSceNpScore, "bcoVwcBjQ9E", sceNpScoreRecordGameData);
-    LIB_FUNCTION(libSceNpScore, "1gL5PwYzrrw", sceNpScoreRecordGameDataAsync);
-    LIB_FUNCTION(libSceNpScore, "zT0XBtgtOSI", sceNpScoreRecordScore);
-    LIB_FUNCTION(libSceNpScore, "ANJssPz3mY0", sceNpScoreRecordScoreAsync);
-    LIB_FUNCTION(libSceNpScore, "r4oAo9in0TA", sceNpScoreSanitizeComment);
-    LIB_FUNCTION(libSceNpScore, "3UVqGJeDf30", sceNpScoreSanitizeCommentAsync);
-    LIB_FUNCTION(libSceNpScore, "bygbKdHmjn4", sceNpScoreSetPlayerCharacterId);
-    LIB_FUNCTION(libSceNpScore, "yxK68584JAU", sceNpScoreSetThreadParam);
-    LIB_FUNCTION(libSceNpScore, "S3xZj35v8Z8", sceNpScoreSetTimeout);
-    LIB_FUNCTION(libSceNpScore, "fqk8SC63p1U", sceNpScoreWaitAsync);
-    LIB_FUNCTION(libSceNpScoreCompat, "KnNA1TEgtBI", sceNpScoreCreateNpTitleCtx);
-    LIB_FUNCTION(libSceNpScoreCompat, "8kuIzUw6utQ", sceNpScoreGetFriendsRanking);
-    LIB_FUNCTION(libSceNpScoreCompat, "7SuMUlN7Q6I", sceNpScoreGetFriendsRankingAsync);
-    LIB_FUNCTION(libSceNpScoreCompat, "zKoVok6FFEI", sceNpScoreGetGameData);
-    LIB_FUNCTION(libSceNpScoreCompat, "JjOFRVPdQWc", sceNpScoreGetGameDataAsync);
-    LIB_FUNCTION(libSceNpScoreCompat, "9mZEgoiEq6Y", sceNpScoreGetRankingByNpId);
-    LIB_FUNCTION(libSceNpScoreCompat, "Rd27dqUFZV8", sceNpScoreGetRankingByNpIdAsync);
-    LIB_FUNCTION(libSceNpScoreCompat, "ETS-uM-vH9Q", sceNpScoreGetRankingByNpIdPcId);
-    LIB_FUNCTION(libSceNpScoreCompat, "FsouSN0ykN8", sceNpScoreGetRankingByNpIdPcIdAsync);
-    LIB_FUNCTION(libSceNpScoreCompat, "KBHxDjyk-jA", sceNpScoreGetRankingByRange);
-    LIB_FUNCTION(libSceNpScoreCompat, "rShmqXHwoQE", sceNpScoreGetRankingByRangeAsync);
+    module.AddExports(
+        "libSceNpScore", 1, "libSceNpScore",
+        Hle::Export::Func<&sceNpScoreAbortRequest, "1i7kmKbX6hk">,
+        Hle::Export::Func<&sceNpScoreCensorComment, "2b3TI0mDYiI">,
+        Hle::Export::Func<&sceNpScoreCensorCommentAsync, "4eOvDyN-aZc">,
+        Hle::Export::Func<&sceNpScoreChangeModeForOtherSaveDataOwners, "dTXC+YcePtM">,
+        Hle::Export::Func<&sceNpScoreCreateNpTitleCtx, "KnNA1TEgtBI">,
+        Hle::Export::Func<&sceNpScoreCreateNpTitleCtxA, "GWnWQNXZH5M">,
+        Hle::Export::Func<&sceNpScoreCreateRequest, "gW8qyjYrUbk">,
+        Hle::Export::Func<&sceNpScoreCreateTitleCtx, "qW9M0bQ-Zx0">,
+        Hle::Export::Func<&sceNpScoreDeleteNpTitleCtx, "G0pE+RNCwfk">,
+        Hle::Export::Func<&sceNpScoreDeleteRequest, "dK8-SgYf6r4">,
+        Hle::Export::Func<&sceNpScoreGetBoardInfo, "LoVMVrijVOk">,
+        Hle::Export::Func<&sceNpScoreGetBoardInfoAsync, "Q0Avi9kebsY">,
+        Hle::Export::Func<&sceNpScoreGetFriendsRanking, "8kuIzUw6utQ">,
+        Hle::Export::Func<&sceNpScoreGetFriendsRankingA, "gMbOn+-6eXA">,
+        Hle::Export::Func<&sceNpScoreGetFriendsRankingAAsync, "6-G9OxL5DKg">,
+        Hle::Export::Func<&sceNpScoreGetFriendsRankingAsync, "7SuMUlN7Q6I">,
+        Hle::Export::Func<&sceNpScoreGetFriendsRankingForCrossSave, "AgcxgceaH8k">,
+        Hle::Export::Func<&sceNpScoreGetFriendsRankingForCrossSaveAsync, "m6F7sE1HQZU">,
+        Hle::Export::Func<&sceNpScoreGetGameData, "zKoVok6FFEI">,
+        Hle::Export::Func<&sceNpScoreGetGameDataAsync, "JjOFRVPdQWc">,
+        Hle::Export::Func<&sceNpScoreGetGameDataByAccountId, "Lmtc9GljeUA">,
+        Hle::Export::Func<&sceNpScoreGetGameDataByAccountIdAsync, "PP9jx8s0574">,
+        Hle::Export::Func<&sceNpScoreGetRankingByAccountId, "K9tlODTQx3c">,
+        Hle::Export::Func<&sceNpScoreGetRankingByAccountIdAsync, "dRszNNyGWkw">,
+        Hle::Export::Func<&sceNpScoreGetRankingByAccountIdForCrossSave, "3Ybj4E1qNtY">,
+        Hle::Export::Func<&sceNpScoreGetRankingByAccountIdForCrossSaveAsync, "Kc+3QK84AKM">,
+        Hle::Export::Func<&sceNpScoreGetRankingByAccountIdPcId, "wJPWycVGzrs">,
+        Hle::Export::Func<&sceNpScoreGetRankingByAccountIdPcIdAsync, "bFVjDgxFapc">,
+        Hle::Export::Func<&sceNpScoreGetRankingByAccountIdPcIdForCrossSave, "oXjVieH6ZGQ">,
+        Hle::Export::Func<&sceNpScoreGetRankingByAccountIdPcIdForCrossSaveAsync, "nXaF1Bxb-Nw">,
+        Hle::Export::Func<&sceNpScoreGetRankingByNpId, "9mZEgoiEq6Y">,
+        Hle::Export::Func<&sceNpScoreGetRankingByNpIdAsync, "Rd27dqUFZV8">,
+        Hle::Export::Func<&sceNpScoreGetRankingByNpIdPcId, "ETS-uM-vH9Q">,
+        Hle::Export::Func<&sceNpScoreGetRankingByNpIdPcIdAsync, "FsouSN0ykN8">,
+        Hle::Export::Func<&sceNpScoreGetRankingByRange, "KBHxDjyk-jA">,
+        Hle::Export::Func<&sceNpScoreGetRankingByRangeA, "MA9vSt7JImY">,
+        Hle::Export::Func<&sceNpScoreGetRankingByRangeAAsync, "y5ja7WI05rs">,
+        Hle::Export::Func<&sceNpScoreGetRankingByRangeAsync, "rShmqXHwoQE">,
+        Hle::Export::Func<&sceNpScoreGetRankingByRangeForCrossSave, "nRoYV2yeUuw">,
+        Hle::Export::Func<&sceNpScoreGetRankingByRangeForCrossSaveAsync, "AZ4eAlGDy-Q">,
+        Hle::Export::Func<&sceNpScorePollAsync, "m1DfNRstkSQ">,
+        Hle::Export::Func<&sceNpScoreRecordGameData, "bcoVwcBjQ9E">,
+        Hle::Export::Func<&sceNpScoreRecordGameDataAsync, "1gL5PwYzrrw">,
+        Hle::Export::Func<&sceNpScoreRecordScore, "zT0XBtgtOSI">,
+        Hle::Export::Func<&sceNpScoreRecordScoreAsync, "ANJssPz3mY0">,
+        Hle::Export::Func<&sceNpScoreSanitizeComment, "r4oAo9in0TA">,
+        Hle::Export::Func<&sceNpScoreSanitizeCommentAsync, "3UVqGJeDf30">,
+        Hle::Export::Func<&sceNpScoreSetPlayerCharacterId, "bygbKdHmjn4">,
+        Hle::Export::Func<&sceNpScoreSetThreadParam, "yxK68584JAU">,
+        Hle::Export::Func<&sceNpScoreSetTimeout, "S3xZj35v8Z8">,
+        Hle::Export::Func<&sceNpScoreWaitAsync, "fqk8SC63p1U">);
+
+    module.AddExports("libSceNpScoreCompat", 1, "libSceNpScore",
+                      Hle::Export::Func<&sceNpScoreCreateNpTitleCtx, "KnNA1TEgtBI">,
+                      Hle::Export::Func<&sceNpScoreGetFriendsRanking, "8kuIzUw6utQ">,
+                      Hle::Export::Func<&sceNpScoreGetFriendsRankingAsync, "7SuMUlN7Q6I">,
+                      Hle::Export::Func<&sceNpScoreGetGameData, "zKoVok6FFEI">,
+                      Hle::Export::Func<&sceNpScoreGetGameDataAsync, "JjOFRVPdQWc">,
+                      Hle::Export::Func<&sceNpScoreGetRankingByNpId, "9mZEgoiEq6Y">,
+                      Hle::Export::Func<&sceNpScoreGetRankingByNpIdAsync, "Rd27dqUFZV8">,
+                      Hle::Export::Func<&sceNpScoreGetRankingByNpIdPcId, "ETS-uM-vH9Q">,
+                      Hle::Export::Func<&sceNpScoreGetRankingByNpIdPcIdAsync, "FsouSN0ykN8">,
+                      Hle::Export::Func<&sceNpScoreGetRankingByRange, "KBHxDjyk-jA">,
+                      Hle::Export::Func<&sceNpScoreGetRankingByRangeAsync, "rShmqXHwoQE">);
 };
 
 } // namespace Libraries::Np::NpScore

@@ -72,14 +72,14 @@ s32 PS4_SYSV_ABI sceSigninDialogTerminate() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
-    auto& libSceSigninDialog = module.AddLibrary("libSceSigninDialog", 1, "libSceSigninDialog");
-    LIB_FUNCTION(libSceSigninDialog, "mlYGfmqE3fQ", sceSigninDialogInitialize);
-    LIB_FUNCTION(libSceSigninDialog, "JlpJVoRWv7U", sceSigninDialogOpen);
-    LIB_FUNCTION(libSceSigninDialog, "2m077aeC+PA", sceSigninDialogGetStatus);
-    LIB_FUNCTION(libSceSigninDialog, "Bw31liTFT3A", sceSigninDialogUpdateStatus);
-    LIB_FUNCTION(libSceSigninDialog, "nqG7rqnYw1U", sceSigninDialogGetResult);
-    LIB_FUNCTION(libSceSigninDialog, "M3OkENHcyiU", sceSigninDialogClose);
-    LIB_FUNCTION(libSceSigninDialog, "LXlmS6PvJdU", sceSigninDialogTerminate);
+    module.AddExports("libSceSigninDialog", 1, "libSceSigninDialog",
+                      Hle::Export::Func<&sceSigninDialogInitialize, "mlYGfmqE3fQ">,
+                      Hle::Export::Func<&sceSigninDialogOpen, "JlpJVoRWv7U">,
+                      Hle::Export::Func<&sceSigninDialogGetStatus, "2m077aeC+PA">,
+                      Hle::Export::Func<&sceSigninDialogUpdateStatus, "Bw31liTFT3A">,
+                      Hle::Export::Func<&sceSigninDialogGetResult, "nqG7rqnYw1U">,
+                      Hle::Export::Func<&sceSigninDialogClose, "M3OkENHcyiU">,
+                      Hle::Export::Func<&sceSigninDialogTerminate, "LXlmS6PvJdU">);
 };
 
 } // namespace Libraries::SigninDialog
