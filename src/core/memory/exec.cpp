@@ -20,13 +20,13 @@ s32 KernExecve(Proc& process, const std::filesystem::path& path, std::span<const
     image = {};
 
     auto& dynlibs = process.p_dynlib;
-    LibraryInfo* main_object{};
-    if (const s32 error = ExecSelfImgact(process, path, main_object); error != ORBIS_OK) {
+    if (const s32 error = ExecSelfImgact(process, path, image); error != ORBIS_OK) {
         return error;
     }
+    auto* main_object = image.main_object;
     const auto abort_exec = [&](s32 error) {
-        if (image.stack.stack_size != 0) {
-            main_object->memory->UnmapMemory(image.stack.stack_start, image.stack.stack_size);
+        if (image.stack.stack_size != 0 && dynlibs.p_vmspace) {
+            dynlibs.p_vmspace->UnmapMemory(image.stack.stack_start, image.stack.stack_size);
         }
         dynlibs.AbortExec();
         image = {};
@@ -37,19 +37,14 @@ s32 KernExecve(Proc& process, const std::filesystem::path& path, std::span<const
         return abort_exec(ORBIS_KERNEL_ERROR_ENOEXEC);
     }
 
-    if (const s32 error = ExecMapMainStack(*main_object, image.stack); error != ORBIS_OK) {
-        return abort_exec(error);
-    }
     if (const s32 error = ExecCopyoutStrings(*main_object, argv, envp, image.stack);
         error != ORBIS_OK) {
         return abort_exec(error);
     }
-    if (const s32 error = SelfOrbisFixup(*main_object, image.stack); error != ORBIS_OK) {
+    if (const s32 error = SelfOrbisFixup(image.auxargs, image.stack); error != ORBIS_OK) {
         return abort_exec(error);
     }
 
-    image.main_object = main_object;
-    image.entry_addr = main_object->GetEntryAddr();
     image.initial_entry_addr = image.entry_addr;
     if (const s32 error =
             dynlibs.ProcInitializeStep3(process.hle_modules, image.initial_entry_addr);
@@ -204,14 +199,14 @@ s32 ExecCopyoutStrings(LibraryInfo& obj, std::span<const std::string> argv,
     return ORBIS_OK;
 }
 
-s32 ExecMapMainStack(LibraryInfo& obj, ExecStack& stack) {
+s32 ExecMapMainStack(MemoryManager& memory, ExecStack& stack) {
     // TODO: add exec_new_vmspace map replacement, sysvec ASLR/shared page, and stack wiring.
     stack.user_stack_top = DefaultUserStackTop;
     stack.stack_size = DefaultMaxStackSize;
     stack.stack_start = stack.user_stack_top - stack.stack_size;
     stack.stack_protection = static_cast<u32>(MemoryProt::CpuReadWrite);
     VAddr map_addr = stack.stack_start;
-    const s32 error = obj.memory->MapMemory(
+    const s32 error = memory.MapMemory(
         &map_addr, stack.stack_size, MemoryProt::CpuReadWrite,
         MemoryMapFlags::Fixed | MemoryMapFlags::Stack | MemoryMapFlags::Anon, -1, 0, "main stack");
     if (error != ORBIS_OK) {
@@ -220,7 +215,7 @@ s32 ExecMapMainStack(LibraryInfo& obj, ExecStack& stack) {
     return error;
 }
 
-s32 SelfOrbisFixup(LibraryInfo& obj, ExecStack& stack) {
+s32 SelfOrbisFixup(const ElfAuxArgs& auxargs, ExecStack& stack) {
     std::array<ElfAuxEntry, AuxVectorEntryCapacity> auxv{};
     size_t count{};
     const auto add = [&](ElfAuxType type, u64 value) {
@@ -231,23 +226,16 @@ s32 SelfOrbisFixup(LibraryInfo& obj, ExecStack& stack) {
         return true;
     };
 
-    const auto elf_header = obj.elf.GetElfHeader();
-    if (!add(ElfAuxType::Phdr, 0) || !add(ElfAuxType::Phent, elf_header.e_phentsize) ||
-        !add(ElfAuxType::Phnum, elf_header.e_phnum) || !add(ElfAuxType::Pagesz, GUEST_PAGE_SIZE) ||
-        !add(ElfAuxType::Flags, 0) || !add(ElfAuxType::Entry, obj.GetEntryAddr())) {
-        return ORBIS_KERNEL_ERROR_E2BIG;
-    }
-
-    constexpr u64 default_data_limit = 0x800000000;
-    const VAddr aux_base = Common::AlignUp(obj.data_addr + default_data_limit, GUEST_PAGE_SIZE);
-    if (!add(ElfAuxType::Base, aux_base)) {
+    if (!add(ElfAuxType::Phdr, auxargs.phdr) || !add(ElfAuxType::Phent, auxargs.phent) ||
+        !add(ElfAuxType::Phnum, auxargs.phnum) || !add(ElfAuxType::Pagesz, auxargs.pagesz) ||
+        !add(ElfAuxType::Flags, auxargs.flags) || !add(ElfAuxType::Entry, auxargs.entry) ||
+        !add(ElfAuxType::Base, auxargs.base)) {
         return ORBIS_KERNEL_ERROR_E2BIG;
     }
     if (stack.exec_path != 0 && !add(ElfAuxType::Execpath, stack.exec_path)) {
         return ORBIS_KERNEL_ERROR_E2BIG;
     }
-    // TODO: use the kernel OSRELDATE, RLIMIT_DATA, and configured CPU count.
-    if (!add(ElfAuxType::Osreldate, 0) ||
+    if (!add(ElfAuxType::Osreldate, auxargs.osreldate) ||
         (stack.canary != 0 &&
          (!add(ElfAuxType::Canary, stack.canary) || !add(ElfAuxType::Canarylen, 64))) ||
         !add(ElfAuxType::Ncpus, 8) ||

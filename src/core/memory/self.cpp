@@ -12,6 +12,7 @@
 #include "core/libraries/kernel/orbis_error.h"
 #include "core/loader/dwarf.h"
 #include "core/memory/dynlib.h"
+#include "core/memory/exec.h"
 #include "core/memory/kernel.h"
 #include "core/memory/self.h"
 #include "core/memory/self_patches.h"
@@ -61,8 +62,7 @@ static s32 ScanPhdr(ImageParams& imgp, std::span<const elf_program_header> heade
         case PT_LOAD:
         case PT_SCE_RELRO: {
             if ((phdr.p_align | phdr.p_offset | phdr.p_vaddr) % GUEST_PAGE_SIZE != 0 ||
-                phdr.p_vaddr > ~0ull - phdr.p_memsz - GUEST_PAGE_SIZE ||
-                (phdr.p_flags & (PF_WRITE | PF_EXEC)) == (PF_WRITE | PF_EXEC)) {
+                phdr.p_vaddr > ~0ull - phdr.p_memsz - GUEST_PAGE_SIZE) {
                 return ORBIS_KERNEL_ERROR_ENOEXEC;
             }
             imgp.min_addr = std::min(imgp.min_addr, phdr.p_vaddr);
@@ -71,8 +71,10 @@ static s32 ScanPhdr(ImageParams& imgp, std::span<const elf_program_header> heade
             if (phdr.p_type == PT_SCE_RELRO) {
                 imgp.relro = &phdr;
             } else if (phdr.p_flags & PF_EXEC) {
-                imgp.text = &phdr;
-            } else if (!imgp.data) {
+                if (!imgp.text || GetAlignedSize(phdr) > GetAlignedSize(*imgp.text)) {
+                    imgp.text = &phdr;
+                }
+            } else {
                 imgp.data = &phdr;
             }
             break;
@@ -131,11 +133,14 @@ static BudgetPtype ClassifyModule(const std::filesystem::path& path, u64 type,
     if (system_path && (path.filename() == "libc.sprx" || path.filename() == "libSceFios2.sprx")) {
         return process_budget;
     }
-    return (system_path || (type != 0 && type != PT_FAKE)) ? BudgetPtype::System : process_budget;
+    if (type == 1 || type == 0 || type == PT_FAKE) {
+        return system_path ? BudgetPtype::System : process_budget;
+    }
+    return BudgetPtype::System;
 }
 
-static void Elf64GetEhFrameInfo(VAddr header, u64 header_size, VAddr relocbase, VAddr text_start,
-                                VAddr text_end, VAddr& frame_addr, u32& frame_size) {
+void Elf64GetEhFrameInfo(VAddr header, u64 header_size, VAddr relocbase, VAddr text_start,
+                         VAddr text_end, VAddr& frame_addr, u32& frame_size) {
     if (header_size < 8) {
         return;
     }
@@ -188,14 +193,6 @@ enum class SelfImageKind {
     Executable,
 };
 
-struct SelfPatchInfo {
-#ifdef ARCH_X86_64
-    std::vector<std::pair<VAddr, u64>> executable_segments;
-    std::vector<uintptr_t> function_starts;
-    bool use_static_patching{};
-#endif
-};
-
 void SelfUnloadImage(MemoryManager& memory, VAddr image_base, u64 mapsize) {
     if (!image_base || !mapsize) {
         return;
@@ -207,27 +204,33 @@ void SelfUnloadImage(MemoryManager& memory, VAddr image_base, u64 mapsize) {
     memory.UnmapMemory(image_base, mapsize);
 }
 
-static s32 ProtectImageSegments(LibraryInfo& obj) {
-    for (const auto& phdr : obj.elf.GetProgramHeader()) {
+static MemoryProt ElfSegmentProtection(const elf_program_header& phdr) {
+    if (phdr.p_type == PT_SCE_RELRO) {
+        return MemoryProt::CpuRead;
+    }
+    auto protection = MemoryProt::NoAccess;
+    if (phdr.p_flags & PF_READ) {
+        protection |= MemoryProt::CpuRead;
+    }
+    if (phdr.p_flags & PF_WRITE) {
+        protection |= MemoryProt::CpuWrite;
+    }
+    if (phdr.p_flags & PF_EXEC) {
+        protection |= MemoryProt::CpuExec;
+    }
+    return protection;
+}
+
+static s32 ProtectFinalSegments(MemoryManager& memory, const Loader::Elf& elf, VAddr relocbase) {
+    for (const auto& phdr : elf.GetProgramHeader()) {
         if ((phdr.p_type != PT_LOAD && phdr.p_type != PT_SCE_RELRO) || phdr.p_memsz == 0) {
             continue;
         }
-        auto protection = MemoryProt::NoAccess;
-        if (phdr.p_type == PT_SCE_RELRO) {
-            protection = MemoryProt::CpuRead;
-        } else {
-            if (phdr.p_flags & PF_READ) {
-                protection |= MemoryProt::CpuRead;
-            }
-            if (phdr.p_flags & PF_WRITE) {
-                protection |= MemoryProt::CpuWrite;
-            }
-            if (phdr.p_flags & PF_EXEC) {
-                protection |= MemoryProt::CpuExec;
-            }
+        if (phdr.p_type != PT_SCE_RELRO && (phdr.p_flags & PF_EXEC) == 0) {
+            continue;
         }
-        if (const s32 error =
-                obj.memory->Protect(obj.relocbase + phdr.p_vaddr, GetAlignedSize(phdr), protection);
+        if (const s32 error = memory.Protect(relocbase + phdr.p_vaddr, GetAlignedSize(phdr),
+                                             ElfSegmentProtection(phdr));
             error != ORBIS_OK) {
             return error;
         }
@@ -235,9 +238,12 @@ static s32 ProtectImageSegments(LibraryInfo& obj) {
     return ORBIS_OK;
 }
 
-static s32 SelfLoadSection(Loader::Elf& elf, VmMap& map, const std::shared_ptr<VmObject>& object,
-                           u16 id, VAddr addr, const elf_program_header& phdr,
-                           std::string_view name) {
+static s32 SelfLoadSection(Loader::Elf& elf, VmMap& map, MemoryManager& memory,
+                           const std::shared_ptr<VmObject>& object, u16 id, VAddr addr,
+                           const elf_program_header& phdr, std::string_view name) {
+    if ((phdr.p_flags & (PF_WRITE | PF_EXEC)) == (PF_WRITE | PF_EXEC)) {
+        return ORBIS_KERNEL_ERROR_ENOEXEC;
+    }
     const u64 size = GetAlignedSize(phdr);
     const u64 file_size =
         phdr.p_filesz == phdr.p_memsz ? size : Common::AlignDown(phdr.p_filesz, GUEST_PAGE_SIZE);
@@ -262,30 +268,35 @@ static s32 SelfLoadSection(Loader::Elf& elf, VmMap& map, const std::shared_ptr<V
         }
     }
 
-    if (file_size == size) {
-        return ORBIS_OK;
+    if (file_size < size) {
+        auto tail = std::make_shared<VmObject>();
+        tail->type = VmObjectType::Default;
+        tail->size = size - file_size;
+        tail->budget_ptype = object->budget_ptype;
+        tail->vm_container = object->vm_container;
+        tail->anon.host_backed = true;
+        VAddr start = addr + file_size;
+        if (const s32 error =
+                map.MapMemory(&start, tail->size, prot, MemoryProt::All,
+                              MemoryMapFlags::Fixed | MemoryMapFlags::Anon, tail, 0, name);
+            error != ORBIS_OK) {
+            return error;
+        }
+        if (tail->vm_container == VmContainer::Game &&
+            map.Wire(start, addr + size, VmMapWireFlags::User) != ORBIS_OK) {
+            return ORBIS_KERNEL_ERROR_ENOMEM;
+        }
+        if (phdr.p_filesz > file_size &&
+            !elf.TryLoadSegment(start, phdr.p_offset + file_size, phdr.p_filesz - file_size)) {
+            return ORBIS_KERNEL_ERROR_ENOEXEC;
+        }
     }
 
-    auto tail = std::make_shared<VmObject>();
-    tail->type = VmObjectType::Default;
-    tail->size = size - file_size;
-    tail->budget_ptype = object->budget_ptype;
-    tail->vm_container = object->vm_container;
-    tail->anon.host_backed = true;
-    VAddr start = addr + file_size;
-    if (const s32 error =
-            map.MapMemory(&start, tail->size, prot, MemoryProt::All,
-                          MemoryMapFlags::Fixed | MemoryMapFlags::Anon, tail, 0, name);
-        error != ORBIS_OK) {
-        return error;
-    }
-    if (tail->vm_container == VmContainer::Game &&
-        map.Wire(start, addr + size, VmMapWireFlags::User) != ORBIS_OK) {
-        return ORBIS_KERNEL_ERROR_ENOMEM;
-    }
-    if (phdr.p_filesz > file_size &&
-        !elf.TryLoadSegment(start, phdr.p_offset + file_size, phdr.p_filesz - file_size)) {
-        return ORBIS_KERNEL_ERROR_ENOEXEC;
+    if (phdr.p_type != PT_SCE_RELRO && (phdr.p_flags & PF_EXEC) == 0) {
+        const auto final_prot = ElfSegmentProtection(phdr);
+        if (final_prot != prot) {
+            return memory.Protect(addr, size, final_prot);
+        }
     }
     return ORBIS_OK;
 }
@@ -317,7 +328,7 @@ static s32 SelfLoadSectionRelro(Loader::Elf& elf, VmMap& map, const VmObject& ob
 
 template <typename Image>
 static s32 LoadSelfImage(Image& obj, SelfImageKind kind, bool wire = false,
-                         SelfPatchInfo* patch_info = nullptr) {
+                         ExecStack* stack = nullptr) {
     const auto& path = obj.lib_path;
     auto* mounts = Common::Singleton<FileSys::MntPoints>::Instance();
     const auto guest_path = path.generic_string();
@@ -361,11 +372,16 @@ static s32 LoadSelfImage(Image& obj, SelfImageKind kind, bool wire = false,
     if (const auto error = ScanPhdr(imgp, elf_pheader); error != 0) {
         return error;
     }
-    u64 dynamic_offset{};
-    if (shared) {
-        if (!imgp.dynamic) {
-            return ORBIS_KERNEL_ERROR_EINVAL;
-        }
+    if (shared && !imgp.dynamic) {
+        return ORBIS_KERNEL_ERROR_EINVAL;
+    }
+    if (!shared && type == ET_SCE_DYNEXEC && !imgp.dynamic) {
+        return ORBIS_KERNEL_ERROR_ENOEXEC;
+    }
+    if (!shared && type == ET_EXEC && imgp.dynamic) {
+        return ORBIS_KERNEL_ERROR_ENOEXEC;
+    }
+    if (imgp.dynamic) {
         const auto containing = std::ranges::find_if(elf_pheader, [&](const auto& phdr) {
             return &phdr != imgp.dynamic && phdr.p_offset <= imgp.dynamic->p_offset &&
                    imgp.dynamic->p_filesz <= phdr.p_filesz &&
@@ -374,22 +390,27 @@ static s32 LoadSelfImage(Image& obj, SelfImageKind kind, bool wire = false,
         if (containing == elf_pheader.end()) {
             return ORBIS_KERNEL_ERROR_EINVAL;
         }
-        dynamic_offset = imgp.dynamic->p_offset - containing->p_offset;
+        const u64 dynamic_offset = imgp.dynamic->p_offset - containing->p_offset;
         if (dynamic_offset % alignof(elf_dynamic) ||
-            imgp.dynamic->p_filesz > imgp.dynlib_data->p_filesz ||
-            dynamic_offset > imgp.dynlib_data->p_filesz - imgp.dynamic->p_filesz) {
+            (imgp.dynlib_data && &*containing == imgp.dynlib_data &&
+             (imgp.dynamic->p_filesz > imgp.dynlib_data->p_filesz ||
+              dynamic_offset > imgp.dynlib_data->p_filesz - imgp.dynamic->p_filesz))) {
             return ORBIS_KERNEL_ERROR_ENOEXEC;
         }
-        for (const auto& phdr : elf_pheader) {
-            if (phdr.p_type == PT_LOAD && (phdr.p_flags & PF_EXEC) &&
-                (!imgp.text || GetAlignedSize(phdr) > GetAlignedSize(*imgp.text))) {
-                imgp.text = &phdr;
-            }
+    }
+
+    if (!shared && stack) {
+        if (const s32 error = ExecMapMainStack(*obj.memory, *stack); error != ORBIS_OK) {
+            return error;
         }
     }
-    if (type == ET_SCE_DYNEXEC && !imgp.dynamic) {
-        return ORBIS_KERNEL_ERROR_ENOEXEC;
-    }
+    const auto unmap_stack = [&] {
+        if (!shared && stack && stack->stack_size != 0) {
+            obj.memory->UnmapMemory(stack->stack_start, stack->stack_size);
+            *stack = {};
+        }
+    };
+
     obj.mapsize = imgp.max_addr - imgp.min_addr;
 
     auto& vm_map = obj.memory->GetVmMap();
@@ -423,12 +444,14 @@ static s32 LoadSelfImage(Image& obj, SelfImageKind kind, bool wire = false,
     const s32 result = vm_map.MapMemory(&image_base, obj.mapsize, MemoryProt::NoAccess,
                                         MemoryProt::NoAccess, flags, nullptr, 0, obj.name);
     if (result != ORBIS_OK) {
+        unmap_stack();
         return result;
     }
 #ifdef ARCH_X86_64
     if (const s32 error = SelfPatches::ReserveTrampoline(image_base, obj.mapsize, vm_map);
         error != ORBIS_OK) {
         obj.memory->UnmapMemory(image_base, obj.mapsize);
+        unmap_stack();
         return error;
     }
 #endif
@@ -436,6 +459,7 @@ static s32 LoadSelfImage(Image& obj, SelfImageKind kind, bool wire = false,
     obj.relocbase = image_base - imgp.min_addr;
     const auto unmap_image = [&] {
         SelfUnloadImage(*obj.memory, std::exchange(obj.image_base, 0), obj.mapsize);
+        unmap_stack();
     };
     if (imgp.text) {
         obj.mapbase = obj.relocbase + imgp.text->p_vaddr;
@@ -462,9 +486,10 @@ static s32 LoadSelfImage(Image& obj, SelfImageKind kind, bool wire = false,
             continue;
         }
         const VAddr addr = obj.relocbase + phdr.p_vaddr;
-        const s32 error = phdr.p_type == PT_SCE_RELRO && process_budget == BudgetPtype::BigApp
-                              ? SelfLoadSectionRelro(obj.elf, vm_map, *object, addr, phdr, obj.name)
-                              : SelfLoadSection(obj.elf, vm_map, object, i, addr, phdr, obj.name);
+        const s32 error =
+            phdr.p_type == PT_SCE_RELRO && process_budget == BudgetPtype::BigApp
+                ? SelfLoadSectionRelro(obj.elf, vm_map, *object, addr, phdr, obj.name)
+                : SelfLoadSection(obj.elf, vm_map, *obj.memory, object, i, addr, phdr, obj.name);
         if (error != ORBIS_OK) {
             unmap_image();
             return error;
@@ -506,33 +531,8 @@ static s32 LoadSelfImage(Image& obj, SelfImageKind kind, bool wire = false,
             break;
         }
         case PT_DYNAMIC:
-            if (shared) {
-                break;
-            }
-            if (elf_pheader[i].p_filesz != 0) {
-                obj.dynamic.resize(elf_pheader[i].p_filesz);
-                const VAddr segment_addr = std::bit_cast<VAddr>(obj.dynamic.data());
-                if (!obj.elf.TryLoadSegment(segment_addr, elf_pheader[i].p_offset,
-                                            elf_pheader[i].p_filesz)) {
-                    unmap_image();
-                    return ORBIS_KERNEL_ERROR_ENOEXEC;
-                }
-            } else {
-                LOG_ERROR(Core_Linker, "p_filesz==0 in type {}", header_type);
-            }
-            break;
         case PT_SCE_DYNLIBDATA:
-            if (elf_pheader[i].p_filesz != 0) {
-                obj.sce_dynlib_data.resize(elf_pheader[i].p_filesz);
-                const VAddr segment_addr = std::bit_cast<VAddr>(obj.sce_dynlib_data.data());
-                if (!obj.elf.TryLoadSegment(segment_addr, elf_pheader[i].p_offset,
-                                            elf_pheader[i].p_filesz)) {
-                    unmap_image();
-                    return ORBIS_KERNEL_ERROR_ENOEXEC;
-                }
-            } else {
-                LOG_ERROR(Core_Linker, "p_filesz==0 in type {}", header_type);
-            }
+        case PT_SCE_COMMENT:
             break;
         case PT_TLS:
             obj.tls.init_image_size = elf_pheader[i].p_filesz;
@@ -562,34 +562,6 @@ static s32 LoadSelfImage(Image& obj, SelfImageKind kind, bool wire = false,
                     obj.interpreter_path.pop_back();
                 }
                 LOG_INFO(Core_Linker, "Module interpreter: '{}'", obj.interpreter_path);
-            }
-            break;
-        }
-        case PT_SCE_COMMENT: {
-            if (elf_pheader[i].p_filesz != 0) {
-                obj.comment.resize(elf_pheader[i].p_filesz);
-                if (!obj.elf.TryLoadSegment(std::bit_cast<VAddr>(obj.comment.data()),
-                                            elf_pheader[i].p_offset, elf_pheader[i].p_filesz)) {
-                    LOG_WARNING(Core_Linker, "Unable to read {} segment of module {}", header_type,
-                                obj.name);
-                    obj.comment.clear();
-                    break;
-                }
-                if (obj.comment.starts_with("PATH") && obj.comment.size() > 12) {
-                    obj.comment = obj.comment.substr(12);
-                    obj.comment = obj.comment.substr(0, obj.comment.find('\0'));
-                } else {
-                    for (char& c : obj.comment) {
-                        if (c == '\0') {
-                            c = ' ';
-                        }
-                    }
-                    while (!obj.comment.empty() &&
-                           (obj.comment.back() == ' ' || obj.comment.back() == '\0')) {
-                        obj.comment.pop_back();
-                    }
-                }
-                LOG_INFO(Core_Linker, "Module comment: '{}'", obj.comment);
             }
             break;
         }
@@ -632,29 +604,22 @@ static s32 LoadSelfImage(Image& obj, SelfImageKind kind, bool wire = false,
             obj.eh_frame_hdr_size = elf_pheader[i].p_memsz;
             const VAddr eh_hdr_start = obj.eh_frame_hdr_addr;
             const VAddr eh_hdr_end = eh_hdr_start + obj.eh_frame_hdr_size;
-            if (shared) {
-                Elf64GetEhFrameInfo(eh_hdr_start, obj.eh_frame_hdr_size, obj.relocbase, obj.mapbase,
-                                    obj.mapbase + obj.text_size, obj.eh_frame_addr,
-                                    obj.eh_frame_size);
+            if constexpr (requires { obj.eh_frame_addr; }) {
+                if (shared) {
+                    Elf64GetEhFrameInfo(eh_hdr_start, obj.eh_frame_hdr_size, obj.relocbase,
+                                        obj.mapbase, obj.mapbase + obj.text_size, obj.eh_frame_addr,
+                                        obj.eh_frame_size);
+                }
             }
-            Dwarf::EHHeaderInfo hdr_info;
-            if (Dwarf::DecodeEHHdr(eh_hdr_start, eh_hdr_end, hdr_info)) {
 #ifdef ARCH_X86_64
-                if (use_static_patching) {
+            if (use_static_patching) {
+                Dwarf::EHHeaderInfo hdr_info;
+                if (Dwarf::DecodeEHHdr(eh_hdr_start, eh_hdr_end, hdr_info)) {
                     SelfPatches::DecodeFunctionStarts(hdr_info, eh_hdr_end, obj.name,
                                                       function_starts);
                 }
-#endif
-                const VAddr text_end = obj.mapbase + obj.text_size;
-                if (!shared && hdr_info.eh_frame_ptr >= obj.mapbase &&
-                    hdr_info.eh_frame_ptr < text_end) {
-                    obj.eh_frame_addr = hdr_info.eh_frame_ptr;
-                    const VAddr eh_end = obj.eh_frame_hdr_addr > obj.eh_frame_addr
-                                             ? std::min(obj.eh_frame_hdr_addr, text_end)
-                                             : text_end;
-                    obj.eh_frame_size = eh_end - obj.eh_frame_addr;
-                }
             }
+#endif
             break;
         }
         default:
@@ -662,29 +627,23 @@ static s32 LoadSelfImage(Image& obj, SelfImageKind kind, bool wire = false,
         }
     }
 
-    if (shared) {
-        const auto* begin = obj.sce_dynlib_data.data() + dynamic_offset;
-        obj.dynamic.assign(begin, begin + imgp.dynamic->p_filesz);
-    }
-
-#ifdef ARCH_X86_64
     if constexpr (std::is_same_v<Image, ExecImageParams>) {
-        if (!patch_info) {
-            unmap_image();
-            return ORBIS_KERNEL_ERROR_EINVAL;
-        }
-        patch_info->executable_segments = std::move(executable_segments);
-        patch_info->function_starts = std::move(function_starts);
-        patch_info->use_static_patching = use_static_patching;
-    } else {
-        if (const s32 error = SelfPatches::RegisterPatchModule(obj, address_space);
-            error != ORBIS_OK) {
-            unmap_image();
-            return error;
-        }
-        SelfPatches::ApplyPatches(obj, use_static_patching, executable_segments, function_starts);
+        SelfPatches::SetMainImage(obj.name, obj.image_base, obj.mapsize);
     }
+#ifdef ARCH_X86_64
+    if (const s32 error = SelfPatches::RegisterPatchModule(obj.image_base, obj.mapsize,
+                                                           address_space);
+        error != ORBIS_OK) {
+        unmap_image();
+        return error;
+    }
+    SelfPatches::ApplyPatches(obj.name, use_static_patching, executable_segments, function_starts);
 #endif
+    if (const s32 error = ProtectFinalSegments(*obj.memory, obj.elf, obj.relocbase);
+        error != ORBIS_OK) {
+        unmap_image();
+        return error;
+    }
     return 0;
 }
 
@@ -693,53 +652,60 @@ s32 SelfLoadSharedObject(LibraryInfo& obj, bool wire) {
         error != ORBIS_OK) {
         return error;
     }
-    if (const s32 error = ProtectImageSegments(obj); error != ORBIS_OK) {
-        return error;
-    }
     return AcquirePerFileInfoObj(obj);
 }
 
-s32 ExecSelfImgact(Proc& process, const std::filesystem::path& path, LibraryInfo*& object) {
-    object = nullptr;
-    ExecImageParams image{};
-    image.lib_path = path;
-    image.name = path.filename().string();
-    image.memory = process.p_dynlib.p_vmspace;
-    SelfPatchInfo patch_info{};
-    if (const s32 error = LoadSelfImage(image, SelfImageKind::Executable, false, &patch_info);
+s32 ExecSelfImgact(Proc& process, const std::filesystem::path& path, ExecveImage& image) {
+    image = {};
+    ExecImageParams image_params{};
+    image_params.lib_path = path;
+    image_params.name = path.filename().string();
+    image_params.memory = process.p_dynlib.p_vmspace;
+    if (const s32 error =
+            LoadSelfImage(image_params, SelfImageKind::Executable, false, &image.stack);
         error != ORBIS_OK) {
         return error;
     }
 
-    const auto unmap_image = [&] {
-        SelfUnloadImage(*image.memory, std::exchange(image.image_base, 0), image.mapsize);
+    const auto unmap_all = [&] {
+        SelfUnloadImage(*image_params.memory, std::exchange(image_params.image_base, 0),
+                        image_params.mapsize);
+        if (image.stack.stack_size != 0) {
+            image_params.memory->UnmapMemory(image.stack.stack_start, image.stack.stack_size);
+            image.stack = {};
+        }
     };
-    if (const s32 error = process.p_dynlib.ProcInitializeStep1(image, object); error != ORBIS_OK) {
-        unmap_image();
+
+    const auto elf_header = image_params.elf.GetElfHeader();
+    constexpr u64 DefaultDataLimit = 0x800000000;
+    constexpr u32 OrbisOsRelDate = 0xdbbcc;
+    image.entry_addr = image_params.relocbase + elf_header.e_entry;
+    image.auxargs = {
+        .phdr = 0,
+        .phent = elf_header.e_phentsize,
+        .phnum = elf_header.e_phnum,
+        .pagesz = GUEST_PAGE_SIZE,
+        .base = Common::AlignUp(image_params.data_addr + DefaultDataLimit, GUEST_PAGE_SIZE),
+        .flags = 0,
+        .entry = image.entry_addr,
+        .osreldate = OrbisOsRelDate,
+    };
+
+    if (const s32 error = process.p_dynlib.ProcInitializeStep1(image_params, image.main_object);
+        error != ORBIS_OK) {
+        unmap_all();
+        image = {};
         return error;
     }
 
-    SelfPatches::SetMainImage(*object, object->mapsize);
-#ifdef ARCH_X86_64
-    auto& address_space = object->memory->GetAddressSpace();
-    if (const s32 error = SelfPatches::RegisterPatchModule(*object, address_space);
-        error != ORBIS_OK) {
-        process.p_dynlib.DiscardExecObject();
-        unmap_image();
-        return error;
-    }
-    SelfPatches::ApplyPatches(*object, patch_info.use_static_patching,
-                              patch_info.executable_segments, patch_info.function_starts);
-#endif
-    if (const s32 error = ProtectImageSegments(*object); error != ORBIS_OK) {
-        process.p_dynlib.DiscardExecObject();
-        return error;
-    }
     if (const s32 error = process.p_dynlib.ProcInitializeStep2(); error != ORBIS_OK) {
         process.p_dynlib.DiscardExecObject();
-        unmap_image();
+        unmap_all();
+        image = {};
         return error;
     }
+
+    process.p_dynlib.CopyExecutableSdkVersion();
     return ORBIS_OK;
 }
 

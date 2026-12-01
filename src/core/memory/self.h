@@ -9,12 +9,15 @@
 
 namespace Core {
 
+struct ExecveImage;
 struct LibraryInfo;
 struct Proc;
 class MemoryManager;
 
+void Elf64GetEhFrameInfo(VAddr header, u64 header_size, VAddr relocbase, VAddr text_start,
+                         VAddr text_end, VAddr& frame_addr, u32& frame_size);
 s32 SelfLoadSharedObject(LibraryInfo& obj, bool wire = false);
 void SelfUnloadImage(MemoryManager& memory, VAddr image_base, u64 mapsize);
-s32 ExecSelfImgact(Proc& process, const std::filesystem::path& path, LibraryInfo*& object);
+s32 ExecSelfImgact(Proc& process, const std::filesystem::path& path, ExecveImage& image);
 
 } // namespace Core

@@ -722,7 +722,16 @@ void Emulator::Run(std::filesystem::path file, std::vector<std::string> args,
     }
     mnt->Mount(host_font2_dir, guest_font_dir);
 
-    mnt->Mount(EmulatorSettings.GetSysModulesDir(), "/sys/common/lib");
+    const auto& sys_modules_dir = EmulatorSettings.GetSysModulesDir();
+    mnt->Mount(sys_modules_dir, "/sys/common/lib");
+    mnt->Mount(std::filesystem::exists(sys_modules_dir / "common" / "lib")
+                   ? sys_modules_dir / "common" / "lib"
+                   : sys_modules_dir,
+               "/system/common/lib");
+    mnt->Mount(std::filesystem::exists(sys_modules_dir / "priv" / "lib")
+                   ? sys_modules_dir / "priv" / "lib"
+                   : sys_modules_dir,
+               "/system/priv/lib");
 
     for (auto const& mount_pair : mounts) {
         LOG_INFO(Loader, "Mounting {} to {}", mount_pair.first.string(), mount_pair.second);

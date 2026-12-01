@@ -15,19 +15,19 @@
 
 namespace Core::SelfPatches {
 
-void SetMainImage(const LibraryInfo& obj, u64 image_size) {
+void SetMainImage(std::string_view name, VAddr image_base, u64 image_size) {
     if (MemoryPatcher::g_eboot_address != 0) {
         return;
     }
-    std::string lower_name = obj.name;
+    std::string lower_name{name};
     std::ranges::transform(lower_name, lower_name.begin(),
                            [](unsigned char c) { return std::tolower(c); });
     if (lower_name != "eboot.bin" && !lower_name.ends_with(".elf")) {
         return;
     }
-    MemoryPatcher::g_eboot_address = obj.image_base;
+    MemoryPatcher::g_eboot_address = image_base;
     MemoryPatcher::g_eboot_image_size = image_size;
-    MemoryPatcher::g_eboot_name = obj.name;
+    MemoryPatcher::g_eboot_name = name;
     MemoryPatcher::OnGameLoaded();
 }
 
@@ -48,12 +48,12 @@ s32 ReserveTrampoline(VAddr relocbase, u64 mapsize, VmMap& vm_map) {
                             nullptr, 0, "CPU patch trampolines");
 }
 
-s32 RegisterPatchModule(LibraryInfo& obj, AddressSpace& address_space) {
-    const VAddr address = obj.image_base + obj.mapsize;
+s32 RegisterPatchModule(VAddr image_base, u64 mapsize, AddressSpace& address_space) {
+    const VAddr address = image_base + mapsize;
     if (address_space.Map(address, TrampolineSize, -1, true) != reinterpret_cast<void*>(address)) {
         return ORBIS_KERNEL_ERROR_ENOMEM;
     }
-    Core::RegisterPatchModule(reinterpret_cast<void*>(obj.image_base), obj.mapsize,
+    Core::RegisterPatchModule(reinterpret_cast<void*>(image_base), mapsize,
                               reinterpret_cast<void*>(address), TrampolineSize);
     return ORBIS_OK;
 }
@@ -74,7 +74,7 @@ void DecodeFunctionStarts(const Dwarf::EHHeaderInfo& hdr_info, VAddr eh_hdr_end,
     }
 }
 
-void ApplyPatches(const LibraryInfo& obj, bool use_static_patching,
+void ApplyPatches(std::string_view name, bool use_static_patching,
                   const std::vector<std::pair<VAddr, u64>>& executable_segments,
                   std::vector<uintptr_t>& function_starts) {
     for (const auto& [segment_addr, segment_size] : executable_segments) {
@@ -96,7 +96,7 @@ void ApplyPatches(const LibraryInfo& obj, bool use_static_patching,
             LOG_WARNING(Core_Linker,
                         "Static patching could not find function boundaries for {}; it was "
                         "not applied",
-                        obj.name);
+                        name);
         }
     } else if (red_zone_protection) {
         LOG_DEBUG(
@@ -106,7 +106,7 @@ void ApplyPatches(const LibraryInfo& obj, bool use_static_patching,
             "({} short, {} stack-dependent, {} control-flow, {} unrelocatable), "
             "{}/{} short CPU patches applied ({} unsupported), {} indirect red-zone "
             "functions",
-            obj.name, total.function_count, total.instruction_count, total.red_zone_function_count,
+            name, total.function_count, total.instruction_count, total.red_zone_function_count,
             total.patched_memory_instruction_count, total.memory_instruction_count,
             total.short_memory_instruction_count, total.stack_dependent_memory_instruction_count,
             total.control_flow_memory_instruction_count,
@@ -122,7 +122,7 @@ void ApplyPatches(const LibraryInfo& obj, bool use_static_patching,
                 "Windows guest red-zone static patching for {} is partial: {} "
                 "stack-dependent, {} control-flow, and {} unrelocatable memory instructions "
                 "were not protected; {} CPU patch instructions were unsupported",
-                obj.name, total.stack_dependent_memory_instruction_count,
+                name, total.stack_dependent_memory_instruction_count,
                 total.control_flow_memory_instruction_count,
                 total.unrelocatable_memory_instruction_count,
                 total.unsupported_cpu_patch_instruction_count);
@@ -132,7 +132,7 @@ void ApplyPatches(const LibraryInfo& obj, bool use_static_patching,
                  "Static CPU patching for {}: {} functions, {} instructions patched in place, "
                  "{}/{} short instructions relocated ({} left to the exception handler); "
                  "outside functions: {} patched in place, {} left to the exception handler",
-                 obj.name, total.function_count, total.inplace_cpu_patch_instruction_count,
+                 name, total.function_count, total.inplace_cpu_patch_instruction_count,
                  total.patched_cpu_patch_instruction_count, total.cpu_patch_instruction_count,
                  total.unsupported_cpu_patch_instruction_count,
                  total.uncovered_inplace_cpu_patch_instruction_count,

@@ -18,7 +18,6 @@
 #include "common/signal_context.h"
 #include "common/singleton.h"
 #include "core/aerolib/aerolib.h"
-#include "core/aerolib/stubs.h"
 #include "core/devtools/widget/module_list.h"
 #include "core/emulator_settings.h"
 #include "core/file_sys/fs.h"
@@ -120,11 +119,15 @@ LibraryInfo* DynlibsInfo::FindObjByPath(const std::filesystem::path& path) const
     return obj == objects.end() ? nullptr : &*obj;
 }
 
+s32 DynlibsInfo::AllocHandle() {
+    return next_handle++;
+}
+
 DynlibsInfo::PendingObject DynlibsInfo::ObjNew(const std::filesystem::path& path) {
     PendingObject obj{new LibraryInfo{}};
     obj->lib_path = path;
     obj->name = path.filename().string();
-    obj->id = static_cast<s32>(obj_count);
+    obj->id = 0;
     obj->memory = p_vmspace;
     return obj;
 }
@@ -143,21 +146,35 @@ LibraryInfo* DynlibsInfo::LinkObject(PendingObject obj) {
     auto* lib = obj.release();
     objects.push_back(*lib);
     ++obj_count;
-    dags_dirty = true;
     return lib;
 }
 
+static void RemoveFromObjList(ForwardList<ObjListEntry>& list, const LibraryInfo* target) {
+    ObjListEntry* previous = nullptr;
+    for (auto& entry : list) {
+        if (entry.obj == target) {
+            delete list.unlink_after(previous);
+            return;
+        }
+        previous = &entry;
+    }
+}
+
 void DynlibsInfo::UnlinkObject(LibraryInfo& obj) {
-    for (auto* scope : {&list_main, &list_global}) {
-        ObjListEntry* previous = nullptr;
-        for (auto& entry : *scope) {
-            if (entry.obj == &obj) {
-                delete scope->unlink_after(previous);
-                break;
-            }
-            previous = &entry;
+    RemoveFromObjList(list_global, &obj);
+    for (auto& member : obj.dagmembers) {
+        RemoveFromObjList(member.obj->dldags, &obj);
+    }
+    for (auto& member : obj.dagmembers) {
+        if (member.obj != &obj && member.obj->ref_count == 0) {
+            UnlinkObject(*member.obj);
         }
     }
+}
+
+void DynlibsInfo::UnloadObject(LibraryInfo& obj) {
+    UnlinkObject(obj);
+    RemoveFromObjList(list_main, &obj);
     LibraryInfo* previous = nullptr;
     for (auto& entry : objects) {
         if (&entry == &obj) {
@@ -168,8 +185,6 @@ void DynlibsInfo::UnlinkObject(LibraryInfo& obj) {
         previous = &entry;
     }
     std::erase(tls_objects, &obj);
-    dags_dirty = true;
-    LoadNeededSharedObjects();
     ObjFree(&obj);
 }
 
@@ -218,10 +233,21 @@ static s32 DynlibInitializePltGotEach(const LibraryInfo& obj) {
     return error;
 }
 
+static void AllocateReloBits(LibraryInfo& obj) {
+    const auto& rel = obj.rel_data;
+    const u32 relocation_count = static_cast<u32>(
+        (rel.relocation_table_size + rel.jmp_relocation_table_size) / sizeof(elf_relocation));
+    obj.relo_bits_process.resize((relocation_count + 63) / 64);
+}
+
 LibraryInfo* DynlibsInfo::DoLoadObject(const std::filesystem::path& requested_path,
                                        const std::filesystem::path& resolved_path, s32& error,
                                        bool wire) {
     auto obj = ObjNew(resolved_path);
+    error = SelfLoadSharedObject(*obj, wire);
+    if (error != 0) {
+        return nullptr;
+    }
     auto add_name = [&obj](std::string name) {
         if (!name.empty() && !std::ranges::any_of(obj->names, [&](const NameEntry& entry) {
                 return entry.name == name;
@@ -231,10 +257,6 @@ LibraryInfo* DynlibsInfo::DoLoadObject(const std::filesystem::path& requested_pa
     };
     add_name(requested_path.filename().string());
     add_name(resolved_path.filename().string());
-    error = SelfLoadSharedObject(*obj, wire);
-    if (error != 0) {
-        return nullptr;
-    }
     error = DigestDynamic(*obj);
     if (error != 0) {
         return nullptr;
@@ -247,6 +269,7 @@ LibraryInfo* DynlibsInfo::DoLoadObject(const std::filesystem::path& requested_pa
         error = ORBIS_KERNEL_ERROR_EINVAL;
         return nullptr;
     }
+    AllocateReloBits(*obj);
     if (obj->tls.image_size != 0) {
         u32 candidate = 1;
         while (std::ranges::any_of(tls_objects, [candidate](const LibraryInfo* loaded) {
@@ -288,11 +311,11 @@ void DynlibsInfo::AbortExec() {
     libprogram = libkernel = libc_internal = nullptr;
     sym_zero = {};
     obj_count = sdk_version = bits = 0;
+    next_handle = 1;
     tls_objects.clear();
     tls_generation = 1;
     tls_max = 0;
     tls_last_offset = tls_last_size = tls_static_size = tls_static_space = 0;
-    dags_dirty = true;
     p_vmspace->SetSdkVersion(0);
 }
 
@@ -307,8 +330,6 @@ s32 DynlibsInfo::ProcInitializeStep1(ExecImageParams& image, LibraryInfo*& objec
         return ORBIS_KERNEL_ERROR_EINVAL;
     }
 
-    // dynlib_proc_initialize_step1 allocates libprogram only after
-    // exec_self_imgact has finished collecting the executable image.
     auto lib = ObjNew(image.lib_path);
     lib->elf = std::move(image.elf);
     lib->image_base = std::exchange(image.image_base, 0);
@@ -323,13 +344,12 @@ s32 DynlibsInfo::ProcInitializeStep1(ExecImageParams& image, LibraryInfo*& objec
     lib->module_param_virtual_addr = image.module_param_virtual_addr;
     lib->module_param_size = image.module_param_size;
     lib->interpreter_path = std::move(image.interpreter_path);
-    lib->comment = std::move(image.comment);
     lib->eh_frame_hdr_addr = image.eh_frame_hdr_addr;
-    lib->eh_frame_addr = image.eh_frame_addr;
     lib->eh_frame_hdr_size = image.eh_frame_hdr_size;
-    lib->eh_frame_size = image.eh_frame_size;
-    lib->dynamic = std::move(image.dynamic);
-    lib->sce_dynlib_data = std::move(image.sce_dynlib_data);
+    if (lib->eh_frame_hdr_addr != 0 && lib->eh_frame_hdr_size != 0) {
+        Elf64GetEhFrameInfo(lib->eh_frame_hdr_addr, lib->eh_frame_hdr_size, 0, lib->mapbase,
+                            lib->mapbase + lib->text_size, lib->eh_frame_addr, lib->eh_frame_size);
+    }
     lib->tls = image.tls;
     lib->tls.modid = 1;
     lib->relro_addr = image.relro_addr;
@@ -339,10 +359,24 @@ s32 DynlibsInfo::ProcInitializeStep1(ExecImageParams& image, LibraryInfo*& objec
 
     pending_exec = std::move(lib);
     libprogram = pending_exec.get();
-    if (const auto error = AcquirePerFileInfoObj(*libprogram); error != ORBIS_OK) {
-        libprogram = nullptr;
-        pending_exec.reset();
-        return error;
+    const auto headers = libprogram->elf.GetProgramHeader();
+    const bool has_dynamic =
+        std::ranges::any_of(headers, [](const auto& phdr) { return phdr.p_type == PT_DYNAMIC; });
+    if (has_dynamic) {
+        if (const auto error = AcquirePerFileInfoObj(*libprogram); error != ORBIS_OK) {
+            libprogram = nullptr;
+            pending_exec.reset();
+            return error;
+        }
+    } else {
+        const auto dynlib_phdr = std::ranges::find_if(
+            headers, [](const auto& phdr) { return phdr.p_type == PT_SCE_DYNLIBDATA; });
+        if (dynlib_phdr != headers.end() &&
+            dynlib_phdr->p_filesz >= libprogram->info.fingerprint.size()) {
+            libprogram->elf.TryLoadSegment(std::bit_cast<VAddr>(libprogram->info.fingerprint.data()),
+                                           dynlib_phdr->p_offset,
+                                           libprogram->info.fingerprint.size());
+        }
     }
     tls_max = std::max(tls_max, 1u);
     object = libprogram;
@@ -362,243 +396,29 @@ s32 DynlibsInfo::ProcInitializeStep2() {
         obj->rtld_flags |= RtldFlagsInitList;
         sym_zero.st_info = STB_GLOBAL << 4;
         sym_zero.st_value = 0 - obj->relocbase;
+        AllocateReloBits(*obj);
     }
     tls_objects.push_back(obj);
     libprogram = LinkObject(std::move(pending_exec));
-    constexpr auto sdk_offset = offsetof(OrbisProcParam, sdk_version);
-    sdk_version = 0;
-    if (obj->proc_param_virtual_addr && obj->proc_param_size >= sdk_offset + sizeof(sdk_version)) {
-        std::memcpy(&sdk_version,
-                    reinterpret_cast<const void*>(obj->proc_param_virtual_addr + sdk_offset),
-                    sizeof(sdk_version));
-    }
-    obj->memory->SetSdkVersion(sdk_version);
     return 0;
 }
 
-static std::string EncodeHleDynlibId(u16 id) {
-    static constexpr std::string_view alphabet =
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-";
-    std::string encoded;
-    for (; id != 0; id >>= 6) {
-        encoded.push_back(alphabet[id & 0x3f]);
+void DynlibsInfo::CopyExecutableSdkVersion() {
+    std::scoped_lock lock{sx_bind};
+    if (!libprogram) {
+        return;
     }
-    std::ranges::reverse(encoded);
-    return encoded;
+    constexpr auto sdk_offset = offsetof(OrbisProcParam, sdk_version);
+    sdk_version = 0;
+    if (libprogram->proc_param_virtual_addr &&
+        libprogram->proc_param_size >= sdk_offset + sizeof(sdk_version)) {
+        std::memcpy(&sdk_version,
+                    reinterpret_cast<const void*>(libprogram->proc_param_virtual_addr + sdk_offset),
+                    sizeof(sdk_version));
+    }
+    libprogram->memory->SetSdkVersion(sdk_version);
 }
 
-static u8 HleElfSymbolType(Libraries::HleExportType type) {
-    switch (type) {
-    case Libraries::HleExportType::Function:
-        return STT_FUN;
-    case Libraries::HleExportType::Object:
-        return STT_OBJECT;
-    case Libraries::HleExportType::Tls:
-        return STT_TLS;
-    default:
-        return STT_NOTYPE;
-    }
-}
-
-LibraryInfo* DynlibsInfo::CreateHleModule(const Libraries::HleModuleDefinition& definition,
-                                          s32& error) {
-    std::string module_filename{definition.name};
-    if (!module_filename.ends_with(".sprx")) {
-        module_filename += ".sprx";
-    }
-    const auto path = EmulatorSettings.GetSysModulesDir() / module_filename;
-    if (auto* existing = FindObjByPath(path)) {
-        error = ORBIS_OK;
-        return existing;
-    }
-
-    struct LibraryId {
-        const Libraries::HleLibraryDefinition* definition;
-        u16 id;
-    };
-    struct ModuleId {
-        std::string_view name;
-        u16 id;
-    };
-    std::vector<LibraryId> library_ids;
-    std::vector<ModuleId> module_ids;
-    size_t export_count{};
-
-    for (const auto& library : definition.libraries) {
-        auto library_it = std::ranges::find_if(library_ids, [&](const LibraryId& entry) {
-            return entry.definition->name == library.name &&
-                   entry.definition->version == library.version;
-        });
-        if (library_it == library_ids.end()) {
-            if (library_ids.size() >= std::numeric_limits<u16>::max()) {
-                error = ORBIS_KERNEL_ERROR_EOVERFLOW;
-                return nullptr;
-            }
-            library_ids.push_back({&library, static_cast<u16>(library_ids.size())});
-        }
-
-        auto module_it = std::ranges::find(module_ids, library.module, &ModuleId::name);
-        if (module_it == module_ids.end()) {
-            if (module_ids.size() >= std::numeric_limits<u16>::max()) {
-                error = ORBIS_KERNEL_ERROR_EOVERFLOW;
-                return nullptr;
-            }
-            module_ids.push_back({library.module, static_cast<u16>(module_ids.size())});
-        }
-
-        if (library.exports.size() >= std::numeric_limits<u16>::max() - export_count) {
-            error = ORBIS_KERNEL_ERROR_EOVERFLOW;
-            return nullptr;
-        }
-        export_count += library.exports.size();
-    }
-
-    size_t strings_size = 1;
-    for (const auto& entry : library_ids) {
-        strings_size += entry.definition->name.size() + 1;
-    }
-    for (const auto& entry : module_ids) {
-        strings_size += entry.name.size() + 1;
-    }
-    for (const auto& library : definition.libraries) {
-        const auto library_it = std::ranges::find_if(library_ids, [&](const LibraryId& entry) {
-            return entry.definition->name == library.name &&
-                   entry.definition->version == library.version;
-        });
-        const auto module_it = std::ranges::find(module_ids, library.module, &ModuleId::name);
-        const auto library_id_string = EncodeHleDynlibId(library_it->id);
-        const auto module_id_string = EncodeHleDynlibId(module_it->id);
-        for (const auto& export_record : library.exports) {
-            strings_size += std::char_traits<char>::length(export_record.nid) + 3 +
-                            library_id_string.size() + module_id_string.size();
-        }
-    }
-    for (const auto& needed : definition.needed) {
-        strings_size += needed.size() + 1;
-    }
-
-    const size_t symbol_table_offset = Common::AlignUp(strings_size, alignof(elf_symbol));
-    const size_t symbol_table_size = (export_count + 1) * sizeof(elf_symbol);
-    const size_t hash_table_offset =
-        Common::AlignUp(symbol_table_offset + symbol_table_size, alignof(u32));
-    const size_t hash_table_size = (2 + 1 + export_count + 1) * sizeof(u32);
-    const size_t image_size = hash_table_offset + hash_table_size;
-    constexpr u64 PageSize = 16 * 1024;
-    const u64 mapping_size = Common::AlignUp(image_size, PageSize);
-
-    auto object = ObjNew(path);
-    VAddr metadata_addr{};
-    error = p_vmspace->MapMemory(&metadata_addr, mapping_size, MemoryProt::CpuReadWrite,
-                                 MemoryMapFlags::Private | MemoryMapFlags::Anon, -1, 0,
-                                 "HLE dynlib metadata");
-    if (error != ORBIS_OK) {
-        return nullptr;
-    }
-    object->hle_metadata_addr = metadata_addr;
-    object->hle_metadata_size = mapping_size;
-    std::memset(reinterpret_cast<void*>(metadata_addr), 0, mapping_size);
-
-    auto* string_table = reinterpret_cast<char*>(metadata_addr);
-    auto* symbol_table = reinterpret_cast<elf_symbol*>(metadata_addr + symbol_table_offset);
-    auto* hash_table = reinterpret_cast<u32*>(metadata_addr + hash_table_offset);
-    size_t string_offset = 1;
-    auto append_string = [&](std::string_view string) -> u32 {
-        const auto offset = static_cast<u32>(string_offset);
-        std::memcpy(string_table + string_offset, string.data(), string.size());
-        string_offset += string.size();
-        string_table[string_offset++] = '\0';
-        return offset;
-    };
-
-    for (const auto& entry : library_ids) {
-        auto& library = object->lib_table.push_back(*new LibraryEntry{});
-        library.name_offset = append_string(entry.definition->name);
-        library.version = entry.definition->version;
-        library.id = entry.id;
-        library.exported = true;
-    }
-    for (const auto& entry : module_ids) {
-        auto& module = object->lib_modules.push_back(*new LibraryEntry{});
-        module.name_offset = append_string(entry.name);
-        module.id = entry.id;
-        module.exported = true;
-    }
-
-    u32 symbol_index = 1;
-    for (const auto& library : definition.libraries) {
-        const auto library_it = std::ranges::find_if(library_ids, [&](const LibraryId& entry) {
-            return entry.definition->name == library.name &&
-                   entry.definition->version == library.version;
-        });
-        const auto module_it = std::ranges::find(module_ids, library.module, &ModuleId::name);
-        const auto library_id_string = EncodeHleDynlibId(library_it->id);
-        const auto module_id_string = EncodeHleDynlibId(module_it->id);
-        for (const auto& export_record : library.exports) {
-            const auto symbol_name_offset = static_cast<u32>(string_offset);
-            const std::string_view nid{export_record.nid};
-            std::memcpy(string_table + string_offset, nid.data(), nid.size());
-            string_offset += nid.size();
-            string_table[string_offset++] = '#';
-            std::memcpy(string_table + string_offset, library_id_string.data(),
-                        library_id_string.size());
-            string_offset += library_id_string.size();
-            string_table[string_offset++] = '#';
-            std::memcpy(string_table + string_offset, module_id_string.data(),
-                        module_id_string.size());
-            string_offset += module_id_string.size();
-            string_table[string_offset++] = '\0';
-
-            symbol_table[symbol_index++] = elf_symbol{
-                .st_name = symbol_name_offset,
-                .st_info =
-                    static_cast<u8>((STB_GLOBAL << 4) | HleElfSymbolType(export_record.type)),
-                .st_other = STV_DEFAULT,
-                .st_shndx = SHN_ABS,
-                .st_value = export_record.address,
-                .st_size = 0,
-            };
-        }
-    }
-    for (const auto& needed : definition.needed) {
-        auto& entry = object->needed.push_back(*new NeededEntry{});
-        const u32 offset = append_string(needed);
-        entry.name = std::string_view{string_table + offset, needed.size()};
-    }
-
-    hash_table[0] = 1;
-    hash_table[1] = static_cast<u32>(export_count + 1);
-    hash_table[2] = export_count == 0 ? 0 : 1;
-    for (u32 i = 1; i <= export_count; ++i) {
-        hash_table[2 + 1 + i] = i == export_count ? 0 : i + 1;
-    }
-
-    error = p_vmspace->Protect(metadata_addr, mapping_size, MemoryProt::CpuRead);
-    if (error != ORBIS_OK) {
-        p_vmspace->UnmapMemory(metadata_addr, mapping_size);
-        object->hle_metadata_addr = 0;
-        object->hle_metadata_size = 0;
-        return nullptr;
-    }
-
-    object->is_hle = true;
-    object->rtld_flags |= RtldFlagsSystem;
-    object->hle_dt_init = definition.dt_init;
-    object->hle_process_entry = definition.entry;
-    object->hle_definition = &definition;
-    object->rel_data.str_table = string_table;
-    object->rel_data.str_table_size = string_offset;
-    object->rel_data.hash_table = hash_table;
-    object->rel_data.hash_table_size = hash_table_size;
-    object->rel_data.nbuckets = hash_table[0];
-    object->rel_data.nchains = hash_table[1];
-    object->rel_data.symbol_table = symbol_table;
-    object->rel_data.symbol_table_total_size = symbol_table_size;
-    object->rel_data.symbol_table_entries_size = sizeof(elf_symbol);
-    std::memcpy(object->info.name.data(), object->name.data(),
-                std::min(object->name.size(), object->info.name.size() - 1));
-    error = ORBIS_OK;
-    return LinkObject(std::move(object));
-}
 
 s32 DynlibsInfo::ProcInitializeStep3(const Libraries::HleModuleRegistry& hle_modules,
                                      VAddr& entry_addr) {
@@ -623,7 +443,7 @@ s32 DynlibsInfo::ProcInitializeStep3(const Libraries::HleModuleRegistry& hle_mod
             const u32 flags =
                 0x40U |
                 (p_vmspace->GetVmMap().GetProcessBudget() == BudgetPtype::BigApp ? 0x20U : 0U);
-            auto* object = PreloadPrxModules(path, libprogram, flags, error);
+            auto* object = PreloadPrxModules(path, libprogram, flags, false, error);
             if (object) {
                 const bool in_main = std::ranges::any_of(
                     list_main, [object](const ObjListEntry& entry) { return entry.obj == object; });
@@ -663,16 +483,39 @@ s32 DynlibsInfo::ProcInitializeStep3(const Libraries::HleModuleRegistry& hle_mod
         return error;
     }
 
-    // kern_execve's dynlib_proc_initialize_step3 replaces image_params' entry
-    // with libkernel's entry before exec_setregs. For HLE, the host callback
-    // substitutes for that guest ELF entry and performs the userspace handoff.
     if (!libkernel->is_hle) {
         entry_addr = libkernel->GetEntryAddr();
     }
 
-    // Emulator custom modules are an extension to kernel Step 3. Preload them
-    // with the process image so both HLE and LLE libkernel startup can run them
-    // through call_preloaded_init; do not run their init routines here.
+    LoadCustomModules();
+
+    for (const auto& entry : list_main) {
+        if (const s32 error = BindHleImports(entry.obj->hle_definition); error != ORBIS_OK) {
+            return error;
+        }
+        ++entry.obj->ref_count;
+        if (entry.obj->dagmembers.begin() == entry.obj->dagmembers.end()) {
+            entry.obj->dagmembers.push_back(*new ObjListEntry{}).obj = entry.obj;
+        }
+        if (entry.obj->dldags.begin() == entry.obj->dldags.end()) {
+            entry.obj->dldags.push_back(*new ObjListEntry{}).obj = entry.obj;
+        }
+        if (const auto error = DynlibInitializePltGotEach(*entry.obj); error != ORBIS_OK) {
+            return error;
+        }
+    }
+    for (auto& obj : objects) {
+        if (&obj != libprogram && obj.id == 0) {
+            obj.id = AllocHandle();
+        }
+    }
+    for (const auto& entry : list_main) {
+        Devtools::Widget::ModuleList::AddModule(entry.obj->name, entry.obj->lib_path);
+    }
+    return ORBIS_OK;
+}
+
+void DynlibsInfo::LoadCustomModules() {
     const std::string_view title_id = Common::ElfInfo::Instance().GameSerial();
     const auto custom_module_directory =
         Common::FS::GetUserPath(Common::FS::PathType::CustomModulesDir) / title_id;
@@ -695,7 +538,7 @@ s32 DynlibsInfo::ProcInitializeStep3(const Libraries::HleModuleRegistry& hle_mod
             LibraryInfo* object = nullptr;
             {
                 std::scoped_lock lock{sx_bind};
-                object = PreloadPrxModules(entry.path(), libprogram, 0, preload_error);
+                object = PreloadPrxModules(entry.path(), libprogram, 0, false, preload_error);
                 if (object &&
                     !std::ranges::any_of(list_main, [object](const ObjListEntry& list_entry) {
                         return list_entry.obj == object;
@@ -715,29 +558,66 @@ s32 DynlibsInfo::ProcInitializeStep3(const Libraries::HleModuleRegistry& hle_mod
                       custom_module_directory.string(), filesystem_error.message());
         }
     }
-
-    for (const auto& entry : list_main) {
-        if (const s32 error = BindHleImports(entry.obj->hle_definition); error != ORBIS_OK) {
-            return error;
-        }
-        ++entry.obj->ref_count;
-        if (const auto error = DynlibInitializePltGotEach(*entry.obj); error != ORBIS_OK) {
-            return error;
-        }
-    }
-    for (const auto& entry : list_main) {
-        Devtools::Widget::ModuleList::AddModule(entry.obj->name, entry.obj->lib_path);
-    }
-    return ORBIS_OK;
 }
 
-static void RefDag(LibraryInfo& root) {
+void DynlibsInfo::InitDag(LibraryInfo& root, u32 object_count) {
+    if ((root.rtld_flags & RtldFlagsDagInited) != 0) {
+        return;
+    }
+    root.rtld_flags |= RtldFlagsDagInited;
+    auto& members = root.dagmembers;
+    auto visited = std::make_unique_for_overwrite<LibraryInfo*[]>(std::max(object_count, 1u));
+    u32 visited_count{};
+    if (object_count != 0) {
+        visited[visited_count++] = &root;
+    }
+    const auto has_entry = [](const ForwardList<ObjListEntry>& list, const LibraryInfo* target) {
+        return std::ranges::any_of(list,
+                                   [target](const ObjListEntry& entry) { return entry.obj == target; });
+    };
+    if (!has_entry(members, &root)) {
+        members.push_back(*new ObjListEntry{}).obj = &root;
+    }
+    for (const auto& member : members) {
+        if (!has_entry(member.obj->dldags, &root)) {
+            member.obj->dldags.push_back(*new ObjListEntry{}).obj = &root;
+        }
+        for (const auto& needed : member.obj->needed) {
+            if (!needed.obj) {
+                continue;
+            }
+            bool found{};
+            for (u32 i = 0; i < visited_count; ++i) {
+                if (visited[i] == needed.obj) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found && visited_count < object_count) {
+                visited[visited_count++] = needed.obj;
+                if (!has_entry(members, needed.obj)) {
+                    members.push_back(*new ObjListEntry{}).obj = needed.obj;
+                }
+            }
+        }
+    }
+}
+
+void DynlibsInfo::RefDag(LibraryInfo& root) {
     for (const auto& member : root.dagmembers) {
         ++member.obj->ref_count;
     }
 }
 
-static void SetLoadPrxFlags(LibraryInfo& object, u32 flags) {
+void DynlibsInfo::UnrefDag(LibraryInfo& root) {
+    for (const auto& member : root.dagmembers) {
+        if (member.obj->ref_count > 0) {
+            --member.obj->ref_count;
+        }
+    }
+}
+
+void DynlibsInfo::SetLoadPrxFlags(LibraryInfo& object, u32 flags) {
     object.rtld_flags &= static_cast<u16>(~(RtldFlagsJumpSlotsDone | RtldFlagsOnFiniList));
     if (flags & 0x20000) {
         object.rtld_flags |= RtldFlagsJumpSlotsDone;
@@ -746,56 +626,16 @@ static void SetLoadPrxFlags(LibraryInfo& object, u32 flags) {
         object.rtld_flags |= RtldFlagsOnFiniList;
     }
 }
-#pragma clang optimize off
-s32 DynlibsInfo::LoadHleModule(const Libraries::HleModuleDefinition& definition,
-                               LibraryInfo*& object, bool& needs_init, u32 flags) {
-    std::scoped_lock lock{sx_bind};
-    std::string filename{definition.name};
-    if (!filename.ends_with(".sprx")) {
-        filename += ".sprx";
-    }
-    const auto path = EmulatorSettings.GetSysModulesDir() / filename;
-    object = FindObjByPath(path);
-    needs_init = object == nullptr;
-    if (!object) {
-        s32 error{};
-        object = CreateHleModule(definition, error);
-        if (!object) {
-            return error;
-        }
-        if (const auto bind_error = BindHleImports(&definition); bind_error != ORBIS_OK) {
-            UnlinkObject(*object);
-            object = nullptr;
-            return bind_error;
-        }
-        SetLoadPrxFlags(*object, flags);
-        list_global.push_back(*new ObjListEntry{}).obj = object;
-        if (const auto relocate_error = RelocateObject(object, true); relocate_error != ORBIS_OK) {
-            UnlinkObject(*object);
-            object = nullptr;
-            return relocate_error;
-        }
-        Devtools::Widget::ModuleList::AddModule(object->name, object->lib_path);
-    } else {
-        const bool is_global = std::ranges::any_of(
-            list_global, [object](const ObjListEntry& entry) { return entry.obj == object; });
-        if (!is_global) {
-            list_global.push_back(*new ObjListEntry{}).obj = object;
-        }
-        LoadNeededSharedObjects();
-    }
-    RefDag(*object);
-    return ORBIS_OK;
-}
 
 LibraryInfo* DynlibsInfo::PreloadPrxModules(const std::filesystem::path& requested_path,
-                                            LibraryInfo* caller, u32 flags, s32& error) {
+                                            LibraryInfo* caller, u32 flags, bool relative,
+                                            s32& error) {
     const auto requested = requested_path.generic_string();
     const bool absolute = requested.starts_with('/') || requested_path.is_absolute();
     const bool has_directory = requested.find('/') != std::string::npos;
     const auto requested_name = requested_path.filename().string();
 
-    if (!has_directory) {
+    if (!relative) {
         const auto existing = std::ranges::find_if(objects, [&](const LibraryInfo& object) {
             return &object != libprogram &&
                    std::ranges::any_of(object.names, [&](const NameEntry& entry) {
@@ -812,56 +652,55 @@ LibraryInfo* DynlibsInfo::PreloadPrxModules(const std::filesystem::path& request
         return nullptr;
     }
 
-    auto* mounts = Common::Singleton<FileSys::MntPoints>::Instance();
-
     constexpr size_t PathMax = 0x400;
     std::array<char, PathMax> resolved_path{};
-    auto try_path = [&](const std::filesystem::path& candidate) {
-        const auto candidate_string = candidate.string();
-        if (candidate_string.empty() || candidate_string.size() >= resolved_path.size()) {
-            return false;
-        }
-
-        std::error_code file_error;
-        bool exists = std::filesystem::is_regular_file(candidate, file_error);
-        if (!exists && candidate_string.front() == '/') {
-            exists = mounts->Exists(candidate_string);
-        }
-        if (!exists) {
-            return false;
-        }
-        std::memcpy(resolved_path.data(), candidate_string.c_str(), candidate_string.size() + 1);
-        return true;
-    };
-
-    bool found = false;
     if (absolute || has_directory) {
-        found = try_path(requested_path);
+        const auto requested_string = requested_path.string();
+        if (requested_string.empty() || requested_string.size() >= resolved_path.size()) {
+            error = ORBIS_KERNEL_ERROR_ENOENT;
+            return nullptr;
+        }
+        std::memcpy(resolved_path.data(), requested_string.c_str(), requested_string.size() + 1);
     } else {
+        auto* mounts = Common::Singleton<FileSys::MntPoints>::Instance();
+        auto try_path = [&](std::string_view candidate) {
+            if (candidate.empty() || candidate.size() >= resolved_path.size()) {
+                return false;
+            }
+
+            const auto host_candidate = mounts->GetHostPath(candidate);
+            std::error_code file_error;
+            const bool exists =
+                (!host_candidate.empty() &&
+                 std::filesystem::is_regular_file(host_candidate, file_error)) ||
+                mounts->Exists(candidate);
+            if (!exists) {
+                return false;
+            }
+            std::memcpy(resolved_path.data(), candidate.data(), candidate.size());
+            resolved_path[candidate.size()] = '\0';
+            return true;
+        };
+
+        bool found = false;
         const bool host_path = (flags & (1U << 6)) != 0;
         if (!host_path && caller && !caller->lib_path.empty()) {
-            found = try_path(caller->lib_path.parent_path() / requested_path);
+            const auto caller_dir = caller->lib_path.parent_path().generic_string();
+            if (!caller_dir.empty()) {
+                found = try_path(caller_dir + "/" + requested);
+            }
+        }
+        if (!found) {
+            found = try_path("/system/priv/lib/" + requested);
+        }
+        if (!found) {
+            found = try_path("/system/common/lib/" + requested);
         }
 
-        const auto sys_modules = EmulatorSettings.GetSysModulesDir();
-        const auto serial = Common::ElfInfo::Instance().GameSerial();
-        if (!found && !serial.empty()) {
-            found = try_path(sys_modules / serial / requested_path);
-        }
         if (!found) {
-            found = try_path(sys_modules / "priv" / "lib" / requested_path);
+            error = ORBIS_KERNEL_ERROR_ENOENT;
+            return nullptr;
         }
-        if (!found) {
-            found = try_path(sys_modules / "common" / "lib" / requested_path);
-        }
-        if (!found) {
-            found = try_path(sys_modules / requested_path);
-        }
-    }
-
-    if (!found) {
-        error = ORBIS_KERNEL_ERROR_ENOENT;
-        return nullptr;
     }
 
     const bool wire = (flags & (1U << 5)) != 0;
@@ -883,8 +722,9 @@ s32 DynlibsInfo::LoadPrx(const std::filesystem::path& path, LibraryInfo*& obj, b
         constexpr u32 HostPath = 1U << 6;
         const u32 preload_flags =
             2U | ((flags & 1U) ? Wire : 0U) | ((flags & (1U << 16)) ? HostPath : 0U);
+        const bool relative = path.generic_string().find('/') != std::string::npos;
         const u32 old_object_count = obj_count;
-        obj = PreloadPrxModules(path, libprogram, preload_flags, error);
+        obj = PreloadPrxModules(path, libprogram, preload_flags, relative, error);
         if (!obj) {
             return error;
         }
@@ -893,24 +733,29 @@ s32 DynlibsInfo::LoadPrx(const std::filesystem::path& path, LibraryInfo*& obj, b
         needs_init = false;
     }
 
+    if (obj->id == 0 && obj != libprogram) {
+        obj->id = AllocHandle();
+    }
     const bool is_global = std::ranges::any_of(
         list_global, [obj](const ObjListEntry& entry) { return entry.obj == obj; });
     if (!is_global) {
         list_global.push_back(*new ObjListEntry{}).obj = obj;
     }
 
-    LoadNeededSharedObjects();
-    if (obj->ref_count == 0) {
+    const bool newly_referenced = obj->ref_count == 0;
+    InitDag(*obj, obj_count);
+    RefDag(*obj);
+    if (newly_referenced) {
         SetLoadPrxFlags(*obj, flags);
         if (const auto relocate_error = RelocateObject(obj, true); relocate_error != ORBIS_OK) {
-            UnlinkObject(*obj);
+            UnrefDag(*obj);
+            UnloadObject(*obj);
             obj = nullptr;
             tls_max = previous_tls_max;
             tls_generation = previous_tls_generation;
             return relocate_error;
         }
     }
-    RefDag(*obj);
     if (needs_init) {
         Devtools::Widget::ModuleList::AddModule(obj->name, obj->lib_path);
     }
@@ -940,56 +785,12 @@ void* DynlibsInfo::Dlsym(s32 handle, std::string_view name, bool encoded) {
     if (!object) {
         return nullptr;
     }
-    LoadNeededSharedObjects();
     return DoDlsym(*object, name, encoded);
 }
 
-static void InitDag(LibraryInfo& root, u32 object_count) {
-    auto& members = root.dagmembers;
-    auto visited = std::make_unique_for_overwrite<LibraryInfo*[]>(object_count);
-    u32 visited_count{};
-    if (object_count != 0) {
-        visited[visited_count++] = &root;
-    }
-    members.push_back(*new ObjListEntry{}).obj = &root;
-    for (const auto& member : members) {
-        member.obj->dldags.push_back(*new ObjListEntry{}).obj = &root;
-        for (const auto& needed : member.obj->needed) {
-            if (!needed.obj) {
-                continue;
-            }
-            bool found{};
-            for (u32 i = 0; i < visited_count; ++i) {
-                if (visited[i] == needed.obj) {
-                    found = true;
-                    break;
-                }
-            }
-            if (!found && visited_count < object_count) {
-                visited[visited_count++] = needed.obj;
-                members.push_back(*new ObjListEntry{}).obj = needed.obj;
-            }
-        }
-    }
-}
-
-void DynlibsInfo::LoadNeededSharedObjects() {
-    if (!dags_dirty) {
-        return;
-    }
-    for (auto& object : objects) {
-        while (auto* entry = object.dagmembers.unlink_after(nullptr)) {
-            delete entry;
-        }
-        while (auto* entry = object.dldags.unlink_after(nullptr)) {
-            delete entry;
-        }
-    }
-
-    for (auto& root : objects) {
-        InitDag(root, obj_count);
-    }
-    dags_dirty = false;
+void DynlibsInfo::LoadNeededSharedObjects(LibraryInfo& root) {
+    InitDag(root, obj_count);
+    RefDag(root);
 }
 
 s32 DynlibsInfo::AssignStaticTls(LibraryInfo& object) {
@@ -1029,12 +830,9 @@ s32 DynlibsInfo::AssignStaticTls(LibraryInfo& object) {
 s32 DynlibsInfo::LoadRelocate(bool startup) {
     std::scoped_lock lk{sx_bind};
     if (startup) {
-        LoadNeededSharedObjects();
-        for (auto& obj : objects) {
-            RefDag(obj);
-        }
         for (const auto& entry : list_main) {
             auto* obj = entry.obj;
+            LoadNeededSharedObjects(*obj);
             if (const auto error = AssignStaticTls(*obj); error != ORBIS_OK) {
                 return error;
             }
@@ -1051,7 +849,6 @@ s32 DynlibsInfo::RelocateObject(LibraryInfo* root, bool rollback) {
     if (!root) {
         return ORBIS_OK;
     }
-    LoadNeededSharedObjects();
     if (const auto error = ChangeRelroProtectionAll(MemoryProt::CpuRead | MemoryProt::CpuWrite);
         error != 0) {
         ChangeRelroProtectionAll(MemoryProt::CpuRead);
@@ -1201,7 +998,7 @@ s32 DynlibsInfo::RelocJmpSlot(LibraryInfo& object, u32 index, bool from_fault,
         }
     }
 
-    return RelocEntry(object, rela, count, undo);
+    return RelocEntry(object, rela, count, undo, &definition);
 }
 
 s32 DynlibsInfo::RelocateOneObject(LibraryInfo& obj, bool relocate_jmp_slots,
@@ -1313,8 +1110,7 @@ static const elf_symbol* SymLookObj(const SymLook& req, LibraryInfo& obj) {
         const auto type = sym.GetType();
         if ((req.symbol_type && type != *req.symbol_type) ||
             (type > STT_FUN && type != STT_TLS && type != STT_SCE) ||
-            (type == STT_SCE && sym.st_value == 0) ||
-            (req.expanded && type < STT_SECTION && type != STT_TLS && sym.st_value == 0) ||
+            (type != STT_TLS && sym.st_value == 0) ||
             (sym.st_shndx == 0 && (type != STT_FUN || req.in_plt))) {
             return false;
         }
@@ -1375,67 +1171,55 @@ static const elf_symbol* SymLookObj(const SymLook& req, LibraryInfo& obj) {
     return nullptr;
 }
 
-s32 DynlibsInfo::BindHleModuleImports(const Libraries::HleModuleDefinition& definition) {
-    std::scoped_lock lock{sx_bind};
-    return BindHleImports(&definition);
-}
-
-s32 DynlibsInfo::BindHleImports(const Libraries::HleModuleDefinition* definition) {
-    if (!definition || definition->imports_bound) {
-        return ORBIS_OK;
-    }
-    for (const auto& table : definition->imports) {
-        struct Context {
-            DynlibsInfo& dynlibs;
-            std::string_view consumer;
-            const Libraries::HleImportTable& table;
-        } context{*this, definition->name, table};
-
-        const auto resolve = +[](void* data, Libraries::HleImport import) -> s32 {
-            const auto& ctx = *static_cast<const Context*>(data);
-            SymLook request{
-                .refobj = nullptr,
-                .name = import.nid,
-                .library = ctx.table.library,
-                .module = ctx.table.module,
-                .mangled = true,
-                .in_plt = true,
-                .library_version = ctx.table.version,
-                .symbol_type = HleElfSymbolType(import.type),
-            };
-            InitSymLookHash(request);
-            const elf_symbol* weak = nullptr;
-            LibraryInfo* weak_provider = nullptr;
-            for (auto& provider : ctx.dynlibs.objects) {
-                if (ctx.table.module == "libkernel" && &provider != ctx.dynlibs.libkernel) {
-                    continue;
-                }
-                if (const auto* symbol = SymLookObj(request, provider)) {
-                    if (symbol->GetBind() != STB_WEAK) {
-                        *import.target = provider.GetRelocBase() + symbol->st_value;
-                        return ORBIS_OK;
-                    }
-                    if (!weak) {
-                        weak = symbol;
-                        weak_provider = &provider;
-                    }
-                }
+bool DynlibsInfo::LookupHleImportSymbol(std::string_view nid, std::string_view library,
+                                        std::string_view module, u16 version, u8 symbol_type,
+                                        VAddr& out_addr) {
+    SymLook request{
+        .refobj = nullptr,
+        .name = nid,
+        .library = library,
+        .module = module,
+        .mangled = true,
+        .in_plt = true,
+        .library_version = version,
+        .symbol_type = symbol_type,
+    };
+    InitSymLookHash(request);
+    const elf_symbol* weak = nullptr;
+    LibraryInfo* weak_provider = nullptr;
+    for (auto& provider : objects) {
+        if (module == "libkernel" && &provider != libkernel) {
+            continue;
+        }
+        if (const auto* symbol = SymLookObj(request, provider)) {
+            if (symbol->GetBind() != STB_WEAK) {
+                out_addr = provider.GetRelocBase() + symbol->st_value;
+                return true;
             }
-            if (weak) {
-                *import.target = weak_provider->GetRelocBase() + weak->st_value;
-                return ORBIS_OK;
+            if (!weak) {
+                weak = symbol;
+                weak_provider = &provider;
             }
-            LOG_ERROR(Core_Linker, "{} imports {} from {}:{} (version {})", ctx.consumer,
-                      import.nid, ctx.table.module, ctx.table.library, ctx.table.version);
-            return ORBIS_KERNEL_ERROR_ENOENT;
-        };
-        if (const s32 error = table.bind(table.storage.get(), &context, resolve);
-            error != ORBIS_OK) {
-            return error;
         }
     }
-    definition->imports_bound = true;
-    return ORBIS_OK;
+    if (weak) {
+        out_addr = weak_provider->GetRelocBase() + weak->st_value;
+        return true;
+    }
+    return false;
+}
+
+bool DynlibsInfo::ParseMangledSymbol(const LibraryInfo& obj, std::string_view name,
+                                     std::string_view& nid, std::string_view& library,
+                                     std::string_view& module) {
+    const auto parsed = ParseSymbolName(obj, name);
+    if (!parsed || !parsed->mangled) {
+        return false;
+    }
+    nid = parsed->nid;
+    library = parsed->library;
+    module = parsed->module;
+    return true;
 }
 
 struct DoneList {
@@ -1498,7 +1282,8 @@ bool DynlibsInfo::SymLookGlobal(SymLook& req, DoneList& done) {
     return req.def.symbol != nullptr;
 }
 
-void* DynlibsInfo::DoDlsym(LibraryInfo& object, std::string_view name, bool encoded) {
+void* DynlibsInfo::DoDlsym(LibraryInfo& object, std::string_view name, bool encoded,
+                           std::string_view libname) {
     if (name.empty()) {
         return nullptr;
     }
@@ -1524,10 +1309,11 @@ void* DynlibsInfo::DoDlsym(LibraryInfo& object, std::string_view name, bool enco
     const auto nid = Kernel::ComputeNidString(name);
     const auto* module = object.GetSubModule(0);
     const auto module_name = module ? object.ObjGetStr(module->name_offset) : std::string_view{};
+    const auto library_name = libname.empty() ? module_name : libname;
     SymLook named{
         .refobj = &object,
         .name = nid,
-        .library = module_name,
+        .library = library_name,
         .module = module_name,
         .mangled = module != nullptr,
         .in_plt = false,
@@ -1549,9 +1335,12 @@ SymDef DynlibsInfo::SymLookDefault(SymLook& req) {
 
 SymDef DynlibsInfo::FindSymDef(LibraryInfo& obj, const elf_symbol& ref, std::string_view name,
                                bool in_plt) {
-    const auto visibility = ref.GetVisibility();
-    if (ref.GetBind() == STB_LOCAL || (ref.st_shndx != 0 && visibility != STV_DEFAULT)) {
+    if (ref.GetBind() == STB_LOCAL) {
         return {&obj, &ref};
+    }
+    if (ref.GetType() == STT_SECTION) {
+        LOG_ERROR(Core_Linker, "Bogus symbol table entry in {}", obj.name);
+        return {};
     }
     const auto miss = ref.GetBind() == STB_WEAK ? SymDef{libprogram, &sym_zero} : SymDef{};
     const auto parsed = ParseSymbolName(obj, name);
@@ -1582,7 +1371,6 @@ SymDef DynlibsInfo::FindSymDef(LibraryInfo& obj, const elf_symbol& ref, std::str
             expanded_name.push_back('#');
             expanded_name.append(parsed->module);
             req.name = expanded_name;
-            req.module = parsed->module;
         } else {
             req.name = name;
         }
@@ -1628,7 +1416,7 @@ s32 DynlibsInfo::RelocateTextOrDataSegment(const LibraryInfo& obj, const void* s
 }
 
 s32 DynlibsInfo::RelocEntry(LibraryInfo& object, const elf_relocation& rela, u32 index,
-                            std::vector<RelocationWrite>* undo) {
+                            std::vector<RelocationWrite>* undo, const SymDef* resolved) {
     if (object.TestReloBit(index)) {
         return ORBIS_OK;
     }
@@ -1693,7 +1481,7 @@ s32 DynlibsInfo::RelocEntry(LibraryInfo& object, const elf_relocation& rela, u32
 
         const auto& ref = dynamic.symbol_table[symbol_index];
         const auto name = object.ObjGetStr(ref.st_name);
-        auto def = FindSymDef(object, ref, name, type == R_X86_64_JUMP_SLOT);
+        auto def = resolved ? *resolved : FindSymDef(object, ref, name, type == R_X86_64_JUMP_SLOT);
         u64 address{};
         if (def.symbol) {
             address = def.object->GetRelocBase() + def.symbol->st_value;
@@ -1707,18 +1495,8 @@ s32 DynlibsInfo::RelocEntry(LibraryInfo& object, const elf_relocation& rela, u32
             }
             mark_relocation_done =
                 ResolveStub(name, symbol_type, object, address, ref.GetBind() != STB_WEAK);
-        } else if (ref.GetBind() != STB_WEAK) {
-            switch (type) {
-            case R_X86_64_DTPMOD64:
-            case R_X86_64_DTPOFF64:
-            case R_X86_64_DTPOFF32:
-            case R_X86_64_TPOFF64:
-            case R_X86_64_TPOFF32:
-                return ORBIS_OK;
-            default:
-                LOG_ERROR(Core_Linker, "Unresolved relocation symbol {} in {}", name, object.name);
-                return ORBIS_KERNEL_ERROR_ENOEXEC;
-            }
+        } else {
+            return ORBIS_OK;
         }
 
         if (!def.symbol && !mark_relocation_done && address == 0) {
@@ -1855,7 +1633,10 @@ bool DynlibsInfo::ResolveLazyPlt(void* context) {
     u64 marker{};
     std::memcpy(&marker, reinterpret_cast<const void*>(slot_address), sizeof(marker));
     if ((marker & 0xffffffff00000000ULL) != LazyPltMarker) {
-        return false;
+        return std::ranges::any_of(objects, [marker](const LibraryInfo& loaded) {
+            return loaded.text_size != 0 && marker >= loaded.mapbase &&
+                   marker - loaded.mapbase < loaded.text_size;
+        });
     }
     const auto plt_index = static_cast<u32>(marker);
     if (plt_index >= rel.jmp_relocation_table_size / sizeof(elf_relocation)) {
@@ -1887,42 +1668,6 @@ bool DynlibsInfo::ResolveLazyPlt(void* context) {
     const u32 relocation_index =
         static_cast<u32>(rel.relocation_table_size / sizeof(elf_relocation)) + plt_index;
     return object.TestReloBit(relocation_index);
-}
-
-bool DynlibsInfo::ResolveStub(std::string_view name, Libraries::HleExportType sym_type,
-                              LibraryInfo& object, u64& address, bool allow_stub) {
-    const auto parsed = ParseSymbolName(object, name);
-    if (!parsed || !parsed->mangled) {
-        return false;
-    }
-
-    if (!allow_stub) {
-        return false;
-    }
-
-    const std::string nid{parsed->nid};
-    const auto aeronid = AeroLib::FindByNid(nid.c_str());
-    if (sym_type == Libraries::HleExportType::Object) {
-        address = 0;
-    } else if (aeronid) {
-        address = AeroLib::GetStub(aeronid->nid);
-    } else {
-        address = AeroLib::GetStub(nid.c_str());
-    }
-    const std::string_view nid_name = aeronid ? aeronid->name : "Unknown !!!";
-    if (parsed->library != "libc" && parsed->library != "libSceFios2") {
-        // LOG_WARNING(Core_Linker, "Stub resolved {} as {} (lib: {}, mod: {})", parsed->nid,
-        // nid_name,
-        //             parsed->library, parsed->module);
-    } else {
-        if (parsed->library == "libc" && nid_name == "Need_sceLibc") {
-            Libraries::SysModule::g_need_scelibc = true;
-        }
-        if (parsed->library == "libSceFios2" && nid_name == "sceFiosInitialize") {
-            Libraries::SysModule::g_need_fios2 = true;
-        }
-    }
-    return false;
 }
 
 static void DumpSymbols(const LibraryInfo& obj, const std::filesystem::path& directory) {
@@ -1976,6 +1721,33 @@ void DynlibsInfo::DebugDump() {
 }
 
 s32 AcquirePerFileInfoObj(LibraryInfo& obj) {
+    if (obj.dynamic.empty() && obj.sce_dynlib_data.empty()) {
+        for (const auto& phdr : obj.elf.GetProgramHeader()) {
+            if (phdr.p_type == PT_DYNAMIC && phdr.p_filesz != 0) {
+                obj.dynamic.resize(phdr.p_filesz);
+                if (!obj.elf.TryLoadSegment(std::bit_cast<VAddr>(obj.dynamic.data()), phdr.p_offset,
+                                            phdr.p_filesz)) {
+                    obj.dynamic.clear();
+                    return ORBIS_KERNEL_ERROR_EIO;
+                }
+            } else if (phdr.p_type == PT_SCE_DYNLIBDATA && phdr.p_filesz != 0) {
+                obj.sce_dynlib_data.resize(phdr.p_filesz);
+                if (!obj.elf.TryLoadSegment(std::bit_cast<VAddr>(obj.sce_dynlib_data.data()),
+                                            phdr.p_offset, phdr.p_filesz)) {
+                    obj.sce_dynlib_data.clear();
+                    return ORBIS_KERNEL_ERROR_EIO;
+                }
+            } else if (phdr.p_type == PT_SCE_COMMENT && phdr.p_filesz != 0) {
+                obj.comment.resize(phdr.p_filesz);
+                if (!obj.elf.TryLoadSegment(std::bit_cast<VAddr>(obj.comment.data()), phdr.p_offset,
+                                            phdr.p_filesz)) {
+                    obj.comment.clear();
+                    return ORBIS_KERNEL_ERROR_EIO;
+                }
+            }
+        }
+    }
+
     auto& rel = obj.rel_data;
     const auto& dynlib = obj.sce_dynlib_data;
     const auto& dynamic = obj.dynamic;
@@ -2135,9 +1907,6 @@ s32 AcquirePerFileInfoObj(LibraryInfo& obj) {
             break;
         case DT_SCE_FINGERPRINT:
             has_fingerprint = true;
-            if (!range_valid(value, obj.info.fingerprint.size())) {
-                return ORBIS_KERNEL_ERROR_ENOEXEC;
-            }
             break;
         case DT_SCE_NEEDED_MODULE:
         case DT_SCE_MODULE_ATTR:
@@ -2163,11 +1932,7 @@ s32 AcquirePerFileInfoObj(LibraryInfo& obj) {
         case DtStrsz:
         case DtRelacount:
         case DtFlags1:
-            break;
         case DtSceIdtabentsz:
-            if (value != sizeof(u64)) {
-                return ORBIS_KERNEL_ERROR_EINVAL;
-            }
             break;
         case DtHash:
         case DtStrtab:
@@ -2181,7 +1946,7 @@ s32 AcquirePerFileInfoObj(LibraryInfo& obj) {
         case DtRel:
         case DtRelsz:
         case DtRelent:
-            return ORBIS_KERNEL_ERROR_ENOEXEC;
+            return ORBIS_KERNEL_ERROR_EINVAL;
         default:
             return ORBIS_KERNEL_ERROR_ENOEXEC;
         }
@@ -2192,8 +1957,8 @@ s32 AcquirePerFileInfoObj(LibraryInfo& obj) {
     }
     if (!has_hash || !has_pltgot || !has_jmprel || !has_pltrel || !has_pltrelsz || !has_rela ||
         !has_relasz || !has_relaent || !has_strsz || !has_syment || !has_symtab ||
-        !has_fingerprint ||
-        (obj.elf.IsSharedLib() && (!has_original_filename || !has_module_info))) {
+        (obj.elf.IsSharedLib() &&
+         (!has_fingerprint || !has_original_filename || !has_module_info))) {
         return ORBIS_KERNEL_ERROR_ENOEXEC;
     }
     if (!hash_offset || !symtab_offset || !rela_offset || !jmprel_offset ||
@@ -2251,6 +2016,7 @@ s32 DigestDynamic(LibraryInfo& obj) {
     constexpr u64 DfTextrel = 0x4;
     constexpr u64 DfBindNow = 0x8;
     std::optional<u64> soname_offset;
+    bool has_fingerprint{};
 
     for (auto dyn = entries.begin(); dyn != end; ++dyn) {
         const u64 value = dyn->d_un.d_val;
@@ -2372,7 +2138,11 @@ s32 DigestDynamic(LibraryInfo& obj) {
             break;
         }
         case DT_SCE_FINGERPRINT:
+            if (value > dynlib.size() || info.fingerprint.size() > dynlib.size() - value) {
+                return ORBIS_KERNEL_ERROR_ENOEXEC;
+            }
             std::memcpy(info.fingerprint.data(), dynlib.data() + value, info.fingerprint.size());
+            has_fingerprint = true;
             break;
         case DT_SCE_ORIGINAL_FILENAME: {
             const auto filename = get_string(value);
@@ -2406,7 +2176,11 @@ s32 DigestDynamic(LibraryInfo& obj) {
         case 11:         // DT_SYMENT
         case 20:         // DT_PLTREL
         case 0x6ffffff9: // DT_RELACOUNT
+            break;
         case 0x60000005: // DT_SCE_IDTABENTSZ
+            if (value != sizeof(u64)) {
+                return ORBIS_KERNEL_ERROR_EINVAL;
+            }
             break;
         case 16: // DT_SYMBOLIC
             return ORBIS_KERNEL_ERROR_ENOEXEC;
@@ -2414,6 +2188,10 @@ s32 DigestDynamic(LibraryInfo& obj) {
             // AcquirePerFileInfoObj rejects unsupported tags before this pass.
             return ORBIS_KERNEL_ERROR_ENOEXEC;
         }
+    }
+
+    if (!has_fingerprint && dynlib.size() >= info.fingerprint.size()) {
+        std::memcpy(info.fingerprint.data(), dynlib.data(), info.fingerprint.size());
     }
 
     if (soname_offset) {
@@ -2425,9 +2203,6 @@ s32 DigestDynamic(LibraryInfo& obj) {
         obj.names.push_back(*new NameEntry{}).name.assign(*soname);
     }
 
-    const u32 relocation_count = static_cast<u32>(
-        (rel.relocation_table_size + rel.jmp_relocation_table_size) / sizeof(elf_relocation));
-    obj.relo_bits_process.resize((relocation_count + 63) / 64);
     return ORBIS_OK;
 }
 

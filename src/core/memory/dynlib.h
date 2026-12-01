@@ -21,6 +21,7 @@ namespace Core {
 
 inline constexpr u16 RtldFlagsMainProgram = 0x1;
 inline constexpr u16 RtldFlagsInitList = 0x10;
+inline constexpr u16 RtldFlagsDagInited = 0x40;
 inline constexpr u16 RtldFlagsSystem = 0x100;
 inline constexpr u16 RtldFlagsAppModule = 0x400;
 inline constexpr u16 RtldFlagsJumpSlotsDone = 0x800;
@@ -272,8 +273,6 @@ struct LibraryInfo {
     ForwardList<ObjListEntry> dldags;
 };
 
-// Image state collected by exec_self_imgact before dynlib_proc_initialize_step1
-// creates the process's libprogram record.
 struct ExecImageParams {
     Core::MemoryManager* memory{};
     std::filesystem::path lib_path;
@@ -291,13 +290,8 @@ struct ExecImageParams {
     VAddr module_param_virtual_addr{};
     u64 module_param_size{};
     std::string interpreter_path;
-    std::string comment;
     VAddr eh_frame_hdr_addr{};
-    VAddr eh_frame_addr{};
     u32 eh_frame_hdr_size{};
-    u32 eh_frame_size{};
-    std::vector<u8> dynamic;
-    std::vector<u8> sce_dynlib_data;
     ThreadLocalImage tls{};
     VAddr relro_addr{};
     u64 relro_size{};
@@ -344,6 +338,7 @@ public:
     void AbortExec();
     s32 ProcInitializeStep1(ExecImageParams& image, LibraryInfo*& object);
     s32 ProcInitializeStep2();
+    void CopyExecutableSdkVersion();
     s32 ProcInitializeStep3(const Libraries::HleModuleRegistry& hle_modules, VAddr& entry_addr);
 
     MemoryManager* p_vmspace;
@@ -354,6 +349,7 @@ public:
     PendingObject pending_exec;
     elf_symbol sym_zero{};
     u32 obj_count{};
+    s32 next_handle{1};
     u32 sdk_version{};
     ForwardList<LibraryInfo> objects;
     ForwardList<ObjListEntry> list_main;
@@ -365,21 +361,32 @@ public:
     u64 tls_last_offset{};
     u64 tls_last_size{};
     size_t tls_static_size{};
-    bool dags_dirty{true};
     u32 bits{};
     AppHeapAPI heap_api{};
 
 private:
+    static void InitDag(LibraryInfo& root, u32 object_count);
+    static void RefDag(LibraryInfo& root);
+    static void UnrefDag(LibraryInfo& root);
+    static void SetLoadPrxFlags(LibraryInfo& object, u32 flags);
+    bool LookupHleImportSymbol(std::string_view nid, std::string_view library,
+                               std::string_view module, u16 version, u8 symbol_type,
+                               VAddr& out_addr);
+    static bool ParseMangledSymbol(const LibraryInfo& obj, std::string_view name,
+                                   std::string_view& nid, std::string_view& library,
+                                   std::string_view& module);
+    s32 AllocHandle();
     s32 RelocateObject(LibraryInfo* root, bool rollback = false);
     s32 ChangeRelroProtectionAll(MemoryProt protection);
     s32 RelocateOneObject(LibraryInfo& obj, bool relocate_jmp_slots,
                           std::vector<RelocationWrite>* undo);
     s32 RelocEntry(LibraryInfo& object, const elf_relocation& rela, u32 index,
-                   std::vector<RelocationWrite>* undo);
+                   std::vector<RelocationWrite>* undo, const SymDef* resolved = nullptr);
     s32 RelocJmpSlot(LibraryInfo& object, u32 index, bool from_fault,
                      std::vector<RelocationWrite>* undo = nullptr);
-    void LoadNeededSharedObjects();
-    void* DoDlsym(LibraryInfo& object, std::string_view name, bool encoded);
+    void LoadNeededSharedObjects(LibraryInfo& root);
+    void* DoDlsym(LibraryInfo& object, std::string_view name, bool encoded,
+                  std::string_view libname = {});
     bool ResolveStub(std::string_view name, Libraries::HleExportType sym_type, LibraryInfo& object,
                      u64& address, bool allow_stub);
     LibraryInfo* FindObjByHandleLocked(s32 handle) const;
@@ -387,11 +394,12 @@ private:
     PendingObject ObjNew(const std::filesystem::path& path);
     LibraryInfo* LinkObject(PendingObject obj);
     void UnlinkObject(LibraryInfo& obj);
+    void UnloadObject(LibraryInfo& obj);
     LibraryInfo* DoLoadObject(const std::filesystem::path& requested_path,
                               const std::filesystem::path& resolved_path, s32& error,
                               bool wire = false);
     LibraryInfo* PreloadPrxModules(const std::filesystem::path& requested_path, LibraryInfo* caller,
-                                   u32 flags, s32& error);
+                                   u32 flags, bool relative, s32& error);
     s32 AssignStaticTls(LibraryInfo& object);
     LibraryInfo* CreateHleModule(const Libraries::HleModuleDefinition& definition, s32& error);
     s32 BindHleImports(const Libraries::HleModuleDefinition* definition);
@@ -403,6 +411,7 @@ private:
     s32 RelocateTextOrDataSegment(const LibraryInfo& obj, const void* src, VAddr dst,
                                   size_t size) const;
     bool ResolveLazyPlt(void* context);
+    void LoadCustomModules();
 };
 
 struct Proc {

@@ -1039,6 +1039,7 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/debugger.h
          src/core/memory/dynlib.cpp
          src/core/memory/dynlib.h
+         src/core/memory/dynlib_hle.cpp
          src/core/memory/exec.cpp
          src/core/memory/exec.h
          src/core/memory/kern_dynlib.cpp

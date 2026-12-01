@@ -225,9 +225,6 @@ void InitHLELibs(HleModuleRegistry& hle_modules) {
             .name = filename,
         };
         lib.callback(definition);
-        if (filename == "libkernel") {
-            definition.needed.emplace_back("libSceLibcInternal.sprx");
-        }
         hle_modules.RegisterModule(std::move(definition));
     }
 

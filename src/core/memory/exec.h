@@ -39,6 +39,17 @@ struct ElfAuxEntry {
 };
 static_assert(sizeof(ElfAuxEntry) == 0x10);
 
+struct ElfAuxArgs {
+    VAddr phdr{};
+    u64 phent{};
+    u64 phnum{};
+    u64 pagesz{};
+    VAddr base{};
+    u64 flags{};
+    VAddr entry{};
+    u32 osreldate{};
+};
+
 struct ExecStack {
     VAddr stack_start{};
     VAddr user_stack_top{};
@@ -57,17 +68,20 @@ struct ExecStack {
 struct ExecveImage {
     LibraryInfo* main_object{};
     ExecStack stack{};
+    ElfAuxArgs auxargs{};
     VAddr entry_addr{};
     VAddr initial_entry_addr{};
 };
 
+class MemoryManager;
+
 s32 KernExecve(Proc& process, const std::filesystem::path& path, std::span<const std::string> argv,
                std::span<const std::string> envp, ExecveImage& image);
 
-s32 ExecMapMainStack(LibraryInfo& obj, ExecStack& stack);
+s32 ExecMapMainStack(MemoryManager& memory, ExecStack& stack);
 s32 ExecCopyoutStrings(LibraryInfo& obj, std::span<const std::string> argv,
                        std::span<const std::string> envp, ExecStack& stack);
-s32 SelfOrbisFixup(LibraryInfo& obj, ExecStack& stack);
+s32 SelfOrbisFixup(const ElfAuxArgs& auxargs, ExecStack& stack);
 
 [[noreturn]] void RunMainEntry(VAddr entry_addr, VAddr stack_base);
 

@@ -140,7 +140,6 @@ using HleModuleInit = s32 (*)(u64, const void*, void*);
 
 struct HleModuleDefinition {
     std::string_view name;
-    std::vector<std::string> needed;
     std::deque<HleLibraryDefinition> libraries;
     HleModuleInit dt_init{};
     HleProcessEntry entry{};
