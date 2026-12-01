@@ -8,8 +8,11 @@
 #include "common/signal_context.h"
 #include "core/cpu_patches.h" // Windows static guest red-zone protection
 #include "core/libraries/kernel/kernel.h"
-#include "core/libraries/kernel/threads/exception.h"
+#include "core/libraries/kernel/threads/exception_codes.h"
 #include "core/libraries/kernel/threads/pthread.h"
+#include "core/memory/errno.h"
+#include "core/memory/thr.h"
+#include "core/memory/platform.h"
 #include "core/signals.h"
 #include "emulator.h"
 
@@ -42,27 +45,22 @@ static LONG WINAPI SignalHandler(EXCEPTION_POINTERS* pExp) noexcept {
         address = pExp->ExceptionRecord->ExceptionAddress;
     }
 
-    Ucontext guest_context{pExp->ContextRecord};
-    Siginfo guest_info{
-        ._si_signo = 0,
-        ._si_errno = 0,
-        ._si_code = POSIX_SI_NOINFO,
-        ._si_addr = (void*)guest_context.uc_mcontext.mc_rip,
-    };
+    s32 guest_sig = 0;
+    s32 guest_si_code = POSIX_SI_NOINFO;
 
     bool handled = false;
     bool static_protection_exception = false; // Windows static guest red-zone protection
     switch (code) {
     case EXCEPTION_ACCESS_VIOLATION:
-        guest_info._si_signo = POSIX_SIGSEGV;
-        guest_info._si_code = POSIX_SEGV_MAPERR;
+        guest_sig = POSIX_SIGSEGV;
+        guest_si_code = POSIX_SEGV_MAPERR;
         static_protection_exception = true; // Windows static guest red-zone protection
         handled = signals->DispatchAccessViolation(
             pExp, reinterpret_cast<void*>(pExp->ExceptionRecord->ExceptionInformation[1]));
         break;
     case EXCEPTION_ILLEGAL_INSTRUCTION:
-        guest_info._si_signo = POSIX_SIGILL;
-        guest_info._si_code = POSIX_ILL_ILLOPC;
+        guest_sig = POSIX_SIGILL;
+        guest_si_code = POSIX_ILL_ILLOPC;
         static_protection_exception = true; // Windows static guest red-zone protection
         handled = signals->DispatchIllegalInstruction(pExp);
         break;
@@ -73,49 +71,49 @@ static LONG WINAPI SignalHandler(EXCEPTION_POINTERS* pExp) noexcept {
         }
         break;
     case EXCEPTION_IN_PAGE_ERROR:
-        guest_info._si_signo = POSIX_SIGBUS;
-        guest_info._si_code = POSIX_BUS_ADRALN;
+        guest_sig = POSIX_SIGBUS;
+        guest_si_code = POSIX_BUS_ADRALN;
         break;
     case EXCEPTION_INT_DIVIDE_BY_ZERO:
-        guest_info._si_signo = POSIX_SIGFPE;
-        guest_info._si_code = POSIX_FPE_INTDIV;
+        guest_sig = POSIX_SIGFPE;
+        guest_si_code = POSIX_FPE_INTDIV;
         break;
     case EXCEPTION_INT_OVERFLOW:
-        guest_info._si_signo = POSIX_SIGFPE;
-        guest_info._si_code = POSIX_FPE_INTOVF;
+        guest_sig = POSIX_SIGFPE;
+        guest_si_code = POSIX_FPE_INTOVF;
         break;
     case EXCEPTION_FLT_DIVIDE_BY_ZERO:
-        guest_info._si_signo = POSIX_SIGFPE;
-        guest_info._si_code = POSIX_FPE_FLTDIV;
+        guest_sig = POSIX_SIGFPE;
+        guest_si_code = POSIX_FPE_FLTDIV;
         break;
     case EXCEPTION_FLT_INVALID_OPERATION:
-        guest_info._si_signo = POSIX_SIGFPE;
-        guest_info._si_code = POSIX_FPE_FLTINV;
+        guest_sig = POSIX_SIGFPE;
+        guest_si_code = POSIX_FPE_FLTINV;
         break;
     case EXCEPTION_FLT_OVERFLOW:
-        guest_info._si_signo = POSIX_SIGFPE;
-        guest_info._si_code = POSIX_FPE_FLTOVF;
+        guest_sig = POSIX_SIGFPE;
+        guest_si_code = POSIX_FPE_FLTOVF;
         break;
     case EXCEPTION_FLT_UNDERFLOW:
-        guest_info._si_signo = POSIX_SIGFPE;
-        guest_info._si_code = POSIX_FPE_FLTUND;
+        guest_sig = POSIX_SIGFPE;
+        guest_si_code = POSIX_FPE_FLTUND;
         break;
     case EXCEPTION_FLT_DENORMAL_OPERAND:
-        guest_info._si_signo = POSIX_SIGFPE;
-        guest_info._si_code = POSIX_FPE_FLTSUB; // i am not sure about this one
+        guest_sig = POSIX_SIGFPE;
+        guest_si_code = POSIX_FPE_FLTSUB; // i am not sure about this one
         break;
     case EXCEPTION_FLT_INEXACT_RESULT:
-        guest_info._si_signo = POSIX_SIGFPE;
-        guest_info._si_code = POSIX_FPE_FLTRES;
+        guest_sig = POSIX_SIGFPE;
+        guest_si_code = POSIX_FPE_FLTRES;
         break;
     case EXCEPTION_FLT_STACK_CHECK:
-        guest_info._si_signo = POSIX_SIGILL;
-        guest_info._si_code = POSIX_ILL_BADSTK; // i am not sure about this one either
+        guest_sig = POSIX_SIGILL;
+        guest_si_code = POSIX_ILL_BADSTK; // i am not sure about this one either
         break;
     case EXCEPTION_BREAKPOINT:
     case EXCEPTION_SINGLE_STEP:
-        guest_info._si_signo = POSIX_SIGTRAP;
-        guest_info._si_code = POSIX_TRAP_BRKPT;
+        guest_sig = POSIX_SIGTRAP;
+        guest_si_code = POSIX_TRAP_BRKPT;
         break;
     case DBG_PRINTEXCEPTION_C:
     case DBG_PRINTEXCEPTION_WIDE_C:
@@ -132,9 +130,8 @@ static LONG WINAPI SignalHandler(EXCEPTION_POINTERS* pExp) noexcept {
         return EXCEPTION_CONTINUE_EXECUTION;
     }
 
-    if (guest_info._si_signo != 0) {
-        if (g_curthread &&
-            g_curthread->DispatchSignal(guest_info._si_signo, &guest_info, &guest_context)) {
+    if (guest_sig != 0) {
+        if (Core::DeliverHostException(guest_sig, guest_si_code, 0, nullptr, pExp->ContextRecord)) {
             return EXCEPTION_CONTINUE_EXECUTION;
         }
     }
@@ -150,6 +147,161 @@ static LONG WINAPI SignalHandler(EXCEPTION_POINTERS* pExp) noexcept {
 }
 
 #else
+
+static s32 NativeToOrbisSignal(s32 s) {
+    using namespace Libraries::Kernel;
+    switch (s) {
+    case SIGHUP:
+        return POSIX_SIGHUP;
+    case SIGINT:
+        return POSIX_SIGINT;
+    case SIGQUIT:
+        return POSIX_SIGQUIT;
+    case SIGILL:
+        return POSIX_SIGILL;
+    case SIGTRAP:
+        return POSIX_SIGTRAP;
+    case SIGABRT:
+        return POSIX_SIGABRT;
+    case SIGFPE:
+        return POSIX_SIGFPE;
+    case SIGKILL:
+        return POSIX_SIGKILL;
+    case SIGBUS:
+        return POSIX_SIGBUS;
+    case SIGSEGV:
+        return POSIX_SIGSEGV;
+    case SIGSYS:
+        return POSIX_SIGSYS;
+    case SIGPIPE:
+        return POSIX_SIGPIPE;
+    case SIGALRM:
+        return POSIX_SIGALRM;
+    case SIGTERM:
+        return POSIX_SIGTERM;
+    case SIGURG:
+        return POSIX_SIGURG;
+    case SIGSTOP:
+        return POSIX_SIGSTOP;
+    case SIGTSTP:
+        return POSIX_SIGTSTP;
+    case SIGCONT:
+        return POSIX_SIGCONT;
+    case SIGCHLD:
+        return POSIX_SIGCHLD;
+    case SIGTTIN:
+        return POSIX_SIGTTIN;
+    case SIGTTOU:
+        return POSIX_SIGTTOU;
+    case SIGIO:
+        return POSIX_SIGIO;
+    case SIGXCPU:
+        return POSIX_SIGXCPU;
+    case SIGXFSZ:
+        return POSIX_SIGXFSZ;
+    case SIGVTALRM:
+        return POSIX_SIGVTALRM;
+    case SIGPROF:
+        return POSIX_SIGPROF;
+    case SIGWINCH:
+        return POSIX_SIGWINCH;
+    case SIGUSR1:
+        return POSIX_SIGUSR1;
+    case SIGUSR2:
+        return POSIX_SIGUSR2;
+    default:
+        UNREACHABLE_MSG("Signal {} has no job being here", s);
+    }
+}
+
+static s32 NativeSiCodeToGuest(s32 host_sig, s32 code) {
+    using namespace Libraries::Kernel;
+    switch (host_sig) {
+    case SIGUSR1:
+        return POSIX_SI_LWP;
+    case SIGSEGV:
+        switch (code) {
+        case SEGV_MAPERR:
+            return POSIX_SEGV_MAPERR;
+        case SEGV_ACCERR:
+            return POSIX_SEGV_ACCERR;
+        }
+        break;
+    case SIGBUS:
+        switch (code) {
+        case BUS_ADRALN:
+            return POSIX_BUS_ADRALN;
+        case BUS_ADRERR:
+            return POSIX_BUS_ADRERR;
+        case BUS_OBJERR:
+            return POSIX_BUS_OBJERR;
+        }
+        break;
+    case SIGILL:
+        switch (code) {
+        case ILL_ILLOPC:
+            return POSIX_ILL_ILLOPC;
+        case ILL_ILLOPN:
+            return POSIX_ILL_ILLOPN;
+        case ILL_ILLADR:
+            return POSIX_ILL_ILLADR;
+        case ILL_ILLTRP:
+            return POSIX_ILL_ILLTRP;
+        case ILL_PRVOPC:
+            return POSIX_ILL_PRVOPC;
+        case ILL_PRVREG:
+            return POSIX_ILL_PRVREG;
+        case ILL_COPROC:
+            return POSIX_ILL_COPROC;
+        case ILL_BADSTK:
+            return POSIX_ILL_BADSTK;
+        }
+        break;
+    case SIGFPE:
+        switch (code) {
+        case FPE_INTOVF:
+            return POSIX_FPE_INTOVF;
+        case FPE_INTDIV:
+            return POSIX_FPE_INTDIV;
+        case FPE_FLTDIV:
+            return POSIX_FPE_FLTDIV;
+        case FPE_FLTOVF:
+            return POSIX_FPE_FLTOVF;
+        case FPE_FLTUND:
+            return POSIX_FPE_FLTUND;
+        case FPE_FLTRES:
+            return POSIX_FPE_FLTRES;
+        case FPE_FLTINV:
+            return POSIX_FPE_FLTINV;
+        case FPE_FLTSUB:
+            return POSIX_FPE_FLTSUB;
+        }
+        break;
+    case SIGTRAP:
+        switch (code) {
+        case TRAP_BRKPT:
+            return POSIX_TRAP_BRKPT;
+        case TRAP_TRACE:
+            return POSIX_TRAP_TRACE;
+#ifdef __FreeBSD__
+        case TRAP_DTRACE:
+            return POSIX_TRAP_DTRACE;
+#endif
+        }
+        break;
+    default:
+        break;
+    }
+    return POSIX_SI_NOINFO;
+}
+
+static bool DeliverPosixFault(int sig, const siginfo_t* info, void* raw_context) {
+    const s32 guest_sig = NativeToOrbisSignal(sig);
+    const s32 guest_si_errno =
+        info != nullptr ? ToErrno(NativeErrnoToKernelError(info->si_errno)) : 0;
+    const s32 guest_si_code = info != nullptr ? NativeSiCodeToGuest(sig, info->si_code) : 0;
+    return Core::DeliverHostException(guest_sig, guest_si_code, guest_si_errno, info, raw_context);
+}
 
 static std::string DisassembleInstruction(void* code_address) {
     char buffer[256] = "<unable to decode>";
@@ -171,100 +323,14 @@ static std::string DisassembleInstruction(void* code_address) {
     return buffer;
 }
 
-static s32 NativeSiCodeToGuest(s32 sig, s32 code) {
-    using namespace Libraries::Kernel;
-    switch (sig) {
-    case SIGUSR1:
-        return POSIX_SI_LWP;
-    case SIGSEGV:
-        switch (code) {
-        case SEGV_MAPERR:
-            return POSIX_SEGV_MAPERR;
-        case SEGV_ACCERR:
-            return POSIX_SEGV_ACCERR;
-        }
-    case SIGBUS:
-        switch (code) {
-        case BUS_ADRALN:
-            return POSIX_BUS_ADRALN;
-        case BUS_ADRERR:
-            return POSIX_BUS_ADRERR;
-        case BUS_OBJERR:
-            return POSIX_BUS_OBJERR;
-        }
-    case SIGILL:
-        switch (code) {
-        case ILL_ILLOPC:
-            return POSIX_ILL_ILLOPC;
-        case ILL_ILLOPN:
-            return POSIX_ILL_ILLOPN;
-        case ILL_ILLADR:
-            return POSIX_ILL_ILLADR;
-        case ILL_ILLTRP:
-            return POSIX_ILL_ILLTRP;
-        case ILL_PRVOPC:
-            return POSIX_ILL_PRVOPC;
-        case ILL_PRVREG:
-            return POSIX_ILL_PRVREG;
-        case ILL_COPROC:
-            return POSIX_ILL_COPROC;
-        case ILL_BADSTK:
-            return POSIX_ILL_BADSTK;
-        }
-    case SIGFPE:
-        switch (code) {
-        case FPE_INTOVF:
-            return POSIX_FPE_INTOVF;
-        case FPE_INTDIV:
-            return POSIX_FPE_INTDIV;
-        case FPE_FLTDIV:
-            return POSIX_FPE_FLTDIV;
-        case FPE_FLTOVF:
-            return POSIX_FPE_FLTOVF;
-        case FPE_FLTUND:
-            return POSIX_FPE_FLTUND;
-        case FPE_FLTRES:
-            return POSIX_FPE_FLTRES;
-        case FPE_FLTINV:
-            return POSIX_FPE_FLTINV;
-        case FPE_FLTSUB:
-            return POSIX_FPE_FLTSUB;
-        }
-    case SIGTRAP:
-        switch (code) {
-        case TRAP_BRKPT:
-            return POSIX_TRAP_BRKPT;
-        case TRAP_TRACE:
-            return POSIX_TRAP_TRACE;
-#ifdef __FreeBSD__
-        case TRAP_DTRACE:
-            return POSIX_TRAP_DTRACE;
-#endif
-        }
-
-    default:
-        return POSIX_SI_NOINFO;
-    }
-}
-
 void SignalHandler(int sig, siginfo_t* info, void* raw_context) {
-    using namespace Libraries::Kernel;
-    auto* thread = g_curthread;
-    const auto* signals = Signals::Instance();
-
-    auto* code_address = Common::GetRip(raw_context);
-
-    Ucontext context{info, reinterpret_cast<ucontext_t*>(raw_context)};
-    Siginfo guest_info{};
-    if (info) {
-        guest_info = *reinterpret_cast<Siginfo*>(info);
-        guest_info._si_signo = sig == SIGUSR1 ? 0 : NativeToOrbisSignal(info->si_signo);
-        guest_info._si_errno = NativeToPosixErrno(info->si_errno);
-        guest_info._si_code = NativeSiCodeToGuest(sig, info->si_code);
-        guest_info._si_addr = (void*)context.uc_mcontext.mc_rip;
+    if (sig == SIGUSR1) {
+        Core::OnHostSignalInterrupt(info, raw_context);
+        return;
     }
-    Siginfo* info_p = info ? &guest_info : nullptr;
-    Ucontext* context_p = raw_context ? &context : nullptr;
+
+    const auto* signals = Signals::Instance();
+    auto* code_address = Common::GetRip(raw_context);
 
     switch (sig) {
     case SIGSEGV:
@@ -272,7 +338,7 @@ void SignalHandler(int sig, siginfo_t* info, void* raw_context) {
         const bool is_write = Common::IsWriteError(raw_context);
         const bool is_exec = Common::IsExecuteError(raw_context);
         if (!signals->DispatchAccessViolation(raw_context, info->si_addr)) {
-            if (thread && thread->DispatchSignal(NativeToOrbisSignal(sig), info_p, context_p)) {
+            if (DeliverPosixFault(sig, info, raw_context)) {
                 return;
             }
             UNREACHABLE_MSG("Unhandled access violation at code address {}: {} address {}",
@@ -292,14 +358,17 @@ void SignalHandler(int sig, siginfo_t* info, void* raw_context) {
     case SIGTRAP:
     case SIGABRT:
     case SIGSYS: {
-        if (thread && thread->DispatchSignal(NativeToOrbisSignal(sig), info_p, context_p)) {
+        if (DeliverPosixFault(sig, info, raw_context)) {
             return;
         }
 
         UNREACHABLE_MSG("Unhandled signal {} at code address {}", sig, fmt::ptr(code_address));
     }
     case SIGSLEEP: {
+        auto* thread = Libraries::Kernel::g_curthread;
         if (thread) {
+            Core::Ucontext context{};
+            Core::Platform::FillGuestUcontextFromHost(context, info, raw_context);
             thread->suspended_context = context.uc_mcontext;
             thread->is_suspended_in_signal = true;
         }
@@ -313,11 +382,6 @@ void SignalHandler(int sig, siginfo_t* info, void* raw_context) {
         }
         break;
     }
-    case SIGUSR1:
-        if (thread) {
-            thread->DispatchPendingSignals(info_p, context_p);
-        }
-        break;
     default:
         UNREACHABLE_MSG("Unhandled signal {} at code address {}", sig, fmt::ptr(code_address));
     }

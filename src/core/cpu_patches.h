@@ -86,7 +86,7 @@ const u64* GetGuestTscMultiplierPtr();
 u64 GetGuestTscMultiplier();
 
 /// Applies CPU patches that need to be done before beginning executions.
-void PrePatchInstructions(u64 segment_addr, u64 segment_size);
+void PrePatchInstructions(u64 segment_addr, u64 segment_size, bool patch_syscalls = false);
 
 // Windows static guest red-zone protection
 /// Keeps Windows exception dispatch outside live guest red zones at faultable memory accesses.

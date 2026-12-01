@@ -946,6 +946,8 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/file_sys/devices/console_device.h
          src/core/file_sys/devices/deci_tty_device.cpp
          src/core/file_sys/devices/deci_tty_device.h
+         src/core/file_sys/devices/dipsw_device.cpp
+         src/core/file_sys/devices/dipsw_device.h
          src/core/file_sys/devices/dmem_device.cpp
          src/core/file_sys/devices/dmem_device.h
          src/core/file_sys/devices/random_device.cpp
@@ -1028,7 +1030,7 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/memory/kernel.h
          src/core/memory/flexible_pool.h
          src/core/memory/rmap_splay_tree.h
-         src/core/memory/forward_list.h
+         src/core/memory/queue.h
          src/core/memory/splay_tree.h
          src/core/memory/vm_map.cpp
          src/core/memory/vm_map.h
@@ -1040,10 +1042,58 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/memory/dynlib.cpp
          src/core/memory/dynlib.h
          src/core/memory/dynlib_hle.cpp
+         src/core/memory/errno.h
+         src/core/memory/event.cpp
+         src/core/memory/event.h
          src/core/memory/exec.cpp
          src/core/memory/exec.h
-         src/core/memory/kern_dynlib.cpp
-         src/core/memory/kern_dynlib.h
+         src/core/memory/exit.cpp
+         src/core/memory/exit.h
+         src/core/memory/namedobj.cpp
+         src/core/memory/namedobj.h
+         src/core/memory/orbis_syscalls.cpp
+         src/core/memory/orbis_syscalls.h
+         src/core/memory/prot.cpp
+         src/core/memory/prot.h
+         src/core/memory/sys_generic.cpp
+         src/core/memory/sys_generic.h
+         src/core/memory/sysctl.cpp
+         src/core/memory/sysctl.h
+         src/core/memory/thr.cpp
+         src/core/memory/thr.h
+         src/core/memory/time.cpp
+         src/core/memory/time.h
+         src/core/memory/timeout.cpp
+         src/core/memory/callout.h
+         src/core/memory/hrtimer.cpp
+         src/core/memory/hrtimer.h
+         src/core/memory/uipc_syscalls.cpp
+         src/core/memory/uipc_syscalls.h
+         src/core/memory/vfs_syscalls.cpp
+         src/core/memory/vfs_syscalls.h
+         src/core/memory/vm_mmap.cpp
+         src/core/memory/vm_mmap.h
+         src/core/memory/umtx.cpp
+         src/core/memory/umtx.h
+         src/core/memory/platform.cpp
+         src/core/memory/platform.h
+         src/core/memory/mutex.cpp
+         src/core/memory/mutex.h
+         src/core/memory/subr_sleepqueue.cpp
+         src/core/memory/sleepqueue.h
+         src/core/memory/condvar.cpp
+         src/core/memory/condvar.h
+         src/core/memory/context.cpp
+         src/core/memory/context.h
+         src/core/memory/orbis_evf.cpp
+         src/core/memory/orbis_evf.h
+         src/core/memory/orbis_sem.cpp
+         src/core/memory/orbis_sem.h
+         src/core/memory/refcount.h
+         src/core/memory/syscalls.cpp
+         src/core/memory/syscalls.h
+         src/core/memory/uuid.cpp
+         src/core/memory/uuid.h
          src/core/memory/self.cpp
          src/core/memory/self.h
          src/core/memory/self_patches.cpp

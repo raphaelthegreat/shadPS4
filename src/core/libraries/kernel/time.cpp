@@ -15,26 +15,14 @@
 #include "core/libraries/kernel/process.h"
 #include "core/libraries/kernel/time.h"
 #include "core/libraries/libs.h"
-
-#ifdef _WIN64
-#include <windows.h>
-#include "common/ntapi.h"
-#else
-#if defined(__APPLE__) || defined(__FreeBSD__)
-#include <date/tz.h>
-#endif
-#include <ctime>
-#include <sys/resource.h>
-#include <sys/time.h>
-#include <unistd.h>
-#endif
+#include "core/memory/thr.h"
+#include "core/memory/time.h"
+#include "core/memory/syscalls.h"
 
 namespace Libraries::Kernel {
 
 static u64 initial_ptc;
 static u64 initial_host_uptime;
-static std::chrono::system_clock::time_point network_boottime;
-static std::chrono::steady_clock::time_point initial_uptime;
 static std::unique_ptr<Common::NativeClock> clock;
 
 u64 PS4_SYSV_ABI sceKernelGetTscFrequency() {
@@ -71,35 +59,39 @@ u64 PS4_SYSV_ABI sceKernelReadTsc() {
     return Core::ReadGuestTsc();
 }
 
-static s32 posix_nanosleep_impl(const OrbisKernelTimespec* rqtp, OrbisKernelTimespec* rmtp,
-                                const bool interruptible) {
-    if (!rqtp || rqtp->tv_sec < 0 || rqtp->tv_nsec < 0 || rqtp->tv_nsec >= 1'000'000'000) {
-        SetPosixErrno(EINVAL);
-        return -1;
-    }
-    const auto duration = std::chrono::nanoseconds(rqtp->tv_sec * 1'000'000'000 + rqtp->tv_nsec);
-    std::chrono::nanoseconds remain;
-    const auto uninterrupted = Common::AccurateSleep(duration, &remain, interruptible);
-    if (rmtp) {
-        rmtp->tv_sec = remain.count() / 1'000'000'000;
-        rmtp->tv_nsec = remain.count() % 1'000'000'000;
-    }
-    if (!uninterrupted) {
-        SetPosixErrno(EINTR);
+s32 PS4_SYSV_ABI posix_nanosleep(const OrbisKernelTimespec* rqtp, OrbisKernelTimespec* rmtp) {
+    const Core::KernelError err = Core::InvokeHleSyscall([&] {
+        return Core::SysNanosleep(Core::CurThread(), reinterpret_cast<const Core::KernelTimespec*>(rqtp),
+                                  reinterpret_cast<Core::KernelTimespec*>(rmtp));
+    });
+    if (err != Core::KernelError::Ok) {
+        *__Error() = Core::ToErrno(err);
         return -1;
     }
     return 0;
 }
 
-s32 PS4_SYSV_ABI posix_nanosleep(const OrbisKernelTimespec* rqtp, OrbisKernelTimespec* rmtp) {
-    return posix_nanosleep_impl(rqtp, rmtp, true);
-}
-
 s32 PS4_SYSV_ABI sceKernelNanosleep(const OrbisKernelTimespec* rqtp, OrbisKernelTimespec* rmtp) {
-    if (const auto ret = posix_nanosleep_impl(rqtp, rmtp, false); ret < 0) {
-        return ErrnoToSceKernelError(*__Error());
+    if (rqtp == nullptr) {
+        return ORBIS_KERNEL_ERROR_EFAULT;
     }
-    return ORBIS_OK;
+    Core::KernelTimespec req{rqtp->tv_sec, rqtp->tv_nsec};
+    Core::KernelTimespec rem{};
+    for (;;) {
+        const Core::KernelError err = Core::InvokeHleSyscall(
+            [&] { return Core::SysNanosleep(Core::CurThread(), &req, &rem); });
+        if (err == Core::KernelError::Ok) {
+            if (rmtp != nullptr) {
+                rmtp->tv_sec = rem.tv_sec;
+                rmtp->tv_nsec = rem.tv_nsec;
+            }
+            return ORBIS_OK;
+        }
+        if (err != Core::KernelError::Intr) {
+            return ErrnoToSceKernelError(Core::ToErrno(err));
+        }
+        req = rem;
+    }
 }
 
 s32 PS4_SYSV_ABI posix_usleep(u32 microseconds) {
@@ -123,9 +115,10 @@ u32 PS4_SYSV_ABI posix_sleep(u32 seconds) {
         .tv_sec = seconds,
         .tv_nsec = 0,
     };
-    OrbisKernelTimespec rm;
+    OrbisKernelTimespec rm{};
     if (const auto ret = posix_nanosleep(&ts, &rm); ret < 0) {
-        return *__Error() == POSIX_EINTR ? rm.tv_sec + (rm.tv_nsec == 0 ? 0 : 1) : seconds;
+        return *__Error() == POSIX_EINTR ? static_cast<u32>(rm.tv_sec + (rm.tv_nsec == 0 ? 0 : 1))
+                                         : seconds;
     }
     return 0;
 }
@@ -135,180 +128,14 @@ s32 PS4_SYSV_ABI sceKernelSleep(u32 seconds) {
 }
 
 s32 PS4_SYSV_ABI posix_clock_gettime(u32 clock_id, OrbisKernelTimespec* ts) {
-    if (ts == nullptr) {
-        SetPosixErrno(EFAULT);
-        return -1;
-    }
-
-    if (clock_id == ORBIS_CLOCK_PROCTIME) {
-        const auto us = sceKernelGetProcessTime();
-        ts->tv_sec = static_cast<s64>(us / 1'000'000);
-        ts->tv_nsec = static_cast<s64>((us % 1'000'000) * 1000);
-        return 0;
-    }
-    if (clock_id == ORBIS_CLOCK_EXT_NETWORK || clock_id == ORBIS_CLOCK_EXT_DEBUG_NETWORK ||
-        clock_id == ORBIS_CLOCK_EXT_AD_NETWORK || clock_id == ORBIS_CLOCK_EXT_RAW_NETWORK) {
-        const auto current_time =
-            network_boottime + (std::chrono::steady_clock::now() - initial_uptime);
-        const auto epoch_ns =
-            std::chrono::duration_cast<std::chrono::nanoseconds>(current_time.time_since_epoch())
-                .count();
-
-        ts->tv_sec = epoch_ns / 1'000'000'000;
-        ts->tv_nsec = epoch_ns % 1'000'000'000;
-        return 0;
-    }
-
-#ifdef _WIN32
-    static const auto FileTimeTo100Ns = [](FILETIME& ft) { return *reinterpret_cast<u64*>(&ft); };
-    switch (clock_id) {
-    case ORBIS_CLOCK_REALTIME:
-    case ORBIS_CLOCK_REALTIME_PRECISE: {
-        FILETIME ft;
-        GetSystemTimePreciseAsFileTime(&ft);
-        static constexpr u64 DeltaEpochIn100ns = 116444736000000000ULL;
-        const u64 ns = FileTimeTo100Ns(ft) - DeltaEpochIn100ns;
-        ts->tv_sec = ns / 10'000'000;
-        ts->tv_nsec = (ns % 10'000'000) * 100;
-        return 0;
-    }
-    case ORBIS_CLOCK_SECOND:
-    case ORBIS_CLOCK_REALTIME_FAST: {
-        FILETIME ft;
-        GetSystemTimeAsFileTime(&ft);
-        static constexpr u64 DeltaEpochIn100ns = 116444736000000000ULL;
-        const u64 ns = FileTimeTo100Ns(ft) - DeltaEpochIn100ns;
-        ts->tv_sec = ns / 10'000'000;
-        ts->tv_nsec = (ns % 10'000'000) * 100;
-        return 0;
-    }
-    case ORBIS_CLOCK_UPTIME:
-    case ORBIS_CLOCK_UPTIME_PRECISE:
-    case ORBIS_CLOCK_MONOTONIC:
-    case ORBIS_CLOCK_MONOTONIC_PRECISE:
-    case ORBIS_CLOCK_UPTIME_FAST:
-    case ORBIS_CLOCK_MONOTONIC_FAST: {
-        static LARGE_INTEGER pf = [] {
-            LARGE_INTEGER res{};
-            QueryPerformanceFrequency(&res);
-            return res;
-        }();
-
-        LARGE_INTEGER pc{};
-        if (!QueryPerformanceCounter(&pc)) {
-            SetPosixErrno(EFAULT);
-            return -1;
-        }
-        ts->tv_sec = pc.QuadPart / pf.QuadPart;
-        ts->tv_nsec = ((pc.QuadPart % pf.QuadPart) * 1000'000'000) / pf.QuadPart;
-        return 0;
-    }
-    case ORBIS_CLOCK_THREAD_CPUTIME_ID: {
-        FILETIME ct, et, kt, ut;
-        if (!GetThreadTimes(GetCurrentThread(), &ct, &et, &kt, &ut)) {
-            SetPosixErrno(EFAULT);
-            return -1;
-        }
-        const u64 ns = FileTimeTo100Ns(ut) + FileTimeTo100Ns(kt);
-        ts->tv_sec = ns / 10'000'000;
-        ts->tv_nsec = (ns % 10'000'000) * 100;
-        return 0;
-    }
-    case ORBIS_CLOCK_VIRTUAL: {
-        FILETIME ct, et, kt, ut;
-        if (!GetProcessTimes(GetCurrentProcess(), &ct, &et, &kt, &ut)) {
-            SetPosixErrno(EFAULT);
-            return -1;
-        }
-        const u64 ns = FileTimeTo100Ns(ut);
-        ts->tv_sec = ns / 10'000'000;
-        ts->tv_nsec = (ns % 10'000'000) * 100;
-        return 0;
-    }
-    case ORBIS_CLOCK_PROF: {
-        FILETIME ct, et, kt, ut;
-        if (!GetProcessTimes(GetCurrentProcess(), &ct, &et, &kt, &ut)) {
-            SetPosixErrno(EFAULT);
-            return -1;
-        }
-        const u64 ns = FileTimeTo100Ns(kt);
-        ts->tv_sec = ns / 10'000'000;
-        ts->tv_nsec = (ns % 10'000'000) * 100;
-        return 0;
-    }
-    default:
-        SetPosixErrno(EFAULT);
-        return -1;
-    }
-#else
-    clockid_t pclock_id;
-    switch (clock_id) {
-    case ORBIS_CLOCK_REALTIME:
-    case ORBIS_CLOCK_REALTIME_PRECISE:
-        pclock_id = CLOCK_REALTIME;
-        break;
-    case ORBIS_CLOCK_SECOND:
-    case ORBIS_CLOCK_REALTIME_FAST:
-#ifdef CLOCK_REALTIME_COARSE
-        pclock_id = CLOCK_REALTIME_COARSE;
-#else
-        pclock_id = CLOCK_REALTIME;
-#endif
-        break;
-    case ORBIS_CLOCK_UPTIME:
-    case ORBIS_CLOCK_UPTIME_PRECISE:
-    case ORBIS_CLOCK_MONOTONIC:
-    case ORBIS_CLOCK_MONOTONIC_PRECISE:
-        pclock_id = CLOCK_MONOTONIC;
-        break;
-    case ORBIS_CLOCK_UPTIME_FAST:
-    case ORBIS_CLOCK_MONOTONIC_FAST:
-#ifdef CLOCK_MONOTONIC_COARSE
-        pclock_id = CLOCK_MONOTONIC_COARSE;
-#else
-        pclock_id = CLOCK_MONOTONIC;
-#endif
-        break;
-    case ORBIS_CLOCK_THREAD_CPUTIME_ID:
-        pclock_id = CLOCK_THREAD_CPUTIME_ID;
-        break;
-    case ORBIS_CLOCK_VIRTUAL: {
-        rusage ru;
-        const auto res = getrusage(RUSAGE_SELF, &ru);
-        if (res < 0) {
-            SetPosixErrno(EFAULT);
-            return -1;
-        }
-        ts->tv_sec = ru.ru_utime.tv_sec;
-        ts->tv_nsec = ru.ru_utime.tv_usec * 1000;
-        return 0;
-    }
-    case ORBIS_CLOCK_PROF: {
-        rusage ru;
-        const auto res = getrusage(RUSAGE_SELF, &ru);
-        if (res < 0) {
-            SetPosixErrno(EFAULT);
-            return -1;
-        }
-        ts->tv_sec = ru.ru_stime.tv_sec;
-        ts->tv_nsec = ru.ru_stime.tv_usec * 1000;
-        return 0;
-    }
-    default:
-        SetPosixErrno(EFAULT);
-        return -1;
-    }
-
-    timespec t{};
-    const auto result = clock_gettime(pclock_id, &t);
-    ts->tv_sec = t.tv_sec;
-    ts->tv_nsec = t.tv_nsec;
-    if (result < 0) {
-        SetPosixErrno(errno);
+    const Core::KernelError err =
+        Core::SysClockGettime(Core::CurThread(), static_cast<s32>(clock_id),
+                              reinterpret_cast<Core::KernelTimespec*>(ts));
+    if (err != Core::KernelError::Ok) {
+        *__Error() = Core::ToErrno(err);
         return -1;
     }
     return 0;
-#endif
 }
 
 s32 PS4_SYSV_ABI sceKernelClockGettime(const u32 clock_id, OrbisKernelTimespec* ts) {
@@ -319,97 +146,14 @@ s32 PS4_SYSV_ABI sceKernelClockGettime(const u32 clock_id, OrbisKernelTimespec* 
 }
 
 s32 PS4_SYSV_ABI posix_clock_getres(u32 clock_id, OrbisKernelTimespec* res) {
-    if (res == nullptr) {
-        SetPosixErrno(EFAULT);
-        return -1;
-    }
-
-    if (clock_id == ORBIS_CLOCK_EXT_NETWORK || clock_id == ORBIS_CLOCK_EXT_DEBUG_NETWORK ||
-        clock_id == ORBIS_CLOCK_EXT_AD_NETWORK || clock_id == ORBIS_CLOCK_EXT_RAW_NETWORK) {
-        res->tv_sec = 0;
-        res->tv_nsec = 1;
-        return 0;
-    }
-
-#ifdef _WIN32
-    switch (clock_id) {
-    case ORBIS_CLOCK_SECOND:
-    case ORBIS_CLOCK_REALTIME_FAST: {
-        DWORD timeAdjustment;
-        DWORD timeIncrement;
-        BOOL isTimeAdjustmentDisabled;
-        if (!GetSystemTimeAdjustment(&timeAdjustment, &timeIncrement, &isTimeAdjustmentDisabled)) {
-            SetPosixErrno(EFAULT);
-            return -1;
-        }
-        res->tv_sec = 0;
-        res->tv_nsec = timeIncrement * 100;
-        return 0;
-    }
-    case ORBIS_CLOCK_REALTIME:
-    case ORBIS_CLOCK_REALTIME_PRECISE:
-    case ORBIS_CLOCK_UPTIME:
-    case ORBIS_CLOCK_UPTIME_PRECISE:
-    case ORBIS_CLOCK_MONOTONIC:
-    case ORBIS_CLOCK_MONOTONIC_PRECISE:
-    case ORBIS_CLOCK_UPTIME_FAST:
-    case ORBIS_CLOCK_MONOTONIC_FAST: {
-        LARGE_INTEGER pf;
-        if (!QueryPerformanceFrequency(&pf)) {
-            SetPosixErrno(EFAULT);
-            return -1;
-        }
-        res->tv_sec = 0;
-        res->tv_nsec =
-            std::max(static_cast<s32>((1000000000 + (pf.QuadPart >> 1)) / pf.QuadPart), 1);
-        return 0;
-    }
-    default:
-        UNREACHABLE();
-    }
-#else
-    clockid_t pclock_id;
-    switch (clock_id) {
-    case ORBIS_CLOCK_REALTIME:
-    case ORBIS_CLOCK_REALTIME_PRECISE:
-        pclock_id = CLOCK_REALTIME;
-        break;
-    case ORBIS_CLOCK_SECOND:
-    case ORBIS_CLOCK_REALTIME_FAST:
-#ifdef CLOCK_REALTIME_COARSE
-        pclock_id = CLOCK_REALTIME_COARSE;
-#else
-        pclock_id = CLOCK_REALTIME;
-#endif
-        break;
-    case ORBIS_CLOCK_UPTIME:
-    case ORBIS_CLOCK_UPTIME_PRECISE:
-    case ORBIS_CLOCK_MONOTONIC:
-    case ORBIS_CLOCK_MONOTONIC_PRECISE:
-        pclock_id = CLOCK_MONOTONIC;
-        break;
-    case ORBIS_CLOCK_UPTIME_FAST:
-    case ORBIS_CLOCK_MONOTONIC_FAST:
-#ifdef CLOCK_MONOTONIC_COARSE
-        pclock_id = CLOCK_MONOTONIC_COARSE;
-#else
-        pclock_id = CLOCK_MONOTONIC;
-#endif
-        break;
-    default:
-        UNREACHABLE();
-    }
-
-    timespec t{};
-    const auto result = clock_getres(pclock_id, &t);
-    res->tv_sec = t.tv_sec;
-    res->tv_nsec = t.tv_nsec;
-    if (result < 0) {
-        SetPosixErrno(errno);
+    const Core::KernelError err =
+        Core::SysClockGetres(Core::CurThread(), static_cast<s32>(clock_id),
+                             reinterpret_cast<Core::KernelTimespec*>(res));
+    if (err != Core::KernelError::Ok) {
+        *__Error() = Core::ToErrno(err);
         return -1;
     }
     return 0;
-#endif
 }
 
 s32 PS4_SYSV_ABI sceKernelClockGetres(const u32 clock_id, OrbisKernelTimespec* res) {
@@ -420,63 +164,20 @@ s32 PS4_SYSV_ABI sceKernelClockGetres(const u32 clock_id, OrbisKernelTimespec* r
 }
 
 s32 PS4_SYSV_ABI posix_gettimeofday(OrbisKernelTimeval* tp, OrbisKernelTimezone* tz) {
-#ifdef _WIN64
-    if (tp) {
-        FILETIME filetime;
-        GetSystemTimePreciseAsFileTime(&filetime);
-
-        constexpr u64 UNIX_TIME_START = 0x295E9648864000;
-        constexpr u64 TICKS_PER_SECOND = 1000000;
-
-        u64 ticks = filetime.dwHighDateTime;
-        ticks <<= 32;
-        ticks |= filetime.dwLowDateTime;
-        ticks /= 10;
-        ticks -= UNIX_TIME_START;
-
-        tp->tv_sec = ticks / TICKS_PER_SECOND;
-        tp->tv_usec = ticks % TICKS_PER_SECOND;
-    }
-    if (tz) {
-        static int tzflag = 0;
-        if (!tzflag) {
-            _tzset();
-            tzflag++;
-        }
-        time_t t = 0;
-        time(&t);
-        struct tm tm_val;
-        localtime_s(&tm_val, &t);
-        tz->tz_minuteswest = -static_cast<s32>(_timezone / 60);
-        tz->tz_dsttime = (tm_val.tm_isdst > 0) ? 60 : 0;
-    }
-    return 0;
-#else
-    timeval tv;
-    const auto ret = gettimeofday(&tv, nullptr);
-    if (tp) {
-        tp->tv_sec = tv.tv_sec;
-        tp->tv_usec = tv.tv_usec;
-    }
-    if (tz) {
-        time_t t = tv.tv_sec;
-        struct tm tm_val;
-        localtime_r(&t, &tm_val);
-        s32 is_dst = (tm_val.tm_isdst > 0) ? 1 : 0;
-        s32 dst_sec_val = is_dst ? 3600 : 0;
-        s32 standard_offset_sec = static_cast<s32>(tm_val.tm_gmtoff) - dst_sec_val;
-        tz->tz_minuteswest = standard_offset_sec / 60;
-        tz->tz_dsttime = dst_sec_val / 60;
-    }
-    if (ret < 0) {
-        SetPosixErrno(errno);
+    const Core::KernelError err =
+        Core::SysGettimeofday(Core::CurThread(), reinterpret_cast<Core::KernelTimeval*>(tp),
+                              reinterpret_cast<Core::KernelTimezone*>(tz));
+    if (err != Core::KernelError::Ok) {
+        *__Error() = Core::ToErrno(err);
         return -1;
     }
     return 0;
-#endif
 }
 
 s32 PS4_SYSV_ABI sceKernelGettimeofday(OrbisKernelTimeval* tp) {
+    if (tp == nullptr) {
+        return ORBIS_KERNEL_ERROR_EFAULT;
+    }
     if (const auto ret = posix_gettimeofday(tp, nullptr); ret < 0) {
         return ErrnoToSceKernelError(*__Error());
     }
@@ -492,17 +193,20 @@ s32 PS4_SYSV_ABI sceKernelGettimezone(OrbisKernelTimezone* tz) {
 
 s32 PS4_SYSV_ABI sceKernelConvertLocaltimeToUtc(time_t param_1, int64_t param_2, time_t* seconds,
                                                 OrbisKernelTimezone* timezone, s32* dst_seconds) {
-    if (timezone) {
-        sceKernelGettimezone(timezone);
-        param_1 -= (timezone->tz_minuteswest + timezone->tz_dsttime) * 60;
-        if (seconds) {
-            *seconds = param_1;
-        }
-        if (dst_seconds) {
-            *dst_seconds = timezone->tz_dsttime * 60;
-        }
-    } else {
+    if (timezone == nullptr) {
         return ORBIS_KERNEL_ERROR_EINVAL;
+    }
+    s64 utc_out = 0;
+    Core::KernelTimesec tsec{};
+    const Core::KernelError err = Core::SysLocaltimeToUtc(
+        Core::CurThread(), static_cast<s64>(param_1), param_2, &utc_out, &tsec, dst_seconds);
+    if (err != Core::KernelError::Ok) {
+        return ErrnoToSceKernelError(Core::ToErrno(err));
+    }
+    timezone->tz_minuteswest = tsec.tz_secwest / 60;
+    timezone->tz_dsttime = tsec.tz_dstsec / 60;
+    if (seconds != nullptr) {
+        *seconds = static_cast<time_t>(utc_out);
     }
     return ORBIS_OK;
 }
@@ -521,70 +225,55 @@ Common::NativeClock* GetClock() {
 s32 PS4_SYSV_ABI sceKernelConvertUtcToLocaltime(time_t time, time_t* local_time,
                                                 struct OrbisTimesec* st, u64* dst_sec) {
     LOG_TRACE(Kernel, "Called");
-#ifdef _WIN32
-    time_t t = time;
-    struct tm tm_val;
-    localtime_s(&tm_val, &t);
-    s32 is_dst = (tm_val.tm_isdst > 0) ? 1 : 0;
-    s32 dst_sec_val = is_dst ? 3600 : 0;
-    _tzset();
-    s32 west_sec_val = -static_cast<s32>(_timezone);
-
+    s64 local_out = 0;
+    Core::KernelTimesec tsec{};
+    s32 dst_out = 0;
+    const Core::KernelError err = Core::SysUtcToLocaltime(
+        Core::CurThread(), static_cast<s64>(time), &local_out, &tsec, &dst_out);
+    if (err != Core::KernelError::Ok) {
+        return ErrnoToSceKernelError(Core::ToErrno(err));
+    }
     if (local_time != nullptr) {
-        *local_time = time + west_sec_val + dst_sec_val;
+        *local_time = static_cast<time_t>(local_out);
     }
-
     if (st != nullptr) {
-        st->t = time;
-        st->west_sec = west_sec_val;
-        st->dst_sec = dst_sec_val;
+        st->t = static_cast<time_t>(tsec.tz_time);
+        st->west_sec = static_cast<u32>(tsec.tz_secwest);
+        st->dst_sec = static_cast<u32>(tsec.tz_dstsec);
     }
-
     if (dst_sec != nullptr) {
-        *dst_sec = dst_sec_val;
+        *dst_sec = static_cast<u64>(dst_out);
     }
-#else
-    time_t t = time;
-    struct tm tm_val;
-    localtime_r(&t, &tm_val);
-    s32 is_dst = (tm_val.tm_isdst > 0) ? 1 : 0;
-    s32 dst_sec_val = is_dst ? 3600 : 0;
-    s32 west_sec_val = static_cast<s32>(tm_val.tm_gmtoff) - dst_sec_val;
-
-    if (local_time != nullptr) {
-        *local_time = time + tm_val.tm_gmtoff;
-    }
-
-    if (st != nullptr) {
-        st->t = time;
-        st->west_sec = west_sec_val;
-        st->dst_sec = dst_sec_val;
-    }
-
-    if (dst_sec != nullptr) {
-        *dst_sec = dst_sec_val;
-    }
-#endif // _WIN32
-
     return ORBIS_OK;
 }
 
 s32 PS4_SYSV_ABI posix_clock_settime(s32 clock_id, OrbisKernelTimespec* tp) {
-    LOG_ERROR(Lib_Kernel, "(STUBBED) called, clock_id: {}", clock_id);
-    return ORBIS_OK;
+    const Core::KernelError err =
+        Core::SysClockSettime(Core::CurThread(), clock_id,
+                              reinterpret_cast<const Core::KernelTimespec*>(tp));
+    if (err != Core::KernelError::Ok) {
+        *__Error() = Core::ToErrno(err);
+        return -1;
+    }
+    return 0;
 }
 
 s32 PS4_SYSV_ABI posix_settimeofday(OrbisKernelTimeval* _tv, OrbisKernelTimezone* _tz) {
-    LOG_ERROR(Lib_Kernel, "(STUBBED) called");
-    return ORBIS_OK;
+    const Core::KernelError err =
+        Core::SysSettimeofday(Core::CurThread(), reinterpret_cast<const Core::KernelTimeval*>(_tv),
+                              reinterpret_cast<const Core::KernelTimezone*>(_tz));
+    if (err != Core::KernelError::Ok) {
+        *__Error() = Core::ToErrno(err);
+        return -1;
+    }
+    return 0;
 }
 
 s32 PS4_SYSV_ABI sceKernelSettimeofday(OrbisKernelTimeval* _tv, OrbisKernelTimezone* _tz) {
-    s32 ret = posix_settimeofday(_tv, _tz);
-    if (ret < 0) {
-        return ErrnoToSceKernelError(ret);
+    if (posix_settimeofday(_tv, _tz) < 0) {
+        return ErrnoToSceKernelError(*__Error());
     }
-    return ret;
+    return ORBIS_OK;
 }
 
 void RegisterTime(HleModuleDefinition& module) {
@@ -634,8 +323,6 @@ void InitializeGuestClock() {
     Libraries::Kernel::clock = std::make_unique<Common::NativeClock>();
     initial_host_uptime = Libraries::Kernel::clock->GetUptime();
     initial_ptc = ReadGuestTsc();
-    network_boottime = std::chrono::system_clock::now();
-    initial_uptime = std::chrono::steady_clock::now();
 }
 
 u64 GetGuestProcessTime() {

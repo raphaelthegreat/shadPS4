@@ -10,10 +10,11 @@ namespace Core::Devices {
 
 class DmemDevice final : public BaseDevice {
     u32 handle;
+    s32 pool_id;
 
 public:
-    static std::shared_ptr<BaseDevice> Create(u32 handle, const char*, s32, u16);
-    explicit DmemDevice(u32 handle) : handle(handle) {}
+    static std::shared_ptr<BaseDevice> Create(u32 handle, const char* path, s32, u16);
+    explicit DmemDevice(u32 handle, s32 pool_id = 1) : handle(handle), pool_id(pool_id) {}
 
     enum DmemDevIoctls : u32 {
         GetMemorySize = 0x4008800a,

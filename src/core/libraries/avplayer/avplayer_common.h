@@ -10,10 +10,27 @@
 #include <queue>
 
 #include "core/libraries/avplayer/avplayer.h"
+#include "core/libraries/kernel/process.h"
+#include "core/libraries/kernel/threads.h"
+#include "core/libraries/libs.h"
 
 #define AVPLAYER_IS_ERROR(x) ((x) < 0)
 
 namespace Libraries::AvPlayer {
+
+struct LibkernelImports {
+    Hle::Import::Func<&Kernel::posix_pthread_attr_destroy, "zHchY8ft5pk">
+        posix_pthread_attr_destroy;
+    Hle::Import::Func<&Kernel::posix_pthread_attr_init, "wtkt-teR1so"> posix_pthread_attr_init;
+    Hle::Import::Func<&Kernel::posix_pthread_attr_setstacksize, "2Q0z6rnBrTE">
+        posix_pthread_attr_setstacksize;
+    Hle::Import::Func<&Kernel::posix_pthread_create, "OxhIB8LB-PQ"> posix_pthread_create;
+    Hle::Import::Func<&Kernel::posix_pthread_join, "h9CcP3J0oVM"> posix_pthread_join;
+    Hle::Import::Func<&Kernel::sceKernelGetCompiledSdkVersion, "WB66evu8bsU">
+        sceKernelGetCompiledSdkVersion;
+};
+
+extern const LibkernelImports* g_libkernel;
 
 enum class AvState {
     Unknown,

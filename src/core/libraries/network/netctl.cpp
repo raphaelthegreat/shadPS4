@@ -265,15 +265,20 @@ int PS4_SYSV_ABI sceNetCtlGetNatInfo(OrbisNetCtlNatInfo* nat_info) {
     if (nat_info->size != sizeof(OrbisNetCtlNatInfo)) {
         return ORBIS_NET_CTL_ERROR_INVALID_SIZE;
     }
+    if (!EmulatorSettings.IsConnectedToNetwork()) {
+        return ORBIS_NET_CTL_ERROR_NOT_CONNECTED;
+    }
 
     auto* netinfo = Common::Singleton<NetUtil::NetUtilInternal>::Instance();
-    nat_info->nat_type = netinfo->GetNatType();
+    const u32 nat_type = netinfo->GetNatType();
+    nat_info->nat_type =
+        nat_type != 0 ? static_cast<s32>(nat_type) : ORBIS_NET_CTL_NATINFO_NAT_TYPE_2;
     const u32 ext_ip = netinfo->GetExternalIp();
     if (ext_ip != 0) {
-        nat_info->stun_status = 1;
+        nat_info->stun_status = ORBIS_NET_CTL_NATINFO_STUN_OK;
         nat_info->mapped_addr = ext_ip;
     } else {
-        nat_info->stun_status = 0;
+        nat_info->stun_status = ORBIS_NET_CTL_NATINFO_STUN_FAILED;
         nat_info->mapped_addr = inet_addr("127.0.0.1");
         if (netinfo->RetrieveIp()) {
             nat_info->mapped_addr = inet_addr(netinfo->GetIp().c_str());

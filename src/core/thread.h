@@ -31,6 +31,7 @@ public:
     void Exit();
 
     void Initialize();
+    void AttachCurrent();
 
     uintptr_t GetHandle() {
         return reinterpret_cast<uintptr_t>(native_handle);
@@ -43,6 +44,7 @@ public:
 private:
 #ifdef _WIN64
     void* native_handle;
+    bool owns_dup_handle = false;
 #else
     uintptr_t native_handle;
     void* sig_stack_ptr = nullptr;

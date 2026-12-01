@@ -1724,7 +1724,7 @@ Error PS4_SYSV_ABI sceSaveDataTerminate() {
     }
     sceSaveDataUnregisterEventCallback();
     g_initialized = false;
-    Backup::StopThread();
+    Backup::StopThread(true);
     return Error::OK;
 }
 
@@ -1781,6 +1781,7 @@ int PS4_SYSV_ABI Func_02E4C4D201716422() {
 }
 
 void RegisterLib(HleModuleDefinition& module) {
+    Backup::RegisterImports(module);
     module.AddExports("libSceSaveData", 1, "libSceSaveData",
                       Hle::Export::Func<&sceSaveDataAbort, "dQ2GohUHXzk">,
                       Hle::Export::Func<&sceSaveDataBackup, "z1JA8-iJt3k">,

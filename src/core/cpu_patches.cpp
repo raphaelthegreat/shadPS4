@@ -31,6 +31,7 @@
 #include "common/uint128.h"
 #include "core/libraries/kernel/time.h"
 #include "core/memory/kernel.h"
+#include "core/memory/syscalls.h"
 #include "core/signals.h"
 #include "core/tls.h"
 #include "cpu_patches.h"
@@ -984,6 +985,9 @@ struct PatchModule {
     /// Code generator for writing trampoline patches.
     Xbyak::CodeGenerator trampoline_gen;
 
+    /// Cached per-module shared entry thunk for patched SYSCALL instructions.
+    const u8* syscall_thunk{};
+
     /// Prevents repeated generation attempts after the fixed trampoline area is exhausted.
     bool trampoline_exhausted{};
     bool registered{true};
@@ -1075,7 +1079,7 @@ static std::pair<bool, u64> TryPatch(u8* code, PatchModule* module, bool allow_t
                          page += GUEST_PAGE_SIZE) {
                         u32 protection{};
                         if (memory->QueryProtection(page, nullptr, nullptr, &protection) !=
-                                ORBIS_OK ||
+                                KernelError::Ok ||
                             (protection & static_cast<u32>(MemoryProt::CpuExec)) == 0) {
                             return std::make_pair(false, instruction.length);
                         }
@@ -1699,6 +1703,394 @@ static void PatchGuestRdtsc(u8* code, u64 code_size) {
 
     LOG_INFO(Core, "Guest TSC: {} rdtsc at {}: {} patched, {} merged, {} skipped", rdtscs.size(),
              fmt::ptr(code), patched_windows, merged_rdtsc, skipped_rdtsc);
+}
+
+static const u8* EnsureSyscallEntryThunk(PatchModule& module) {
+    if (module.syscall_thunk != nullptr) {
+        return module.syscall_thunk;
+    }
+
+    auto& gen = module.trampoline_gen;
+    const size_t start_offset = gen.getSize();
+    const u8* thunk_ptr = gen.getCurr();
+
+    constexpr size_t ShadowSpace =
+#if defined(_WIN32)
+        32;
+#else
+        0;
+#endif
+    constexpr size_t FrameOff = ShadowSpace;
+    constexpr size_t SaveRaxOff = FrameOff + sizeof(SyscallFrame);
+    constexpr size_t SaveRdxOff = SaveRaxOff + 8;
+    constexpr size_t SaveRdiOff = SaveRaxOff + 16;
+    constexpr size_t SaveRsiOff = SaveRdiOff + 8;
+    constexpr size_t SaveR8Off = SaveRdiOff + 16;
+    constexpr size_t SaveR9Off = SaveRdiOff + 24;
+    constexpr size_t SaveR10Off = SaveRdiOff + 32;
+    constexpr size_t SaveXmmOff = SaveRdiOff + 48;
+    constexpr size_t StackSize = SaveXmmOff + 16 * 16;
+    static_assert(SaveXmmOff % 16 == 0);
+    static_assert(StackSize % 16 == 0);
+
+    try {
+        // Entry invariants from per-site trampoline:
+        //   rcx = guest RIP of SYSCALL instruction
+        //   rsp = guest_rsp - 128 (red zone) - 8 (return address)
+        gen.pushfq();
+        gen.push(rbp);
+        gen.mov(rbp, rsp); // [rbp+0]=saved_rbp, [rbp+8]=saved_rflags, rbp+152=guest_rsp
+        gen.and_(rsp, -16);
+        gen.sub(rsp, static_cast<u32>(StackSize));
+
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, num)], rax);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, args) + 0], rdi);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, args) + 8], rsi);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, args) + 16], rdx);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, args) + 24], r10);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, args) + 32], r8);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, args) + 40], r9);
+        gen.xor_(r11d, r11d);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, ret0)], r11);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, ret1)], r11);
+        gen.lea(r11, ptr[rbp + 152]);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, guest_rsp)], r11);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, guest_rip)], rcx);
+        gen.mov(dword[rsp + FrameOff + offsetof(SyscallFrame, error)], 0);
+        gen.mov(dword[rsp + FrameOff + offsetof(SyscallFrame, restore_context)], 0);
+        gen.mov(r11, qword[rbp + 16]);
+        gen.add(r11, 8); // skip `lea rsp, [rsp + 128]` (8 bytes) in EmitSyscallWindow
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, guest_next_rip)], r11);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, rbx)], rbx);
+        gen.mov(r11, qword[rbp + 0]);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, rbp)], r11);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, rcx)], rcx);
+        gen.mov(r11, qword[rbp + 8]);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, r11)], r11);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, rflags)], r11);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, r12)], r12);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, r13)], r13);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, r14)], r14);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, r15)], r15);
+        gen.lea(r11, ptr[rsp + SaveXmmOff]);
+        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, xmm_save)], r11);
+
+        gen.mov(qword[rsp + SaveRaxOff], rax);
+        gen.mov(qword[rsp + SaveRdxOff], rdx);
+        gen.mov(qword[rsp + SaveRdiOff], rdi);
+        gen.mov(qword[rsp + SaveRsiOff], rsi);
+        gen.mov(qword[rsp + SaveR8Off], r8);
+        gen.mov(qword[rsp + SaveR9Off], r9);
+        gen.mov(qword[rsp + SaveR10Off], r10);
+        for (int i = 0; i < 16; ++i) {
+            gen.movdqa(xword[rsp + SaveXmmOff + i * 16], Xbyak::Xmm(i));
+        }
+
+#if defined(_WIN32)
+        gen.lea(rcx, ptr[rsp + FrameOff]);
+#else
+        gen.lea(rdi, ptr[rsp + FrameOff]);
+#endif
+        gen.mov(rax, reinterpret_cast<uintptr_t>(&DispatchSyscall));
+        gen.call(rax);
+
+        for (int i = 0; i < 16; ++i) {
+            gen.movdqa(Xbyak::Xmm(i), xword[rsp + SaveXmmOff + i * 16]);
+        }
+        gen.mov(rdi, qword[rsp + SaveRdiOff]);
+        gen.mov(rsi, qword[rsp + SaveRsiOff]);
+        gen.mov(r8, qword[rsp + SaveR8Off]);
+        gen.mov(r9, qword[rsp + SaveR9Off]);
+        gen.mov(r10, qword[rsp + SaveR10Off]);
+
+        Xbyak::Label lbl_error, lbl_just_return, lbl_done;
+        gen.mov(eax, dword[rsp + FrameOff + offsetof(SyscallFrame, error)]);
+        gen.test(eax, eax);
+        gen.jnz(lbl_error);
+
+        // Success: CF = 0, rax = ret0, rdx = ret1
+        gen.btr(qword[rbp + 8], 0);
+        gen.mov(rax, qword[rsp + FrameOff + offsetof(SyscallFrame, ret0)]);
+        gen.mov(rdx, qword[rsp + FrameOff + offsetof(SyscallFrame, ret1)]);
+        gen.jmp(lbl_done);
+
+        gen.L(lbl_error);
+        gen.cmp(eax, ToErrno(KernelError::JustReturn));
+        gen.je(lbl_just_return);
+
+        // Error: CF = 1, rax = positive POSIX errno (zero-extended in eax), restore rdx
+        gen.bts(qword[rbp + 8], 0);
+        gen.mov(rdx, qword[rsp + SaveRdxOff]);
+        gen.jmp(lbl_done);
+
+        gen.L(lbl_just_return);
+        gen.mov(rax, qword[rsp + SaveRaxOff]);
+        gen.mov(rdx, qword[rsp + SaveRdxOff]);
+
+        gen.L(lbl_done);
+        gen.mov(rsp, rbp);
+        gen.pop(rbp);
+        gen.popfq();
+        gen.ret();
+    } catch (const Xbyak::Error& error) {
+        gen.setSize(start_offset);
+        HandleTrampolineError(&module, error);
+        return nullptr;
+    }
+
+    module.syscall_thunk = thunk_ptr;
+    return thunk_ptr;
+}
+
+static bool EmitSyscallWindow(Xbyak::CodeGenerator& gen, const TscWindowInsn* w, int n,
+                              const u8* back, const u8* syscall_thunk) {
+    for (int k = 0; k < n; ++k) {
+        const auto& i = w[k];
+        const u8 length = i.info.length;
+        if (i.info.mnemonic == ZYDIS_MNEMONIC_SYSCALL) {
+            const s64 rip_delta =
+                static_cast<s64>(reinterpret_cast<intptr_t>(i.address) -
+                                 reinterpret_cast<intptr_t>(gen.getCurr() + 7));
+            if (rip_delta >= INT32_MIN && rip_delta <= INT32_MAX) {
+                gen.lea(rcx, ptr[rip + reinterpret_cast<const void*>(i.address)]);
+            } else {
+                gen.mov(rcx, reinterpret_cast<uintptr_t>(i.address));
+            }
+            gen.lea(rsp, ptr[rsp - 128]);
+            gen.call(syscall_thunk);
+            const size_t post_call_off = gen.getSize();
+            gen.lea(rsp, ptr[rsp + 128]);
+            ASSERT(gen.getSize() - post_call_off == 8);
+            continue;
+        }
+
+        switch (i.kind) {
+        case TscInsnKind::Plain:
+            if (i.info.attributes & ZYDIS_ATTRIB_IS_RELATIVE) {
+                const u8 disp_offset = i.info.raw.disp.offset;
+                const u8* target = i.address + length + i.info.raw.disp.value;
+                const s64 delta =
+                    static_cast<s64>(reinterpret_cast<intptr_t>(target) -
+                                     reinterpret_cast<intptr_t>(gen.getCurr() + length));
+                if (delta < INT32_MIN || delta > INT32_MAX) {
+                    return false;
+                }
+                gen.db(i.address, disp_offset);
+                gen.dd(static_cast<u32>(static_cast<s32>(delta)));
+                gen.db(i.address + disp_offset + 4, length - disp_offset - 4);
+            } else {
+                gen.db(i.address, length);
+            }
+            break;
+        case TscInsnKind::Jcc: {
+            const u8* target = i.address + length + i.info.raw.imm[0].value.s;
+            const s64 delta = static_cast<s64>(reinterpret_cast<intptr_t>(target) -
+                                               reinterpret_cast<intptr_t>(gen.getCurr() + 6));
+            if (delta < INT32_MIN || delta > INT32_MAX) {
+                return false;
+            }
+            gen.db(0x0F);
+            gen.db(static_cast<u8>(0x80 | (i.info.opcode & 0x0F)));
+            gen.dd(static_cast<u32>(static_cast<s32>(delta)));
+            break;
+        }
+        case TscInsnKind::Jmp: {
+            const u8* target = i.address + length + i.info.raw.imm[0].value.s;
+            gen.jmp(target);
+            return true;
+        }
+        case TscInsnKind::Ret:
+            gen.db(i.address, length);
+            return true;
+        case TscInsnKind::Call:
+        case TscInsnKind::Unsupported:
+            return false;
+        }
+    }
+    gen.jmp(back);
+    return true;
+}
+
+static void PatchGuestSyscalls(u8* code, u64 code_size) {
+    auto module = GetContainingModule(code);
+    if (module == nullptr) {
+        return;
+    }
+
+    std::unique_lock lock{module->mutex};
+
+    ZydisDecoder decoder;
+    ZydisDecoderInit(&decoder, ZYDIS_MACHINE_MODE_LONG_64, ZYDIS_STACK_WIDTH_64);
+
+    const u8* begin = code;
+    const u8* end = code + code_size;
+
+    std::vector<u8> starts(code_size / 8 + 1), targets(code_size / 8 + 1);
+    std::vector<u64> syscalls, invalid;
+
+    auto test_bit = [](const std::vector<u8>& bits, u64 i) {
+        return (bits[i >> 3] >> (i & 7)) & 1;
+    };
+    auto set_bit = [](std::vector<u8>& bits, u64 i) {
+        bits[i >> 3] |= static_cast<u8>(1u << (i & 7));
+    };
+
+    auto decode_insn = [&](const u8* p, TscWindowInsn* out, bool apply_veto) {
+        ZydisDecoderContext context;
+        const u64 avail = static_cast<u64>(end - p);
+        if (!ZYAN_SUCCESS(ZydisDecoderDecodeInstruction(&decoder, &context, p,
+                                                        avail < 15 ? avail : 15, &out->info))) {
+            return false;
+        }
+        out->kind = ClassifyTscInsn(out->info);
+        out->address = p;
+        if (apply_veto &&
+            (out->kind == TscInsnKind::Call || out->info.mnemonic == ZYDIS_MNEMONIC_RDTSC ||
+             module->patched.contains(const_cast<u8*>(p)) ||
+             VetoRdtscWindowInstruction(p, out->info.length))) {
+            out->kind = TscInsnKind::Unsupported;
+        }
+        return true;
+    };
+
+    for (u64 at = 0; at < code_size;) {
+        TscWindowInsn i;
+        if (!decode_insn(begin + at, &i, false)) {
+            invalid.push_back(at++);
+            continue;
+        }
+        set_bit(starts, at);
+        if (i.info.mnemonic == ZYDIS_MNEMONIC_SYSCALL) {
+            syscalls.push_back(at);
+        }
+        if (i.kind == TscInsnKind::Jcc || i.kind == TscInsnKind::Jmp ||
+            i.kind == TscInsnKind::Call) {
+            const u8* t = i.address + i.info.length + i.info.raw.imm[0].value.s;
+            if (t >= begin && t < end) {
+                set_bit(targets, static_cast<u64>(t - begin));
+            }
+        }
+        at += i.info.length;
+    }
+
+    if (syscalls.empty()) {
+        return;
+    }
+
+    const u8* syscall_thunk = EnsureSyscallEntryThunk(*module);
+    if (syscall_thunk == nullptr) {
+        LOG_WARNING(Core, "Guest SYSCALL: failed to emit entry thunk for {} syscalls at {}",
+                    syscalls.size(), fmt::ptr(code));
+        return;
+    }
+
+    constexpr int MaxInsns = 16;
+    constexpr u64 MaxWindow = 32;
+    constexpr u64 DataMargin = 32;
+
+    u32 patched_windows = 0;
+    u32 merged_syscalls = 0;
+    u32 skipped_syscalls = 0;
+    u64 next_free = 0;
+
+    for (const u64 sc : syscalls) {
+        if (sc < next_free) {
+            merged_syscalls++;
+            continue;
+        }
+
+        TscWindowInsn w[MaxInsns];
+        int n = 1;
+        if (!decode_insn(begin + sc, &w[0], false)) {
+            continue;
+        }
+
+        u64 lo = sc;
+        u64 hi = sc + w[0].info.length;
+
+        bool closed = false;
+        while (hi - lo < NearJumpSize && hi < code_size && n < MaxInsns && test_bit(starts, hi) &&
+               !test_bit(targets, hi)) {
+            TscWindowInsn next;
+            const auto is_padding = [](const TscWindowInsn& insn) {
+                return insn.info.mnemonic == ZYDIS_MNEMONIC_NOP ||
+                       insn.info.mnemonic == ZYDIS_MNEMONIC_INT3;
+            };
+            if (!decode_insn(begin + hi, &next, true) ||
+                (closed ? !is_padding(next)
+                        : (next.kind == TscInsnKind::Unsupported &&
+                           next.info.mnemonic != ZYDIS_MNEMONIC_SYSCALL))) {
+                break;
+            }
+            w[n++] = next;
+            hi += next.info.length;
+            closed = closed || next.kind == TscInsnKind::Jmp || next.kind == TscInsnKind::Ret;
+        }
+
+        while (hi - lo < NearJumpSize && lo > next_free && n < MaxInsns && !test_bit(targets, lo) &&
+               !test_bit(targets, sc)) {
+            u64 prev = lo - 1;
+            while (prev > next_free && lo - prev < 15 && !test_bit(starts, prev)) {
+                --prev;
+            }
+            TscWindowInsn insn;
+            if (!test_bit(starts, prev) || prev < next_free ||
+                !decode_insn(begin + prev, &insn, true) || prev + insn.info.length != lo ||
+                (insn.kind != TscInsnKind::Plain && insn.kind != TscInsnKind::Jcc)) {
+                break;
+            }
+            std::memmove(&w[1], &w[0], static_cast<size_t>(n) * sizeof(TscWindowInsn));
+            w[0] = insn;
+            ++n;
+            lo = prev;
+        }
+
+        size_t k = 0;
+        while (k < invalid.size() && invalid[k] + DataMargin < lo) {
+            ++k;
+        }
+        const bool near_data = k < invalid.size() && invalid[k] < hi + DataMargin;
+
+        if (hi - lo < NearJumpSize || hi - lo > MaxWindow || near_data ||
+            module->trampoline_exhausted) {
+            skipped_syscalls++;
+            continue;
+        }
+
+        auto& trampoline_gen = module->trampoline_gen;
+        const size_t trampoline_offset = trampoline_gen.getSize();
+        const auto trampoline_ptr = trampoline_gen.getCurr();
+
+        bool success = false;
+        try {
+            success = EmitSyscallWindow(trampoline_gen, w, n, begin + hi, syscall_thunk);
+        } catch (const Xbyak::Error& error) {
+            trampoline_gen.setSize(trampoline_offset);
+            HandleTrampolineError(module.get(), error);
+            skipped_syscalls++;
+            continue;
+        }
+
+        if (!success) {
+            trampoline_gen.setSize(trampoline_offset);
+            skipped_syscalls++;
+            continue;
+        }
+
+        auto& patch_gen = module->patch_gen;
+        const size_t patch_offset = static_cast<size_t>((begin + lo) - patch_gen.getCode());
+        patch_gen.reset();
+        patch_gen.setSize(patch_offset);
+        patch_gen.jmp(trampoline_ptr, Xbyak::CodeGenerator::LabelType::T_NEAR);
+        patch_gen.nop(hi - lo - NearJumpSize);
+
+        module->patched.insert(const_cast<u8*>(begin + lo));
+        patched_windows++;
+        next_free = hi;
+    }
+
+    LOG_INFO(Core, "Guest SYSCALL: {} syscalls at {}: {} patched, {} merged, {} skipped",
+             syscalls.size(), fmt::ptr(code), patched_windows, merged_syscalls, skipped_syscalls);
 }
 
 } // namespace
@@ -3099,7 +3491,7 @@ void UnregisterPatchModule(void* module_ptr) {
     module->registered = false;
 }
 
-void PrePatchInstructions(u64 segment_addr, u64 segment_size) {
+void PrePatchInstructions(u64 segment_addr, u64 segment_size, bool patch_syscalls) {
 #if !defined(_WIN32) && !defined(__APPLE__)
     // Linux and others have an FS segment pointing to valid memory, so continue to do full
     // ahead-of-time patching for now until a better solution is worked out.
@@ -3108,6 +3500,9 @@ void PrePatchInstructions(u64 segment_addr, u64 segment_size) {
     }
 #endif
     PatchGuestRdtsc(reinterpret_cast<u8*>(segment_addr), segment_size);
+    if (patch_syscalls) {
+        PatchGuestSyscalls(reinterpret_cast<u8*>(segment_addr), segment_size);
+    }
 }
 
 } // namespace Core

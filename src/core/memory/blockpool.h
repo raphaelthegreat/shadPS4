@@ -8,6 +8,7 @@
 #include <mutex>
 #include "common/assert.h"
 #include "common/types.h"
+#include "core/memory/errno.h"
 
 namespace Vulkan {
 class Rasterizer;
@@ -94,7 +95,7 @@ public:
 
     void Unmap(VmMapEntry& entry, VAddr addr, u64 size);
 
-    s32 Protect(VmMapEntry& entry, u64 start_block, u64 end_block, MemoryProt prot);
+    KernelError Protect(VmMapEntry& entry, u64 start_block, u64 end_block, MemoryProt prot);
 
     void TypeProtect(VmMapEntry& entry, u64 start_block, u64 end_block, DmemMemoryType mtype,
                      MemoryProt prot);
@@ -189,5 +190,10 @@ private:
     };
     std::map<VAddr, NameEntry> blockpool_names;
 };
+
+struct KThread;
+struct SyscallResult;
+
+SyscallResult SysBlockpoolOpen(KThread& td, u32 flags);
 
 } // namespace Core

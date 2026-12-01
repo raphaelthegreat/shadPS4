@@ -7,7 +7,7 @@
 #include <string>
 
 #include "common/alignment.h"
-#include "core/libraries/kernel/orbis_error.h"
+#include "core/memory/errno.h"
 #include "core/memory/dynlib.h"
 #include "core/memory/exec.h"
 #include "core/memory/kernel.h"
@@ -15,16 +15,16 @@
 
 namespace Core {
 
-s32 KernExecve(Proc& process, const std::filesystem::path& path, std::span<const std::string> argv,
+KernelError KernExecve(Proc& process, const std::filesystem::path& path, std::span<const std::string> argv,
                std::span<const std::string> envp, ExecveImage& image) {
     image = {};
 
     auto& dynlibs = process.p_dynlib;
-    if (const s32 error = ExecSelfImgact(process, path, image); error != ORBIS_OK) {
+    if (const KernelError error = ExecSelfImgact(process, path, image); error != KernelError::Ok) {
         return error;
     }
     auto* main_object = image.main_object;
-    const auto abort_exec = [&](s32 error) {
+    const auto abort_exec = [&](KernelError error) {
         if (image.stack.stack_size != 0 && dynlibs.p_vmspace) {
             dynlibs.p_vmspace->UnmapMemory(image.stack.stack_start, image.stack.stack_size);
         }
@@ -34,26 +34,27 @@ s32 KernExecve(Proc& process, const std::filesystem::path& path, std::span<const
     };
 
     if (dynlibs.libprogram != main_object) {
-        return abort_exec(ORBIS_KERNEL_ERROR_ENOEXEC);
+        return abort_exec(KernelError::NoExec);
     }
 
-    if (const s32 error = ExecCopyoutStrings(*main_object, argv, envp, image.stack);
-        error != ORBIS_OK) {
+    if (const KernelError error = ExecCopyoutStrings(*main_object, argv, envp, image.stack);
+        error != KernelError::Ok) {
         return abort_exec(error);
     }
-    if (const s32 error = SelfOrbisFixup(image.auxargs, image.stack); error != ORBIS_OK) {
+    if (const KernelError error = SelfOrbisFixup(image.auxargs, image.stack);
+        error != KernelError::Ok) {
         return abort_exec(error);
     }
 
     image.initial_entry_addr = image.entry_addr;
-    if (const s32 error =
+    if (const KernelError error =
             dynlibs.ProcInitializeStep3(process.hle_modules, image.initial_entry_addr);
-        error != ORBIS_OK) {
+        error != KernelError::Ok) {
         return abort_exec(error);
     }
     process.initial_stack_start = image.stack.stack_start;
     process.initial_stack_size = image.stack.stack_size;
-    return ORBIS_OK;
+    return KernelError::Ok;
 }
 
 namespace {
@@ -105,10 +106,10 @@ constexpr u64 AuxVectorGuardSize = 0x1058;
     __builtin_unreachable();
 }
 
-s32 ExecCopyoutStrings(LibraryInfo& obj, std::span<const std::string> argv,
+KernelError ExecCopyoutStrings(LibraryInfo& obj, std::span<const std::string> argv,
                        std::span<const std::string> envp, ExecStack& stack) {
     if (stack.user_stack_top == 0 || stack.stack_size == 0) {
-        return ORBIS_KERNEL_ERROR_EINVAL;
+        return KernelError::Inval;
     }
     constexpr u64 ps_strings_size = 0x20;
     const VAddr ps_strings_addr = stack.user_stack_top - ps_strings_size;
@@ -123,13 +124,13 @@ s32 ExecCopyoutStrings(LibraryInfo& obj, std::span<const std::string> argv,
     u64 string_bytes{};
     for (const auto& arg : argv) {
         if (arg.size() + 1 > MaxArgumentStringBytes - string_bytes) {
-            return ORBIS_KERNEL_ERROR_E2BIG;
+            return KernelError::TooBig;
         }
         string_bytes += arg.size() + 1;
     }
     for (const auto& env : envp) {
         if (env.size() + 1 > MaxArgumentStringBytes - string_bytes) {
-            return ORBIS_KERNEL_ERROR_E2BIG;
+            return KernelError::TooBig;
         }
         string_bytes += env.size() + 1;
     }
@@ -140,7 +141,7 @@ s32 ExecCopyoutStrings(LibraryInfo& obj, std::span<const std::string> argv,
         (stack.argc + stack.envc + 2) * sizeof(u64) + AuxVectorEntryCapacity * sizeof(ElfAuxEntry);
     if (aligned_string_bytes + aligned_path_bytes + AuxVectorGuardSize + vector_size + sizeof(u64) >
         ps_strings_addr - stack.stack_start) {
-        return ORBIS_KERNEL_ERROR_E2BIG;
+        return KernelError::TooBig;
     }
 
     if (exec_path_size != 0) {
@@ -196,26 +197,26 @@ s32 ExecCopyoutStrings(LibraryInfo& obj, std::span<const std::string> argv,
         .envc = static_cast<u32>(stack.envc),
         .padding2 = 0,
     };
-    return ORBIS_OK;
+    return KernelError::Ok;
 }
 
-s32 ExecMapMainStack(MemoryManager& memory, ExecStack& stack) {
+KernelError ExecMapMainStack(MemoryManager& memory, ExecStack& stack) {
     // TODO: add exec_new_vmspace map replacement, sysvec ASLR/shared page, and stack wiring.
     stack.user_stack_top = DefaultUserStackTop;
     stack.stack_size = DefaultMaxStackSize;
     stack.stack_start = stack.user_stack_top - stack.stack_size;
     stack.stack_protection = static_cast<u32>(MemoryProt::CpuReadWrite);
     VAddr map_addr = stack.stack_start;
-    const s32 error = memory.MapMemory(
+    const KernelError error = memory.MapMemory(
         &map_addr, stack.stack_size, MemoryProt::CpuReadWrite,
         MemoryMapFlags::Fixed | MemoryMapFlags::Stack | MemoryMapFlags::Anon, -1, 0, "main stack");
-    if (error != ORBIS_OK) {
+    if (error != KernelError::Ok) {
         stack = {};
     }
     return error;
 }
 
-s32 SelfOrbisFixup(const ElfAuxArgs& auxargs, ExecStack& stack) {
+KernelError SelfOrbisFixup(const ElfAuxArgs& auxargs, ExecStack& stack) {
     std::array<ElfAuxEntry, AuxVectorEntryCapacity> auxv{};
     size_t count{};
     const auto add = [&](ElfAuxType type, u64 value) {
@@ -230,10 +231,10 @@ s32 SelfOrbisFixup(const ElfAuxArgs& auxargs, ExecStack& stack) {
         !add(ElfAuxType::Phnum, auxargs.phnum) || !add(ElfAuxType::Pagesz, auxargs.pagesz) ||
         !add(ElfAuxType::Flags, auxargs.flags) || !add(ElfAuxType::Entry, auxargs.entry) ||
         !add(ElfAuxType::Base, auxargs.base)) {
-        return ORBIS_KERNEL_ERROR_E2BIG;
+        return KernelError::TooBig;
     }
     if (stack.exec_path != 0 && !add(ElfAuxType::Execpath, stack.exec_path)) {
-        return ORBIS_KERNEL_ERROR_E2BIG;
+        return KernelError::TooBig;
     }
     if (!add(ElfAuxType::Osreldate, auxargs.osreldate) ||
         (stack.canary != 0 &&
@@ -242,14 +243,14 @@ s32 SelfOrbisFixup(const ElfAuxArgs& auxargs, ExecStack& stack) {
         (stack.page_sizes != 0 && (!add(ElfAuxType::Pagesizes, stack.page_sizes) ||
                                    !add(ElfAuxType::Pagesizeslen, 3 * sizeof(u64)))) ||
         !add(ElfAuxType::Stackprot, stack.stack_protection) || !add(ElfAuxType::Null, 0)) {
-        return ORBIS_KERNEL_ERROR_E2BIG;
+        return KernelError::TooBig;
     }
 
     const VAddr auxv_addr = stack.argv + (stack.argc + stack.envc + 2) * sizeof(u64);
     std::memcpy(reinterpret_cast<void*>(auxv_addr), auxv.data(), count * sizeof(ElfAuxEntry));
     stack.stack_base = stack.argv - sizeof(u64);
     *reinterpret_cast<u64*>(stack.stack_base) = stack.argc;
-    return ORBIS_OK;
+    return KernelError::Ok;
 }
 
 } // namespace Core

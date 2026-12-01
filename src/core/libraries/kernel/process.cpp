@@ -20,7 +20,6 @@
 #include "core/libraries/libs.h"
 #include "core/memory/dynlib.h"
 #include "core/memory/exec.h"
-#include "core/memory/kern_dynlib.h"
 
 namespace Libraries::Kernel {
 
@@ -111,7 +110,7 @@ s32 PS4_SYSV_ABI sceKernelGetCurrentCpu() {
 void* PS4_SYSV_ABI sceKernelGetProcParam() {
     VAddr address{};
     u64 size{};
-    return Core::SysDynlibGetProcParam(Core::CurProc(), &address, &size) == ORBIS_OK
+    return Core::SysDynlibGetProcParam(Core::CurThread(), &address, &size) == Core::KernelError::Ok
                ? reinterpret_cast<void*>(address)
                : nullptr;
 }
@@ -138,9 +137,9 @@ static s32 LoadStartModuleImpl(const char* module_filename, u64 args, const void
     LOG_INFO(Lib_Kernel, "called filename = {}, args = {}", guest_path, args);
 
     s32 handle{};
-    if (const s32 error = Core::SysDynlibLoadPrx(process, guest_path.c_str(), flags, &handle);
-        error != ORBIS_OK) {
-        return error;
+    if (const auto error = Core::SysDynlibLoadPrx(Core::CurThread(process), guest_path.c_str(), flags, &handle);
+        error != Core::KernelError::Ok) {
+        return ToOrbisError(error);
     }
     auto* object = dl.FindObjByHandle(handle);
     if (!object) {
@@ -152,9 +151,9 @@ static s32 LoadStartModuleImpl(const char* module_filename, u64 args, const void
     }
 
     VAddr module_param_addr{};
-    if (const s32 error = Core::SysDynlibGetObjMember(process, handle, 8, &module_param_addr);
-        error != ORBIS_OK) {
-        return error;
+    if (const auto error = Core::SysDynlibGetObjMember(Core::CurThread(process), handle, 8, &module_param_addr);
+        error != Core::KernelError::Ok) {
+        return ToOrbisError(error);
     }
     if (!EmulatorSettings.IsDevKit() && module_param_addr != 0) {
         const auto* module_param = reinterpret_cast<const u64*>(module_param_addr);
@@ -178,9 +177,9 @@ static s32 LoadStartModuleImpl(const char* module_filename, u64 args, const void
         }
     } else {
         VAddr init_addr{};
-        if (const s32 error = Core::SysDynlibGetObjMember(process, handle, 1, &init_addr);
-            error != ORBIS_OK) {
-            return error;
+        if (const auto error = Core::SysDynlibGetObjMember(Core::CurThread(process), handle, 1, &init_addr);
+            error != Core::KernelError::Ok) {
+            return ToOrbisError(error);
         }
         if (init_addr != 0) {
             void* module_start_param = dl.Dlsym(handle, "BaOKcng8g88", true);
@@ -197,7 +196,8 @@ static s32 LoadStartModuleImpl(const char* module_filename, u64 args, const void
         if (start_result < 0 && sceKernelGetCompiledSdkVersion(&app_sdk) == ORBIS_OK &&
             app_sdk > 0x1ffffff) {
             VAddr fini_addr{};
-            if (Core::SysDynlibGetObjMember(process, handle, 2, &fini_addr) == ORBIS_OK &&
+            if (Core::SysDynlibGetObjMember(Core::CurThread(process), handle, 2, &fini_addr) ==
+                    Core::KernelError::Ok &&
                 fini_addr != 0) {
                 reinterpret_cast<InitProc>(fini_addr)(0, nullptr, nullptr);
             }
@@ -220,11 +220,11 @@ s32 PS4_SYSV_ABI sceKernelLoadStartModuleForSysmodule(const char* moduleFileName
 }
 
 static s32 PS4_SYSV_ABI SysDynlibLoadPrx(const char* path, u32 flags, s32* handle, u32) {
-    return Core::SysDynlibLoadPrx(Core::CurProc(), path, flags, handle);
+    return ToOrbisError(Core::SysDynlibLoadPrx(Core::CurThread(), path, flags, handle));
 }
 
 static s32 PS4_SYSV_ABI SysDynlibGetObjMember(s32 handle, u32 member, VAddr* value) {
-    return Core::SysDynlibGetObjMember(Core::CurProc(), handle, member, value);
+    return ToOrbisError(Core::SysDynlibGetObjMember(Core::CurThread(), handle, member, value));
 }
 
 s32 PS4_SYSV_ABI sceKernelStopUnloadModule(s32 handle, u64 args, const void* argp, u32 flags,
@@ -237,11 +237,11 @@ s32 PS4_SYSV_ABI sceKernelStopUnloadModule(s32 handle, u64 args, const void* arg
 }
 
 s32 PS4_SYSV_ABI sceKernelDlsym(s32 handle, const char* symbol, void** addrp) {
-    const auto result = Core::SysDynlibDlsym(Core::CurProc(), handle, symbol, addrp);
-    if (result == ORBIS_KERNEL_ERROR_ESRCH && addrp) {
+    const auto result = Core::SysDynlibDlsym(Core::CurThread(), handle, symbol, addrp);
+    if (result == Core::KernelError::Srch && addrp) {
         *addrp = nullptr;
     }
-    return result;
+    return ToOrbisError(result);
 }
 
 s32 PS4_SYSV_ABI sceKernelGetModuleInfoForUnwind(VAddr addr, s32 flags,
@@ -269,7 +269,8 @@ s32 PS4_SYSV_ABI sceKernelGetModuleInfoForUnwind(VAddr addr, s32 flags,
 
     Core::OrbisKernelModuleInfoEx mod_info{};
     mod_info.st_size = sizeof(mod_info);
-    if (Core::SysDynlibGetInfoEx(Core::CurProc(), module->id, 2, &mod_info) != ORBIS_OK) {
+    if (Core::SysDynlibGetInfoEx(Core::CurThread(), module->id, 2, &mod_info) !=
+        Core::KernelError::Ok) {
         std::memset(info, 0, sizeof(OrbisModuleInfoForUnwind));
         return ORBIS_KERNEL_ERROR_ESRCH;
     }
@@ -307,7 +308,8 @@ s32 PS4_SYSV_ABI sceKernelGetModuleInfoFromAddr(VAddr addr, s32 flags,
 
     Core::OrbisKernelModuleInfoEx mod_info{};
     mod_info.st_size = sizeof(mod_info);
-    if (Core::SysDynlibGetInfoEx(Core::CurProc(), module->id, 0, &mod_info) != ORBIS_OK) {
+    if (Core::SysDynlibGetInfoEx(Core::CurThread(), module->id, 0, &mod_info) !=
+        Core::KernelError::Ok) {
         std::memset(info, 0, sizeof(Core::OrbisKernelModuleInfoEx));
         return ORBIS_KERNEL_ERROR_ESRCH;
     }
@@ -316,29 +318,29 @@ s32 PS4_SYSV_ABI sceKernelGetModuleInfoFromAddr(VAddr addr, s32 flags,
 }
 
 s32 PS4_SYSV_ABI sceKernelGetModuleInfo(s32 handle, Core::OrbisKernelModuleInfo* info) {
-    return Core::SysDynlibGetInfo(Core::CurProc(), handle, info);
+    return ToOrbisError(Core::SysDynlibGetInfo(Core::CurThread(), handle, info));
 }
 
 s32 PS4_SYSV_ABI sceKernelGetModuleInfo2(s32 handle, Core::OrbisKernelModuleInfo* info) {
-    return Core::SysDynlibGetInfo2(Core::CurProc(), handle, info);
+    return ToOrbisError(Core::SysDynlibGetInfo2(Core::CurThread(), handle, info));
 }
 
 s32 PS4_SYSV_ABI sceKernelGetModuleInfoInternal(s32 handle, Core::OrbisKernelModuleInfoEx* info) {
     std::scoped_lock lock{g_rtld_module_lock};
-    const s32 error = Core::SysDynlibGetInfoEx(Core::CurProc(), handle, 0, info);
-    if (error == ORBIS_OK || error == ORBIS_KERNEL_ERROR_EFAULT ||
-        error == ORBIS_KERNEL_ERROR_ESRCH || error == ORBIS_KERNEL_ERROR_EPERM) {
-        return error;
+    const auto error = Core::SysDynlibGetInfoEx(Core::CurThread(), handle, 0, info);
+    if (error == Core::KernelError::Ok || error == Core::KernelError::Fault ||
+        error == Core::KernelError::Srch || error == Core::KernelError::Perm) {
+        return ToOrbisError(error);
     }
     return ORBIS_KERNEL_ERROR_EINVAL;
 }
 
 s32 PS4_SYSV_ABI sceKernelGetModuleList(s32* handles, u64 num_array, u64* out_count) {
-    return Core::SysDynlibGetList(Core::CurProc(), handles, num_array, out_count);
+    return ToOrbisError(Core::SysDynlibGetList(Core::CurThread(), handles, num_array, out_count));
 }
 
 s32 PS4_SYSV_ABI sceKernelGetModuleList2(s32* handles, u64 num_array, u64* out_count) {
-    return Core::SysDynlibGetList2(Core::CurProc(), handles, num_array, out_count);
+    return ToOrbisError(Core::SysDynlibGetList2(Core::CurThread(), handles, num_array, out_count));
 }
 
 s32 PS4_SYSV_ABI sceKernelGetExecutableModuleHandle() {
@@ -348,9 +350,9 @@ s32 PS4_SYSV_ABI sceKernelGetExecutableModuleHandle() {
 }
 
 s32 PS4_SYSV_ABI __sys_get_proc_type_info(void* info) {
-    const s32 error = Core::SysGetProcTypeInfo(Core::CurProc(), info);
-    if (error != ORBIS_OK) {
-        ErrSceToPosix(error);
+    const auto error = Core::SysGetProcTypeInfo(Core::CurThread(), info);
+    if (error != Core::KernelError::Ok) {
+        *__Error() = Core::ToErrno(error);
         return -1;
     }
     return 0;
@@ -450,7 +452,7 @@ static VAddr OrbisRtldEntry(Core::Proc& process, VAddr stack_base) {
         object->started = true;
     }
 
-    ASSERT_MSG(Core::SysDynlibDoCopyRelocations(process) == ORBIS_OK,
+    ASSERT_MSG(Core::SysDynlibDoCopyRelocations(Core::CurThread(process)) == Core::KernelError::Ok,
                "libkernel copy-relocation check failed");
 
     const auto sysmodule_path =
@@ -475,7 +477,7 @@ static VAddr OrbisRtldEntry(Core::Proc& process, VAddr stack_base) {
 
 [[noreturn]] void HleProcessEntry(VAddr stack_base) {
     auto& process = Core::CurProc();
-    ASSERT_MSG(Core::SysDynlibProcessNeededAndRelocate(process) == ORBIS_OK,
+    ASSERT_MSG(Core::SysDynlibProcessNeededAndRelocate(Core::CurThread(process)) == Core::KernelError::Ok,
                "libkernel process-needed-and-relocate syscall failed");
     const VAddr main_entry = OrbisRtldEntry(process, stack_base);
     Core::RunMainEntry(main_entry, stack_base);

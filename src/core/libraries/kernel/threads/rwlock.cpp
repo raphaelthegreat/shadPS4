@@ -9,8 +9,47 @@
 #include "core/libraries/kernel/process.h"
 #include "core/libraries/kernel/threads/pthread.h"
 #include "core/libraries/libs.h"
+#include "core/memory/dynlib.h"
+#include "core/memory/errno.h"
+#include "core/memory/thr.h"
+#include "core/memory/umtx.h"
+#include "core/memory/syscalls.h"
 
 namespace Libraries::Kernel {
+
+static constexpr u32 URWLOCK_WRITE_OWNER = 0x80000000u;
+static constexpr u32 URWLOCK_WRITE_WAITERS = 0x40000000u;
+static constexpr u32 URWLOCK_READ_WAITERS = 0x20000000u;
+static constexpr u32 URWLOCK_MAX_READERS = 0x1fffffffu;
+static constexpr s32 UMTX_OP_RW_RDLOCK = 12;
+static constexpr s32 UMTX_OP_RW_WRLOCK = 13;
+static constexpr s32 UMTX_OP_RW_UNLOCK = 14;
+static constexpr s32 ClockRealtimeId = 0;
+
+static s32 ComputeRwRelTimeout(const OrbisKernelTimespec* abstime, u64 rel_usec,
+                               OrbisKernelTimespec& out) {
+    if (abstime == THR_RELTIME) {
+        out.tv_sec = static_cast<s64>(rel_usec / 1'000'000ULL);
+        out.tv_nsec = static_cast<s64>(rel_usec % 1'000'000ULL) * 1000LL;
+        return 0;
+    }
+    if (abstime->tv_nsec < 0 || abstime->tv_nsec >= 1'000'000'000) {
+        return POSIX_EINVAL;
+    }
+    s64 now_sec = 0;
+    s64 now_nsec = 0;
+    Core::KernClockGettime(ClockRealtimeId, now_sec, now_nsec);
+    out.tv_sec = abstime->tv_sec - now_sec;
+    out.tv_nsec = abstime->tv_nsec - now_nsec;
+    if (out.tv_nsec < 0) {
+        out.tv_sec -= 1;
+        out.tv_nsec += 1'000'000'000LL;
+    }
+    if (out.tv_sec < 0 || (out.tv_sec == 0 && out.tv_nsec <= 0)) {
+        return POSIX_ETIMEDOUT;
+    }
+    return 0;
+}
 
 static std::mutex RwlockStaticLock;
 static s32 sdk_version;
@@ -86,61 +125,119 @@ int PS4_SYSV_ABI posix_pthread_rwlock_setname_np(PthreadRwlockT* rwlock, const c
     return 0;
 }
 
-int PthreadRwlock::Rdlock(const OrbisKernelTimespec* abstime) {
+int PthreadRwlock::TryRdlock() {
     Pthread* curthread = g_curthread;
-
-    /*
-     * POSIX said the validity of the abstimeout parameter need
-     * not be checked if the lock can be immediately acquired.
-     */
-    if (lock.try_lock_shared()) {
-        curthread->rdlock_count++;
-        return 0;
-    }
-    if (abstime && (abstime->tv_nsec >= 1000000000 || abstime->tv_nsec < 0)) [[unlikely]] {
-        return POSIX_EINVAL;
-    }
-
-    // Note: On interruption an attempt to relock the mutex is made.
-    if (abstime != nullptr) {
-        if (!lock.try_lock_shared_until(abstime->TimePoint())) {
-            return POSIX_ETIMEDOUT;
+    u32 state = rw_lock.state.load(std::memory_order_acquire);
+    while ((state & (URWLOCK_WRITE_OWNER | URWLOCK_WRITE_WAITERS)) == 0) {
+        if ((state & URWLOCK_MAX_READERS) == URWLOCK_MAX_READERS) {
+            return POSIX_EAGAIN;
         }
-    } else {
-        lock.lock_shared();
+        if (rw_lock.state.compare_exchange_weak(state, state + 1, std::memory_order_acquire,
+                                                std::memory_order_relaxed)) {
+            curthread->rdlock_count++;
+            return 0;
+        }
     }
-
-    curthread->rdlock_count++;
-    return 0;
+    return POSIX_EBUSY;
 }
 
-int PthreadRwlock::Wrlock(const OrbisKernelTimespec* abstime) {
+int PthreadRwlock::TryWrlock() {
     Pthread* curthread = g_curthread;
-
-    /*
-     * POSIX said the validity of the abstimeout parameter need
-     * not be checked if the lock can be immediately acquired.
-     */
-    if (lock.try_lock()) {
+    u32 expected = 0;
+    if (rw_lock.state.compare_exchange_strong(expected, URWLOCK_WRITE_OWNER,
+                                              std::memory_order_acquire,
+                                              std::memory_order_relaxed)) {
         owner = curthread;
         return 0;
     }
+    return POSIX_EBUSY;
+}
 
-    if (abstime && (abstime->tv_nsec >= 1000000000 || abstime->tv_nsec < 0)) {
-        return POSIX_EINVAL;
+int PthreadRwlock::Rdlock(const OrbisKernelTimespec* abstime, u64 rel_usec) {
+    if (TryRdlock() == 0) {
+        return 0;
     }
 
-    // Note: On interruption an attempt to relock the mutex is made.
+    OrbisKernelTimespec rem{};
+    OrbisKernelTimespec* rem_ptr = nullptr;
     if (abstime != nullptr) {
-        if (!lock.try_lock_until(abstime->TimePoint())) {
-            return POSIX_ETIMEDOUT;
+        if (const s32 err = ComputeRwRelTimeout(abstime, rel_usec, rem); err != 0) {
+            return err;
+        }
+        rem_ptr = &rem;
+    }
+
+    Core::KernelError kerr;
+    do {
+        kerr = Core::InvokeHleSyscall([&] {
+            return Core::SysUmtxOp(Core::CurThread(), &rw_lock, UMTX_OP_RW_RDLOCK, 0, nullptr,
+                                   rem_ptr);
+        });
+    } while (kerr == Core::KernelError::Intr);
+    if (kerr != Core::KernelError::Ok) {
+        return Core::ToErrno(kerr);
+    }
+
+    g_curthread->rdlock_count++;
+    return 0;
+}
+
+int PthreadRwlock::Wrlock(const OrbisKernelTimespec* abstime, u64 rel_usec) {
+    if (TryWrlock() == 0) {
+        return 0;
+    }
+
+    OrbisKernelTimespec rem{};
+    OrbisKernelTimespec* rem_ptr = nullptr;
+    if (abstime != nullptr) {
+        if (const s32 err = ComputeRwRelTimeout(abstime, rel_usec, rem); err != 0) {
+            return err;
+        }
+        rem_ptr = &rem;
+    }
+
+    Core::KernelError kerr;
+    do {
+        kerr = Core::InvokeHleSyscall([&] {
+            return Core::SysUmtxOp(Core::CurThread(), &rw_lock, UMTX_OP_RW_WRLOCK, 0, nullptr,
+                                   rem_ptr);
+        });
+    } while (kerr == Core::KernelError::Intr);
+    if (kerr != Core::KernelError::Ok) {
+        return Core::ToErrno(kerr);
+    }
+
+    owner = g_curthread;
+    return 0;
+}
+
+int PthreadRwlock::Unlock() {
+    Pthread* curthread = g_curthread;
+    const u32 state = rw_lock.state.load(std::memory_order_acquire);
+    if ((state & URWLOCK_WRITE_OWNER) != 0) {
+        owner = nullptr;
+        u32 expected = URWLOCK_WRITE_OWNER;
+        if (rw_lock.state.compare_exchange_strong(expected, 0, std::memory_order_release,
+                                                  std::memory_order_relaxed)) {
+            return 0;
         }
     } else {
-        lock.lock();
+        if (owner == nullptr) {
+            curthread->rdlock_count--;
+        }
+        u32 cur = state;
+        while ((cur & (URWLOCK_WRITE_WAITERS | URWLOCK_READ_WAITERS)) == 0 &&
+               (cur & URWLOCK_MAX_READERS) > 0) {
+            if (rw_lock.state.compare_exchange_weak(cur, cur - 1, std::memory_order_release,
+                                                    std::memory_order_relaxed)) {
+                return 0;
+            }
+        }
     }
 
-    owner = curthread;
-    return 0;
+    const auto kerr =
+        Core::SysUmtxOp(Core::CurThread(), &rw_lock, UMTX_OP_RW_UNLOCK, 0, nullptr, nullptr);
+    return Core::ToErrno(kerr);
 }
 
 int PS4_SYSV_ABI posix_pthread_rwlock_rdlock(PthreadRwlockT* rwlock) {
@@ -156,51 +253,28 @@ int PS4_SYSV_ABI posix_pthread_rwlock_timedrdlock(PthreadRwlockT* rwlock,
     return prwlock->Rdlock(abstime);
 }
 
-static OrbisKernelTimespec AbsTimeAfter(u32 usec) {
-    using namespace std::chrono;
-    const auto ns =
-        duration_cast<nanoseconds>((system_clock::now() + microseconds{usec}).time_since_epoch())
-            .count();
-    return OrbisKernelTimespec{ns / 1000000000, ns % 1000000000};
-}
-
 int PS4_SYSV_ABI posix_pthread_rwlock_reltimedrdlock_np(PthreadRwlockT* rwlock, u32 usec) {
     PthreadRwlockT prwlock{};
     CHECK_AND_INIT_RWLOCK
-    const auto abstime = AbsTimeAfter(usec);
-    return prwlock->Rdlock(&abstime);
+    return prwlock->Rdlock(THR_RELTIME, usec);
 }
 
 int PS4_SYSV_ABI posix_pthread_rwlock_reltimedwrlock_np(PthreadRwlockT* rwlock, u32 usec) {
     PthreadRwlockT prwlock{};
     CHECK_AND_INIT_RWLOCK
-    const auto abstime = AbsTimeAfter(usec);
-    return prwlock->Wrlock(&abstime);
+    return prwlock->Wrlock(THR_RELTIME, usec);
 }
 
 int PS4_SYSV_ABI posix_pthread_rwlock_tryrdlock(PthreadRwlockT* rwlock) {
-    Pthread* curthread = g_curthread;
     PthreadRwlockT prwlock{};
     CHECK_AND_INIT_RWLOCK
-
-    if (!prwlock->lock.try_lock_shared()) {
-        return POSIX_EBUSY;
-    }
-
-    curthread->rdlock_count++;
-    return 0;
+    return prwlock->TryRdlock();
 }
 
 int PS4_SYSV_ABI posix_pthread_rwlock_trywrlock(PthreadRwlockT* rwlock) {
-    Pthread* curthread = g_curthread;
     PthreadRwlockT prwlock{};
     CHECK_AND_INIT_RWLOCK
-
-    if (!prwlock->lock.try_lock()) {
-        return POSIX_EBUSY;
-    }
-    prwlock->owner = curthread;
-    return 0;
+    return prwlock->TryWrlock();
 }
 
 int PS4_SYSV_ABI posix_pthread_rwlock_wrlock(PthreadRwlockT* rwlock) {
@@ -217,23 +291,11 @@ int PS4_SYSV_ABI posix_pthread_rwlock_timedwrlock(PthreadRwlockT* rwlock,
 }
 
 int PS4_SYSV_ABI posix_pthread_rwlock_unlock(PthreadRwlockT* rwlock) {
-    Pthread* curthread = g_curthread;
     PthreadRwlockT prwlock = *rwlock;
     if (prwlock <= THR_RWLOCK_DESTROYED) [[unlikely]] {
         return POSIX_EINVAL;
     }
-
-    if (prwlock->owner == curthread) {
-        prwlock->owner = nullptr;
-        prwlock->lock.unlock();
-    } else {
-        if (prwlock->owner == nullptr) {
-            curthread->rdlock_count--;
-        }
-        prwlock->lock.unlock_shared();
-    }
-
-    return 0;
+    return prwlock->Unlock();
 }
 
 int PS4_SYSV_ABI posix_pthread_rwlockattr_destroy(PthreadRwlockAttrT* rwlockattr) {

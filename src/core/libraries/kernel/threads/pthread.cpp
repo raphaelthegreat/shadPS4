@@ -22,6 +22,8 @@
 #include "core/libraries/kernel/threads/pthread.h"
 #include "core/libraries/kernel/threads/thread_state.h"
 #include "core/libraries/libs.h"
+#include "core/memory/dynlib.h"
+#include "core/memory/thr.h"
 #include "core/memory/kernel.h"
 #include "core/signals.h"
 
@@ -43,7 +45,6 @@ void* PS4_SYSV_ABI _runOnAnotherStack(void* arg, void* func, void* stackp, void*
 namespace Libraries::Kernel {
 
 extern PthreadAttr PthreadAttrDefault;
-extern std::array<Sigaction, 128> PosixActions;
 
 void _thread_cleanupspecific();
 
@@ -270,6 +271,7 @@ static void* RunThread(void* arg) {
 #endif
     auto* curthread = static_cast<Pthread*>(arg);
     g_curthread = curthread;
+    Core::AttachCurThread(curthread->tid.load(std::memory_order_acquire));
     Common::SetCurrentThreadName(curthread->name.c_str());
     DebugState.AddCurrentThreadToGuestList();
     if (curthread->tcb) {
@@ -326,8 +328,7 @@ int PS4_SYSV_ABI posix_pthread_create_name_np(PthreadT* thread, const PthreadAtt
         new_thread->attr.sched_policy = curthread->attr.sched_policy;
     }
 
-    static std::atomic<int> TidCounter = 100001;
-    new_thread->tid = ++TidCounter;
+    new_thread->tid = Core::CurProc().next_tid.fetch_add(1, std::memory_order_relaxed);
 
     if (thread_state->CreateStack(&new_thread->attr) != 0) {
         /* Insufficient memory to create a stack: */
@@ -389,8 +390,8 @@ void InitializePrimaryThread(Core::NativeThread& native_thread, VAddr stack_star
     Pthread* thread = thread_state->Alloc(nullptr);
     ASSERT_MSG(thread, "Unable to allocate the primary libkernel thread record");
 
-    static std::atomic<int> TidCounter = 100000;
-    thread->tid = ++TidCounter;
+    Core::KThread& ktd = Core::CurThread();
+    thread->tid = ktd.td_tid;
     thread->magic = Pthread::ThrMagic;
     thread->name = "Game:Main";
     thread->attr = PthreadAttrDefault;
@@ -981,14 +982,7 @@ bool Pthread::HasDeliverableSignal() const {
 
 #ifdef _WIN32
 static void ExceptionHandler(void*, void*, void*, PCONTEXT ctx) {
-    Ucontext u{ctx};
-    Siginfo i{
-        ._si_signo = 0,
-        ._si_errno = 0,
-        ._si_code = POSIX_SI_LWP,
-        ._si_addr = (void*)u.uc_mcontext.mc_rip,
-    };
-    g_curthread->DispatchPendingSignals(&i, &u);
+    Core::OnHostSignalInterrupt(nullptr, ctx);
 }
 #endif
 
@@ -1015,121 +1009,6 @@ void Pthread::GetGuestSigmask(Sigset& mask) {
     for (size_t i = 0; i < 4; i++) {
         mask.bits[i] = guest_sigmask[i].load(std::memory_order_acquire);
     }
-}
-
-struct WrapperArgs {
-    Pthread* thr;
-    Sigaction const* action;
-    s32 sig;
-    Siginfo* info;
-    Ucontext* context;
-};
-
-static void PS4_SYSV_ABI CallbackWrapper(void* arg) {
-    WrapperArgs& a = *reinterpret_cast<WrapperArgs*>(arg);
-
-    if (a.action->sa_flags & POSIX_SA_SIGINFO) {
-        auto sigaction_handler = a.action->__sigaction_handler.sigaction;
-        if (sigaction_handler != nullptr) {
-            sigaction_handler(a.sig, a.info, a.context);
-        }
-    } else {
-        auto signal_handler = a.action->__sigaction_handler.handler;
-        if (signal_handler != nullptr) {
-            signal_handler(a.sig);
-        }
-    }
-}
-
-bool Pthread::DispatchSignal(s32 sig, Siginfo* info, Ucontext* context) {
-    if (sig < 1 || sig > 128 || IsSignalBlocked(sig)) {
-        return false;
-    }
-
-    // the handler is allowed to change the installed action so a copy is needed
-    const auto action = PosixActions[sig - 1];
-
-    auto handler = action.__sigaction_handler.handler;
-
-    if (reinterpret_cast<uintptr_t>(handler) == POSIX_SIG_IGN) {
-        SigIgnHandler(sig);
-        return true;
-    }
-
-    if (reinterpret_cast<uintptr_t>(handler) == POSIX_SIG_DFL) {
-        return SigDflHandler(sig);
-    }
-
-    Sigset old_mask{};
-    GetGuestSigmask(old_mask);
-
-    Sigset new_mask = old_mask;
-
-    for (size_t i = 0; i < 4; i++) {
-        new_mask.bits[i] |= action.sa_mask.bits[i];
-    }
-
-    if ((action.sa_flags & POSIX_SA_NODEFER) == 0) {
-        posix_sigaddset(&new_mask, sig);
-    }
-
-    SetGuestSigmask(new_mask);
-
-    if (action.sa_flags & POSIX_SA_RESETHAND) {
-        PosixActions[sig - 1] = {};
-    }
-
-    WrapperArgs arg{this, &action, sig, info, context};
-
-    if ((action.sa_flags & POSIX_SA_ONSTACK) && !(sigaltstack.ss_flags & POSIX_SS_DISABLE) &&
-        !(sigaltstack.ss_flags & POSIX_SS_ONSTACK)) {
-        sigaltstack.ss_flags |= POSIX_SS_ONSTACK;
-
-        auto* stack = reinterpret_cast<void*>(
-            (reinterpret_cast<uintptr_t>(sigaltstack.ss_sp) + sigaltstack.ss_size) & (~15ull));
-        auto* stack_base = static_cast<char*>(sigaltstack.ss_sp) + sigaltstack.ss_size;
-        _runOnAnotherStack(&arg, reinterpret_cast<void*>(CallbackWrapper), stack, sigaltstack.ss_sp,
-                           stack_base);
-
-        sigaltstack.ss_flags &= ~POSIX_SS_ONSTACK;
-    } else {
-        CallbackWrapper(&arg);
-    }
-
-    if (context) {
-        context->SyncHostFromGuest();
-    }
-
-    SetGuestSigmask(old_mask);
-
-    if (in_sigsuspend.load(std::memory_order_acquire)) {
-        sigsuspend_interrupted.store(true, std::memory_order_release);
-        signal_sema.release();
-    }
-
-    return true;
-}
-
-bool Pthread::DispatchPendingSignals(Siginfo* info, Ucontext* context) {
-    const s32 sig = FindPendingUnblockedSignal();
-    if (sig == 0) {
-        return false;
-    }
-
-    if (info) {
-        info->_si_signo = sig;
-    }
-
-    if (in_sigwait.load(std::memory_order_acquire) && posix_sigismember(&sigwait_set, sig) != 0) {
-        signal_sema.release();
-        return false;
-    }
-
-    if (!ConsumeSignal(sig)) {
-        return false;
-    }
-
-    return DispatchSignal(sig, info, context);
 }
 
 int Pthread::SetAffinity(const Cpuset* cpuset) {

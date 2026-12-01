@@ -182,7 +182,9 @@ void SetTcbBase(void* image_address) {
 #endif
 
 Tcb* GetTcbBase() {
-    return Libraries::Kernel::g_curthread->tcb;
+    Tcb* tcb;
+    asm volatile("mov %%gs:0x0, %0" : "=r"(tcb));
+    return tcb;
 }
 
 #else

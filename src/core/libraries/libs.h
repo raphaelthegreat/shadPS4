@@ -136,7 +136,7 @@ struct HleLibraryDefinition {
 };
 
 using HleProcessEntry = void (*)(VAddr stack_base);
-using HleModuleInit = s32 (*)(u64, const void*, void*);
+using HleModuleInit = PS4_SYSV_ABI s32 (*)(u64, const void*, void*);
 
 struct HleModuleDefinition {
     std::string_view name;

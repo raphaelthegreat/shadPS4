@@ -67,7 +67,31 @@ static constexpr u32 ORBIS_FPUCW = 0x037f;
 
 NativeThread::NativeThread() : native_handle{0} {}
 
-NativeThread::~NativeThread() {}
+NativeThread::~NativeThread() {
+#ifdef _WIN64
+    if (owns_dup_handle && native_handle != nullptr) {
+        CloseHandle(native_handle);
+        native_handle = nullptr;
+    }
+#endif
+}
+
+void NativeThread::AttachCurrent() {
+#ifdef _WIN64
+    if (native_handle == nullptr) {
+        if (DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(),
+                            &native_handle, THREAD_ALL_ACCESS, FALSE, 0)) {
+            owns_dup_handle = true;
+        }
+        tid = GetCurrentThreadId();
+    }
+#else
+    if (native_handle == 0) {
+        native_handle = reinterpret_cast<uintptr_t>(pthread_self());
+        tid = static_cast<u64>(native_handle);
+    }
+#endif
+}
 
 int NativeThread::Create(ThreadFunc func, void* arg, const NativeStack* stack) {
     if (stack != nullptr) {

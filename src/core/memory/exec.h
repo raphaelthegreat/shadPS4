@@ -75,13 +75,14 @@ struct ExecveImage {
 
 class MemoryManager;
 
-s32 KernExecve(Proc& process, const std::filesystem::path& path, std::span<const std::string> argv,
-               std::span<const std::string> envp, ExecveImage& image);
+KernelError KernExecve(Proc& process, const std::filesystem::path& path,
+                       std::span<const std::string> argv, std::span<const std::string> envp,
+                       ExecveImage& image);
 
-s32 ExecMapMainStack(MemoryManager& memory, ExecStack& stack);
-s32 ExecCopyoutStrings(LibraryInfo& obj, std::span<const std::string> argv,
-                       std::span<const std::string> envp, ExecStack& stack);
-s32 SelfOrbisFixup(const ElfAuxArgs& auxargs, ExecStack& stack);
+KernelError ExecMapMainStack(MemoryManager& memory, ExecStack& stack);
+KernelError ExecCopyoutStrings(LibraryInfo& obj, std::span<const std::string> argv,
+                               std::span<const std::string> envp, ExecStack& stack);
+KernelError SelfOrbisFixup(const ElfAuxArgs& auxargs, ExecStack& stack);
 
 [[noreturn]] void RunMainEntry(VAddr entry_addr, VAddr stack_base);
 

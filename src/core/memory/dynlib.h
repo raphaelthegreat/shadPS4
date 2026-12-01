@@ -3,8 +3,11 @@
 
 #pragma once
 
+#include <array>
+#include <atomic>
 #include <filesystem>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <utility>
 #include <vector>
@@ -15,7 +18,9 @@
 #include "core/libraries/kernel/threads.h"
 #include "core/libraries/libs.h"
 #include "core/loader/elf.h"
-#include "core/memory/forward_list.h"
+#include "core/memory/queue.h"
+#include "core/memory/thr.h"
+#include "core/memory/refcount.h"
 
 namespace Core {
 
@@ -122,7 +127,7 @@ static_assert(sizeof(OrbisKernelModuleInfoEx) == 0x1a8);
 
 struct LibraryInfo;
 
-struct LibraryEntry : ForwardListNode<LibraryEntry> {
+struct LibraryEntry : StailqEntry<LibraryEntry> {
     u32 name_offset{};
     u16 version{};
     u16 id{};
@@ -130,16 +135,16 @@ struct LibraryEntry : ForwardListNode<LibraryEntry> {
     bool exported{};
 };
 
-struct ObjListEntry : ForwardListNode<ObjListEntry> {
+struct ObjListEntry : StailqEntry<ObjListEntry> {
     LibraryInfo* obj{};
 };
 
-struct NeededEntry : ForwardListNode<NeededEntry> {
+struct NeededEntry : StailqEntry<NeededEntry> {
     LibraryInfo* obj{};
     std::string_view name;
 };
 
-struct NameEntry : ForwardListNode<NameEntry> {
+struct NameEntry : StailqEntry<NameEntry> {
     std::string name;
 };
 
@@ -214,6 +219,10 @@ struct LibraryInfo {
         relo_bits_process[index / 64] |= u64{1} << (index % 64);
     }
 
+    void ClearReloBit(u32 index) {
+        relo_bits_process[index / 64] &= ~(u64{1} << (index % 64));
+    }
+
     bool TestReloBit(u32 index) const {
         return (relo_bits_process[index / 64] >> (index % 64)) & 1;
     }
@@ -265,12 +274,12 @@ struct LibraryInfo {
     u64 relro_size{};
     OrbisKernelModuleInfo info{};
     std::vector<u64> relo_bits_process;
-    ForwardList<NeededEntry> needed;
-    ForwardList<NameEntry> names;
-    ForwardList<LibraryEntry> lib_table;
-    ForwardList<LibraryEntry> lib_modules;
-    ForwardList<ObjListEntry> dagmembers;
-    ForwardList<ObjListEntry> dldags;
+    Stailq<NeededEntry> needed;
+    Stailq<NameEntry> names;
+    Stailq<LibraryEntry> lib_table;
+    Stailq<LibraryEntry> lib_modules;
+    Stailq<ObjListEntry> dagmembers;
+    Stailq<ObjListEntry> dldags;
 };
 
 struct ExecImageParams {
@@ -298,8 +307,8 @@ struct ExecImageParams {
     OrbisKernelModuleInfo info{};
 };
 
-s32 AcquirePerFileInfoObj(LibraryInfo& obj);
-s32 DigestDynamic(LibraryInfo& obj);
+KernelError AcquirePerFileInfoObj(LibraryInfo& obj);
+KernelError DigestDynamic(LibraryInfo& obj);
 
 struct SymDef;
 struct SymLook;
@@ -324,11 +333,13 @@ public:
     DynlibsInfo(const DynlibsInfo&) = delete;
     DynlibsInfo& operator=(const DynlibsInfo&) = delete;
 
-    s32 LoadRelocate(bool startup = false);
-    s32 LoadHleModule(const Libraries::HleModuleDefinition& definition, LibraryInfo*& object,
-                      bool& needs_init, u32 flags);
-    s32 BindHleModuleImports(const Libraries::HleModuleDefinition& definition);
-    s32 LoadPrx(const std::filesystem::path& path, LibraryInfo*& obj, bool& needs_init, u32 flags);
+    KernelError LoadRelocate(bool startup = false);
+    KernelError LoadHleModule(const Libraries::HleModuleDefinition& definition, LibraryInfo*& object,
+                              bool& needs_init, u32 flags);
+    KernelError BindHleModuleImports(const Libraries::HleModuleDefinition& definition);
+    KernelError LoadPrx(const std::filesystem::path& path, LibraryInfo*& obj, bool& needs_init,
+                        u32 flags);
+    KernelError UnloadPrx(s32 handle);
     LibraryInfo* GetLibByAddr(VAddr address, u32 segment_flags);
     LibraryInfo* FindObjByHandle(s32 handle);
     void* Dlsym(s32 handle, std::string_view name, bool encoded = false);
@@ -336,10 +347,11 @@ public:
     void DebugDump();
     void DiscardExecObject();
     void AbortExec();
-    s32 ProcInitializeStep1(ExecImageParams& image, LibraryInfo*& object);
-    s32 ProcInitializeStep2();
+    KernelError ProcInitializeStep1(ExecImageParams& image, LibraryInfo*& object);
+    KernelError ProcInitializeStep2();
     void CopyExecutableSdkVersion();
-    s32 ProcInitializeStep3(const Libraries::HleModuleRegistry& hle_modules, VAddr& entry_addr);
+    KernelError ProcInitializeStep3(const Libraries::HleModuleRegistry& hle_modules,
+                                    VAddr& entry_addr);
 
     MemoryManager* p_vmspace;
     Common::SxLock sx_bind;
@@ -351,9 +363,9 @@ public:
     u32 obj_count{};
     s32 next_handle{1};
     u32 sdk_version{};
-    ForwardList<LibraryInfo> objects;
-    ForwardList<ObjListEntry> list_main;
-    ForwardList<ObjListEntry> list_global;
+    Stailq<LibraryInfo> objects;
+    Stailq<ObjListEntry> list_main;
+    Stailq<ObjListEntry> list_global;
     std::vector<LibraryInfo*> tls_objects;
     u32 tls_generation{1};
     u32 tls_max{};
@@ -376,14 +388,14 @@ private:
                                    std::string_view& nid, std::string_view& library,
                                    std::string_view& module);
     s32 AllocHandle();
-    s32 RelocateObject(LibraryInfo* root, bool rollback = false);
-    s32 ChangeRelroProtectionAll(MemoryProt protection);
-    s32 RelocateOneObject(LibraryInfo& obj, bool relocate_jmp_slots,
-                          std::vector<RelocationWrite>* undo);
-    s32 RelocEntry(LibraryInfo& object, const elf_relocation& rela, u32 index,
-                   std::vector<RelocationWrite>* undo, const SymDef* resolved = nullptr);
-    s32 RelocJmpSlot(LibraryInfo& object, u32 index, bool from_fault,
-                     std::vector<RelocationWrite>* undo = nullptr);
+    KernelError RelocateObject(LibraryInfo* root, bool rollback = false);
+    KernelError ChangeRelroProtectionAll(MemoryProt protection);
+    KernelError RelocateOneObject(LibraryInfo& obj, bool relocate_jmp_slots,
+                                  std::vector<RelocationWrite>* undo);
+    KernelError RelocEntry(LibraryInfo& object, const elf_relocation& rela, u32 index,
+                           std::vector<RelocationWrite>* undo, const SymDef* resolved = nullptr);
+    KernelError RelocJmpSlot(LibraryInfo& object, u32 index, bool from_fault,
+                             std::vector<RelocationWrite>* undo = nullptr);
     void LoadNeededSharedObjects(LibraryInfo& root);
     void* DoDlsym(LibraryInfo& object, std::string_view name, bool encoded,
                   std::string_view libname = {});
@@ -395,33 +407,121 @@ private:
     LibraryInfo* LinkObject(PendingObject obj);
     void UnlinkObject(LibraryInfo& obj);
     void UnloadObject(LibraryInfo& obj);
+    KernelError UnloadPrxLocked(LibraryInfo& root);
+    bool UnlinkNonPltRelocEach(LibraryInfo& obj, const LibraryInfo& root);
+    bool UnlinkPltRelocEach(LibraryInfo& obj, const LibraryInfo& root);
     LibraryInfo* DoLoadObject(const std::filesystem::path& requested_path,
-                              const std::filesystem::path& resolved_path, s32& error,
+                              const std::filesystem::path& resolved_path, KernelError& error,
                               bool wire = false);
     LibraryInfo* PreloadPrxModules(const std::filesystem::path& requested_path, LibraryInfo* caller,
-                                   u32 flags, bool relative, s32& error);
-    s32 AssignStaticTls(LibraryInfo& object);
-    LibraryInfo* CreateHleModule(const Libraries::HleModuleDefinition& definition, s32& error);
-    s32 BindHleImports(const Libraries::HleModuleDefinition* definition);
-    s32 RelocNonPlt(LibraryInfo& obj, std::vector<RelocationWrite>* undo);
-    s32 RelocJmpSlots(LibraryInfo& obj, std::vector<RelocationWrite>* undo);
+                                   u32 flags, bool relative, KernelError& error);
+    KernelError AssignStaticTls(LibraryInfo& object);
+    LibraryInfo* CreateHleModule(const Libraries::HleModuleDefinition& definition,
+                                 KernelError& error);
+    KernelError BindHleImports(const Libraries::HleModuleDefinition* definition);
+    KernelError RelocNonPlt(LibraryInfo& obj, std::vector<RelocationWrite>* undo);
+    KernelError RelocJmpSlots(LibraryInfo& obj, std::vector<RelocationWrite>* undo);
     bool SymLookGlobal(SymLook& req, DoneList& done);
     SymDef SymLookDefault(SymLook& req);
     SymDef FindSymDef(LibraryInfo& obj, const elf_symbol& ref, std::string_view name, bool in_plt);
-    s32 RelocateTextOrDataSegment(const LibraryInfo& obj, const void* src, VAddr dst,
-                                  size_t size) const;
+    KernelError RelocateTextOrDataSegment(const LibraryInfo& obj, const void* src, VAddr dst,
+                                          size_t size) const;
     bool ResolveLazyPlt(void* context);
     void LoadCustomModules();
 };
 
+struct KernelAppInfo {
+    s32 app_id{};
+    s32 mmap_flags{};
+    s32 attribute_exe{};
+    s32 attribute2{};
+    char cusa_name[10]{};
+    u8 debug_level{};
+    u8 slv_flags{};
+    u8 mini_app_dmem_flags{};
+    u8 render_mode{};
+    u8 mdbg_out{};
+    u8 required_hdcp_type{};
+    u64 preload_prx_flags{};
+    s32 attribute1{};
+    s32 has_param_sfo{};
+    u32 title_workaround_type{};
+    s32 title_workaround_align{};
+    u64 title_workaround_ids[2]{};
+};
+static_assert(sizeof(KernelAppInfo) == 0x48);
+
+enum class ProcType : s32 {
+    Invalid = -1,
+    BigApp = 0,
+    MiniApp = 1,
+    System = 2,
+    NonGameMiniApp = 3,
+};
+
+struct KernelAuthInfo {
+    u64 app_type{};
+    u64 app_caps[4]{0x2000000000000000ULL, 0, 0, 0};
+    u64 app_attrs[4]{};
+    u64 unknown[8]{};
+};
+static_assert(sizeof(KernelAuthInfo) == 0x88);
+
+struct NamedObjEntry {
+    std::string name;
+    void* obj{};
+    RefcountPtr<RefcountObject> kobj;
+    u16 type{};
+    bool opened{false};
+    bool in_use{false};
+};
+
+struct NamedObjTable {
+    std::mutex mutex;
+    std::vector<NamedObjEntry> entries;
+};
+
+struct KThread;
+
 struct Proc {
+    s32 p_pid{0xBAD1};
+    ProcType p_ptype{ProcType::BigApp};
+    s32 p_direct_pool_id{1};
+    bool p_in_sandbox{true};
+    std::string p_randomized_path{"0000000000"};
     DynlibsInfo p_dynlib;
     Libraries::HleModuleRegistry hle_modules;
     Core::NativeThread main_thread;
     VAddr initial_stack_start{};
     u64 initial_stack_size{};
+    KernelAppInfo app_info{};
+    bool app_info_initialized{};
+    KernelAuthInfo cr_authinfo{};
+    NamedObjTable p_id_set;
+    std::mutex p_threads_mtx;
+    std::vector<std::shared_ptr<KThread>> p_threads;
+    std::atomic<s32> next_tid{100001};
+    std::string p_comm;
+    std::mutex p_sigacts_mtx;
+    std::array<SigAction, MaxSignals> p_sigacts{};
 };
 
 Proc& CurProc();
+
+KernelError SysDynlibGetList(KThread& td, s32* handles, u64 capacity, u64* count);
+KernelError SysDynlibGetList2(KThread& td, s32* handles, u64 capacity, u64* count);
+KernelError SysDynlibGetProcParam(KThread& td, VAddr* address, u64* size);
+KernelError SysDynlibDlsym(KThread& td, s32 handle, const char* symbol, void** address);
+KernelError SysDynlibLoadPrx(KThread& td, const char* path, u32 flags, s32* handle);
+KernelError SysDynlibUnloadPrx(KThread& td, s32 handle);
+KernelError SysDynlibLoadHle(KThread& td, const Libraries::HleModuleDefinition& definition,
+                             s32* handle, u32 flags = 0);
+KernelError SysDynlibGetObjMember(KThread& td, s32 handle, u32 member, VAddr* value);
+KernelError SysDynlibGetInfo(KThread& td, s32 handle, OrbisKernelModuleInfo* info);
+KernelError SysDynlibGetInfo2(KThread& td, s32 handle, OrbisKernelModuleInfo* info);
+KernelError SysDynlibGetInfoEx(KThread& td, s32 handle, u32 flags, OrbisKernelModuleInfoEx* info);
+KernelError SysDynlibProcessNeededAndRelocate(KThread& td);
+KernelError SysDynlibDoCopyRelocations(KThread& td);
+KernelError SysGetProcTypeInfo(KThread& td, void* info);
 
 } // namespace Core

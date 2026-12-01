@@ -7,7 +7,7 @@
 #include "common/logging/log.h"
 #include "common/memory_patcher.h"
 #include "core/cpu_patches.h"
-#include "core/libraries/kernel/orbis_error.h"
+#include "core/memory/errno.h"
 #include "core/loader/dwarf.h"
 #include "core/memory/dynlib.h"
 #include "core/memory/kernel.h"
@@ -40,7 +40,7 @@ bool UseStaticPatching() {
 #endif
 }
 
-s32 ReserveTrampoline(VAddr relocbase, u64 mapsize, VmMap& vm_map) {
+KernelError ReserveTrampoline(VAddr relocbase, u64 mapsize, VmMap& vm_map) {
     VAddr address = relocbase + mapsize;
     return vm_map.MapMemory(&address, TrampolineSize, MemoryProt::NoAccess, MemoryProt::NoAccess,
                             MemoryMapFlags::Void | MemoryMapFlags::Fixed |
@@ -48,14 +48,14 @@ s32 ReserveTrampoline(VAddr relocbase, u64 mapsize, VmMap& vm_map) {
                             nullptr, 0, "CPU patch trampolines");
 }
 
-s32 RegisterPatchModule(VAddr image_base, u64 mapsize, AddressSpace& address_space) {
+KernelError RegisterPatchModule(VAddr image_base, u64 mapsize, AddressSpace& address_space) {
     const VAddr address = image_base + mapsize;
     if (address_space.Map(address, TrampolineSize, -1, true) != reinterpret_cast<void*>(address)) {
-        return ORBIS_KERNEL_ERROR_ENOMEM;
+        return KernelError::NoMem;
     }
     Core::RegisterPatchModule(reinterpret_cast<void*>(image_base), mapsize,
                               reinterpret_cast<void*>(address), TrampolineSize);
-    return ORBIS_OK;
+    return KernelError::Ok;
 }
 
 void UnregisterPatchModule(VAddr image_base) {
@@ -77,8 +77,9 @@ void DecodeFunctionStarts(const Dwarf::EHHeaderInfo& hdr_info, VAddr eh_hdr_end,
 void ApplyPatches(std::string_view name, bool use_static_patching,
                   const std::vector<std::pair<VAddr, u64>>& executable_segments,
                   std::vector<uintptr_t>& function_starts) {
+    const bool patch_syscalls = name.starts_with("libkernel");
     for (const auto& [segment_addr, segment_size] : executable_segments) {
-        PrePatchInstructions(segment_addr, segment_size);
+        PrePatchInstructions(segment_addr, segment_size, patch_syscalls);
     }
     if (!use_static_patching) {
         return;

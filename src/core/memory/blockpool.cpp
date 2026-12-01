@@ -3,10 +3,14 @@
 
 #include <algorithm>
 #include <utility>
+#include "common/singleton.h"
+#include "core/file_sys/devices/blockpool_device.h"
+#include "core/file_sys/fs.h"
 #include "core/libraries/kernel/memory.h"
 #include "core/memory/address_space.h"
 #include "core/memory/blockpool.h"
 #include "core/memory/dmem_map.h"
+#include "core/memory/syscalls.h"
 #include "core/memory/vm_map.h"
 #include "video_core/renderer_vulkan/vk_rasterizer.h"
 
@@ -129,14 +133,14 @@ static u32 BlockGpuProt(MemoryProt prot) {
     return static_cast<u32>(prot & MemoryProt::GpuReadWrite) >> 4;
 }
 
-s32 Blockpool::Protect(VmMapEntry& entry, u64 start_block, u64 end_block, MemoryProt prot) {
+KernelError Blockpool::Protect(VmMapEntry& entry, u64 start_block, u64 end_block, MemoryProt prot) {
     DmemBlock* blocks = entry.object->blockpool.blocks.data();
 
     // WB Garlic blocks cannot be made writable.
     if (True(prot & (MemoryProt::CpuWrite | MemoryProt::GpuWrite))) {
         for (u64 block = start_block; block < end_block; ++block) {
             if (blocks[block].writeback && !blocks[block].onion) {
-                return ORBIS_KERNEL_ERROR_EACCES;
+                return KernelError::Acces;
             }
         }
     }
@@ -148,7 +152,7 @@ s32 Blockpool::Protect(VmMapEntry& entry, u64 start_block, u64 end_block, Memory
         }
     }
     ProtectCommittedRuns(impl, entry.start - entry.offset, blocks, start_block, end_block, prot);
-    return ORBIS_OK;
+    return KernelError::Ok;
 }
 
 void Blockpool::TypeProtect(VmMapEntry& entry, u64 start_block, u64 end_block, DmemMemoryType mtype,
@@ -368,6 +372,20 @@ void Blockpool::NameSplit(VAddr start, VAddr end) {
         }
         it = blockpool_names.erase(it);
     }
+}
+
+// Matches kernel.c sys_blockpool_open (0xffffffff82472280)
+SyscallResult SysBlockpoolOpen(KThread&, u32 flags) {
+    if ((flags & 0xffafffffU) != 0) {
+        return SyscallResult::Err(KernelError::Inval);
+    }
+    auto* h = Common::Singleton<FileSys::HandleTable>::Instance();
+    const s32 fd = h->CreateHandle();
+    auto* file = h->GetFile(fd);
+    file->is_opened = true;
+    file->type = FileSys::FileType::Blockpool;
+    file->device = Devices::BlockpoolDevice::Create(static_cast<u32>(fd), nullptr, 0, 0);
+    return SyscallResult::Ok(static_cast<u64>(static_cast<s64>(fd)));
 }
 
 } // namespace Core

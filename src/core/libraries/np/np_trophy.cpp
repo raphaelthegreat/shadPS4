@@ -490,8 +490,25 @@ int PS4_SYSV_ABI sceNpTrophyGetGameIcon(OrbisNpTrophyContext context, OrbisNpTro
 
     Common::FS::IOFile icon(icon_file, Common::FS::FileAccessMode::Read);
     if (!icon.IsOpen()) {
-        LOG_ERROR(Lib_NpTrophy, "Failed to open trophy icon file: {}", icon_file.string());
-        return ORBIS_NP_TROPHY_ERROR_ICON_FILE_NOT_FOUND;
+        LOG_WARNING(Lib_NpTrophy,
+                    "Failed to open trophy icon file: {}, returning fallback placeholder icon",
+                    icon_file.string());
+        static constexpr std::array<u8, 70> kFallbackPng = {
+            0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48,
+            0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00,
+            0x00, 0x1f, 0x15, 0xc4, 0x89, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x44, 0x41, 0x54, 0x78,
+            0x9c, 0x63, 0x60, 0x60, 0x60, 0x60, 0x00, 0x00, 0x00, 0x05, 0x00, 0x01, 0xa5, 0xf6,
+            0x45, 0x40, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+        };
+        if (buffer != nullptr) {
+            const u64 to_copy = std::min<u64>(*size, kFallbackPng.size());
+            Core::Memory::Instance()->InvalidateMemory(reinterpret_cast<VAddr>(buffer), to_copy);
+            std::memcpy(buffer, kFallbackPng.data(), to_copy);
+            *size = to_copy;
+        } else {
+            *size = kFallbackPng.size();
+        }
+        return ORBIS_OK;
     }
     u64 icon_size = icon.GetSize();
 

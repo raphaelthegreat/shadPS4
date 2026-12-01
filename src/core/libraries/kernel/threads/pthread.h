@@ -81,15 +81,38 @@ enum class PthreadMutexProt : u32 {
     Protect = 2,
 };
 
+struct KernelUmutex {
+    std::atomic<u32> owner{};
+    u32 flags{};
+    u32 ceilings[2]{};
+    u32 spare[4]{};
+};
+static_assert(sizeof(KernelUmutex) == 0x20);
+
+struct KernelUcond {
+    std::atomic<u32> has_waiters{};
+    u32 flags{};
+    u32 clockid{};
+    u32 spare[1]{};
+};
+static_assert(sizeof(KernelUcond) == 0x10);
+
+struct KernelUrwlock {
+    std::atomic<u32> state{};
+    u32 flags{};
+    u32 blocked_readers{};
+    u32 blocked_writers{};
+    u32 spare[4]{};
+};
+static_assert(sizeof(KernelUrwlock) == 0x20);
+
 struct PthreadMutex {
-    std::atomic<Pthread*> m_owner;
+    KernelUmutex m_lock;
+    PthreadMutexFlags m_flags;
     int m_count;
     int m_spinloops;
     int m_yieldloops;
     PthreadMutexProt m_protocol;
-    u64 : 64;
-    PthreadMutexFlags m_flags;
-    TimedMutex m_lock;
     std::string name;
 
     [[nodiscard]] PthreadMutexType Type() const noexcept {
@@ -155,8 +178,7 @@ enum class ClockId : u32 {
 };
 
 struct PthreadCond {
-    bool has_user_waiters;
-    bool has_kern_waiters;
+    KernelUcond c_kerncv;
     u32 flags;
     ClockId clock_id;
     std::string name;
@@ -229,12 +251,15 @@ struct PthreadRwlockAttr {
 using PthreadRwlockAttrT = PthreadRwlockAttr*;
 
 struct PthreadRwlock {
-    Common::SxLock lock;
+    KernelUrwlock rw_lock;
     Pthread* owner;
     std::string name;
 
-    int Wrlock(const OrbisKernelTimespec* abstime);
-    int Rdlock(const OrbisKernelTimespec* abstime);
+    int Wrlock(const OrbisKernelTimespec* abstime, u64 rel_usec = 0);
+    int Rdlock(const OrbisKernelTimespec* abstime, u64 rel_usec = 0);
+    int TryWrlock();
+    int TryRdlock();
+    int Unlock();
 };
 using PthreadRwlockT = PthreadRwlock*;
 
@@ -367,8 +392,6 @@ struct Pthread {
     bool HasPendingSignal() const;
     bool HasDeliverableSignal() const;
     void WakeForSignal();
-    bool DispatchSignal(s32 sig, Siginfo* info, Ucontext* context);
-    bool DispatchPendingSignals(Siginfo* info, Ucontext* context);
     void GetGuestSigmask(Sigset& mask);
     void SetGuestSigmask(Sigset const& mask);
 

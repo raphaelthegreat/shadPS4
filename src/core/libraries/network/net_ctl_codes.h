@@ -35,3 +35,13 @@ constexpr int ORBIS_NET_CTL_DEVICE_WIRELESS = 1;
 // link
 constexpr int ORBIS_NET_CTL_LINK_DISCONNECTED = 0;
 constexpr int ORBIS_NET_CTL_LINK_CONNECTED = 1;
+
+// NAT info STUN status
+constexpr int ORBIS_NET_CTL_NATINFO_STUN_UNCHECKED = 0;
+constexpr int ORBIS_NET_CTL_NATINFO_STUN_FAILED = 1;
+constexpr int ORBIS_NET_CTL_NATINFO_STUN_OK = 2;
+
+// NAT info NAT type
+constexpr int ORBIS_NET_CTL_NATINFO_NAT_TYPE_1 = 1;
+constexpr int ORBIS_NET_CTL_NATINFO_NAT_TYPE_2 = 2;
+constexpr int ORBIS_NET_CTL_NATINFO_NAT_TYPE_3 = 3;

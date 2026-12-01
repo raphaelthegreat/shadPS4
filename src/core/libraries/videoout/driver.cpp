@@ -9,6 +9,7 @@
 #include "core/libraries/kernel/time.h"
 #include "core/libraries/videoout/driver.h"
 #include "core/libraries/videoout/videoout_error.h"
+#include "core/memory/event.h"
 #include "imgui/renderer/imgui_core.h"
 #include "video_core/amdgpu/liverpool.h"
 #include "video_core/renderer_vulkan/vk_presenter.h"
@@ -78,24 +79,6 @@ void VideoOutDriver::Close(s32 handle) {
     for (auto& buffer : main_port.buffer_slots) {
         buffer.group_index = -1;
     }
-
-    // Clear events
-    for (auto event : main_port.flip_events) {
-        auto equeue = Kernel::GetEqueue(event);
-        if (equeue != nullptr) {
-            equeue->RemoveEvent(static_cast<u64>(OrbisVideoOutInternalEventId::Flip),
-                                Kernel::OrbisKernelEvent::Filter::VideoOut);
-        }
-    }
-    main_port.flip_events.clear();
-    for (auto event : main_port.vblank_events) {
-        auto equeue = Kernel::GetEqueue(event);
-        if (equeue != nullptr) {
-            equeue->RemoveEvent(static_cast<u64>(OrbisVideoOutInternalEventId::Vblank),
-                                Kernel::OrbisKernelEvent::Filter::VideoOut);
-        }
-    }
-    main_port.vblank_events.clear();
 }
 
 VideoOutPort* VideoOutDriver::GetPort(int handle) {
@@ -257,16 +240,10 @@ void VideoOutDriver::Flip(const Request& req) {
     }
 
     // Trigger flip events for the port.
-    for (auto event : port->flip_events) {
-        auto equeue = Kernel::GetEqueue(event);
-        if (equeue != nullptr) {
-            equeue->TriggerEvent(
-                static_cast<u64>(OrbisVideoOutInternalEventId::Flip),
-                Kernel::OrbisKernelEvent::Filter::VideoOut,
-                reinterpret_cast<void*>(static_cast<u64>(OrbisVideoOutInternalEventId::Flip) |
-                                        (req.flip_arg << 16)));
-        }
-    }
+    Core::KqueueNotifyDisplay(
+        static_cast<u64>(OrbisVideoOutInternalEventId::Flip),
+        static_cast<u64>(OrbisVideoOutInternalEventId::Flip) |
+            (static_cast<u64>(req.flip_arg) << 16));
 
     // Reset prev flip label
     if (port->prev_index != -1) {
@@ -386,18 +363,11 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
             // Needs lock here as can be concurrently read by `sceVideoOutGetVblankStatus`
             std::scoped_lock lock{main_port.vo_mutex};
 
-            // Trigger flip events for the port
-            for (auto event : main_port.vblank_events) {
-                auto equeue = Kernel::GetEqueue(event);
-                if (equeue != nullptr) {
-                    equeue->TriggerEvent(
-                        static_cast<u64>(OrbisVideoOutInternalEventId::Vblank),
-                        Kernel::OrbisKernelEvent::Filter::VideoOut,
-                        reinterpret_cast<void*>(
-                            static_cast<u64>(OrbisVideoOutInternalEventId::Vblank) |
-                            (vblank_status.count << 16)));
-                }
-            }
+            // Trigger vblank events for the port
+            Core::KqueueNotifyDisplay(
+                static_cast<u64>(OrbisVideoOutInternalEventId::Vblank),
+                static_cast<u64>(OrbisVideoOutInternalEventId::Vblank) |
+                    (vblank_status.count << 16));
 
             // Update vblank status
             vblank_status.count++;

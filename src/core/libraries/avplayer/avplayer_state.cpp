@@ -13,12 +13,8 @@
 
 namespace Libraries::AvPlayer {
 
-struct LibkernelImports {
-    Hle::Import::Func<&Kernel::sceKernelGetCompiledSdkVersion, "WB66evu8bsU">
-        sceKernelGetCompiledSdkVersion;
-};
-
-static const LibkernelImports* g_libkernel{};
+const LibkernelImports* g_libkernel{};
+static constexpr size_t AvPlayerThreadStackSize = 1_MB;
 
 void PS4_SYSV_ABI AvPlayerState::AutoPlayEventCallback(void* opaque, AvPlayerEvents event_id,
                                                        s32 source_id, void* event_data) {
@@ -126,7 +122,11 @@ AvPlayerState::~AvPlayerState() {
         std::unique_lock lock(m_source_mutex);
         m_up_source.reset();
     }
-    m_controller_thread.Stop();
+    if (m_controller_thread) {
+        m_controller_stop.request_stop();
+        g_libkernel->posix_pthread_join(m_controller_thread, nullptr);
+        m_controller_thread = nullptr;
+    }
     m_event_queue.Clear();
 }
 
@@ -271,9 +271,20 @@ void AvPlayerState::WarningEvent(s32 id) {
     });
 }
 
+void* PS4_SYSV_ABI AvPlayerState::AvControllerThreadEntry(void* arg) {
+    auto* self = static_cast<AvPlayerState*>(arg);
+    self->AvControllerThread(self->m_controller_stop.get_token());
+    return nullptr;
+}
+
 // Called inside GAME thread
 void AvPlayerState::StartControllerThread() {
-    m_controller_thread.Run([this](std::stop_token stop) { this->AvControllerThread(stop); });
+    m_controller_stop = std::stop_source{};
+    Kernel::PthreadAttrT attr{};
+    g_libkernel->posix_pthread_attr_init(&attr);
+    g_libkernel->posix_pthread_attr_setstacksize(&attr, AvPlayerThreadStackSize);
+    g_libkernel->posix_pthread_create(&m_controller_thread, &attr, AvControllerThreadEntry, this);
+    g_libkernel->posix_pthread_attr_destroy(&attr);
 }
 
 // Called inside GAME thread

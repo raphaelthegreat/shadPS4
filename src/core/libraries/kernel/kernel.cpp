@@ -29,6 +29,8 @@
 #include "core/libraries/libs.h"
 #include "core/libraries/net/net.h"
 #include "core/libraries/net/net_kernel.h"
+#include "core/memory/sys_generic.h"
+#include "core/memory/thr.h"
 
 #ifdef _WIN64
 #include <Rpc.h>
@@ -37,6 +39,7 @@
 #endif
 #include <common/singleton.h>
 #include <core/memory/dynlib.h>
+#include "core/memory/syscalls.h"
 #include "aio.h"
 
 namespace Libraries::Kernel {
@@ -189,25 +192,14 @@ s32 PS4_SYSV_ABI sceKernelUuidCreate(OrbisKernelUuid* orbisUuid) {
 }
 
 s32 PS4_SYSV_ABI kernel_ioctl(s32 fd, u32 cmd, void* arg) {
-    auto* h = Common::Singleton<Core::FileSys::HandleTable>::Instance();
-    auto* file = h->GetFile(fd);
-    if (file == nullptr) {
-        LOG_INFO(Lib_Kernel, "ioctl: fd = {:X} cmd = {:X} file == nullptr", fd, cmd);
-        g_posix_errno = POSIX_EBADF;
+    const auto res = Core::SysIoctl(Core::CurThread(), fd, cmd, arg);
+    LOG_TRACE(Lib_Kernel, "ioctl: fd = {:X} cmd = {:X} err = {} ret = {}", fd, cmd,
+              Core::ToErrno(res.error), res.ret0);
+    if (res.error != Core::KernelError::Ok) {
+        *__Error() = Core::ToErrno(res.error);
         return -1;
     }
-    if (file->type != Core::FileSys::FileType::Device) {
-        LOG_WARNING(Lib_Kernel, "ioctl: fd = {:X} cmd = {:X} file->type != Device", fd, cmd);
-        g_posix_errno = ENOTTY;
-        return -1;
-    }
-    s32 result = file->device->ioctl(cmd, arg);
-    LOG_TRACE(Lib_Kernel, "ioctl: fd = {:X} cmd = {:X} result = {}", fd, cmd, result);
-    if (result < 0) {
-        ErrSceToPosix(result);
-        return -1;
-    }
-    return result;
+    return static_cast<s32>(res.ret0);
 }
 
 const char* PS4_SYSV_ABI sceKernelGetFsSandboxRandomWord() {

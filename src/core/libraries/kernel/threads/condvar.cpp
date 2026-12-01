@@ -10,11 +10,20 @@
 #include "core/libraries/kernel/kernel.h"
 #include "core/libraries/kernel/posix_error.h"
 #include "core/libraries/kernel/threads/pthread.h"
-#include "core/libraries/kernel/threads/sleepq.h"
 #include "core/libraries/kernel/threads/thread_state.h"
 #include "core/libraries/libs.h"
+#include "core/memory/dynlib.h"
+#include "core/memory/errno.h"
+#include "core/memory/thr.h"
+#include "core/memory/umtx.h"
 
 namespace Libraries::Kernel {
+
+static constexpr s32 UMTX_OP_CV_WAIT = 8;
+static constexpr s32 UMTX_OP_CV_SIGNAL = 9;
+static constexpr s32 UMTX_OP_CV_BROADCAST = 10;
+static constexpr u64 CVWAIT_ABSTIME = 0x02ULL;
+static constexpr u64 CVWAIT_CLOCKID = 0x04ULL;
 
 static std::mutex CondStaticLock;
 
@@ -113,99 +122,40 @@ int PthreadCond::Wait(PthreadMutexT* mutex, const OrbisKernelTimespec* abstime, 
         return error;
     }
 
-    Pthread* curthread = g_curthread;
-    ASSERT_MSG(curthread->wchan == nullptr, "Thread was already on queue.");
     PthreadTestCancel();
-    SleepqLock(this);
 
-    /*
-     * set __has_user_waiters before unlocking mutex, this allows
-     * us to check it without locking in pthread_cond_signal().
-     */
-    has_user_waiters = true;
-    curthread->will_sleep = true;
+    OrbisKernelTimespec rel_ts{};
+    void* ts_ptr = nullptr;
+    u64 wflags = 0;
 
-    int recurse;
-    mp->CvUnlock(&recurse);
-
-    curthread->mutex_obj = mp;
-    SleepqAdd(this, curthread);
-
-    const bool is_reltime = abstime == THR_RELTIME;
-    auto reltime_deadline = std::chrono::steady_clock::time_point{};
-    if (is_reltime) {
-        const auto now = std::chrono::steady_clock::now();
-        const auto max_relative = std::chrono::duration_cast<std::chrono::microseconds>(
-                                      std::chrono::steady_clock::time_point::max() - now)
-                                      .count();
-        reltime_deadline = usec > static_cast<u64>(max_relative)
-                               ? std::chrono::steady_clock::time_point::max()
-                               : now + std::chrono::microseconds(usec);
-    }
-
-    int error = 0;
-    bool first_sleep = true;
-    for (;;) {
-        curthread->cancel_point = true;
-        curthread->ClearWake();
-        const bool cancel_pending = curthread->ShouldCancel();
-        SleepqUnlock(this);
-
-        if (cancel_pending) {
-            error = 0;
-        } else if (!is_reltime) {
-            error = curthread->Sleep(abstime, usec, clock_id) ? 0 : POSIX_ETIMEDOUT;
-        } else if (first_sleep) {
-            first_sleep = false;
-            error = curthread->Sleep(abstime, usec) ? 0 : POSIX_ETIMEDOUT;
-        } else {
-            const auto now = std::chrono::steady_clock::now();
-            if (now >= reltime_deadline) {
-                error = POSIX_ETIMEDOUT;
-            } else {
-                const auto remaining_us =
-                    std::chrono::ceil<std::chrono::microseconds>(reltime_deadline - now);
-                error = curthread->Sleep(abstime, static_cast<u64>(remaining_us.count()))
-                            ? 0
-                            : POSIX_ETIMEDOUT;
-            }
+    if (abstime == THR_RELTIME) {
+        rel_ts.tv_sec = static_cast<s64>(usec / 1'000'000ULL);
+        rel_ts.tv_nsec = static_cast<s64>(usec % 1'000'000ULL) * 1000LL;
+        ts_ptr = &rel_ts;
+    } else if (abstime != nullptr) {
+        if (abstime->tv_sec < 0 || abstime->tv_nsec < 0 || abstime->tv_nsec >= 1'000'000'000) {
+            return POSIX_EINVAL;
         }
-        SleepqLock(this);
-        if (curthread->wchan == nullptr) {
-            error = 0;
-            break;
-        } else if (curthread->ShouldCancel()) {
-            if (SleepQueue* sq = SleepqLookup(this); sq != nullptr) {
-                has_user_waiters = SleepqRemove(sq, curthread);
-            } else {
-                ASSERT_MSG(false, "Cancelled condition-variable waiter has no sleep queue");
-                has_user_waiters = false;
-            }
-            SleepqUnlock(this);
-            curthread->mutex_obj = nullptr;
-            mp->CvLock(recurse);
-            curthread->cancel_point = false;
-            PthreadTestCancel();
-            return 0;
-        } else if (error == POSIX_ETIMEDOUT) {
-            if (SleepQueue* sq = SleepqLookup(this); sq != nullptr) {
-                has_user_waiters = SleepqRemove(sq, curthread);
-            } else {
-                ASSERT_MSG(false, "Timed-out condition-variable waiter has no sleep queue");
-                has_user_waiters = false;
-            }
-            break;
-        }
+        c_kerncv.clockid = static_cast<u32>(clock_id);
+        ts_ptr = const_cast<OrbisKernelTimespec*>(abstime);
+        wflags = CVWAIT_ABSTIME | CVWAIT_CLOCKID;
     }
-    SleepqUnlock(this);
-    curthread->mutex_obj = nullptr;
-    const int error2 = mp->CvLock(recurse);
-    curthread->cancel_point = false;
-    PthreadCancelInterrupt();
-    if (error == 0) {
-        error = error2;
+
+    const int recurse = mp->m_count;
+    mp->m_count = 0;
+
+    const auto kerr = Core::InvokeHleSyscall([&] {
+        return Core::SysUmtxOp(Core::CurThread(), &c_kerncv, UMTX_OP_CV_WAIT, wflags, &mp->m_lock,
+                               ts_ptr);
+    });
+
+    const int relock_err = mp->CvLock(recurse);
+    PthreadTestCancel();
+
+    if (kerr == Core::KernelError::Ok || kerr == Core::KernelError::Intr) {
+        return relock_err;
     }
-    return error;
+    return Core::ToErrno(kerr);
 }
 
 int PS4_SYSV_ABI posix_pthread_cond_wait(PthreadCondT* cond, PthreadMutexT* mutex) {
@@ -234,7 +184,6 @@ int PS4_SYSV_ABI posix_pthread_cond_reltimedwait_np(PthreadCondT* cond, PthreadM
 }
 
 int PthreadCond::Signal(Pthread* thread) {
-    Pthread* curthread = g_curthread;
     if (thread) {
         auto* thread_state = ThrState::Instance();
         int ret = thread_state->FindThread(thread, false);
@@ -244,99 +193,16 @@ int PthreadCond::Signal(Pthread* thread) {
         thread->lock->unlock();
     }
 
-    SleepqLock(this);
-    SleepQueue* sq = SleepqLookup(this);
-    if (sq == nullptr) {
-        SleepqUnlock(this);
-        return thread != nullptr ? 1 : 0;
-    }
-
-    ASSERT_MSG(!sq->sq_blocked.empty(),
-               "Condition variable has a linked sleep queue with no blocked threads");
-    if (sq->sq_blocked.empty()) [[unlikely]] {
-        has_user_waiters = false;
-        SleepqUnlock(this);
-        return thread != nullptr ? 1 : 0;
-    }
-
-    Pthread* td{};
-    if (thread != nullptr) {
-        const auto it = std::find(sq->sq_blocked.begin(), sq->sq_blocked.end(), thread);
-        if (it == sq->sq_blocked.end()) {
-            SleepqUnlock(this);
-            return 1;
-        }
-        td = *it;
-    } else {
-        td = sq->sq_blocked.front();
-    }
-
-    PthreadMutex* mp = td->mutex_obj;
-    has_user_waiters = SleepqRemove(sq, td);
-
-    WakeSemaphore* wake_address = &td->wake_sema;
-    if (mp != nullptr && curthread != nullptr && mp->m_owner.load() == curthread) {
-        if (curthread->nwaiter_defer >= Pthread::MaxDeferWaiters) {
-            curthread->WakeAll();
-        }
-        curthread->defer_waiters[curthread->nwaiter_defer++] = &td->wake_sema;
-        mp->m_flags |= PthreadMutexFlags::Deferred;
-        wake_address = nullptr;
-    }
-
-    SleepqUnlock(this);
-    if (wake_address != nullptr) {
-        wake_address->release();
+    if (c_kerncv.has_waiters.load(std::memory_order_acquire) != 0) {
+        const s32 op = thread != nullptr ? UMTX_OP_CV_BROADCAST : UMTX_OP_CV_SIGNAL;
+        Core::SysUmtxOp(Core::CurThread(), &c_kerncv, op, 0, nullptr, nullptr);
     }
     return 0;
 }
 
-struct BroadcastArg {
-    Pthread* curthread;
-    WakeSemaphore* immediate_wakes[Pthread::MaxDeferWaiters];
-    int count;
-};
-
 int PthreadCond::Broadcast() {
-    BroadcastArg ba;
-    ba.curthread = g_curthread;
-    ba.count = 0;
-
-    const auto drop_cb = [](Pthread* td, void* arg) {
-        auto* ba2 = static_cast<BroadcastArg*>(arg);
-        Pthread* curthread = ba2->curthread;
-        PthreadMutex* mp = td->mutex_obj;
-
-        if (mp != nullptr && curthread != nullptr && mp->m_owner.load() == curthread) {
-            if (curthread->nwaiter_defer >= Pthread::MaxDeferWaiters) {
-                curthread->WakeAll();
-            }
-            curthread->defer_waiters[curthread->nwaiter_defer++] = &td->wake_sema;
-            mp->m_flags |= PthreadMutexFlags::Deferred;
-        } else {
-            if (ba2->count >= Pthread::MaxDeferWaiters) {
-                for (int i = 0; i < ba2->count; i++) {
-                    ba2->immediate_wakes[i]->release();
-                }
-                ba2->count = 0;
-            }
-            ba2->immediate_wakes[ba2->count++] = &td->wake_sema;
-        }
-    };
-
-    SleepqLock(this);
-    SleepQueue* sq = SleepqLookup(this);
-    if (sq == nullptr) {
-        SleepqUnlock(this);
-        return 0;
-    }
-
-    SleepqDrop(sq, drop_cb, &ba);
-    has_user_waiters = false;
-    SleepqUnlock(this);
-
-    for (int i = 0; i < ba.count; i++) {
-        ba.immediate_wakes[i]->release();
+    if (c_kerncv.has_waiters.load(std::memory_order_acquire) != 0) {
+        Core::SysUmtxOp(Core::CurThread(), &c_kerncv, UMTX_OP_CV_BROADCAST, 0, nullptr, nullptr);
     }
     return 0;
 }

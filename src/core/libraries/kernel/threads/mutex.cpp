@@ -11,10 +11,52 @@
 #include "core/libraries/kernel/posix_error.h"
 #include "core/libraries/kernel/threads/pthread.h"
 #include "core/libraries/libs.h"
+#include "core/memory/dynlib.h"
+#include "core/memory/errno.h"
+#include "core/memory/thr.h"
+#include "core/memory/umtx.h"
+#include "core/memory/syscalls.h"
 
 namespace Libraries::Kernel {
 
 static constexpr u32 MUTEX_ADAPTIVE_SPINS = 2000;
+static constexpr u32 UMUTEX_CONTESTED = 0x80000000u;
+static constexpr u32 UMUTEX_ERROR_CHECK = 0x02u;
+static constexpr u32 UMUTEX_PRIO_INHERIT = 0x04u;
+static constexpr u32 UMUTEX_PRIO_PROTECT = 0x08u;
+static constexpr s32 UMTX_OP_MUTEX_TRYLOCK = 4;
+static constexpr s32 UMTX_OP_MUTEX_LOCK = 5;
+static constexpr s32 UMTX_OP_MUTEX_UNLOCK = 6;
+static constexpr s32 ClockRealtimeId = 0;
+
+static u32 CurKernTid() {
+    return static_cast<u32>(Core::CurThread(Core::CurProc()).td_tid);
+}
+
+static s32 ComputeRelTimeout(const OrbisKernelTimespec* abstime, u64 usec,
+                             OrbisKernelTimespec& out) {
+    if (abstime == THR_RELTIME) {
+        out.tv_sec = static_cast<s64>(usec / 1'000'000ULL);
+        out.tv_nsec = static_cast<s64>(usec % 1'000'000ULL) * 1000LL;
+        return 0;
+    }
+    if (abstime->tv_nsec < 0 || abstime->tv_nsec >= 1'000'000'000) {
+        return POSIX_EINVAL;
+    }
+    s64 now_sec = 0;
+    s64 now_nsec = 0;
+    Core::KernClockGettime(ClockRealtimeId, now_sec, now_nsec);
+    out.tv_sec = abstime->tv_sec - now_sec;
+    out.tv_nsec = abstime->tv_nsec - now_nsec;
+    if (out.tv_nsec < 0) {
+        out.tv_sec -= 1;
+        out.tv_nsec += 1'000'000'000LL;
+    }
+    if (out.tv_sec < 0 || (out.tv_sec == 0 && out.tv_nsec <= 0)) {
+        return POSIX_ETIMEDOUT;
+    }
+    return 0;
+}
 static std::mutex MutxStaticLock;
 
 #define THR_MUTEX_INITIALIZER ((PthreadMutex*)NULL)
@@ -71,15 +113,23 @@ static s32 MutexInit(PthreadMutexT* mutex, const PthreadMutexAttr* mutex_attr, c
         pmutex->name = fmt::format("Mutex{}", MutexId.fetch_add(1));
     }
 
+    pmutex->m_lock.owner.store(0, std::memory_order_relaxed);
+    if (attr->m_type == PthreadMutexType::ErrorCheck) {
+        pmutex->m_lock.flags |= UMUTEX_ERROR_CHECK;
+    }
+    if (attr->m_protocol == PthreadMutexProt::Inherit) {
+        pmutex->m_lock.flags |= UMUTEX_PRIO_INHERIT;
+    } else if (attr->m_protocol == PthreadMutexProt::Protect) {
+        pmutex->m_lock.flags |= UMUTEX_PRIO_PROTECT;
+        pmutex->m_lock.ceilings[0] = static_cast<u32>(attr->m_ceiling);
+    }
     pmutex->m_flags = PthreadMutexFlags(attr->m_type);
-    pmutex->m_owner.store(nullptr, std::memory_order_relaxed);
     pmutex->m_count = 0;
     pmutex->m_spinloops = 0;
     pmutex->m_yieldloops = 0;
     pmutex->m_protocol = attr->m_protocol;
     if (attr->m_type == PthreadMutexType::AdaptiveNp) {
         pmutex->m_spinloops = MUTEX_ADAPTIVE_SPINS;
-        // pmutex->m_yieldloops = _thr_yieldloops;
     }
 
     *mutex = pmutex;
@@ -125,7 +175,7 @@ s32 PS4_SYSV_ABI posix_pthread_mutex_destroy(PthreadMutexT* mutex) {
     if (m == THR_MUTEX_DESTROYED) {
         return POSIX_EINVAL;
     }
-    if (m->m_owner.load(std::memory_order_acquire) != nullptr) {
+    if (m->m_lock.owner.load(std::memory_order_acquire) != 0) {
         return POSIX_EBUSY;
     }
     *mutex = THR_MUTEX_DESTROYED;
@@ -203,66 +253,71 @@ s32 PthreadMutex::SelfLock(const OrbisKernelTimespec* abstime, u64 usec) {
 }
 
 s32 PthreadMutex::Lock(const OrbisKernelTimespec* abstime, u64 usec) {
-    Pthread* curthread = g_curthread;
-    if (m_owner.load(std::memory_order_acquire) == curthread) {
+    const u32 tid = CurKernTid();
+    if ((m_lock.owner.load(std::memory_order_acquire) & ~UMUTEX_CONTESTED) == tid) {
         return SelfLock(abstime, usec);
     }
 
-    /*
-     * For adaptive mutexes, spin for a bit in the expectation
-     * that if the application requests this mutex type then
-     * the lock is likely to be released quickly and it is
-     * faster than entering the kernel
-     */
+    auto try_fast_acquire = [&]() -> bool {
+        u32 expected = 0;
+        return m_lock.owner.compare_exchange_strong(expected, tid, std::memory_order_acquire,
+                                                    std::memory_order_relaxed);
+    };
+
     if (m_protocol == PthreadMutexProt::None) [[likely]] {
+        if (try_fast_acquire()) {
+            return 0;
+        }
         s32 count = m_spinloops;
         while (count--) {
-            if (m_lock.try_lock()) {
-                m_owner.store(curthread, std::memory_order_release);
+            if (try_fast_acquire()) {
                 return 0;
             }
             CPU_SPINWAIT;
         }
-
         count = m_yieldloops;
         while (count--) {
             std::this_thread::yield();
-            if (m_lock.try_lock()) {
-                m_owner.store(curthread, std::memory_order_release);
+            if (try_fast_acquire()) {
                 return 0;
             }
         }
     }
 
-    s32 ret = 0;
-    if (abstime == nullptr) {
-        m_lock.lock();
-    } else if (abstime != THR_RELTIME && (abstime->tv_nsec < 0 || abstime->tv_nsec >= 1000000000))
-        [[unlikely]] {
-        ret = POSIX_EINVAL;
-    } else {
-        if (abstime == THR_RELTIME) {
-            ret = m_lock.try_lock_for(std::chrono::microseconds(usec)) ? 0 : POSIX_ETIMEDOUT;
-        } else {
-            ret = m_lock.try_lock_until(abstime->TimePoint()) ? 0 : POSIX_ETIMEDOUT;
+    OrbisKernelTimespec rem{};
+    OrbisKernelTimespec* rem_ptr = nullptr;
+    if (abstime != nullptr) {
+        if (const s32 err = ComputeRelTimeout(abstime, usec, rem); err != 0) {
+            return err;
         }
+        rem_ptr = &rem;
     }
-    if (ret == 0) {
-        m_owner.store(curthread, std::memory_order_release);
-    }
-    return ret;
+
+    Core::KernelError kerr;
+    do {
+        kerr = Core::InvokeHleSyscall([&] {
+            return Core::SysUmtxOp(Core::CurThread(), &m_lock, UMTX_OP_MUTEX_LOCK, 0, nullptr,
+                                   rem_ptr);
+        });
+    } while (kerr == Core::KernelError::Intr);
+    return Core::ToErrno(kerr);
 }
 
 s32 PthreadMutex::TryLock() {
-    Pthread* curthread = g_curthread;
-    if (m_owner.load(std::memory_order_acquire) == curthread) {
+    const u32 tid = CurKernTid();
+    if ((m_lock.owner.load(std::memory_order_acquire) & ~UMUTEX_CONTESTED) == tid) {
         return SelfTryLock();
     }
-    const s32 ret = m_lock.try_lock() ? 0 : POSIX_EBUSY;
-    if (ret == 0) {
-        m_owner.store(curthread, std::memory_order_release);
+    if (m_protocol == PthreadMutexProt::None) [[likely]] {
+        u32 expected = 0;
+        if (m_lock.owner.compare_exchange_strong(expected, tid, std::memory_order_acquire,
+                                                 std::memory_order_relaxed)) {
+            return 0;
+        }
     }
-    return ret;
+    const auto kerr =
+        Core::SysUmtxOp(Core::CurThread(), &m_lock, UMTX_OP_MUTEX_TRYLOCK, 0, nullptr, nullptr);
+    return Core::ToErrno(kerr);
 }
 
 s32 PS4_SYSV_ABI posix_pthread_mutex_trylock(PthreadMutexT* mutex) {
@@ -287,28 +342,27 @@ s32 PS4_SYSV_ABI posix_pthread_mutex_reltimedlock_np(PthreadMutexT* mutex, u64 u
 }
 
 s32 PthreadMutex::Unlock() {
-    Pthread* curthread = g_curthread;
-    /*
-     * Check if the running thread is not the owner of the mutex.
-     */
-    if (m_owner.load(std::memory_order_acquire) != curthread) [[unlikely]] {
+    const u32 tid = CurKernTid();
+    if ((m_lock.owner.load(std::memory_order_acquire) & ~UMUTEX_CONTESTED) != tid) [[unlikely]] {
         return POSIX_EPERM;
     }
 
     if (Type() == PthreadMutexType::Recursive && m_count > 0) [[unlikely]] {
         m_count--;
-    } else {
-        const bool deferred = True(m_flags & PthreadMutexFlags::Deferred);
-        m_flags &= ~PthreadMutexFlags::Deferred;
+        return 0;
+    }
 
-        m_owner.store(nullptr, std::memory_order_release);
-        m_lock.unlock();
-
-        if (curthread->will_sleep == 0 && deferred) {
-            curthread->WakeAll();
+    if (m_protocol == PthreadMutexProt::None) [[likely]] {
+        u32 expected = tid;
+        if (m_lock.owner.compare_exchange_strong(expected, 0, std::memory_order_release,
+                                                 std::memory_order_relaxed)) {
+            return 0;
         }
     }
-    return 0;
+
+    const auto kerr =
+        Core::SysUmtxOp(Core::CurThread(), &m_lock, UMTX_OP_MUTEX_UNLOCK, 0, nullptr, nullptr);
+    return Core::ToErrno(kerr);
 }
 
 s32 PS4_SYSV_ABI posix_pthread_mutex_unlock(PthreadMutexT* mutex) {
@@ -349,17 +403,17 @@ s32 PS4_SYSV_ABI posix_pthread_mutex_isowned_np(PthreadMutexT* mutex) {
     if (m <= THR_MUTEX_DESTROYED) {
         return 0;
     }
-    return m->m_owner.load(std::memory_order_acquire) == g_curthread;
+    return (m->m_lock.owner.load(std::memory_order_acquire) & ~UMUTEX_CONTESTED) == CurKernTid();
 }
 
-s32 PthreadMutex::IsOwned(Pthread* curthread) const {
+s32 PthreadMutex::IsOwned(Pthread* /*curthread*/) const {
     if (this <= THR_MUTEX_DESTROYED) [[unlikely]] {
         if (this == THR_MUTEX_DESTROYED) {
             return POSIX_EINVAL;
         }
         return POSIX_EPERM;
     }
-    if (m_owner.load(std::memory_order_acquire) != curthread) {
+    if ((m_lock.owner.load(std::memory_order_acquire) & ~UMUTEX_CONTESTED) != CurKernTid()) {
         return POSIX_EPERM;
     }
     return 0;

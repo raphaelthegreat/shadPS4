@@ -14,7 +14,7 @@
 #include "core/aerolib/stubs.h"
 #include "core/devtools/widget/module_list.h"
 #include "core/emulator_settings.h"
-#include "core/libraries/kernel/orbis_error.h"
+#include "core/memory/errno.h"
 #include "core/libraries/sysmodule/sysmodule_internal.h"
 #include "core/memory/dynlib.h"
 #include "core/memory/kernel.h"
@@ -46,14 +46,14 @@ static u8 HleElfSymbolType(Libraries::HleExportType type) {
 }
 
 LibraryInfo* DynlibsInfo::CreateHleModule(const Libraries::HleModuleDefinition& definition,
-                                          s32& error) {
+                                          KernelError& error) {
     std::string module_filename{definition.name};
     if (!module_filename.ends_with(".sprx")) {
         module_filename += ".sprx";
     }
     const auto path = EmulatorSettings.GetSysModulesDir() / module_filename;
     if (auto* existing = FindObjByPath(path)) {
-        error = ORBIS_OK;
+        error = KernelError::Ok;
         return existing;
     }
 
@@ -76,7 +76,7 @@ LibraryInfo* DynlibsInfo::CreateHleModule(const Libraries::HleModuleDefinition& 
         });
         if (library_it == library_ids.end()) {
             if (library_ids.size() >= std::numeric_limits<u16>::max()) {
-                error = ORBIS_KERNEL_ERROR_EOVERFLOW;
+                error = KernelError::Overflow;
                 return nullptr;
             }
             library_ids.push_back({&library, static_cast<u16>(library_ids.size())});
@@ -85,14 +85,14 @@ LibraryInfo* DynlibsInfo::CreateHleModule(const Libraries::HleModuleDefinition& 
         auto module_it = std::ranges::find(module_ids, library.module, &ModuleId::name);
         if (module_it == module_ids.end()) {
             if (module_ids.size() >= std::numeric_limits<u16>::max()) {
-                error = ORBIS_KERNEL_ERROR_EOVERFLOW;
+                error = KernelError::Overflow;
                 return nullptr;
             }
             module_ids.push_back({library.module, static_cast<u16>(module_ids.size())});
         }
 
         if (library.exports.size() >= std::numeric_limits<u16>::max() - export_count) {
-            error = ORBIS_KERNEL_ERROR_EOVERFLOW;
+            error = KernelError::Overflow;
             return nullptr;
         }
         export_count += library.exports.size();
@@ -133,7 +133,7 @@ LibraryInfo* DynlibsInfo::CreateHleModule(const Libraries::HleModuleDefinition& 
     error = p_vmspace->MapMemory(&metadata_addr, mapping_size, MemoryProt::CpuReadWrite,
                                  MemoryMapFlags::Private | MemoryMapFlags::Anon, -1, 0,
                                  "HLE dynlib metadata");
-    if (error != ORBIS_OK) {
+    if (error != KernelError::Ok) {
         return nullptr;
     }
     object->hle_metadata_addr = metadata_addr;
@@ -210,7 +210,7 @@ LibraryInfo* DynlibsInfo::CreateHleModule(const Libraries::HleModuleDefinition& 
     }
 
     error = p_vmspace->Protect(metadata_addr, mapping_size, MemoryProt::CpuRead);
-    if (error != ORBIS_OK) {
+    if (error != KernelError::Ok) {
         p_vmspace->UnmapMemory(metadata_addr, mapping_size);
         object->hle_metadata_addr = 0;
         object->hle_metadata_size = 0;
@@ -220,6 +220,7 @@ LibraryInfo* DynlibsInfo::CreateHleModule(const Libraries::HleModuleDefinition& 
     object->is_hle = true;
     object->rtld_flags |= RtldFlagsSystem;
     object->hle_dt_init = definition.dt_init;
+    object->init_proc_addr = reinterpret_cast<VAddr>(definition.dt_init);
     object->hle_process_entry = definition.entry;
     object->hle_definition = &definition;
     object->rel_data.str_table = string_table;
@@ -233,11 +234,11 @@ LibraryInfo* DynlibsInfo::CreateHleModule(const Libraries::HleModuleDefinition& 
     object->rel_data.symbol_table_entries_size = sizeof(elf_symbol);
     std::memcpy(object->info.name.data(), object->name.data(),
                 std::min(object->name.size(), object->info.name.size() - 1));
-    error = ORBIS_OK;
+    error = KernelError::Ok;
     return LinkObject(std::move(object));
 }
 
-s32 DynlibsInfo::LoadHleModule(const Libraries::HleModuleDefinition& definition,
+KernelError DynlibsInfo::LoadHleModule(const Libraries::HleModuleDefinition& definition,
                                LibraryInfo*& object, bool& needs_init, u32 flags) {
     std::scoped_lock lock{sx_bind};
     std::string filename{definition.name};
@@ -248,7 +249,7 @@ s32 DynlibsInfo::LoadHleModule(const Libraries::HleModuleDefinition& definition,
     object = FindObjByPath(path);
     needs_init = object == nullptr;
     if (!object) {
-        s32 error{};
+        KernelError error{};
         object = CreateHleModule(definition, error);
         if (!object) {
             return error;
@@ -256,7 +257,7 @@ s32 DynlibsInfo::LoadHleModule(const Libraries::HleModuleDefinition& definition,
         if (object->id == 0) {
             object->id = AllocHandle();
         }
-        if (const auto bind_error = BindHleImports(&definition); bind_error != ORBIS_OK) {
+        if (const auto bind_error = BindHleImports(&definition); bind_error != KernelError::Ok) {
             UnloadObject(*object);
             object = nullptr;
             return bind_error;
@@ -265,7 +266,7 @@ s32 DynlibsInfo::LoadHleModule(const Libraries::HleModuleDefinition& definition,
         list_global.push_back(*new ObjListEntry{}).obj = object;
         InitDag(*object, obj_count);
         RefDag(*object);
-        if (const auto relocate_error = RelocateObject(object, true); relocate_error != ORBIS_OK) {
+        if (const auto relocate_error = RelocateObject(object, true); relocate_error != KernelError::Ok) {
             UnrefDag(*object);
             UnloadObject(*object);
             object = nullptr;
@@ -281,17 +282,17 @@ s32 DynlibsInfo::LoadHleModule(const Libraries::HleModuleDefinition& definition,
         InitDag(*object, obj_count);
         RefDag(*object);
     }
-    return ORBIS_OK;
+    return KernelError::Ok;
 }
 
-s32 DynlibsInfo::BindHleModuleImports(const Libraries::HleModuleDefinition& definition) {
+KernelError DynlibsInfo::BindHleModuleImports(const Libraries::HleModuleDefinition& definition) {
     std::scoped_lock lock{sx_bind};
     return BindHleImports(&definition);
 }
 
-s32 DynlibsInfo::BindHleImports(const Libraries::HleModuleDefinition* definition) {
+KernelError DynlibsInfo::BindHleImports(const Libraries::HleModuleDefinition* definition) {
     if (!definition || definition->imports_bound) {
-        return ORBIS_OK;
+        return KernelError::Ok;
     }
     for (const auto& table : definition->imports) {
         struct Context {
@@ -307,19 +308,18 @@ s32 DynlibsInfo::BindHleImports(const Libraries::HleModuleDefinition* definition
                                                   ctx.table.version, HleElfSymbolType(import.type),
                                                   resolved_addr)) {
                 *import.target = resolved_addr;
-                return ORBIS_OK;
+                return ToErrno(KernelError::Ok);
             }
             LOG_ERROR(Core_Linker, "{} imports {} from {}:{} (version {})", ctx.consumer,
                       import.nid, ctx.table.module, ctx.table.library, ctx.table.version);
-            return ORBIS_KERNEL_ERROR_ENOENT;
+            return ToErrno(KernelError::NoEnt);
         };
-        if (const s32 error = table.bind(table.storage.get(), &context, resolve);
-            error != ORBIS_OK) {
-            return error;
+        if (const s32 error = table.bind(table.storage.get(), &context, resolve); error != 0) {
+            return static_cast<KernelError>(error);
         }
     }
     definition->imports_bound = true;
-    return ORBIS_OK;
+    return KernelError::Ok;
 }
 
 bool DynlibsInfo::ResolveStub(std::string_view name, Libraries::HleExportType sym_type,

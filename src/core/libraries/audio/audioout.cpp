@@ -21,6 +21,7 @@
 #include "core/libraries/audio/audioout.h"
 #include "core/libraries/audio/audioout_backend.h"
 #include "core/libraries/audio/audioout_error.h"
+#include "core/libraries/kernel/threads.h"
 #include "core/libraries/kernel/time.h"
 #include "core/libraries/libs.h"
 #include "core/libraries/pad/pad_errors.h"
@@ -28,6 +29,19 @@
 #include "core/user_settings.h"
 
 namespace Libraries::AudioOut {
+
+struct LibkernelImports {
+    Hle::Import::Func<&Kernel::posix_pthread_attr_destroy, "zHchY8ft5pk">
+        posix_pthread_attr_destroy;
+    Hle::Import::Func<&Kernel::posix_pthread_attr_init, "wtkt-teR1so"> posix_pthread_attr_init;
+    Hle::Import::Func<&Kernel::posix_pthread_attr_setstack, "-SrbXpGR1f0">
+        posix_pthread_attr_setstack;
+    Hle::Import::Func<&Kernel::posix_pthread_create, "OxhIB8LB-PQ"> posix_pthread_create;
+    Hle::Import::Func<&Kernel::posix_pthread_join, "h9CcP3J0oVM"> posix_pthread_join;
+};
+
+static const LibkernelImports* g_libkernel{};
+static constexpr size_t OutputThreadStackSize = 1_MB;
 
 // Port table with shared_ptr - use std::shared_mutex for RW locking
 std::array<std::shared_ptr<PortOut>, ORBIS_AUDIO_OUT_NUM_PORTS> port_table{};
@@ -293,6 +307,18 @@ static void ApplyGain(void* buffer, u32 frames, const AudioFormatInfo& format, f
     }
 }
 
+static void AudioOutputThread(std::shared_ptr<PortOut> port, const std::stop_token& stop);
+
+struct AudioOutputThreadArg {
+    std::shared_ptr<PortOut> port;
+};
+
+static void* PS4_SYSV_ABI AudioOutputThreadEntry(void* arg) {
+    std::unique_ptr<AudioOutputThreadArg> ctx{static_cast<AudioOutputThreadArg*>(arg)};
+    AudioOutputThread(ctx->port, ctx->port->output_thread_stop.get_token());
+    return nullptr;
+}
+
 static void AudioOutputThread(std::shared_ptr<PortOut> port, const std::stop_token& stop) {
     {
         const auto thread_name = fmt::format("shadPS4:AudioOutputThread:{}", fmt::ptr(port.get()));
@@ -510,7 +536,23 @@ s32 PS4_SYSV_ABI sceAudioOutOpen(UserService::OrbisUserServiceUserId user_id,
         }
 
         // Start output thread - pass shared_ptr by value to keep port alive
-        port->output_thread.Run([port](std::stop_token stop) { AudioOutputThread(port, stop); });
+        port->output_thread_stop = std::stop_source{};
+        Kernel::PthreadAttrT attr{};
+        g_libkernel->posix_pthread_attr_init(&attr);
+        port->output_thread_stack = Kernel::AllocateSystemStack(OutputThreadStackSize);
+        g_libkernel->posix_pthread_attr_setstack(&attr, port->output_thread_stack,
+                                                 OutputThreadStackSize);
+        auto* thread_arg = new AudioOutputThreadArg{port};
+        const int rc = g_libkernel->posix_pthread_create(&port->output_thread, &attr,
+                                                         AudioOutputThreadEntry, thread_arg);
+        g_libkernel->posix_pthread_attr_destroy(&attr);
+        if (rc != 0) {
+            delete thread_arg;
+            Kernel::FreeSystemStack(port->output_thread_stack, OutputThreadStackSize);
+            port->output_thread_stack = nullptr;
+            port->output_thread = nullptr;
+            throw std::runtime_error(fmt::format("Failed to create audio output thread: {}", rc));
+        }
 
         // Set initial volume
         port->impl->SetVolume(port->volume);
@@ -589,7 +631,15 @@ static s32 ClosePort(s32 handle, bool force) {
     }
 
     // Stop the output thread.
-    port->output_thread.Stop();
+    if (port->output_thread) {
+        port->output_thread_stop.request_stop();
+        g_libkernel->posix_pthread_join(port->output_thread, nullptr);
+        port->output_thread = nullptr;
+    }
+    if (port->output_thread_stack) {
+        Kernel::FreeSystemStack(port->output_thread_stack, OutputThreadStackSize);
+        port->output_thread_stack = nullptr;
+    }
 
     {
         std::unique_lock port_lock{port->mutex};
@@ -1503,6 +1553,7 @@ s32 PS4_SYSV_ABI sceAudioOutSetSystemDebugState(OrbisAudioOutSystemDebugStateEle
 }
 
 void RegisterLib(HleModuleDefinition& module) {
+    g_libkernel = &module.AddImports<LibkernelImports>("libkernel", "libkernel", 1);
 
     module.AddExports("libSceAudioOutDeviceService", 1, "libSceAudioOut",
                       Hle::Export::Func<&sceAudioOutDeviceIdOpen, "cx2dYFbzIAg">);

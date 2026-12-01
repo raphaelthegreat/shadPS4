@@ -49,7 +49,7 @@ s32 BlockpoolDevice::ioctl(u32 cmd, void* args) {
     auto& blockpool = memory->GetBlockpool();
     auto& dmem = memory->GetDmemManager();
     PAddr dmem_addr;
-    if (dmem.Allocate(start, end, data->size, alignment, 3, &dmem_addr) != ORBIS_OK) {
+    if (dmem.Allocate(start, end, data->size, alignment, 3, &dmem_addr) != KernelError::Ok) {
         return ORBIS_KERNEL_ERROR_ENOMEM;
     }
     blockpool.Expand(dmem_addr, data->size);

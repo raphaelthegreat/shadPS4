@@ -18,6 +18,7 @@ s32 ErrnoToSceKernelError(s32 e);
 void SetPosixErrno(s32 e);
 s32 NativeToPosixErrno(s32 const e);
 s32* PS4_SYSV_ABI __Error();
+s32 PS4_SYSV_ABI sceKernelError(s32 posix_error);
 const char* PS4_SYSV_ABI sceKernelGetFsSandboxRandomWord();
 
 #define CURRENT_FIRMWARE_VERSION 0x14020001
