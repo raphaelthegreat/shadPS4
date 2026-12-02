@@ -779,8 +779,8 @@ KernelError VmMap::ProtectType(DmemManager& dmem, VAddr start, VAddr end, DmemMe
 KernelError VmMap::Wire(VAddr start, VAddr end, VmMapWireFlags flags) {
     start = std::max(start, m_min_offset);
     end = std::min(end, m_max_offset);
-    if (end <= start) {
-        return KernelError::Ok;
+    if (end < start) {
+        start = end;
     }
 
     std::scoped_lock lk{lock};
@@ -793,6 +793,10 @@ KernelError VmMap::Wire(VAddr start, VAddr end, VmMapWireFlags flags) {
             return KernelError::Inval;
         }
         ++entry;
+    }
+
+    if (end <= start) {
+        return KernelError::Ok;
     }
 
     auto first_entry = entry;

@@ -18,6 +18,7 @@ struct KThread;
 SyscallResult SysMmap(KThread& td, VAddr addr, u64 len, s32 prot, s32 flags, s32 fd, u64 pos);
 KernelError SysMunmap(KThread& td, VAddr addr, u64 len);
 KernelError SysMprotect(KThread& td, VAddr addr, u64 len, u32 prot);
+KernelError SysMlock(KThread& td, VAddr addr, u64 len);
 KernelError SysMname(KThread& td, VAddr addr, u64 len, const char* name);
 KernelError SysQueryMemoryProtection(KThread& td, VAddr addr, void* info_out);
 KernelError SysBatchMap(KThread& td, s32 fd, u32 flags,

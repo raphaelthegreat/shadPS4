@@ -456,6 +456,7 @@ KernelError SysClose(KThread&, s32 fd) {
     if (fd < 3) {
         return KernelError::Perm;
     }
+    KnoteFdClose(fd);
     if (file->type == Core::FileSys::FileType::Socket) {
         return Libraries::Net::KernelClose(fd) < 0 ? LastNetError() : KernelError::Ok;
     }

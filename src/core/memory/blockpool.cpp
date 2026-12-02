@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <algorithm>
+#include <cstring>
+#include <shared_mutex>
 #include <utility>
 #include "common/singleton.h"
 #include "core/file_sys/devices/blockpool_device.h"
@@ -10,6 +12,7 @@
 #include "core/memory/address_space.h"
 #include "core/memory/blockpool.h"
 #include "core/memory/dmem_map.h"
+#include "core/memory/kernel.h"
 #include "core/memory/syscalls.h"
 #include "core/memory/vm_map.h"
 #include "video_core/renderer_vulkan/vk_rasterizer.h"
@@ -103,6 +106,90 @@ void Blockpool::Unmap(VmMapEntry& entry, VAddr addr, u64 size) {
     if (rasterizer) {
         rasterizer->RegisterMemory(unmapped_addr, size_to_unmap);
     }
+}
+
+void Blockpool::UnmapRange(VmMapEntry& entry, VAddr addr, u64 size) {
+    if (entry.IsGpuMapping() && rasterizer) {
+        rasterizer->UnmapMemory(addr, size);
+    }
+    Unmap(entry, addr, size);
+}
+
+// Matches kernel.c kern_blockpool_move (0xffffffff82475bc0)
+KernelError Blockpool::Move(VmMapEntry& entry, VAddr dst, VAddr src, u64 size) {
+    const u32 b_dst = static_cast<u32>(ToBlocks(dst - entry.start));
+    const u32 b_src = static_cast<u32>(ToBlocks(src - entry.start));
+    const u32 num_blocks = static_cast<u32>(ToBlocks(size));
+    DmemBlock* blocks = entry.object->blockpool.blocks.data();
+
+    if (b_dst < b_src) {
+        const u32 check_end = std::min(b_dst + num_blocks, b_src);
+        for (u32 i = b_dst; i < check_end; ++i) {
+            if (blocks[i].valid != 0) {
+                return KernelError::Busy;
+            }
+        }
+    } else {
+        const u32 check_start = std::max(b_dst, b_src + num_blocks);
+        for (u32 i = check_start; i < b_dst + num_blocks; ++i) {
+            if (blocks[i].valid != 0) {
+                return KernelError::Busy;
+            }
+        }
+    }
+
+    if (entry.IsGpuMapping() && rasterizer) {
+        rasterizer->UnmapMemory(src, size);
+    }
+    u64 size_to_unmap = size;
+    const VAddr unmapped_addr = impl.Unmap(src, &size_to_unmap);
+    if (rasterizer) {
+        rasterizer->RegisterMemory(unmapped_addr, size_to_unmap);
+    }
+
+    std::memmove(&blocks[b_dst], &blocks[b_src], static_cast<size_t>(num_blocks) * sizeof(DmemBlock));
+    if (b_dst < b_src) {
+        const u32 zero_start = std::max(b_src, b_dst + num_blocks);
+        std::memset(&blocks[zero_start], 0,
+                    static_cast<size_t>(b_src + num_blocks - zero_start) * sizeof(DmemBlock));
+    } else {
+        const u32 zero_end = std::min(b_src + num_blocks, b_dst);
+        std::memset(&blocks[b_src], 0,
+                    static_cast<size_t>(zero_end - b_src) * sizeof(DmemBlock));
+    }
+
+    u32 i = 0;
+    while (i < num_blocks) {
+        if (!blocks[b_dst + i].valid) {
+            ++i;
+            continue;
+        }
+        const u32 run_start = i;
+        const u32 run_prot_cpu = blocks[b_dst + i].prot_cpu;
+        const u32 run_prot_gpu = blocks[b_dst + i].prot_gpu;
+        ++i;
+        while (i < num_blocks && blocks[b_dst + i].valid &&
+               blocks[b_dst + i].block == blocks[b_dst + i - 1].block + 1 &&
+               blocks[b_dst + i].prot_cpu == run_prot_cpu &&
+               blocks[b_dst + i].prot_gpu == run_prot_gpu) {
+            ++i;
+        }
+        const u32 run_len = i - run_start;
+        const VAddr run_vaddr = dst + ToBytes(run_start);
+        const u64 run_bytes = ToBytes(run_len);
+        impl.Map(run_vaddr, run_bytes, ToBytes(blocks[b_dst + run_start].block));
+        const auto prot = static_cast<MemoryProt>(run_prot_cpu | (run_prot_gpu << 4));
+        impl.Protect(run_vaddr, run_bytes, ToHostPerm(prot));
+        if (rasterizer) {
+            rasterizer->RegisterMemory(run_vaddr, run_bytes);
+        }
+    }
+
+    if (entry.IsGpuMapping() && rasterizer) {
+        rasterizer->MapMemory(dst, size);
+    }
+
+    return KernelError::Ok;
 }
 
 static void ProtectCommittedRuns(AddressSpace& impl, VAddr base, const DmemBlock* blocks,
@@ -386,6 +473,218 @@ SyscallResult SysBlockpoolOpen(KThread&, u32 flags) {
     file->type = FileSys::FileType::Blockpool;
     file->device = Devices::BlockpoolDevice::Create(static_cast<u32>(fd), nullptr, 0, 0);
     return SyscallResult::Ok(static_cast<u64>(static_cast<s64>(fd)));
+}
+
+static bool IsValidBlockpoolType(u32 mtype) {
+    return mtype <= 10 && (((0x409ULL >> mtype) & 1ULL) != 0);
+}
+
+// Matches kernel.c sys_blockpool_map (0xffffffff824743d0)
+SyscallResult SysBlockpoolMap(KThread&, VAddr addr, u64 len, u32 mtype, u32 prot, s32 flags) {
+    auto* memory = Memory::Instance();
+    auto& vm_map = memory->GetVmMap();
+    auto& blockpool = memory->GetBlockpool();
+
+    if (addr < vm_map.MinOffset() || addr >= vm_map.MaxOffset() || len > vm_map.MaxOffset() - addr) {
+        return SyscallResult::Err(KernelError::Inval);
+    }
+    if (((addr | len) & 0xffffULL) != 0 || flags != 0) {
+        return SyscallResult::Err(KernelError::Inval);
+    }
+    if (!IsValidBlockpoolType(mtype) || (prot & ~0x33U) != 0) {
+        return SyscallResult::Err(KernelError::Inval);
+    }
+    if (mtype == 10 && (prot & 0x22U) != 0) {
+        return SyscallResult::Err(KernelError::Acces);
+    }
+
+    std::shared_lock lk{vm_map.lock};
+    auto [entry, found] = vm_map.LookupEntryReadOnly(addr);
+    if (!found || !entry->IsBlockpool() || len > entry->end - addr) {
+        return SyscallResult::Err(KernelError::Inval);
+    }
+    if (len == 0) {
+        return SyscallResult::Ok(0);
+    }
+    if (blockpool.HasCommittedBlocks(*entry, addr, len)) {
+        return SyscallResult::Err(KernelError::Busy);
+    }
+    if (!blockpool.Map(*entry, addr, len, static_cast<MemoryProt>(prot), static_cast<s32>(mtype))) {
+        return SyscallResult::Err(KernelError::NoMem);
+    }
+    return SyscallResult::Ok(0);
+}
+
+// Matches kernel.c sys_blockpool_unmap (0xffffffff82474cd0)
+SyscallResult SysBlockpoolUnmap(KThread&, VAddr addr, u64 len, s32 flags) {
+    auto* memory = Memory::Instance();
+    auto& vm_map = memory->GetVmMap();
+    auto& blockpool = memory->GetBlockpool();
+
+    if (addr < vm_map.MinOffset() || addr >= vm_map.MaxOffset() || len > vm_map.MaxOffset() - addr) {
+        return SyscallResult::Err(KernelError::Inval);
+    }
+    if (((addr | len) & 0xffffULL) != 0 || flags != 0) {
+        return SyscallResult::Err(KernelError::Inval);
+    }
+
+    std::shared_lock lk{vm_map.lock};
+    auto [entry, found] = vm_map.LookupEntryReadOnly(addr);
+    if (!found || !entry->IsBlockpool() || len > entry->end - addr) {
+        return SyscallResult::Err(KernelError::Inval);
+    }
+    if (len != 0) {
+        blockpool.UnmapRange(*entry, addr, len);
+    }
+    return SyscallResult::Ok(0);
+}
+
+// Matches kernel.c sys_blockpool_batch (0xffffffff82474dc0)
+SyscallResult SysBlockpoolBatch(KThread&, const BlockpoolBatchEntry* entries, s32 n, s32* index_out,
+                                s32 flags) {
+    u32 processed = 0;
+    const auto finish = [&](KernelError err) -> SyscallResult {
+        if (index_out != nullptr) {
+            *index_out = static_cast<s32>(processed);
+        }
+        return err == KernelError::Ok ? SyscallResult::Ok(0) : SyscallResult::Err(err);
+    };
+
+    if (flags != 0 || n < 0) {
+        return finish(KernelError::Inval);
+    }
+    if (n == 0) {
+        return finish(KernelError::Ok);
+    }
+    if (entries == nullptr) {
+        return finish(KernelError::Fault);
+    }
+
+    auto* memory = Memory::Instance();
+    auto& vm_map = memory->GetVmMap();
+    auto& blockpool = memory->GetBlockpool();
+
+    BlockpoolBatchEntry cur = entries[0];
+    std::shared_lock lk{vm_map.lock};
+    auto [entry, found] = vm_map.LookupEntryReadOnly(cur.commit.addr);
+    if (!found || !entry->IsBlockpool()) {
+        return finish(KernelError::Inval);
+    }
+
+    const VAddr vm_start = entry->start;
+    const VAddr vm_end = entry->end;
+    const VAddr obj_base = entry->start - entry->offset;
+    const auto valid_range = [&](VAddr addr, u64 len) -> bool {
+        return addr >= vm_start && addr < vm_end && len <= vm_end - addr &&
+               ((addr | len) & 0xffffULL) == 0;
+    };
+
+    const u32 count = static_cast<u32>(n);
+    KernelError ret = KernelError::Ok;
+    for (u32 i = 0; i < count; ++i) {
+        if (i != 0) {
+            cur = entries[i];
+        }
+        processed = i;
+
+        switch (cur.op) {
+        case BlockpoolBatchOp::Commit: {
+            const VAddr addr = cur.commit.addr;
+            const u64 len = cur.commit.len;
+            const u8 prot = cur.commit.prot;
+            const u8 mtype = cur.commit.type;
+            if ((prot & ~0x33U) != 0 || !valid_range(addr, len) || cur.flags != 0 ||
+                !IsValidBlockpoolType(mtype)) {
+                ret = KernelError::Inval;
+                break;
+            }
+            if (mtype == 10 && (prot & 0x22U) != 0) {
+                ret = KernelError::Acces;
+                break;
+            }
+            if (len != 0) {
+                if (blockpool.HasCommittedBlocks(*entry, addr, len)) {
+                    ret = KernelError::Busy;
+                    break;
+                }
+                if (!blockpool.Map(*entry, addr, len, static_cast<MemoryProt>(prot),
+                                   static_cast<s32>(mtype))) {
+                    ret = KernelError::NoMem;
+                    break;
+                }
+            }
+            break;
+        }
+        case BlockpoolBatchOp::Decommit: {
+            const VAddr addr = cur.decommit.addr;
+            const u64 len = cur.decommit.len;
+            if (!valid_range(addr, len) || cur.flags != 0) {
+                ret = KernelError::Inval;
+                break;
+            }
+            if (len != 0) {
+                blockpool.UnmapRange(*entry, addr, len);
+            }
+            break;
+        }
+        case BlockpoolBatchOp::Protect: {
+            const VAddr addr = cur.protect.addr;
+            const u64 len = cur.protect.len;
+            const u8 prot = cur.protect.prot;
+            if ((prot & ~0x33U) != 0 || !valid_range(addr, len) || cur.flags != 0) {
+                ret = KernelError::Inval;
+                break;
+            }
+            if (len != 0) {
+                ret = blockpool.Protect(*entry, Blockpool::ToBlocks(addr - obj_base),
+                                        Blockpool::ToBlocks(addr + len - obj_base),
+                                        static_cast<MemoryProt>(prot));
+            }
+            break;
+        }
+        case BlockpoolBatchOp::TypeProtect: {
+            const VAddr addr = cur.type_protect.addr;
+            const u64 len = cur.type_protect.len;
+            const u8 prot = cur.type_protect.prot;
+            const u8 mtype = cur.type_protect.type;
+            if ((prot & ~0x33U) != 0 || !valid_range(addr, len) || cur.flags != 0 ||
+                !IsValidBlockpoolType(mtype)) {
+                ret = KernelError::Inval;
+                break;
+            }
+            if (len != 0) {
+                blockpool.TypeProtect(*entry, Blockpool::ToBlocks(addr - obj_base),
+                                      Blockpool::ToBlocks(addr + len - obj_base),
+                                      static_cast<DmemMemoryType>(mtype),
+                                      static_cast<MemoryProt>(prot));
+            }
+            break;
+        }
+        case BlockpoolBatchOp::Move: {
+            const VAddr dst = cur.move.dst;
+            const VAddr src = cur.move.src;
+            const u64 len = cur.move.len;
+            if (!valid_range(dst, len) || !valid_range(src, len) || cur.flags != 0) {
+                ret = KernelError::Inval;
+                break;
+            }
+            if (src != dst && len != 0) {
+                ret = blockpool.Move(*entry, dst, src, len);
+            }
+            break;
+        }
+        default:
+            ret = KernelError::NotSup;
+            break;
+        }
+
+        if (ret != KernelError::Ok) {
+            return finish(ret);
+        }
+        processed = i + 1;
+    }
+
+    return finish(KernelError::Ok);
 }
 
 } // namespace Core

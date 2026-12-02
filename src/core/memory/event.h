@@ -35,6 +35,9 @@ SyscallResult SysKevent(KThread& td, s32 fd, const Kevent* changelist, s32 nchan
 // Called on close(fd) for DTYPE_KQUEUE descriptors (matches kernel.c kqueue_close)
 KernelError KqueueClose(s32 fd);
 
+// Detaches and drops all fd-backed knotes referencing fd across open kqueues (matches kernel.c knote_fdclose)
+void KnoteFdClose(s32 fd);
+
 // Returns true if fd refers to an open kernel kqueue
 bool HasKqueue(s32 fd);
 

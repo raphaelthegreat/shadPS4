@@ -29,6 +29,22 @@ KernelError SysMprotect(KThread&, VAddr addr, u64 len, u32 prot) {
     return memory->Protect(start, alen, eff_prot);
 }
 
+// Matches kernel.c sys_mlock (203, 0xffffffff822f1070)
+KernelError SysMlock(KThread&, VAddr addr, u64 len) {
+    const VAddr last = addr + len;
+    if (last < addr) {
+        return KernelError::Inval;
+    }
+    const VAddr start = addr & ~u64{0x3fff};
+    const VAddr end = (last + 0x3fffULL) & ~u64{0x3fff};
+    if (end < addr) {
+        return KernelError::Inval;
+    }
+    auto* memory = Core::Memory::Instance();
+    const KernelError err = memory->GetVmMap().Wire(start, end, VmMapWireFlags::User);
+    return err == KernelError::Ok ? KernelError::Ok : KernelError::NoMem;
+}
+
 // Matches kernel.c sys_mname (0xffffffff822f0a50)
 KernelError SysMname(KThread&, VAddr addr, u64 len, const char* name) {
     auto* memory = Core::Memory::Instance();

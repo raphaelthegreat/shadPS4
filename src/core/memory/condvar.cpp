@@ -48,7 +48,9 @@ void CvWaitUnlock(Cv* cvp, Mtx* lock) {
         ++cvp->cv_waiters;
     }
     SleepqAdd(cvp, lock, cvp->cv_description, SleepqCondvar, 0);
-    MtxUnlock(lock);
+    if (lock != nullptr) {
+        MtxUnlock(lock);
+    }
     SleepqWait(cvp, 0);
 }
 

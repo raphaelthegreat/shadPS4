@@ -95,6 +95,10 @@ public:
 
     void Unmap(VmMapEntry& entry, VAddr addr, u64 size);
 
+    void UnmapRange(VmMapEntry& entry, VAddr addr, u64 size);
+
+    KernelError Move(VmMapEntry& entry, VAddr dst, VAddr src, u64 size);
+
     KernelError Protect(VmMapEntry& entry, u64 start_block, u64 end_block, MemoryProt prot);
 
     void TypeProtect(VmMapEntry& entry, u64 start_block, u64 end_block, DmemMemoryType mtype,
@@ -194,6 +198,53 @@ private:
 struct KThread;
 struct SyscallResult;
 
+enum class BlockpoolBatchOp : u32 {
+    Commit = 1,
+    Decommit = 2,
+    Protect = 3,
+    TypeProtect = 4,
+    Move = 5,
+};
+
+struct BlockpoolBatchEntry {
+    BlockpoolBatchOp op;
+    u32 flags;
+    union {
+        struct {
+            VAddr addr;
+            u64 len;
+            u8 prot;
+            u8 type;
+        } commit;
+        struct {
+            VAddr addr;
+            u64 len;
+        } decommit;
+        struct {
+            VAddr addr;
+            u64 len;
+            u8 prot;
+        } protect;
+        struct {
+            VAddr addr;
+            u64 len;
+            u8 prot;
+            u8 type;
+        } type_protect;
+        struct {
+            VAddr dst;
+            VAddr src;
+            u64 len;
+        } move;
+        u64 raw[3];
+    };
+};
+static_assert(sizeof(BlockpoolBatchEntry) == 0x20);
+
 SyscallResult SysBlockpoolOpen(KThread& td, u32 flags);
+SyscallResult SysBlockpoolMap(KThread& td, VAddr addr, u64 len, u32 mtype, u32 prot, s32 flags);
+SyscallResult SysBlockpoolUnmap(KThread& td, VAddr addr, u64 len, s32 flags);
+SyscallResult SysBlockpoolBatch(KThread& td, const BlockpoolBatchEntry* entries, s32 n,
+                                s32* index_out, s32 flags);
 
 } // namespace Core

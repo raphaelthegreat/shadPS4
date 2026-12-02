@@ -98,6 +98,7 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysFpathconf>(192, "sys_fpathconf");
     RegisterSyscall<&SysGetdirentries>(196, "sys_getdirentries");
     RegisterSyscall<&SysSysctl>(202, "sys___sysctl");
+    RegisterSyscall<&SysMlock>(203, "sys_mlock");
     RegisterSyscall<&SysFutimes>(206, "sys_futimes");
     RegisterSyscall<&SysClockGettime>(232, "sys_clock_gettime");
     RegisterSyscall<&SysClockSettime>(233, "sys_clock_settime");
@@ -185,6 +186,9 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysLocaltimeToUtc>(639, "sys_localtime_to_utc");
     RegisterSyscall<&SysDynlibGetObjMember>(649, "sys_dynlib_get_obj_member");
     RegisterSyscall<&SysBlockpoolOpen>(653, "sys_blockpool_open");
+    RegisterSyscall<&SysBlockpoolMap>(654, "sys_blockpool_map");
+    RegisterSyscall<&SysBlockpoolUnmap>(655, "sys_blockpool_unmap");
+    RegisterSyscall<&SysBlockpoolBatch>(657, "sys_blockpool_batch");
     RegisterSyscall<&SysFdatasync>(658, "sys_fdatasync");
     RegisterSyscall<&SysDynlibGetList2>(659, "sys_dynlib_get_list2");
     RegisterSyscall<&SysDynlibGetInfo2>(660, "sys_dynlib_get_info2");
