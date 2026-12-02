@@ -64,6 +64,7 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysIoctl>(54, "sys_ioctl");
     RegisterSyscall<&SysMunmap>(73, "sys_munmap");
     RegisterSyscall<&SysMprotect>(74, "sys_mprotect");
+    RegisterSyscall<&SysMadvise>(75, "sys_madvise");
     RegisterSyscall<&SysDup2>(90, "sys_dup2");
     RegisterSyscall<&SysFcntl>(92, "sys_fcntl");
     RegisterSyscall<&SysSelect>(93, "sys_select");

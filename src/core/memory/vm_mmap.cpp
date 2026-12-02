@@ -29,6 +29,31 @@ KernelError SysMprotect(KThread&, VAddr addr, u64 len, u32 prot) {
     return memory->Protect(start, alen, eff_prot);
 }
 
+// Matches kernel.c sys_madvise (75, 0xffffffff822f0a50 -> vm_mmap.c)
+KernelError SysMadvise(KThread&, VAddr addr, u64 len, s32 behav) {
+    const auto ubehav = static_cast<u32>(behav);
+    if (ubehav == 10) { // MADV_PROTECT
+        return KernelError::Perm;
+    }
+    if (ubehav >= 10) {
+        return KernelError::Inval;
+    }
+
+    auto* memory = Core::Memory::Instance();
+    auto& vm_map = memory->GetVmMap();
+    if (addr < vm_map.MinOffset()) {
+        return KernelError::Inval;
+    }
+    const VAddr end = addr + len;
+    if (end < addr || end > vm_map.MaxOffset()) {
+        return KernelError::Inval;
+    }
+
+    const VAddr aligned_start = addr & ~u64{0x3fff};
+    const VAddr aligned_end = (end + 0x3fffULL) & ~u64{0x3fff};
+    return vm_map.Madvise(aligned_start, aligned_end, ubehav);
+}
+
 // Matches kernel.c sys_mlock (203, 0xffffffff822f1070)
 KernelError SysMlock(KThread&, VAddr addr, u64 len) {
     const VAddr last = addr + len;

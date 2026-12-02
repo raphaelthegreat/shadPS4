@@ -86,6 +86,9 @@ enum class VmEntryFlags : u32 {
     NeedsCopy = 2,
     NoFault = 4,
     NoSync = 0x20,
+    BehavSequential = 0x40,
+    BehavRandom = 0x80,
+    BehavMask = 0xc0,
     NoCoalesce = 0x200,
     NoCoredump = 0x400,
     InTransition = 0x800,
@@ -262,6 +265,8 @@ public:
     void NameRange(VAddr start, VAddr end, std::string_view name);
 
     void Inherit(VAddr start, VAddr end, VmInherit inheritance);
+
+    KernelError Madvise(VAddr start, VAddr end, u32 behav);
 
     VAddr FindSpaceAligned(VAddr start, u64 length, u64 alignment);
 

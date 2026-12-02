@@ -937,6 +937,72 @@ void VmMap::Inherit(VAddr start, VAddr end, VmInherit inheritance) {
     }
 }
 
+// Matches kernel.c vm_map_madvise (0xffffffff82593d50)
+KernelError VmMap::Madvise(VAddr start, VAddr end, u32 behav) {
+    if (behav > 9) {
+        return KernelError::Inval;
+    }
+
+    const bool modify_map = ((0x3c7u >> behav) & 1u) != 0;
+    if (!modify_map) {
+        std::shared_lock lk{lock};
+        return KernelError::Ok;
+    }
+
+    std::scoped_lock lk{lock};
+
+    start = std::max(start, m_min_offset);
+    end = std::min(end, m_max_offset);
+    if (end < start) {
+        start = end;
+    }
+
+    auto [entry, found] = m_tree.LookupEntry(start);
+    if (!found) {
+        ++entry;
+    } else if (entry->start < start) {
+        ClipStart(entry, start);
+    }
+
+    for (; entry != m_tree.end() && entry->start < end; ++entry) {
+        if (True(entry->eflags & VmEntryFlags::IsSubMap)) {
+            continue;
+        }
+        if (entry->end > end) {
+            ClipEnd(entry, end);
+        }
+        switch (behav) {
+        case 0: // MADV_NORMAL
+            entry->eflags &= ~VmEntryFlags::BehavMask;
+            break;
+        case 1: // MADV_RANDOM
+            entry->eflags = (entry->eflags & ~VmEntryFlags::BehavMask) | VmEntryFlags::BehavRandom;
+            break;
+        case 2: // MADV_SEQUENTIAL
+            entry->eflags =
+                (entry->eflags & ~VmEntryFlags::BehavMask) | VmEntryFlags::BehavSequential;
+            break;
+        case 6: // MADV_NOSYNC
+            entry->eflags |= VmEntryFlags::NoSync;
+            break;
+        case 7: // MADV_AUTOSYNC
+            entry->eflags &= ~VmEntryFlags::NoSync;
+            break;
+        case 8: // MADV_NOCORE
+            entry->eflags |= VmEntryFlags::NoCoredump;
+            break;
+        case 9: // MADV_CORE
+            entry->eflags &= ~VmEntryFlags::NoCoredump;
+            break;
+        default:
+            break;
+        }
+        SimplifyEntry(entry);
+    }
+
+    return KernelError::Ok;
+}
+
 void VmMap::NameRange(VAddr start, VAddr end, std::string_view name) {
     start = std::max(start, m_min_offset);
     end = std::min(end, m_max_offset);

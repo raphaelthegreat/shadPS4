@@ -298,6 +298,14 @@ KernelError SysctlMachdepBasePs4Mode(SysctlOid* oidp, void*, intptr_t, SysctlReq
     return SysctlHandleInt(oidp, &base_ps4_mode, 0, req);
 }
 
+// Matches kernel.c sysctl__openpsid (kernel.c:494786)
+KernelError SysctlMachdepOpenPsId(SysctlOid*, void*, intptr_t, SysctlReq* req) {
+    static constexpr std::array<u8, 16> open_psid = {0x01, 0x02, 0x03, 0x04, 0x05, 0x06,
+                                                     0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c,
+                                                     0x0d, 0x0e, 0x0f, 0x10};
+    return req->oldfunc(req, open_psid.data(), open_psid.size());
+}
+
 KernelError SysctlDevCpu0Freq(SysctlOid* oidp, void*, intptr_t, SysctlReq* req) {
     s32 freq = IsGuestNeoMode() ? 2133 : 1594;
     return SysctlHandleInt(oidp, &freq, 0, req);
@@ -438,6 +446,8 @@ SysctlOid g_default_oids[] = {
     // machdep.*
     {&g_sysctl_node_machdep, nullptr, OidAuto, CtlTypeU64 | CtlFlagRd | CtlFlagMpsafe, nullptr, 0,
      "tsc_freq", &SysctlMachdepTscFreq, "QU", 0, 0, "Time Stamp Counter frequency"},
+    {&g_sysctl_node_machdep, nullptr, OidAuto, CtlTypeOpaque | CtlFlagRd | CtlFlagMpsafe, nullptr,
+     0, "openpsid", &SysctlMachdepOpenPsId, "S", 0, 0, "Open PSID"},
     {&g_sysctl_node_machdep, nullptr, OidAuto, CtlTypeNode | CtlFlagRw | CtlFlagMpsafe,
      &g_sysctl_node_machdep_bootparams, 0, "bootparams", nullptr, "N", 0, 0, "Boot parameters"},
     {&g_sysctl_node_machdep_bootparams, nullptr, OidAuto, CtlTypeInt | CtlFlagRd | CtlFlagMpsafe,
