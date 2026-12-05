@@ -28,9 +28,11 @@ namespace {
 using FDTable = Common::Singleton<Core::FileSys::HandleTable>;
 using Core::Net::Host::Error;
 
+s32* (*g_kernel_errno)(){};
+
 s64 Posix(s64 result) {
     if (result < 0) {
-        *Libraries::Kernel::__Error() = *sceNetErrnoLoc();
+        *g_kernel_errno() = *sceNetErrnoLoc();
         return -1;
     }
     return result;
@@ -51,7 +53,7 @@ private:
 
 s32 PosixError(int orbis_errno,
                const std::source_location where = std::source_location::current()) {
-    *Libraries::Kernel::__Error() = orbis_errno;
+    *g_kernel_errno() = orbis_errno;
     LogFailure(orbis_errno, where);
     return -1;
 }
@@ -62,7 +64,8 @@ bool IsNetObject(s32 fd) {
 
 } // namespace
 
-void InstallKernelIntegration() {
+void InstallKernelIntegration(s32* (*errno_slot)()) {
+    g_kernel_errno = errno_slot;
     // Every net object is a Socket entry, Core::Net knows the real kind.
     Core::Net::SetIdAllocator({
         .allocate =
@@ -77,7 +80,7 @@ void InstallKernelIntegration() {
             },
         .release = [](s32 fd) { FDTable::Instance()->DeleteHandle(fd); },
     });
-    SetKernelErrnoHook([](int orbis_errno) { *Libraries::Kernel::__Error() = orbis_errno; });
+    SetKernelErrnoHook([](int orbis_errno) { *g_kernel_errno() = orbis_errno; });
     SetSystemHooks({
         .is_online = [] { return EmulatorSettings.IsConnectedToNetwork(); },
         .mac_address =

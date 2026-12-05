@@ -4,11 +4,11 @@
 #include "common/assert.h"
 #include "common/elf_info.h"
 #include "core/libraries/kernel/orbis_error.h"
+#include "core/libraries/libs.h"
 #include "core/memory/address_space.h"
 #include "core/memory/blockpool.h"
 #include "core/memory/dmem_map.h"
 #include "core/memory/vm_map.h"
-#include "core/tls.h"
 #include "video_core/renderer_vulkan/vk_rasterizer.h"
 
 namespace Core {
@@ -184,7 +184,7 @@ bool VmMap::CoalescePrev(Tree::iterator prev, VAddr start, VAddr end, MemoryProt
 
     const u64 prev_object_end = prev->offset + prev->Size();
     if (const auto& prev_object = prev->object) {
-        if (prev_object->type != VmObjectType::Default) {
+        if (prev_object->type != VmObjectType::Default || prev_object->anon.host_backed) {
             return false;
         }
         if (prev_object.use_count() > 1 && prev_object->size != prev_object_end) {
@@ -319,8 +319,9 @@ s32 VmMap::MapMemory(VAddr* out_addr, u64 size, MemoryProt prot, MemoryProt max_
         }
 
         auto [prev, found] = LookupEntry(addr);
-        const bool fresh_anon = !object || (True(flags & MemoryMapFlags::Anon) &&
-                                            object->type == VmObjectType::Default);
+        const bool fresh_anon =
+            !object || (True(flags & MemoryMapFlags::Anon) &&
+                        object->type == VmObjectType::Default && !object->anon.host_backed);
         if (fresh_anon && False(flags & MemoryMapFlags::Stack) &&
             CoalescePrev(prev, addr, addr + size, prot, max_prot, eflags, budget_ptype, object,
                          offset)) {
@@ -339,6 +340,10 @@ s32 VmMap::MapMemory(VAddr* out_addr, u64 size, MemoryProt prot, MemoryProt max_
                 object->vnode.file->handle->Map(addr, size, offset, flags, prot);
                 break;
             case VmObjectType::Default: {
+                if (object->anon.host_backed) {
+                    impl.Map(addr, size, -1, True(prot & MemoryProt::CpuExec));
+                    break;
+                }
                 object->ForEachBacking(entry->offset, size,
                                        [&](u64 phys_addr, u64 size, u64 map_offset) {
                                            impl.Map(addr + map_offset, size, phys_addr,
@@ -647,7 +652,7 @@ s32 VmMap::Protect(DmemManager& dmem, VAddr start, VAddr end, MemoryProt new_pro
             constexpr auto WriteProt = MemoryProt::CpuWrite | MemoryProt::GpuWrite;
             if (False(old & WriteProt) && True(entry->protection & WriteProt) &&
                 True(entry->eflags & VmEntryFlags::CopyOnWrite) && entry->wired_count != 0 &&
-                entry->object->IsPageable()) {
+                entry->object->IsPageable() && entry->object->type != VmObjectType::Self) {
                 ReplaceObject(std::addressof(*entry));
                 entry->eflags &= ~(VmEntryFlags::CopyOnWrite | VmEntryFlags::NeedsCopy);
             }
@@ -829,7 +834,8 @@ s32 VmMap::Wire(VAddr start, VAddr end, VmMapWireFlags flags) {
         }
 
         if (!entry->object ||
-            (entry->object->IsPageable() && True(entry->eflags & VmEntryFlags::NeedsCopy) &&
+            (entry->object->IsPageable() && entry->object->type != VmObjectType::Self &&
+             True(entry->eflags & VmEntryFlags::NeedsCopy) &&
              True(entry->protection & MemoryProt::CpuWrite))) {
             ReplaceObject(std::addressof(*entry));
             entry->eflags &= ~VmEntryFlags::NeedsCopy;

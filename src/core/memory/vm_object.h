@@ -41,11 +41,14 @@ struct VmObject {
     u64 size;
     VmObjectFlags flags{VmObjectFlags::OneMapping};
     BudgetPtype budget_ptype{BudgetPtype::Invalid};
+    VmContainer vm_container{VmContainer::System};
     struct {
         std::vector<PhysRange> backing;
+        bool host_backed{};
     } anon;
     struct {
         FileSys::File* file;
+        char name[16]{};
     } vnode;
     struct {
         std::vector<DmemBlock> blocks;
