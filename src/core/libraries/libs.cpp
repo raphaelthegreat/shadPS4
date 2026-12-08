@@ -135,7 +135,6 @@ static constexpr HleSysModule HLE_LIBRARIES[] = {
     {"libSceSaveData.sprx", Libraries::SaveData::RegisterLib},
     {"libSceSaveDataDialog.sprx", Libraries::SaveData::Dialog::RegisterLib},
     {"libSceSsl2.sprx", Libraries::Ssl2::RegisterLib},
-    {"libSceSysmodule.sprx", Libraries::SysModule::RegisterLib},
     {"libSceNpCommerce.sprx", Libraries::Np::NpCommerce::RegisterLib},
     {"libSceNpCommon.sprx", Libraries::Np::NpCommon::RegisterLib},
     {"libSceNpManager.sprx", Libraries::Np::NpManager::RegisterLib},
@@ -204,6 +203,7 @@ static constexpr HleSysModule HLE_LIBRARIES[] = {
 };
 
 static constexpr HleSysModule ALLOWED_LLE_MODULES[] = {
+    {"libSceSysmodule.sprx", Libraries::SysModule::RegisterLib},
     {"libSceNgs2.sprx", &Libraries::Ngs2::RegisterLib},
     {"libSceUlt.sprx", nullptr},
     {"libSceAvPlayer.sprx", &Libraries::AvPlayer::RegisterLib},

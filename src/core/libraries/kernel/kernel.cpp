@@ -217,8 +217,7 @@ s32 PS4_SYSV_ABI kernel_ioctl(s32 fd, u32 cmd, void* arg) {
 }
 
 const char* PS4_SYSV_ABI sceKernelGetFsSandboxRandomWord() {
-    const char* path = "sys";
-    return path;
+    return Core::CurProc().p_randomized_path.c_str();
 }
 
 s32 PS4_SYSV_ABI _sigprocmask() {

@@ -10,7 +10,6 @@
 #include <shared_mutex>
 #include <system_error>
 #include <fmt/format.h>
-#include "common/alignment.h"
 #include "common/elf_info.h"
 #include "common/io_file.h"
 #include "common/logging/log.h"
@@ -19,7 +18,6 @@
 #include "common/singleton.h"
 #include "core/aerolib/aerolib.h"
 #include "core/devtools/widget/module_list.h"
-#include "core/emulator_settings.h"
 #include "core/file_sys/fs.h"
 #include "core/kernel/dynlib.h"
 #include "core/kernel/kernel.h"
@@ -28,7 +26,6 @@
 #include "core/libraries/kernel/kernel.h"
 #include "core/libraries/kernel/memory.h"
 #include "core/libraries/kernel/threads.h"
-#include "core/libraries/sysmodule/sysmodule_internal.h"
 #include "core/signals.h"
 
 namespace Core {
