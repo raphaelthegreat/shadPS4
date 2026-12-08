@@ -3,14 +3,17 @@
 
 #pragma once
 
+#include <array>
 #include <atomic>
 #include <filesystem>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 #include "common/enum.h"
 #include "common/sx_lock.h"
 #include "core/kernel/queue.h"
+#include "core/kernel/thr.h"
 #include "core/libraries/kernel/threads.h"
 #include "core/libraries/libs.h"
 #include "core/loader/elf.h"
@@ -441,11 +444,40 @@ private:
 };
 
 struct Proc {
+    Proc() {
+        for (auto& act : p_sigacts) {
+            act.flags = SigActionFlags::Restart;
+        }
+        SigQueueInit(p_sigqueue, this);
+    }
+    ~Proc() {
+        {
+            std::scoped_lock lk{p_threads_mtx};
+            while (KThread* td = p_threads.pop_front()) {
+                td->td_proc = nullptr;
+            }
+            p_numthreads = 0;
+        }
+        SigQueueFlush(p_sigqueue);
+    }
+
+    s32 p_pid{0xBAD1};
     DynlibsInfo p_dynlib;
     Libraries::HleModuleRegistry hle_modules;
     Core::NativeThread main_thread;
     VAddr initial_stack_start{};
     u64 initial_stack_size{};
+    std::mutex p_threads_mtx;
+    Tailq<KThread, &KThread::td_plist_next, &KThread::td_plist_prev> p_threads;
+    s32 p_numthreads{0};
+    std::atomic<s32> next_tid{100001};
+    std::string p_comm;
+    std::mutex p_sigacts_mtx;
+    std::array<SigAction, MaxSignals> p_sigacts{};
+    SigSet ps_sigignore{{0x18488000u, 0, 0, 0}}; // SIGURG | SIGCHLD | SIGIO | SIGWINCH | SIGINFO
+    std::mutex p_sigqueue_mtx;
+    SigQueue p_sigqueue;
+    std::atomic<s32> p_pendingcnt{0};
 };
 
 Proc& CurProc();

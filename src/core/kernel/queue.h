@@ -172,6 +172,19 @@ public:
         return {};
     }
 
+    // TAILQ_INSERT_HEAD
+    T& push_front(T& entry) {
+        entry.*Next = first;
+        if (first != nullptr) {
+            first->*Prev = &(entry.*Next);
+        } else {
+            last = &(entry.*Next);
+        }
+        first = &entry;
+        entry.*Prev = &first;
+        return entry;
+    }
+
     // TAILQ_INSERT_TAIL
     T& push_back(T& entry) {
         entry.*Next = nullptr;

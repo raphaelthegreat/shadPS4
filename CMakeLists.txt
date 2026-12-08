@@ -1064,15 +1064,30 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/blockpool.cpp
          src/core/kernel/blockpool.h
          src/core/kernel/budget.h
+         src/core/kernel/condvar.cpp
+         src/core/kernel/condvar.h
          src/core/kernel/dmem_map.cpp
          src/core/kernel/dmem_map.h
          src/core/kernel/errno.h
          src/core/kernel/kernel.cpp
          src/core/kernel/kernel.h
+         src/core/kernel/mutex.cpp
+         src/core/kernel/mutex.h
+         src/core/kernel/platform.cpp
+         src/core/kernel/platform.h
          src/core/kernel/flexible_pool.h
          src/core/kernel/rmap_splay_tree.h
          src/core/kernel/queue.h
+         src/core/kernel/sleepqueue.cpp
+         src/core/kernel/sleepqueue.h
          src/core/kernel/splay_tree.h
+         src/core/kernel/syscalls.h
+         src/core/kernel/thr.cpp
+         src/core/kernel/thr.h
+         src/core/kernel/time.cpp
+         src/core/kernel/time.h
+         src/core/kernel/umtx.cpp
+         src/core/kernel/umtx.h
          src/core/kernel/vm_map.cpp
          src/core/kernel/vm_map.h
          src/core/kernel/vm_object.h

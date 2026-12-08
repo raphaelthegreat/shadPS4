@@ -42,8 +42,8 @@ static LONG WINAPI SignalHandler(EXCEPTION_POINTERS* pExp) noexcept {
         address = pExp->ExceptionRecord->ExceptionAddress;
     }
 
-    Ucontext guest_context{pExp->ContextRecord};
-    Siginfo guest_info{
+    Libraries::Kernel::Ucontext guest_context{pExp->ContextRecord};
+    Libraries::Kernel::Siginfo guest_info{
         ._si_signo = 0,
         ._si_errno = 0,
         ._si_code = POSIX_SI_NOINFO,
@@ -254,17 +254,17 @@ void SignalHandler(int sig, siginfo_t* info, void* raw_context) {
 
     auto* code_address = Common::GetRip(raw_context);
 
-    Ucontext context{info, reinterpret_cast<ucontext_t*>(raw_context)};
-    Siginfo guest_info{};
+    Libraries::Kernel::Ucontext context{info, reinterpret_cast<ucontext_t*>(raw_context)};
+    Libraries::Kernel::Siginfo guest_info{};
     if (info) {
-        guest_info = *reinterpret_cast<Siginfo*>(info);
+        guest_info = *reinterpret_cast<Libraries::Kernel::Siginfo*>(info);
         guest_info._si_signo = sig == SIGUSR1 ? 0 : NativeToOrbisSignal(info->si_signo);
         guest_info._si_errno = NativeToPosixErrno(info->si_errno);
         guest_info._si_code = NativeSiCodeToGuest(sig, info->si_code);
         guest_info._si_addr = (void*)context.uc_mcontext.mc_rip;
     }
-    Siginfo* info_p = info ? &guest_info : nullptr;
-    Ucontext* context_p = raw_context ? &context : nullptr;
+    Libraries::Kernel::Siginfo* info_p = info ? &guest_info : nullptr;
+    Libraries::Kernel::Ucontext* context_p = raw_context ? &context : nullptr;
 
     switch (sig) {
     case SIGSEGV:
