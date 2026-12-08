@@ -14,6 +14,7 @@
 #include "core/kernel/platform.h"
 #include "core/kernel/process.h"
 #include "core/kernel/prot.h"
+#include "core/kernel/sys_generic.h"
 #include "core/kernel/syscalls.h"
 #include "core/kernel/regmgr.h"
 #include "core/kernel/sysctl.h"
@@ -47,6 +48,7 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysDup>(41, "sys_dup");
     RegisterSyscall<&SysPipe>(42, "sys_pipe");
     RegisterSyscall<&SysSigaltstack>(53, "sys_sigaltstack");
+    RegisterSyscall<&SysIoctl>(54, "sys_ioctl");
     RegisterSyscall<&SysMunmap>(73, "sys_munmap");
     RegisterSyscall<&SysMprotect>(74, "sys_mprotect");
     RegisterSyscall<&SysMadvise>(75, "sys_madvise");

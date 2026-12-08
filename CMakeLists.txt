@@ -1097,6 +1097,8 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/splay_tree.h
          src/core/kernel/sx.cpp
          src/core/kernel/sx.h
+         src/core/kernel/sys_generic.cpp
+         src/core/kernel/sys_generic.h
          src/core/kernel/syscalls.cpp
          src/core/kernel/syscalls.h
          src/core/kernel/sysctl.cpp
