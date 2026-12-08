@@ -12,8 +12,10 @@
 #include <vector>
 #include "common/enum.h"
 #include "common/sx_lock.h"
+#include "core/kernel/orbis_idt.h"
 #include "core/kernel/queue.h"
 #include "core/kernel/thr.h"
+#include "core/kernel/refcount.h"
 #include "core/libraries/kernel/threads.h"
 #include "core/libraries/libs.h"
 #include "core/loader/elf.h"
@@ -510,6 +512,7 @@ struct Proc {
     KernelAppInfo app_info{};
     bool app_info_initialized{};
     KernelAuthInfo cr_authinfo{};
+    IdTable p_id_set;
     std::mutex p_threads_mtx;
     Tailq<KThread, &KThread::td_plist_next, &KThread::td_plist_prev> p_threads;
     s32 p_numthreads{0};

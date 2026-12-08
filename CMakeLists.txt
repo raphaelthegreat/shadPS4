@@ -1074,9 +1074,13 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/kernel.h
          src/core/kernel/mutex.cpp
          src/core/kernel/mutex.h
+         src/core/kernel/namedobj.cpp
+         src/core/kernel/namedobj.h
          src/core/kernel/nid.h
          src/core/kernel/orbis_budget.cpp
          src/core/kernel/orbis_budget.h
+         src/core/kernel/orbis_idt.cpp
+         src/core/kernel/orbis_idt.h
          src/core/kernel/platform.cpp
          src/core/kernel/platform.h
          src/core/kernel/prot.cpp
@@ -1089,6 +1093,8 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/sleepqueue.cpp
          src/core/kernel/sleepqueue.h
          src/core/kernel/splay_tree.h
+         src/core/kernel/sx.cpp
+         src/core/kernel/sx.h
          src/core/kernel/syscalls.cpp
          src/core/kernel/syscalls.h
          src/core/kernel/sysctl.cpp

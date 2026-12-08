@@ -9,6 +9,7 @@
 #include "core/kernel/dmem_map.h"
 #include "core/kernel/dynlib.h"
 #include "core/kernel/errno.h"
+#include "core/kernel/namedobj.h"
 #include "core/kernel/orbis_budget.h"
 #include "core/kernel/platform.h"
 #include "core/kernel/prot.h"
@@ -65,6 +66,8 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysRegMgrCall>(532, "sys_regmgr_call");
     RegisterSyscall<&SysQueryMemoryProtection>(547, "sys_query_memory_protection");
     RegisterSyscall<&SysBatchMap>(548, "sys_batch_map");
+    RegisterSyscall<&SysNamedObjCreate>(557, "sys_namedobj_create");
+    RegisterSyscall<&SysNamedObjDelete>(558, "sys_namedobj_delete");
     RegisterSyscall<&SysVirtualQuery>(572, "sys_virtual_query");
     RegisterSyscall<&SysIsInSandbox>(585, "sys_is_in_sandbox");
     RegisterSyscall<&SysDmemContainer>(586, "sys_dmem_container");

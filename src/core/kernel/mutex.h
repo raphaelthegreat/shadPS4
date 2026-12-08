@@ -25,12 +25,15 @@ DECLARE_ENUM_FLAG_OPERATORS(MtxOpts)
 
 enum class LoFlags : u32 {
     None = 0x00000000u,
+    NoAdaptive = 0x00000010u,
     Initialized = 0x00010000u,
     Witness = 0x00020000u,
     Quiet = 0x00040000u,
     Recursable = 0x00080000u,
     Sleepable = 0x00100000u,
+    DupOk = 0x00400000u,
     Spin = 0x01000000u,
+    NoProfile = 0x10000000u,
 };
 DECLARE_ENUM_FLAG_OPERATORS(LoFlags)
 

@@ -311,7 +311,7 @@ KernelError SigQueueAdd(SigQueue& sq, s32 sig, KSigInfo* ksi);
 s32 SigQueueGet(SigQueue& sq, s32 sig, KSigInfo* ksi);
 void SigQueueDelete(SigQueue& sq, s32 sig);
 
-struct KThread : TailqEntry<KThread> {
+struct alignas(16) KThread : TailqEntry<KThread> {
     KThread();
     ~KThread();
 
@@ -334,6 +334,7 @@ struct KThread : TailqEntry<KThread> {
     TdInhibitors td_inhibitors{TdInhibitors::None};
     s32 td_intrval{};
     s16 td_locks{};
+    s16 td_slp_locks{};
     s32 td_sqqueue{};
     SleepQueue* td_sleepqueue{};
     UmtxQ* td_umtxq{};
