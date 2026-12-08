@@ -7,6 +7,7 @@
 #include "common/logging/log.h"
 #include "common/scope_exit.h"
 #include "core/kernel/blockpool.h"
+#include "core/kernel/context.h"
 #include "core/kernel/dmem_map.h"
 #include "core/kernel/dynlib.h"
 #include "core/kernel/errno.h"
@@ -99,6 +100,9 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysFstatfs>(397, "sys_fstatfs");
     RegisterSyscall<&SysSigaction>(416, "sys_sigaction");
     RegisterSyscall<&SysSigreturn>(417, "sys_sigreturn");
+    RegisterSyscall<&SysGetcontext>(421, "sys_getcontext");
+    RegisterSyscall<&SysSetcontext>(422, "sys_setcontext");
+    RegisterSyscall<&SysSwapcontext>(423, "sys_swapcontext");
     RegisterSyscall<&SysSigwait>(429, "sys_sigwait");
     RegisterSyscall<&SysThrExit>(431, "sys_thr_exit");
     RegisterSyscall<&SysThrSelf>(432, "sys_thr_self");

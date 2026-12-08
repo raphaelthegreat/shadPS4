@@ -1067,6 +1067,8 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/blockpool.h
          src/core/kernel/condvar.cpp
          src/core/kernel/condvar.h
+         src/core/kernel/context.cpp
+         src/core/kernel/context.h
          src/core/kernel/dmem_map.cpp
          src/core/kernel/dmem_map.h
          src/core/kernel/errno.h
