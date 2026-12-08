@@ -10,6 +10,7 @@
 #include "core/kernel/dynlib.h"
 #include "core/kernel/errno.h"
 #include "core/kernel/platform.h"
+#include "core/kernel/prot.h"
 #include "core/kernel/syscalls.h"
 #include "core/kernel/sysctl.h"
 #include "core/kernel/thr.h"
@@ -28,6 +29,7 @@ std::array<SyscallEntry, MaxSyscalls> g_sysent{};
 std::once_flag g_syscalls_init_flag;
 
 void RegisterDefaultSyscalls() {
+    RegisterSyscall<&SysGetPid>(20, "sys_getpid");
     RegisterSyscall<&SysSigaltstack>(53, "sys_sigaltstack");
     RegisterSyscall<&SysMunmap>(73, "sys_munmap");
     RegisterSyscall<&SysMprotect>(74, "sys_mprotect");
@@ -61,7 +63,9 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysQueryMemoryProtection>(547, "sys_query_memory_protection");
     RegisterSyscall<&SysBatchMap>(548, "sys_batch_map");
     RegisterSyscall<&SysVirtualQuery>(572, "sys_virtual_query");
+    RegisterSyscall<&SysIsInSandbox>(585, "sys_is_in_sandbox");
     RegisterSyscall<&SysDmemContainer>(586, "sys_dmem_container");
+    RegisterSyscall<&SysGetAuthInfo>(587, "sys_get_authinfo");
     RegisterSyscall<&SysMname>(588, "sys_mname");
     RegisterSyscall<&SysDynlibDlsym>(591, "sys_dynlib_dlsym");
     RegisterSyscall<&SysDynlibGetList>(592, "sys_dynlib_get_list");

@@ -1077,6 +1077,8 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/mutex.h
          src/core/kernel/platform.cpp
          src/core/kernel/platform.h
+         src/core/kernel/prot.cpp
+         src/core/kernel/prot.h
          src/core/kernel/flexible_pool.h
          src/core/kernel/rmap_splay_tree.h
          src/core/kernel/queue.h

@@ -464,6 +464,22 @@ struct KernelAppInfo {
 };
 static_assert(sizeof(KernelAppInfo) == 0x48);
 
+enum class ProcType : s32 {
+    Invalid = -1,
+    BigApp = 0,
+    MiniApp = 1,
+    System = 2,
+    NonGameMiniApp = 3,
+};
+
+struct KernelAuthInfo {
+    u64 app_type{};
+    u64 app_caps[4]{0x2000000000000000ULL, 0, 0, 0};
+    u64 app_attrs[4]{};
+    u64 unknown[8]{};
+};
+static_assert(sizeof(KernelAuthInfo) == 0x88);
+
 struct Proc {
     Proc() {
         for (auto& act : p_sigacts) {
@@ -483,7 +499,9 @@ struct Proc {
     }
 
     s32 p_pid{0xBAD1};
+    ProcType p_ptype{ProcType::BigApp};
     s32 p_direct_pool_id{1};
+    bool p_in_sandbox{true};
     DynlibsInfo p_dynlib;
     Libraries::HleModuleRegistry hle_modules;
     Core::NativeThread main_thread;
@@ -491,6 +509,7 @@ struct Proc {
     u64 initial_stack_size{};
     KernelAppInfo app_info{};
     bool app_info_initialized{};
+    KernelAuthInfo cr_authinfo{};
     std::mutex p_threads_mtx;
     Tailq<KThread, &KThread::td_plist_next, &KThread::td_plist_prev> p_threads;
     s32 p_numthreads{0};
