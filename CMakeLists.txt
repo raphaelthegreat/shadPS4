@@ -1070,6 +1070,8 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/dmem_map.cpp
          src/core/kernel/dmem_map.h
          src/core/kernel/errno.h
+         src/core/kernel/event.cpp
+         src/core/kernel/event.h
          src/core/kernel/kernel.cpp
          src/core/kernel/kernel.h
          src/core/kernel/mutex.cpp
@@ -1090,6 +1092,8 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/prot.cpp
          src/core/kernel/prot.h
          src/core/kernel/flexible_pool.h
+         src/core/kernel/hrtimer.cpp
+         src/core/kernel/hrtimer.h
          src/core/kernel/rmap_splay_tree.h
          src/core/kernel/queue.h
          src/core/kernel/regmgr.cpp
@@ -1109,6 +1113,7 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/thr.h
          src/core/kernel/time.cpp
          src/core/kernel/time.h
+         src/core/kernel/timeout.cpp
          src/core/kernel/umtx.cpp
          src/core/kernel/umtx.h
          src/core/kernel/vfs_syscalls.cpp

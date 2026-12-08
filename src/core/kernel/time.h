@@ -35,6 +35,12 @@ struct KernelTimesec {
 };
 static_assert(sizeof(KernelTimesec) == 16);
 
+struct KernelBintime {
+    s64 sec;
+    u64 frac;
+};
+static_assert(sizeof(KernelBintime) == 16);
+
 enum class Clock : s32 {
     Realtime = 0,
     Virtual = 1,
@@ -61,6 +67,19 @@ constexpr s32 KernelHz = 1000;
 constexpr s32 KernelTickUs = 1'000'000 / KernelHz;
 
 s32 TvToHz(const KernelTimeval* tv);
+void TimevalAdd(KernelTimeval* t1, const KernelTimeval* t2);
+void TimevalSub(KernelTimeval* t1, const KernelTimeval* t2);
+bool TimevalLess(const KernelTimeval& a, const KernelTimeval& b);
+
+void GetMicroUptime(KernelTimeval* tv);
+void BinUptime(KernelBintime* bt);
+void BintimeAdd(KernelBintime* bt, const KernelBintime* bt2);
+void BintimeSub(KernelBintime* bt, const KernelBintime* bt2);
+bool BintimeLess(const KernelBintime& a, const KernelBintime& b);
+void BintimeToTimespec(const KernelBintime* bt, KernelTimespec* ts);
+void TimespecToBintime(const KernelTimespec* ts, KernelBintime* bt);
+void BintimeToTimeval(const KernelBintime* bt, KernelTimeval* tv);
+u64 BintimeDiffNs(const KernelBintime& target, const KernelBintime& now);
 
 KernelError KernClockGettime(Clock clock_id, s64& tv_sec, s64& tv_nsec);
 

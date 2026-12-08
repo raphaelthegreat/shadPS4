@@ -10,6 +10,7 @@
 #include "core/kernel/dmem_map.h"
 #include "core/kernel/dynlib.h"
 #include "core/kernel/errno.h"
+#include "core/kernel/event.h"
 #include "core/kernel/namedobj.h"
 #include "core/kernel/orbis_budget.h"
 #include "core/kernel/orbis_sem.h"
@@ -89,6 +90,8 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysSigprocmask>(340, "sys_sigprocmask");
     RegisterSyscall<&SysSigsuspend>(341, "sys_sigsuspend");
     RegisterSyscall<&SysSigpending>(343, "sys_sigpending");
+    RegisterSyscall<&SysKqueue>(362, "sys_kqueue");
+    RegisterSyscall<&SysKevent>(363, "sys_kevent");
     RegisterSyscall<&SysStatfs>(396, "sys_statfs");
     RegisterSyscall<&SysFstatfs>(397, "sys_fstatfs");
     RegisterSyscall<&SysSigaction>(416, "sys_sigaction");

@@ -341,6 +341,113 @@ s32 TvToHz(const KernelTimeval* tv) {
     return ticks == 0 ? 1 : static_cast<s32>(ticks);
 }
 
+void TimevalAdd(KernelTimeval* t1, const KernelTimeval* t2) {
+    t1->tv_sec += t2->tv_sec;
+    t1->tv_usec += t2->tv_usec;
+    if (t1->tv_usec < 0) {
+        t1->tv_sec -= 1;
+        t1->tv_usec += 1'000'000;
+    } else if (t1->tv_usec >= 1'000'000) {
+        t1->tv_sec += 1;
+        t1->tv_usec -= 1'000'000;
+    }
+}
+
+void TimevalSub(KernelTimeval* t1, const KernelTimeval* t2) {
+    t1->tv_sec -= t2->tv_sec;
+    t1->tv_usec -= t2->tv_usec;
+    if (t1->tv_usec < 0) {
+        t1->tv_sec -= 1;
+        t1->tv_usec += 1'000'000;
+    } else if (t1->tv_usec >= 1'000'000) {
+        t1->tv_sec += 1;
+        t1->tv_usec -= 1'000'000;
+    }
+}
+
+bool TimevalLess(const KernelTimeval& a, const KernelTimeval& b) {
+    return (a.tv_sec != b.tv_sec) ? (a.tv_sec < b.tv_sec) : (a.tv_usec < b.tv_usec);
+}
+
+void GetMicroUptime(KernelTimeval* tv) {
+    KernelBintime bt{};
+    BinUptime(&bt);
+    BintimeToTimeval(&bt, tv);
+}
+
+void BinUptime(KernelBintime* bt) {
+#ifdef _WIN32
+    static const s64 freq = [] {
+        LARGE_INTEGER pf{};
+        QueryPerformanceFrequency(&pf);
+        return pf.QuadPart > 0 ? pf.QuadPart : 1;
+    }();
+    LARGE_INTEGER pc{};
+    QueryPerformanceCounter(&pc);
+    const KernelTimespec ts{
+        .tv_sec = pc.QuadPart / freq,
+        .tv_nsec = ((pc.QuadPart % freq) * 1'000'000'000LL) / freq,
+    };
+#else
+    timespec host_ts{};
+    clock_gettime(CLOCK_MONOTONIC, &host_ts);
+    const KernelTimespec ts{
+        .tv_sec = host_ts.tv_sec,
+        .tv_nsec = host_ts.tv_nsec,
+    };
+#endif
+    TimespecToBintime(&ts, bt);
+}
+
+void BintimeAdd(KernelBintime* bt, const KernelBintime* bt2) {
+    const u64 u = bt->frac;
+    bt->frac += bt2->frac;
+    if (u > bt->frac) {
+        ++bt->sec;
+    }
+    bt->sec += bt2->sec;
+}
+
+void BintimeSub(KernelBintime* bt, const KernelBintime* bt2) {
+    const u64 u = bt->frac;
+    bt->frac -= bt2->frac;
+    if (u < bt->frac) {
+        --bt->sec;
+    }
+    bt->sec -= bt2->sec;
+}
+
+bool BintimeLess(const KernelBintime& a, const KernelBintime& b) {
+    return (a.sec != b.sec) ? (a.sec < b.sec) : (a.frac < b.frac);
+}
+
+void BintimeToTimespec(const KernelBintime* bt, KernelTimespec* ts) {
+    ts->tv_sec = bt->sec;
+    ts->tv_nsec = static_cast<s64>((1'000'000'000ULL * (bt->frac >> 32)) >> 32);
+}
+
+void TimespecToBintime(const KernelTimespec* ts, KernelBintime* bt) {
+    bt->sec = ts->tv_sec;
+    // 18446744073 = floor(2^64 / 10^9) = 0x44b82fa09
+    bt->frac = static_cast<u64>(ts->tv_nsec) * 18446744073ULL;
+}
+
+void BintimeToTimeval(const KernelBintime* bt, KernelTimeval* tv) {
+    tv->tv_sec = bt->sec;
+    tv->tv_usec = static_cast<s64>((1'000'000ULL * (bt->frac >> 32)) >> 32);
+}
+
+u64 BintimeDiffNs(const KernelBintime& target, const KernelBintime& now) {
+    if (!BintimeLess(now, target)) {
+        return 0;
+    }
+    KernelBintime diff = target;
+    BintimeSub(&diff, &now);
+    KernelTimespec ts{};
+    BintimeToTimespec(&diff, &ts);
+    return static_cast<u64>(ts.tv_sec) * 1'000'000'000ULL + static_cast<u64>(ts.tv_nsec);
+}
+
 KernelError SysSettimeofday(KThread&, const KernelTimeval*, const KernelTimezone*) {
     LOG_ERROR(Core, "(STUBBED) called");
     return KernelError::Ok;
