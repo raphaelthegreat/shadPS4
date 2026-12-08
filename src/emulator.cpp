@@ -85,11 +85,7 @@ struct GuestProcessStart {
     ExecveImage image;
 };
 
-#ifdef WIN32
-DWORD RunGuestProcess(void* arg) {
-#else
-void* RunGuestProcess(void* arg) {
-#endif
+void RunGuestProcess(void* arg) {
     std::unique_ptr<GuestProcessStart> start{static_cast<GuestProcessStart*>(arg)};
     Proc& proc = *start->proc;
     const ExecveImage image = start->image;
@@ -771,11 +767,6 @@ void Emulator::Run(std::filesystem::path file, std::vector<std::string> args,
 
         PrepareGuestProcess(process, image, id, game_info.title);
 
-#ifdef WIN32
-        using StartFunc = DWORD (*)(void*);
-#else
-        using StartFunc = void* (*)(void*);
-#endif
         auto* start = new GuestProcessStart{&process, image};
         const VAddr stack_pointer = image.stack.stack_base & ~VAddr{0xf};
         ASSERT_MSG(stack_pointer > image.stack.stack_start,
@@ -785,8 +776,7 @@ void Emulator::Run(std::filesystem::path file, std::vector<std::string> args,
             .stack_limit = reinterpret_cast<void*>(image.stack.stack_start),
             .stack_base = reinterpret_cast<void*>(image.stack.user_stack_top),
         };
-        const int ret = process.main_thread.Create(static_cast<StartFunc>(RunGuestProcess), start,
-                                                   &guest_stack);
+        const int ret = process.main_thread.Create(RunGuestProcess, start, &guest_stack);
         ASSERT_MSG(ret == 0, "Unable to start guest process thread: {}", ret);
         if (ret != 0) {
             delete start;

@@ -211,7 +211,7 @@ KernelError SysClockGetres(KThread&, Clock clock_id, KernelTimespec* tp) {
     case Clock::MonotonicFast:
     case Clock::Proctime: {
 #ifdef _WIN32
-        if (clock_id == ClockRealtimeFast) {
+        if (clock_id == Clock::RealtimeFast) {
             DWORD time_adjustment = 0;
             DWORD time_increment = 0;
             BOOL is_disabled = FALSE;

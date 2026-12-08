@@ -10,11 +10,8 @@ struct PthreadAttr;
 } // namespace Libraries::Kernel
 
 namespace Core {
-#ifdef WIN32
-using ThreadFunc = DWORD (*)(void*);
-#else
-using ThreadFunc = void* (*)(void*);
-#endif
+
+using ThreadFunc = void (*)(void*);
 
 struct NativeStack {
     void* stack_pointer;

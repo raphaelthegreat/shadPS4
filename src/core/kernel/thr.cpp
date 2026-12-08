@@ -1565,9 +1565,7 @@ struct ThrStartContext {
     u64 arg{};
 };
 
-using ThreadFuncReturn = std::invoke_result_t<ThreadFunc, void*>;
-
-ThreadFuncReturn ThrStartEntry(void* raw_ctx) {
+void ThrStartEntry(void* raw_ctx) {
     auto ctx = std::unique_ptr<ThrStartContext>{static_cast<ThrStartContext*>(raw_ctx)};
     g_curthread = std::move(ctx->td);
     KThread* td = g_curthread.get();
@@ -1603,7 +1601,6 @@ ThreadFuncReturn ThrStartEntry(void* raw_ctx) {
 
     using GuestEntry = void PS4_SYSV_ABI (*)(u64);
     reinterpret_cast<GuestEntry>(start_func)(arg);
-    return {};
 }
 
 KernelError CreateThread(Proc& proc, u64 start_func, u64 arg, u64 stack_base, u64 stack_size,

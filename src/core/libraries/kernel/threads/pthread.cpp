@@ -268,11 +268,7 @@ void UnblockPthreadCancelSignal();
 } // namespace
 #endif
 
-#ifdef WIN32
-static DWORD RunThread(void* arg) {
-#else
-static void* RunThread(void* arg) {
-#endif
+static void RunThread(void* arg) {
     auto* curthread = static_cast<Pthread*>(arg);
     g_curthread = curthread;
     g_curhostthread = curthread->GetHostContext();
@@ -299,11 +295,6 @@ static void* RunThread(void* arg) {
     /* Remove thread from tracking */
     DebugState.RemoveCurrentThreadFromGuestList();
     posix_pthread_exit(ret);
-#ifdef WIN32
-    return 0;
-#else
-    return nullptr;
-#endif
 }
 
 int PS4_SYSV_ABI posix_pthread_create_name_np(PthreadT* thread, const PthreadAttrT* attr,
