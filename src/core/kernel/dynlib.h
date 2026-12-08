@@ -443,6 +443,27 @@ private:
     void LoadCustomModules();
 };
 
+struct KernelAppInfo {
+    s32 app_id{};
+    s32 mmap_flags{};
+    s32 attribute_exe{};
+    s32 attribute2{};
+    char cusa_name[10]{};
+    u8 debug_level{};
+    u8 slv_flags{};
+    u8 mini_app_dmem_flags{};
+    u8 render_mode{};
+    u8 mdbg_out{};
+    u8 required_hdcp_type{};
+    u64 preload_prx_flags{};
+    s32 attribute1{};
+    s32 has_param_sfo{};
+    u32 title_workaround_type{};
+    s32 title_workaround_align{};
+    u64 title_workaround_ids[2]{};
+};
+static_assert(sizeof(KernelAppInfo) == 0x48);
+
 struct Proc {
     Proc() {
         for (auto& act : p_sigacts) {
@@ -468,6 +489,8 @@ struct Proc {
     Core::NativeThread main_thread;
     VAddr initial_stack_start{};
     u64 initial_stack_size{};
+    KernelAppInfo app_info{};
+    bool app_info_initialized{};
     std::mutex p_threads_mtx;
     Tailq<KThread, &KThread::td_plist_next, &KThread::td_plist_prev> p_threads;
     s32 p_numthreads{0};

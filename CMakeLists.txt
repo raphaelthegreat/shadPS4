@@ -1085,6 +1085,8 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/splay_tree.h
          src/core/kernel/syscalls.cpp
          src/core/kernel/syscalls.h
+         src/core/kernel/sysctl.cpp
+         src/core/kernel/sysctl.h
          src/core/kernel/thr.cpp
          src/core/kernel/thr.h
          src/core/kernel/time.cpp

@@ -502,7 +502,7 @@ KernelError DynlibsInfo::ProcInitializeStep3(const Libraries::HleModuleRegistry&
     };
 
     KernelError error{};
-    libkernel = load_module("libkernel.sprx", error, false);
+    libkernel = load_module("libkernel.sprx", error, true);
     if (!libkernel) {
         return error;
     }

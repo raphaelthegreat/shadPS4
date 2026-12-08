@@ -11,6 +11,7 @@
 #include "core/kernel/errno.h"
 #include "core/kernel/platform.h"
 #include "core/kernel/syscalls.h"
+#include "core/kernel/sysctl.h"
 #include "core/kernel/thr.h"
 #include "core/kernel/time.h"
 #include "core/kernel/umtx.h"
@@ -34,6 +35,7 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysGettimeofday>(116, "sys_gettimeofday");
     RegisterSyscall<&SysSettimeofday>(122, "sys_settimeofday");
     RegisterSyscall<&SysSysarch>(165, "sys_sysarch");
+    RegisterSyscall<&SysSysctl>(202, "sys___sysctl");
     RegisterSyscall<&SysMlock>(203, "sys_mlock");
     RegisterSyscall<&SysClockGettime>(232, "sys_clock_gettime");
     RegisterSyscall<&SysClockSettime>(233, "sys_clock_settime");
