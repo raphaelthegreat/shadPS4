@@ -26,6 +26,7 @@
 #include "core/kernel/sysctl.h"
 #include "core/kernel/thr.h"
 #include "core/kernel/time.h"
+#include "core/kernel/uipc_syscalls.h"
 #include "core/kernel/umtx.h"
 #include "core/kernel/uuid.h"
 #include "core/kernel/vfs_syscalls.h"
@@ -50,6 +51,12 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysChdir>(12, "sys_chdir");
     RegisterSyscall<&SysChmod>(15, "sys_chmod");
     RegisterSyscall<&SysGetPid>(20, "sys_getpid");
+    RegisterSyscall<&SysRecvmsg>(27, "sys_recvmsg");
+    RegisterSyscall<&SysSendmsg>(28, "sys_sendmsg");
+    RegisterSyscall<&SysRecvfrom>(29, "sys_recvfrom");
+    RegisterSyscall<&SysAccept>(30, "sys_accept");
+    RegisterSyscall<&SysGetpeername>(31, "sys_getpeername");
+    RegisterSyscall<&SysGetsockname>(32, "sys_getsockname");
     RegisterSyscall<&SysAccess>(33, "sys_access");
     RegisterSyscall<&SysSync>(36, "sys_sync");
     RegisterSyscall<&SysDup>(41, "sys_dup");
@@ -63,13 +70,25 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysFcntl>(92, "sys_fcntl");
     RegisterSyscall<&SysSelect>(93, "sys_select");
     RegisterSyscall<&SysFsync>(95, "sys_fsync");
+    RegisterSyscall<&SysSocket>(97, "sys_socket");
+    RegisterSyscall<&SysConnect>(98, "sys_connect");
+    RegisterSyscall<&SysNetabort>(101, "sys_netabort");
+    RegisterSyscall<&SysBind>(104, "sys_bind");
+    RegisterSyscall<&SysSetsockopt>(105, "sys_setsockopt");
+    RegisterSyscall<&SysListen>(106, "sys_listen");
+    RegisterSyscall<&SysSocketex>(113, "sys_socketex");
+    RegisterSyscall<&SysSocketclose>(114, "sys_socketclose");
     RegisterSyscall<&SysGettimeofday>(116, "sys_gettimeofday");
+    RegisterSyscall<&SysGetsockopt>(118, "sys_getsockopt");
     RegisterSyscall<&SysReadv>(120, "sys_readv");
     RegisterSyscall<&SysWritev>(121, "sys_writev");
     RegisterSyscall<&SysSettimeofday>(122, "sys_settimeofday");
     RegisterSyscall<&SysFchmod>(124, "sys_fchmod");
     RegisterSyscall<&SysRename>(128, "sys_rename");
     RegisterSyscall<&SysFlock>(131, "sys_flock");
+    RegisterSyscall<&SysSendto>(133, "sys_sendto");
+    RegisterSyscall<&SysShutdown>(134, "sys_shutdown");
+    RegisterSyscall<&SysSocketpair>(135, "sys_socketpair");
     RegisterSyscall<&SysMkdir>(136, "sys_mkdir");
     RegisterSyscall<&SysRmdir>(137, "sys_rmdir");
     RegisterSyscall<&SysUtimes>(138, "sys_utimes");

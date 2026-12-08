@@ -1120,6 +1120,8 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/time.cpp
          src/core/kernel/time.h
          src/core/kernel/timeout.cpp
+         src/core/kernel/uipc_syscalls.cpp
+         src/core/kernel/uipc_syscalls.h
          src/core/kernel/umtx.cpp
          src/core/kernel/umtx.h
          src/core/kernel/uuid.cpp
