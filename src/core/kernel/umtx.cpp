@@ -1164,7 +1164,7 @@ KernelError DoCvSignal(Proc& proc, Ucond* cv, bool broadcast) {
     return KernelError::Ok;
 }
 
-KernelError DoCvWakeTid(Proc& proc, Ucond* cv, s32 target_tid) {
+KernelError DoCvSignalTo(Proc& proc, Ucond* cv, s32 target_tid) {
     if (!cv) {
         return KernelError::Fault;
     }
@@ -1613,8 +1613,8 @@ KernelError SysUmtxOp(KThread& td, void* obj, UmtxOp op, u64 val, void* uaddr1, 
         }
         return KernelError::Ok;
     }
-    case UmtxOp::CvWakeTid:
-        return DoCvWakeTid(proc, static_cast<Ucond*>(obj), static_cast<s32>(val));
+    case UmtxOp::CvSignalTo:
+        return DoCvSignalTo(proc, static_cast<Ucond*>(obj), static_cast<s32>(val));
     case UmtxOp::MutexWake2:
         return DoWake2Umutex(proc, static_cast<Umutex*>(obj), static_cast<UmutexFlags>(val));
     default:
