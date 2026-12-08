@@ -6,6 +6,7 @@
 
 #include "common/logging/log.h"
 #include "common/scope_exit.h"
+#include "core/kernel/blockpool.h"
 #include "core/kernel/dmem_map.h"
 #include "core/kernel/dynlib.h"
 #include "core/kernel/errno.h"
@@ -136,6 +137,10 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysUtcToLocaltime>(638, "sys_utc_to_localtime");
     RegisterSyscall<&SysLocaltimeToUtc>(639, "sys_localtime_to_utc");
     RegisterSyscall<&SysDynlibGetObjMember>(649, "sys_dynlib_get_obj_member");
+    RegisterSyscall<&SysBlockpoolOpen>(653, "sys_blockpool_open");
+    RegisterSyscall<&SysBlockpoolMap>(654, "sys_blockpool_map");
+    RegisterSyscall<&SysBlockpoolUnmap>(655, "sys_blockpool_unmap");
+    RegisterSyscall<&SysBlockpoolBatch>(657, "sys_blockpool_batch");
     RegisterSyscall<&SysFdatasync>(658, "sys_fdatasync");
     RegisterSyscall<&SysDynlibGetList2>(659, "sys_dynlib_get_list2");
     RegisterSyscall<&SysDynlibGetInfo2>(660, "sys_dynlib_get_info2");
