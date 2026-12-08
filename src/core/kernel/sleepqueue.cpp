@@ -240,7 +240,8 @@ KernelError SleepqWaitSig(const void* wchan, s32 pri) {
 
     TdFlags flags = td.td_flags.load(std::memory_order_acquire);
     if (True(flags & TdFlags::Sintr)) {
-        flags = td.td_flags.fetch_and(~(TdFlags::Sintr | TdFlags::Sbdry), std::memory_order_acq_rel);
+        flags =
+            td.td_flags.fetch_and(~(TdFlags::Sintr | TdFlags::Sbdry), std::memory_order_acq_rel);
     }
     KernelError rval = KernelError::Ok;
     if (True(flags & TdFlags::SleepAbort)) {
@@ -283,7 +284,8 @@ KernelError SleepqTimedwaitSig(const void* wchan, s32 pri) {
 
     flags = td.td_flags.load(std::memory_order_acquire);
     if (True(flags & TdFlags::Sintr)) {
-        flags = td.td_flags.fetch_and(~(TdFlags::Sintr | TdFlags::Sbdry), std::memory_order_acq_rel);
+        flags =
+            td.td_flags.fetch_and(~(TdFlags::Sintr | TdFlags::Sbdry), std::memory_order_acq_rel);
     }
     if (True(flags & TdFlags::SleepAbort)) {
         td.td_flags.fetch_and(~TdFlags::SleepAbort, std::memory_order_acq_rel);

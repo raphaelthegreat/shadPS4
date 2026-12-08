@@ -147,9 +147,9 @@ void SendSig(KThread& td, u64 catcher, SigActionFlags flags, s32 sig, Siginfo* i
 
     std::memcpy(&active_ctx->uc_sigmask, &mask, sizeof(mask));
     active_ctx->uc_stack = sigstk;
-    active_ctx->uc_stack.ss_flags =
-        has_altstack ? (oonstack ? SigStackFlags::OnStack : SigStackFlags::None)
-                     : SigStackFlags::Disable;
+    active_ctx->uc_stack.ss_flags = has_altstack
+                                        ? (oonstack ? SigStackFlags::OnStack : SigStackFlags::None)
+                                        : SigStackFlags::Disable;
     active_ctx->uc_mcontext.mc_onstack = oonstack ? 1 : 0;
     active_ctx->uc_mcontext.mc_flags = 0;
     active_ctx->uc_mcontext.mc_cs = UserCsSelector;
@@ -558,9 +558,9 @@ KernelError SysSigaltstack(KThread& td, const StackT* ss, StackT* oss) {
 
         if (oss) {
             local_oss = td.td_sigstk;
-            local_oss.ss_flags =
-                has_altstack ? (on_stack ? SigStackFlags::OnStack : SigStackFlags::None)
-                             : SigStackFlags::Disable;
+            local_oss.ss_flags = has_altstack
+                                     ? (on_stack ? SigStackFlags::OnStack : SigStackFlags::None)
+                                     : SigStackFlags::Disable;
         }
         if (ss) {
             if (on_stack) {

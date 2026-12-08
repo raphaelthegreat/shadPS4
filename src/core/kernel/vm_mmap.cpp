@@ -73,7 +73,8 @@ KernelError SysMlock(KThread&, VAddr addr, u64 len) {
 KernelError SysMname(KThread&, VAddr addr, u64 len, const char* name) {
     auto* memory = Core::Memory::Instance();
     auto& vm_map = memory->GetVmMap();
-    if (addr < vm_map.MinOffset() || addr >= vm_map.MaxOffset() || len > vm_map.MaxOffset() - addr) {
+    if (addr < vm_map.MinOffset() || addr >= vm_map.MaxOffset() ||
+        len > vm_map.MaxOffset() - addr) {
         return KernelError::Inval;
     }
     if (name == nullptr) {

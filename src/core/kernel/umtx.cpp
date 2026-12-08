@@ -80,7 +80,7 @@ enum class UmutexFlags : u32 {
     PrioInherit = 0x04u,
     PrioProtect = 0x08u,
     Handoff = 0x80u,
-    KernelPrio = 0x400u,    // Orbis
+    KernelPrio = 0x400u, // Orbis
 };
 DECLARE_ENUM_FLAG_OPERATORS(UmutexFlags)
 
@@ -477,8 +477,7 @@ KernelError UmtxqSleepLocked(UmtxQ* uq, const char* wmesg, const KernelTimespec*
     KernelTimespec target = *ts;
     if (!abs_time) {
         KernelTimespec start{};
-        if (KernClockGettime(clock_id, start.tv_sec, start.tv_nsec) !=
-            KernelError::Ok) {
+        if (KernClockGettime(clock_id, start.tv_sec, start.tv_nsec) != KernelError::Ok) {
             return KernelError::TimedOut;
         }
         AddTimespec(start, *ts);

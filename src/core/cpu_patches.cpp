@@ -3471,9 +3471,8 @@ static bool EmitSyscallWindow(Xbyak::CodeGenerator& gen, const SyscallWindowInsn
         const auto& i = w[k];
         const u8 length = i.info.length;
         if (i.info.mnemonic == ZYDIS_MNEMONIC_SYSCALL) {
-            const s64 rip_delta =
-                static_cast<s64>(reinterpret_cast<intptr_t>(i.address) -
-                                 reinterpret_cast<intptr_t>(gen.getCurr() + 7));
+            const s64 rip_delta = static_cast<s64>(reinterpret_cast<intptr_t>(i.address) -
+                                                   reinterpret_cast<intptr_t>(gen.getCurr() + 7));
             if (rip_delta >= INT32_MIN && rip_delta <= INT32_MAX) {
                 gen.lea(rcx, ptr[rip + reinterpret_cast<const void*>(i.address)]);
             } else {
@@ -3648,8 +3647,8 @@ static void PatchGuestSyscalls(u8* code, u64 code_size) {
             }
             w[n++] = next;
             hi += next.info.length;
-            closed = closed || next.kind == SyscallInsnKind::Jmp ||
-                     next.kind == SyscallInsnKind::Ret;
+            closed =
+                closed || next.kind == SyscallInsnKind::Jmp || next.kind == SyscallInsnKind::Ret;
         }
 
         while (hi - lo < NearJumpSize && lo > next_free && n < MaxInsns && !test_bit(targets, lo) &&

@@ -34,8 +34,8 @@ enum class UmtxOp : s32 {
     SemWait = 19,
     SemWake = 20,
     NwakePrivate = 21,
-    CvWakeTid = 22,     // Orbis
-    MutexWake2 = 23,    // Orbis
+    CvWakeTid = 22,  // Orbis
+    MutexWake2 = 23, // Orbis
 };
 
 void UmtxThreadInit(KThread& td);
