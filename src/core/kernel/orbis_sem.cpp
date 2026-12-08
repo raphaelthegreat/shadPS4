@@ -10,7 +10,7 @@
 
 #include "common/enum.h"
 #include "core/kernel/condvar.h"
-#include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/mutex.h"
 #include "core/kernel/orbis_idt.h"
 #include "core/kernel/orbis_sem.h"

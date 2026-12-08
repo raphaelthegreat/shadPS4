@@ -20,6 +20,7 @@
 #include "core/devtools/widget/module_list.h"
 #include "core/file_sys/fs.h"
 #include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/kernel.h"
 #include "core/kernel/nid.h"
 #include "core/kernel/self.h"
@@ -61,11 +62,6 @@ LibraryInfo::~LibraryInfo() {
     while (auto* entry = names.unlink_after(nullptr)) {
         delete entry;
     }
-}
-
-Proc& CurProc() {
-    static Proc process;
-    return process;
 }
 
 DynlibsInfo::DynlibsInfo() : p_vmspace{Memory::Instance()} {}

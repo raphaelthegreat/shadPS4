@@ -3,7 +3,7 @@
 
 #include <cstring>
 
-#include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/prot.h"
 #include "core/kernel/thr.h"
 

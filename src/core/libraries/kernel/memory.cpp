@@ -19,6 +19,7 @@
 #include "core/file_sys/devices/dmem_device.h"
 #include "core/file_sys/fs.h"
 #include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/kernel.h"
 #include "core/libraries/kernel/kernel.h"
 #include "core/libraries/kernel/memory.h"

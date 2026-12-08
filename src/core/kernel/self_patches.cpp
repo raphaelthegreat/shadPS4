@@ -7,7 +7,7 @@
 #include "common/logging/log.h"
 #include "common/memory_patcher.h"
 #include "core/cpu_patches.h"
-#include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/kernel.h"
 #include "core/kernel/self_patches.h"
 #include "core/loader/dwarf.h"

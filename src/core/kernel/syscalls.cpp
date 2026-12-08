@@ -10,6 +10,7 @@
 #include "core/kernel/context.h"
 #include "core/kernel/dmem_map.h"
 #include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/errno.h"
 #include "core/kernel/event.h"
 #include "core/kernel/namedobj.h"

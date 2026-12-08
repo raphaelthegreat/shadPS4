@@ -10,7 +10,7 @@
 
 #include "common/elf_info.h"
 #include "common/logging/log.h"
-#include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/kernel.h"
 #include "core/kernel/sysctl.h"
 #include "core/kernel/thr.h"

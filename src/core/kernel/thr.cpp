@@ -12,7 +12,7 @@
 #include "common/logging/log.h"
 #include "common/scope_exit.h"
 #include "common/thread.h"
-#include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/platform.h"
 #include "core/kernel/sleepqueue.h"
 #include "core/kernel/syscalls.h"

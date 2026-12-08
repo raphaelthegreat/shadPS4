@@ -5,7 +5,7 @@
 #include <cstring>
 #include <mutex>
 
-#include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/process.h"
 #include "core/kernel/thr.h"
 

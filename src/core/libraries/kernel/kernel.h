@@ -4,7 +4,7 @@
 #pragma once
 
 #include "common/types.h"
-#include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/libraries/kernel/orbis_error.h"
 
 namespace Libraries {

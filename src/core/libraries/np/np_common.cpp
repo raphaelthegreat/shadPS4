@@ -9,6 +9,7 @@
 #include <fmt/format.h>
 #include "common/logging/log.h"
 #include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/libraries/error_codes.h"
 #include "core/libraries/kernel/kernel.h"
 #include "core/libraries/kernel/process.h"

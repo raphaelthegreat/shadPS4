@@ -8,7 +8,7 @@
 #include <cstdint>
 
 #include "common/assert.h"
-#include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/mutex.h"
 #include "core/kernel/platform.h"
 #include "core/kernel/time.h"

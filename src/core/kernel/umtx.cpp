@@ -9,7 +9,7 @@
 
 #include "common/enum.h"
 #include "common/logging/log.h"
-#include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/mutex.h"
 #include "core/kernel/queue.h"
 #include "core/kernel/sleepqueue.h"

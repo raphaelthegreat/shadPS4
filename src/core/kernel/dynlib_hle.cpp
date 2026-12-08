@@ -15,6 +15,7 @@
 #include "core/aerolib/stubs.h"
 #include "core/devtools/widget/module_list.h"
 #include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/kernel.h"
 #include "core/libraries/sysmodule/sysmodule_internal.h"
 

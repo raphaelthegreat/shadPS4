@@ -9,7 +9,7 @@
 #include <thread>
 
 #include "common/singleton.h"
-#include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "input/controller.h"
 #include "sdl_window.h"
 

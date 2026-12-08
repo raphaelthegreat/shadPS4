@@ -6,7 +6,7 @@
 #include <ctime>
 
 #include "common/logging/log.h"
-#include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/sleepqueue.h"
 #include "core/kernel/time.h"
 #include "core/libraries/kernel/time.h"

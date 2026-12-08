@@ -10,7 +10,7 @@
 #include "common/logging/log.h"
 #include "common/singleton.h"
 #include "core/file_sys/fs.h"
-#include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/errno.h"
 #include "core/kernel/sys_generic.h"
 #include "core/kernel/thr.h"

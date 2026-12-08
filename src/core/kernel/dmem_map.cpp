@@ -7,7 +7,7 @@
 #include "common/elf_info.h"
 #include "core/kernel/address_space.h"
 #include "core/kernel/dmem_map.h"
-#include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/kernel.h"
 #include "core/kernel/syscalls.h"
 #include "core/kernel/vm_map.h"

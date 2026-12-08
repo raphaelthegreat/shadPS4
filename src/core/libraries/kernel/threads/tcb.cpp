@@ -6,6 +6,7 @@
 #include "common/alignment.h"
 #include "common/assert.h"
 #include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/libraries/kernel/memory.h"
 #include "core/libraries/kernel/threads/pthread.h"
 #include "core/libraries/libs.h"

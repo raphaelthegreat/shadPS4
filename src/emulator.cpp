@@ -40,6 +40,7 @@
 #include "core/file_format/trp.h"
 #include "core/file_sys/fs.h"
 #include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/exec.h"
 #include "core/kernel/kernel.h"
 #include "core/kernel/self.h"

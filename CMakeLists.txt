@@ -1091,6 +1091,8 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/orbis_sem.h
          src/core/kernel/platform.cpp
          src/core/kernel/platform.h
+         src/core/kernel/proc.cpp
+         src/core/kernel/proc.h
          src/core/kernel/process.cpp
          src/core/kernel/process.h
          src/core/kernel/prot.cpp

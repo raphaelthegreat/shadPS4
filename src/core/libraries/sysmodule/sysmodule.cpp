@@ -6,7 +6,7 @@
 
 #include "common/elf_info.h"
 #include "common/logging/log.h"
-#include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/libraries/error_codes.h"
 #include "core/libraries/kernel/orbis_error.h"
 #include "core/libraries/kernel/process.h"

@@ -4,7 +4,7 @@
 #include <array>
 #include <cstring>
 
-#include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/namedobj.h"
 #include "core/kernel/orbis_idt.h"
 #include "core/kernel/refcount.h"

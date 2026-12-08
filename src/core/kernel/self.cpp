@@ -10,6 +10,7 @@
 #include "common/logging/log.h"
 #include "core/emulator_settings.h"
 #include "core/kernel/dynlib.h"
+#include "core/kernel/proc.h"
 #include "core/kernel/exec.h"
 #include "core/kernel/kernel.h"
 #include "core/kernel/self.h"
