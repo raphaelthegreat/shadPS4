@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <algorithm>
-#include <chrono>
 #include <cstring>
 #include <mutex>
 #include <string>
@@ -122,36 +121,50 @@ KernelError OsemWait(Proc& proc, OrbisSema& sem, s32 need_count, u32* p_timeout)
 
     KernelError err = KernelError::Ok;
     if (p_timeout != nullptr) {
-        using Clock = std::chrono::steady_clock;
-        u64 remaining_ns = static_cast<u64>(*p_timeout) * 1000ULL;
+        KernelTimespec rem{
+            .tv_sec = static_cast<s64>(*p_timeout / 1'000'000U),
+            .tv_nsec = static_cast<s64>((*p_timeout % 1'000'000U) * 1000U),
+        };
+        KernelTimespec t_elapsed{};
 
         for (;;) {
             const KernelTimeval tv{
-                .tv_sec = static_cast<s64>(remaining_ns / 1'000'000'000ULL),
-                .tv_usec = static_cast<s64>((remaining_ns % 1'000'000'000ULL) / 1000ULL),
+                .tv_sec = rem.tv_sec,
+                .tv_usec = rem.tv_nsec / 1000,
             };
-            const auto t_start = Clock::now();
+            KernelTimespec t_start{};
+            KernelTimespec t_end{};
+            NanouptimeWithSuspend(td, &t_start);
             const KernelError ret = CvTimedwaitSigProctime(&sem.cv, &sem.mtx, TvToHz(&tv));
-            const u64 elapsed_ns = static_cast<u64>(
-                std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - t_start)
-                    .count());
+            NanouptimeWithSuspend(td, &t_end);
+
+            t_elapsed.tv_sec = t_end.tv_sec - t_start.tv_sec;
+            t_elapsed.tv_nsec = t_end.tv_nsec - t_start.tv_nsec;
+            if (t_elapsed.tv_nsec < 0) {
+                t_elapsed.tv_sec -= 1;
+                t_elapsed.tv_nsec += 1'000'000'000LL;
+            }
 
             if ((ret != KernelError::WouldBlock && ret != KernelError::Ok) || waiter.woken) {
-                const u64 elapsed_us = elapsed_ns / 1000ULL;
-                *p_timeout = elapsed_us >= *p_timeout ? 0u
-                                                      : static_cast<u32>(*p_timeout - elapsed_us);
                 err = (ret == KernelError::Restart) ? KernelError::Intr : ret;
                 break;
             }
-            if (elapsed_ns >= remaining_ns) {
-                *p_timeout = 0;
+            if (rem.tv_sec < t_elapsed.tv_sec ||
+                (rem.tv_sec == t_elapsed.tv_sec && rem.tv_nsec <= t_elapsed.tv_nsec)) {
                 err = KernelError::WouldBlock;
                 break;
             }
-            remaining_ns -= elapsed_ns;
-            const u64 elapsed_us = elapsed_ns / 1000ULL;
-            *p_timeout = elapsed_us >= *p_timeout ? 0u : static_cast<u32>(*p_timeout - elapsed_us);
+            rem.tv_sec -= t_elapsed.tv_sec;
+            rem.tv_nsec -= t_elapsed.tv_nsec;
+            if (rem.tv_nsec < 0) {
+                rem.tv_sec -= 1;
+                rem.tv_nsec += 1'000'000'000LL;
+            }
         }
+
+        const u64 elapsed_us = static_cast<u64>(t_elapsed.tv_sec) * 1'000'000ULL +
+                               static_cast<u64>(t_elapsed.tv_nsec / 1000);
+        *p_timeout = elapsed_us >= *p_timeout ? 0U : static_cast<u32>(*p_timeout - elapsed_us);
     } else {
         while (!waiter.woken) {
             err = CvWaitSig(&sem.cv, &sem.mtx);
@@ -244,8 +257,8 @@ KernelError OsemCancel(OrbisSema& sem, s32 set_count, s32* out_num_waiters) {
         w->in_queue = false;
         w->result = KernelError::Canceled;
         w->woken = true;
-        CvSignalTo(&sem.cv, w->td);
     }
+    CvBroadcastPri(&sem.cv, 0);
 
     MtxUnlock(&sem.mtx);
     return KernelError::Ok;
@@ -261,10 +274,10 @@ void OsemDelete(OrbisSema& sem) {
             w->in_queue = false;
             w->result = KernelError::Acces;
             w->woken = true;
-            CvSignalTo(&sem.cv, w->td);
         }
+        CvBroadcastPri(&sem.cv, 0);
         while (sem.num_wait_threads != 0) {
-            CvWait(&sem.cv, &sem.mtx);
+            CvWaitSig(&sem.cv, &sem.mtx);
         }
     }
 
