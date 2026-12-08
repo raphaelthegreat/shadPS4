@@ -1084,6 +1084,8 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/flexible_pool.h
          src/core/kernel/rmap_splay_tree.h
          src/core/kernel/queue.h
+         src/core/kernel/regmgr.cpp
+         src/core/kernel/regmgr.h
          src/core/kernel/sleepqueue.cpp
          src/core/kernel/sleepqueue.h
          src/core/kernel/splay_tree.h

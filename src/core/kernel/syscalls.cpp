@@ -13,6 +13,7 @@
 #include "core/kernel/platform.h"
 #include "core/kernel/prot.h"
 #include "core/kernel/syscalls.h"
+#include "core/kernel/regmgr.h"
 #include "core/kernel/sysctl.h"
 #include "core/kernel/thr.h"
 #include "core/kernel/time.h"
@@ -61,6 +62,7 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysMmap>(477, "sys_mmap");
     RegisterSyscall<&SysCpusetGetAffinity>(487, "sys_cpuset_getaffinity");
     RegisterSyscall<&SysCpusetSetAffinity>(488, "sys_cpuset_setaffinity");
+    RegisterSyscall<&SysRegMgrCall>(532, "sys_regmgr_call");
     RegisterSyscall<&SysQueryMemoryProtection>(547, "sys_query_memory_protection");
     RegisterSyscall<&SysBatchMap>(548, "sys_batch_map");
     RegisterSyscall<&SysVirtualQuery>(572, "sys_virtual_query");
@@ -77,6 +79,7 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysDynlibGetProcParam>(598, "sys_dynlib_get_proc_param");
     RegisterSyscall<&SysDynlibProcessNeededAndRelocate>(599,
                                                         "sys_dynlib_process_needed_and_relocate");
+    RegisterSyscall<&SysWorkaround8849>(605, "sys_workaround8849");
     RegisterSyscall<&SysDynlibGetInfoEx>(608, "sys_dynlib_get_info_ex");
     RegisterSyscall<&SysBudgetGetPtype>(610, "sys_budget_get_ptype");
     RegisterSyscall<&SysGetProcTypeInfo>(612, "sys_get_proc_type_info");
