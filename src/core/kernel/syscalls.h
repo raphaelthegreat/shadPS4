@@ -16,7 +16,9 @@
 namespace Core {
 
 struct KThread;
+struct Proc;
 KThread& CurThread();
+Proc& CurProc();
 
 constexpr u32 MaxSyscalls = 700;
 
@@ -116,6 +118,8 @@ struct SyscallFnTraits<Ret (*)(Args...)> {
     using ArgsTuple = std::tuple<Args...>;
     static constexpr bool TakesThread =
         sizeof...(Args) > 0 && std::is_same_v<std::tuple_element_t<0, ArgsTuple>, KThread&>;
+    static constexpr bool TakesProc =
+        sizeof...(Args) > 0 && std::is_same_v<std::tuple_element_t<0, ArgsTuple>, Proc&>;
 };
 
 template <typename Ret, typename... Args>
@@ -127,6 +131,9 @@ decltype(auto) InvokeSyscallImpl(SyscallFrame& frame, std::index_sequence<Indice
     if constexpr (Traits::TakesThread) {
         return Fn(CurThread(), UnpackSyscallArg<std::tuple_element_t<Indices + 1, ArgsTuple>>(
                                    frame, Indices)...);
+    } else if constexpr (Traits::TakesProc) {
+        return Fn(CurProc(), UnpackSyscallArg<std::tuple_element_t<Indices + 1, ArgsTuple>>(
+                                 frame, Indices)...);
     } else {
         return Fn(UnpackSyscallArg<std::tuple_element_t<Indices, ArgsTuple>>(frame, Indices)...);
     }
@@ -137,7 +144,8 @@ void WrappedSyscallHandler(SyscallFrame& frame) {
     using Traits = SyscallFnTraits<decltype(Fn)>;
     using ArgsTuple = typename Traits::ArgsTuple;
     using Ret = typename Traits::ReturnType;
-    constexpr size_t GuestArgCount = std::tuple_size_v<ArgsTuple> - (Traits::TakesThread ? 1 : 0);
+    constexpr size_t GuestArgCount =
+        std::tuple_size_v<ArgsTuple> - ((Traits::TakesThread || Traits::TakesProc) ? 1 : 0);
 
     if constexpr (std::is_void_v<Ret>) {
         InvokeSyscallImpl<Fn, ArgsTuple>(frame, std::make_index_sequence<GuestArgCount>{});

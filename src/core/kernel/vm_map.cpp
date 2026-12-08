@@ -972,4 +972,69 @@ void VmMap::NameRange(VAddr start, VAddr end, std::string_view name) {
     }
 }
 
+KernelError VmMap::Madvise(VAddr start, VAddr end, MemoryAdvice behav) {
+    const auto ubehav = static_cast<u32>(behav);
+    if (behav > MemoryAdvice::Core) {
+        return KernelError::Inval;
+    }
+
+    const bool modify_map = ((0x3c7u >> ubehav) & 1u) != 0;
+    if (!modify_map) {
+        std::shared_lock lk{lock};
+        return KernelError::Ok;
+    }
+
+    std::scoped_lock lk{lock};
+
+    start = std::max(start, m_min_offset);
+    end = std::min(end, m_max_offset);
+    if (end < start) {
+        start = end;
+    }
+
+    auto [entry, found] = m_tree.LookupEntry(start);
+    if (!found) {
+        ++entry;
+    } else if (entry->start < start) {
+        ClipStart(entry, start);
+    }
+
+    for (; entry != m_tree.end() && entry->start < end; ++entry) {
+        if (True(entry->eflags & VmEntryFlags::IsSubMap)) {
+            continue;
+        }
+        if (entry->end > end) {
+            ClipEnd(entry, end);
+        }
+        switch (behav) {
+        case MemoryAdvice::Normal:
+            entry->eflags &= ~VmEntryFlags::BehavMask;
+            break;
+        case MemoryAdvice::Random:
+            entry->eflags = (entry->eflags & ~VmEntryFlags::BehavMask) | VmEntryFlags::BehavRandom;
+            break;
+        case MemoryAdvice::Sequential:
+            entry->eflags =
+                (entry->eflags & ~VmEntryFlags::BehavMask) | VmEntryFlags::BehavSequential;
+            break;
+        case MemoryAdvice::NoSync:
+            entry->eflags |= VmEntryFlags::NoSync;
+            break;
+        case MemoryAdvice::AutoSync:
+            entry->eflags &= ~VmEntryFlags::NoSync;
+            break;
+        case MemoryAdvice::NoCore:
+            entry->eflags |= VmEntryFlags::NoCoredump;
+            break;
+        case MemoryAdvice::Core:
+            entry->eflags &= ~VmEntryFlags::NoCoredump;
+            break;
+        default:
+            break;
+        }
+        SimplifyEntry(entry);
+    }
+    return KernelError::Ok;
+}
+
 } // namespace Core

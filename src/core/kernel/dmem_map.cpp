@@ -7,7 +7,9 @@
 #include "common/elf_info.h"
 #include "core/kernel/address_space.h"
 #include "core/kernel/dmem_map.h"
+#include "core/kernel/dynlib.h"
 #include "core/kernel/kernel.h"
+#include "core/kernel/syscalls.h"
 #include "core/kernel/vm_map.h"
 #include "video_core/renderer_vulkan/vk_rasterizer.h"
 
@@ -807,6 +809,55 @@ void DmemManager::UnlinkRmap(DmemRmap* rmap) {
             return;
         }
     }
+}
+
+SyscallResult SysDmemContainer(KThread& td, s32 direct_pool_id) {
+    auto& proc = *td.td_proc;
+    const s32 prev = proc.p_direct_pool_id;
+    if (direct_pool_id != -1) {
+        if (static_cast<u32>(direct_pool_id) >= 3U) {
+            return SyscallResult::Err(KernelError::Inval);
+        }
+        proc.p_direct_pool_id = direct_pool_id;
+    }
+    return SyscallResult::Ok(static_cast<u64>(static_cast<s64>(prev)));
+}
+
+SyscallResult SysMmapDmem(KThread&, VAddr addr, u64 length, s32 memory_type, u32 protections,
+                          u32 flags, PAddr physical_addr) {
+    auto* memory = Core::Memory::Instance();
+    const u32 checked_prot = memory->GetVmMap().SdkVersion() >= Common::ElfInfo::FW_300
+                                 ? protections
+                                 : (protections & 0xffu);
+    if ((addr & 0x3fffu) != 0 || (physical_addr & 0x3fffu) != 0 || (flags & 0xe09fff6fu) != 0 ||
+        (checked_prot & 0xffffffccu) != 0 || static_cast<u32>(memory_type + 1) >= 12u ||
+        length < 0x4000u || (length & 0x3fffu) != 0) {
+        return SyscallResult::Err(KernelError::Inval);
+    }
+
+    const auto map_flags = static_cast<MemoryMapFlags>(flags);
+    if (True(map_flags & MemoryMapFlags::Sanitizer)) {
+        return SyscallResult::Err(KernelError::Inval);
+    }
+
+    u32 alignment_shift = 0;
+    if (False(map_flags & MemoryMapFlags::Fixed)) {
+        const u32 align = (flags >> 24) & 0x1fu;
+        alignment_shift = align > 13u ? align : 0u;
+    } else {
+        if (addr == 0 || (~addr < length)) {
+            return SyscallResult::Err(KernelError::Inval);
+        }
+    }
+
+    const auto mem_prot = static_cast<MemoryProt>(checked_prot | ((checked_prot >> 1) & 1u));
+    const auto mem_type = static_cast<DmemMemoryType>(memory_type);
+    const KernelError error = memory->MapDirectMemory(&addr, length, mem_type, mem_prot, map_flags,
+                                                      physical_addr, alignment_shift);
+    if (error != KernelError::Ok) {
+        return SyscallResult::Err(error);
+    }
+    return SyscallResult::Ok(addr);
 }
 
 } // namespace Core

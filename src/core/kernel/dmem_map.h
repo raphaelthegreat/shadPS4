@@ -235,4 +235,11 @@ private:
     u32 m_entry_count{};
 };
 
+struct KThread;
+struct SyscallResult;
+
+SyscallResult SysDmemContainer(KThread& td, s32 direct_pool_id);
+SyscallResult SysMmapDmem(KThread& td, VAddr addr, u64 length, s32 memory_type, u32 protections,
+                          u32 flags, PAddr physical_addr);
+
 } // namespace Core

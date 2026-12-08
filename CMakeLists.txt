@@ -1081,6 +1081,7 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/sleepqueue.cpp
          src/core/kernel/sleepqueue.h
          src/core/kernel/splay_tree.h
+         src/core/kernel/syscalls.cpp
          src/core/kernel/syscalls.h
          src/core/kernel/thr.cpp
          src/core/kernel/thr.h
@@ -1090,6 +1091,8 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/umtx.h
          src/core/kernel/vm_map.cpp
          src/core/kernel/vm_map.h
+         src/core/kernel/vm_mmap.cpp
+         src/core/kernel/vm_mmap.h
          src/core/kernel/vm_object.h
          src/core/debug_state.cpp
          src/core/debug_state.h

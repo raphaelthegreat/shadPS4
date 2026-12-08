@@ -65,6 +65,20 @@ constexpr u32 MAP_ALIGNMENT_SHIFT = 24;
     return static_cast<u32>(flags & MemoryMapFlags::AlignmentMask) >> MAP_ALIGNMENT_SHIFT;
 }
 
+enum class MemoryAdvice : u32 {
+    Normal = 0,
+    Random = 1,
+    Sequential = 2,
+    WillNeed = 3,
+    DontNeed = 4,
+    Free = 5,
+    NoSync = 6,
+    AutoSync = 7,
+    NoCore = 8,
+    Core = 9,
+    Protect = 10,
+};
+
 enum class VmInherit : u8 {
     Share = 0,
     Copy = 1,
@@ -86,6 +100,9 @@ enum class VmEntryFlags : u32 {
     NeedsCopy = 2,
     NoFault = 4,
     NoSync = 0x20,
+    BehavSequential = 0x40,
+    BehavRandom = 0x80,
+    BehavMask = 0xc0,
     NoCoalesce = 0x200,
     NoCoredump = 0x400,
     InTransition = 0x800,
@@ -260,6 +277,8 @@ public:
     void SimplifyEntry(Tree::iterator entry);
 
     void NameRange(VAddr start, VAddr end, std::string_view name);
+
+    KernelError Madvise(VAddr start, VAddr end, MemoryAdvice behav);
 
     void Inherit(VAddr start, VAddr end, VmInherit inheritance);
 

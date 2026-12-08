@@ -1,0 +1,178 @@
+// SPDX-FileCopyrightText: Copyright 2026 shadPS4 Emulator Project
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include <array>
+#include <mutex>
+
+#include "common/logging/log.h"
+#include "common/scope_exit.h"
+#include "core/kernel/dmem_map.h"
+#include "core/kernel/dynlib.h"
+#include "core/kernel/errno.h"
+#include "core/kernel/platform.h"
+#include "core/kernel/syscalls.h"
+#include "core/kernel/thr.h"
+#include "core/kernel/time.h"
+#include "core/kernel/umtx.h"
+#include "core/kernel/vm_mmap.h"
+
+namespace Core {
+
+namespace {
+
+constexpr u64 SysSyscall = 0;
+constexpr u64 SysQuadSyscall = 198;
+
+std::array<SyscallEntry, MaxSyscalls> g_sysent{};
+std::once_flag g_syscalls_init_flag;
+
+void RegisterDefaultSyscalls() {
+    RegisterSyscall<&SysSigaltstack>(53, "sys_sigaltstack");
+    RegisterSyscall<&SysMunmap>(73, "sys_munmap");
+    RegisterSyscall<&SysMprotect>(74, "sys_mprotect");
+    RegisterSyscall<&SysMadvise>(75, "sys_madvise");
+    RegisterSyscall<&SysGettimeofday>(116, "sys_gettimeofday");
+    RegisterSyscall<&SysSettimeofday>(122, "sys_settimeofday");
+    RegisterSyscall<&SysSysarch>(165, "sys_sysarch");
+    RegisterSyscall<&SysMlock>(203, "sys_mlock");
+    RegisterSyscall<&SysClockGettime>(232, "sys_clock_gettime");
+    RegisterSyscall<&SysClockSettime>(233, "sys_clock_settime");
+    RegisterSyscall<&SysClockGetres>(234, "sys_clock_getres");
+    RegisterSyscall<&SysNanosleep>(240, "sys_nanosleep");
+    RegisterSyscall<&SysSchedYield>(331, "sys_sched_yield");
+    RegisterSyscall<&SysSigprocmask>(340, "sys_sigprocmask");
+    RegisterSyscall<&SysSigsuspend>(341, "sys_sigsuspend");
+    RegisterSyscall<&SysSigpending>(343, "sys_sigpending");
+    RegisterSyscall<&SysSigaction>(416, "sys_sigaction");
+    RegisterSyscall<&SysSigreturn>(417, "sys_sigreturn");
+    RegisterSyscall<&SysSigwait>(429, "sys_sigwait");
+    RegisterSyscall<&SysThrExit>(431, "sys_thr_exit");
+    RegisterSyscall<&SysThrSelf>(432, "sys_thr_self");
+    RegisterSyscall<&SysThrKill>(433, "sys_thr_kill");
+    RegisterSyscall<&SysUmtxOp>(454, "sys__umtx_op");
+    RegisterSyscall<&SysThrNew>(455, "sys_thr_new");
+    RegisterSyscall<&SysThrSetName>(464, "sys_thr_set_name");
+    RegisterSyscall<&SysRtprioThread>(466, "sys_rtprio_thread");
+    RegisterSyscall<&SysMmap>(477, "sys_mmap");
+    RegisterSyscall<&SysCpusetGetAffinity>(487, "sys_cpuset_getaffinity");
+    RegisterSyscall<&SysCpusetSetAffinity>(488, "sys_cpuset_setaffinity");
+    RegisterSyscall<&SysQueryMemoryProtection>(547, "sys_query_memory_protection");
+    RegisterSyscall<&SysBatchMap>(548, "sys_batch_map");
+    RegisterSyscall<&SysVirtualQuery>(572, "sys_virtual_query");
+    RegisterSyscall<&SysDmemContainer>(586, "sys_dmem_container");
+    RegisterSyscall<&SysMname>(588, "sys_mname");
+    RegisterSyscall<&SysDynlibDlsym>(591, "sys_dynlib_dlsym");
+    RegisterSyscall<&SysDynlibGetList>(592, "sys_dynlib_get_list");
+    RegisterSyscall<&SysDynlibGetInfo>(593, "sys_dynlib_get_info");
+    RegisterSyscall<&SysDynlibLoadPrx>(594, "sys_dynlib_load_prx");
+    RegisterSyscall<&SysDynlibUnloadPrx>(595, "sys_dynlib_unload_prx");
+    RegisterSyscall<&SysDynlibDoCopyRelocations>(596, "sys_dynlib_do_copy_relocations");
+    RegisterSyscall<&SysDynlibGetProcParam>(598, "sys_dynlib_get_proc_param");
+    RegisterSyscall<&SysDynlibProcessNeededAndRelocate>(599,
+                                                        "sys_dynlib_process_needed_and_relocate");
+    RegisterSyscall<&SysDynlibGetInfoEx>(608, "sys_dynlib_get_info_ex");
+    RegisterSyscall<&SysGetProcTypeInfo>(612, "sys_get_proc_type_info");
+    RegisterSyscall<&SysMmapDmem>(628, "sys_mmap_dmem");
+    RegisterSyscall<&SysUtcToLocaltime>(638, "sys_utc_to_localtime");
+    RegisterSyscall<&SysLocaltimeToUtc>(639, "sys_localtime_to_utc");
+    RegisterSyscall<&SysDynlibGetObjMember>(649, "sys_dynlib_get_obj_member");
+    RegisterSyscall<&SysDynlibGetList2>(659, "sys_dynlib_get_list2");
+    RegisterSyscall<&SysDynlibGetInfo2>(660, "sys_dynlib_get_info2");
+}
+
+} // namespace
+
+void RegisterSyscall(u32 num, std::string_view name, SyscallHandler handler) {
+    if (num >= MaxSyscalls) {
+        LOG_ERROR(Core, "Syscall number {} ('{}') exceeds MaxSyscalls ({})", num, name,
+                  MaxSyscalls);
+        return;
+    }
+    g_sysent[num] = SyscallEntry{.name = name, .handler = handler};
+}
+
+void InitializeSyscalls() {
+    std::call_once(g_syscalls_init_flag, RegisterDefaultSyscalls);
+}
+
+extern "C" void DispatchSyscall(SyscallFrame* frame) {
+    InitializeSyscalls();
+
+    if (frame->num == SysSyscall || frame->num == SysQuadSyscall) {
+        frame->num = frame->args[0];
+        for (size_t i = 0; i < 5; ++i) {
+            frame->args[i] = frame->args[i + 1];
+        }
+        const auto* stack_args = reinterpret_cast<const u64*>(frame->guest_rsp);
+        frame->args[5] = stack_args ? stack_args[1] : 0;
+    }
+
+    const VAddr prev_caller = g_guest_caller_address;
+    g_guest_caller_address = frame->guest_rip;
+    KThread& td = CurThread();
+    SyscallFrame* prev_frame = td.td_frame;
+    td.td_frame = frame;
+    SCOPE_EXIT {
+        td.td_frame = prev_frame;
+        g_guest_caller_address = prev_caller;
+    };
+
+    if (frame->num >= MaxSyscalls || g_sysent[frame->num].handler == nullptr) {
+        LOG_WARNING(Core,
+                    "Unimplemented guest syscall {} ({:#x}) at rip={:#x} "
+                    "args=({:#x}, {:#x}, {:#x}, {:#x}, {:#x}, {:#x})",
+                    frame->num, frame->num, frame->guest_rip, frame->args[0], frame->args[1],
+                    frame->args[2], frame->args[3], frame->args[4], frame->args[5]);
+        frame->error = ToErrno(KernelError::NoSys);
+        frame->ret0 = 0;
+        Ast(frame);
+        return;
+    }
+
+    const auto& entry = g_sysent[frame->num];
+    for (;;) {
+        frame->error = 0;
+        frame->ret0 = 0;
+        frame->ret1 = 0;
+        frame->restore_context = 0;
+        td.td_in_kernel.fetch_add(1, std::memory_order_acquire);
+        entry.handler(*frame);
+        const bool restart = (frame->error == ToErrno(KernelError::Restart));
+        if (td.td_in_kernel.fetch_sub(1, std::memory_order_release) == 1) {
+            Ast(frame);
+        }
+        if (!restart) {
+            break;
+        }
+    }
+
+    if (frame->restore_context != 0) {
+        const Platform::GuestContext ctx{
+            .rax = frame->num,
+            .rbx = frame->rbx,
+            .rcx = frame->rcx,
+            .rdx = frame->args[2],
+            .rsi = frame->args[1],
+            .rdi = frame->args[0],
+            .rbp = frame->rbp,
+            .rsp = frame->guest_rsp,
+            .r8 = frame->args[4],
+            .r9 = frame->args[5],
+            .r10 = frame->args[3],
+            .r11 = frame->r11,
+            .r12 = frame->r12,
+            .r13 = frame->r13,
+            .r14 = frame->r14,
+            .r15 = frame->r15,
+            .rip = frame->guest_next_rip,
+            .rflags = frame->rflags,
+        };
+        const void* fxstate = td.pcb_restore_fp ? td.pcb_fp_save : nullptr;
+        td.pcb_restore_fp = false;
+        td.td_frame = prev_frame;
+        g_guest_caller_address = prev_caller;
+        Platform::RestoreGuestContext(ctx, fxstate);
+    }
+}
+
+} // namespace Core
