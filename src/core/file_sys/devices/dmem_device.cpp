@@ -1,30 +1,55 @@
 // SPDX-FileCopyrightText: Copyright 2026 shadPS4 Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <string_view>
+
 #include "common/logging/log.h"
 #include "core/file_sys/devices/dmem_device.h"
+#include "core/kernel/dynlib.h"
 #include "core/kernel/kernel.h"
 #include "core/libraries/kernel/memory.h"
 
 namespace Core::Devices {
 
-std::shared_ptr<BaseDevice> DmemDevice::Create(u32 handle, const char*, s32, u16) {
-    return std::make_shared<DmemDevice>(handle);
+std::shared_ptr<BaseDevice> DmemDevice::Create(u32 handle, const char* path, s32, u16) {
+    s32 pool = 1;
+    if (path != nullptr) {
+        const std::string_view dev_path{path};
+        if (dev_path == "/dev/dmem0") {
+            pool = 0;
+        } else if (dev_path == "/dev/dmem2") {
+            pool = 2;
+        }
+    }
+    return std::make_shared<DmemDevice>(handle, pool);
 }
 
 KernelError DmemDevice::ioctl(u32 cmd, void* args) {
-    LOG_DEBUG(Kernel_Vmm, "called, cmd = {:#x}", cmd);
+    LOG_DEBUG(Kernel_Vmm, "called, pool_id = {}, cmd = {:#x}", pool_id, cmd);
+
+    // Non-system processes may only ioctl their assigned direct pool or pool 2 (trace).
+    if (pool_id != 2 && Core::CurProc().p_direct_pool_id != pool_id) {
+        return KernelError::Perm;
+    }
+
     auto* memory = Core::Memory::Instance();
     auto& dmem = memory->GetDmemManager();
 
     switch (cmd) {
     case GetMemorySize: {
-        *reinterpret_cast<u64*>(args) = memory->GetTotalDirectSize();
+        *reinterpret_cast<u64*>(args) = (pool_id == 1) ? memory->GetTotalDirectSize() : 0;
         break;
     }
     case GetMemoryType: {
         auto* data = reinterpret_cast<GetMemoryTypeArgs*>(args);
         return dmem.GetDirectMemoryType(data->addr, &data->mtype, &data->out_start, &data->out_end);
+    }
+    case AllocateMainMemory: {
+        auto* data = reinterpret_cast<AllocateMemoryArgs*>(args);
+        data->search_start = 0;
+        data->search_end = (pool_id == 1 || pool_id == 2) ? memory->GetTotalDirectSize() : 0;
+        return dmem.Allocate(data->search_start, data->search_end, data->size, data->alignment,
+                             data->memory_type, &data->search_start);
     }
     case AllocateMemory: {
         auto* data = reinterpret_cast<AllocateMemoryArgs*>(args);

@@ -988,6 +988,8 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/file_sys/devices/console_device.h
          src/core/file_sys/devices/deci_tty_device.cpp
          src/core/file_sys/devices/deci_tty_device.h
+         src/core/file_sys/devices/dipsw_device.cpp
+         src/core/file_sys/devices/dipsw_device.h
          src/core/file_sys/devices/dmem_device.cpp
          src/core/file_sys/devices/dmem_device.h
          src/core/file_sys/devices/random_device.cpp

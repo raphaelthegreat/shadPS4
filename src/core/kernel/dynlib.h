@@ -462,7 +462,7 @@ struct Proc {
     }
 
     s32 p_pid{0xBAD1};
-    s32 p_direct_pool_id{0};
+    s32 p_direct_pool_id{1};
     DynlibsInfo p_dynlib;
     Libraries::HleModuleRegistry hle_modules;
     Core::NativeThread main_thread;
