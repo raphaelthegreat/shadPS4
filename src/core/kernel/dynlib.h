@@ -443,22 +443,22 @@ private:
     void LoadCustomModules();
 };
 
-struct Proc;
+struct KThread;
 
-KernelError SysDynlibGetList(Proc& process, s32* handles, u64 capacity, u64* count);
-KernelError SysDynlibGetList2(Proc& process, s32* handles, u64 capacity, u64* count);
-KernelError SysDynlibGetProcParam(Proc& process, VAddr* address, u64* size);
-KernelError SysDynlibDlsym(Proc& process, s32 handle, const char* symbol, void** address);
-KernelError SysDynlibLoadPrx(Proc& process, const char* path, u32 flags, s32* handle);
-KernelError SysDynlibUnloadPrx(Proc& process, s32 handle);
-KernelError SysDynlibLoadHle(Proc& process, const Libraries::HleModuleDefinition& definition,
+KernelError SysDynlibGetList(KThread& td, s32* handles, u64 capacity, u64* count);
+KernelError SysDynlibGetList2(KThread& td, s32* handles, u64 capacity, u64* count);
+KernelError SysDynlibGetProcParam(KThread& td, VAddr* address, u64* size);
+KernelError SysDynlibDlsym(KThread& td, s32 handle, const char* symbol, void** address);
+KernelError SysDynlibLoadPrx(KThread& td, const char* path, u32 flags, s32* handle);
+KernelError SysDynlibUnloadPrx(KThread& td, s32 handle);
+KernelError SysDynlibLoadHle(KThread& td, const Libraries::HleModuleDefinition& definition,
                              s32* handle, u32 flags = 0);
-KernelError SysDynlibGetObjMember(Proc& process, s32 handle, u32 member, VAddr* value);
-KernelError SysDynlibGetInfo(Proc& process, s32 handle, OrbisKernelModuleInfo* info);
-KernelError SysDynlibGetInfo2(Proc& process, s32 handle, OrbisKernelModuleInfo* info);
-KernelError SysDynlibGetInfoEx(Proc& process, s32 handle, u32 flags, OrbisKernelModuleInfoEx* info);
-KernelError SysDynlibProcessNeededAndRelocate(Proc& process);
-KernelError SysDynlibDoCopyRelocations(Proc& process);
-KernelError SysGetProcTypeInfo(Proc& process, void* info);
+KernelError SysDynlibGetObjMember(KThread& td, s32 handle, u32 member, VAddr* value);
+KernelError SysDynlibGetInfo(KThread& td, s32 handle, OrbisKernelModuleInfo* info);
+KernelError SysDynlibGetInfo2(KThread& td, s32 handle, OrbisKernelModuleInfo* info);
+KernelError SysDynlibGetInfoEx(KThread& td, s32 handle, u32 flags, OrbisKernelModuleInfoEx* info);
+KernelError SysDynlibProcessNeededAndRelocate(KThread& td);
+KernelError SysDynlibDoCopyRelocations(KThread& td);
+KernelError SysGetProcTypeInfo(KThread& td, void* info);
 
 } // namespace Core

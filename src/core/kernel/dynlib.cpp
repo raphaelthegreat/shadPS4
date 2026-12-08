@@ -2430,16 +2430,16 @@ static KernelError CopyoutModuleHandleList(Proc& process, s32* handles, u64 capa
     return KernelError::Ok;
 }
 
-KernelError SysDynlibGetList(Proc& process, s32* handles, u64 capacity, u64* count) {
-    return CopyoutModuleHandleList(process, handles, capacity, count, true);
+KernelError SysDynlibGetList(KThread& td, s32* handles, u64 capacity, u64* count) {
+    return CopyoutModuleHandleList(*td.td_proc, handles, capacity, count, true);
 }
 
-KernelError SysDynlibGetList2(Proc& process, s32* handles, u64 capacity, u64* count) {
-    return CopyoutModuleHandleList(process, handles, capacity, count, false);
+KernelError SysDynlibGetList2(KThread& td, s32* handles, u64 capacity, u64* count) {
+    return CopyoutModuleHandleList(*td.td_proc, handles, capacity, count, false);
 }
 
-KernelError SysDynlibGetProcParam(Proc& process, VAddr* address, u64* size) {
-    auto& dl = process.p_dynlib;
+KernelError SysDynlibGetProcParam(KThread& td, VAddr* address, u64* size) {
+    auto& dl = td.td_proc->p_dynlib;
     std::scoped_lock lock{dl.sx_bind};
     if (!dl.libprogram || !dl.libprogram->IsDynamic()) {
         return KernelError::Perm;
@@ -2455,8 +2455,8 @@ KernelError SysDynlibGetProcParam(Proc& process, VAddr* address, u64* size) {
     return KernelError::Ok;
 }
 
-KernelError SysDynlibDlsym(Proc& process, s32 handle, const char* symbol, void** address) {
-    auto& dl = process.p_dynlib;
+KernelError SysDynlibDlsym(KThread& td, s32 handle, const char* symbol, void** address) {
+    auto& dl = td.td_proc->p_dynlib;
     if (!dl.libprogram || !dl.libprogram->IsDynamic()) {
         return KernelError::Perm;
     }
@@ -2510,7 +2510,8 @@ static bool IsSystemModulePath(std::string_view module_path) {
            module_path.starts_with(sandbox + "/priv/lib/");
 }
 
-KernelError SysDynlibLoadPrx(Proc& process, const char* path, u32 flags, s32* handle) {
+KernelError SysDynlibLoadPrx(KThread& td, const char* path, u32 flags, s32* handle) {
+    auto& process = *td.td_proc;
     auto& dl = process.p_dynlib;
     if (!dl.libprogram || !dl.libprogram->IsDynamic()) {
         return KernelError::Perm;
@@ -2574,21 +2575,21 @@ KernelError SysDynlibLoadPrx(Proc& process, const char* path, u32 flags, s32* ha
             if (is_system && allow_lle) {
                 LOG_INFO(Loader, "Can't load {}, switching to HLE", filename);
             }
-            return SysDynlibLoadHle(process, *definition, handle, flags);
+            return SysDynlibLoadHle(td, *definition, handle, flags);
         }
     }
     return error;
 }
 
-KernelError SysDynlibUnloadPrx(Proc& process, s32 handle) {
-    auto& dl = process.p_dynlib;
+KernelError SysDynlibUnloadPrx(KThread& td, s32 handle) {
+    auto& dl = td.td_proc->p_dynlib;
     if (!dl.libprogram || !dl.libprogram->IsDynamic()) {
         return KernelError::Perm;
     }
     return dl.UnloadPrx(handle);
 }
 
-KernelError SysDynlibLoadHle(Proc& process, const Libraries::HleModuleDefinition& definition,
+KernelError SysDynlibLoadHle(KThread& td, const Libraries::HleModuleDefinition& definition,
                              s32* handle, u32 flags) {
     if (!handle) {
         return KernelError::Fault;
@@ -2598,7 +2599,7 @@ KernelError SysDynlibLoadHle(Proc& process, const Libraries::HleModuleDefinition
     }
 
     LibraryInfo* object{};
-    const KernelError error = process.p_dynlib.LoadHleModule(definition, object, flags);
+    const KernelError error = td.td_proc->p_dynlib.LoadHleModule(definition, object, flags);
     if (error != KernelError::Ok) {
         return error;
     }
@@ -2606,8 +2607,8 @@ KernelError SysDynlibLoadHle(Proc& process, const Libraries::HleModuleDefinition
     return KernelError::Ok;
 }
 
-KernelError SysDynlibGetObjMember(Proc& process, s32 handle, u32 member, VAddr* value) {
-    auto& dl = process.p_dynlib;
+KernelError SysDynlibGetObjMember(KThread& td, s32 handle, u32 member, VAddr* value) {
+    auto& dl = td.td_proc->p_dynlib;
     if (!dl.libprogram || !dl.libprogram->IsDynamic()) {
         return KernelError::Inval;
     }
@@ -2687,7 +2688,8 @@ static KernelError KernDynlibGetInfo(Proc& process, s32 handle, u32 flags,
     return KernelError::Ok;
 }
 
-KernelError SysDynlibGetInfo(Proc& process, s32 handle, OrbisKernelModuleInfo* info) {
+KernelError SysDynlibGetInfo(KThread& td, s32 handle, OrbisKernelModuleInfo* info) {
+    auto& process = *td.td_proc;
     auto& dl = process.p_dynlib;
     if (!dl.libprogram || !dl.libprogram->IsDynamic()) {
         return KernelError::Perm;
@@ -2707,7 +2709,8 @@ KernelError SysDynlibGetInfo(Proc& process, s32 handle, OrbisKernelModuleInfo* i
     return KernelError::Ok;
 }
 
-KernelError SysDynlibGetInfo2(Proc& process, s32 handle, OrbisKernelModuleInfo* info) {
+KernelError SysDynlibGetInfo2(KThread& td, s32 handle, OrbisKernelModuleInfo* info) {
+    auto& process = *td.td_proc;
     auto& dl = process.p_dynlib;
     if (!dl.libprogram || !dl.libprogram->IsDynamic()) {
         return KernelError::Perm;
@@ -2728,9 +2731,8 @@ KernelError SysDynlibGetInfo2(Proc& process, s32 handle, OrbisKernelModuleInfo* 
     return KernelError::Ok;
 }
 
-KernelError SysDynlibGetInfoEx(Proc& process, s32 handle, u32 flags,
-                               OrbisKernelModuleInfoEx* info) {
-    auto& dl = process.p_dynlib;
+KernelError SysDynlibGetInfoEx(KThread& td, s32 handle, u32 flags, OrbisKernelModuleInfoEx* info) {
+    auto& dl = td.td_proc->p_dynlib;
     if (!dl.libprogram || !dl.libprogram->IsDynamic()) {
         return KernelError::Perm;
     }
@@ -2787,8 +2789,8 @@ KernelError SysDynlibGetInfoEx(Proc& process, s32 handle, u32 flags,
     return KernelError::Ok;
 }
 
-KernelError SysDynlibDoCopyRelocations(Proc& process) {
-    auto& dl = process.p_dynlib;
+KernelError SysDynlibDoCopyRelocations(KThread& td) {
+    auto& dl = td.td_proc->p_dynlib;
     if (!dl.libprogram || !dl.libprogram->IsDynamic()) {
         LOG_ERROR(Lib_Kernel, "This is not a dynamically linked program");
         return KernelError::Perm;
@@ -2809,7 +2811,7 @@ KernelError SysDynlibDoCopyRelocations(Proc& process) {
     return KernelError::Ok;
 }
 
-KernelError SysGetProcTypeInfo(Proc& process, void* info) {
+KernelError SysGetProcTypeInfo(KThread& td, void* info) {
     struct ProcTypeInfo {
         u64 size;
         s32 ptype;
@@ -2817,7 +2819,7 @@ KernelError SysGetProcTypeInfo(Proc& process, void* info) {
     };
     static_assert(sizeof(ProcTypeInfo) == 0x10);
 
-    auto& memory = *process.p_dynlib.p_vmspace;
+    auto& memory = *td.td_proc->p_dynlib.p_vmspace;
     u64 size{};
     std::memcpy(&size, info, sizeof(size));
     if (size != sizeof(ProcTypeInfo)) {
@@ -2896,7 +2898,8 @@ static KernelError DmemProcessRelocated(Proc& process) {
     return memory.SetupMemoryRegions(flexible_size, use_extended_memory_1, use_extended_memory_2);
 }
 
-KernelError SysDynlibProcessNeededAndRelocate(Proc& process) {
+KernelError SysDynlibProcessNeededAndRelocate(KThread& td) {
+    auto& process = *td.td_proc;
     auto& dl = process.p_dynlib;
     if (!dl.libprogram || !dl.libprogram->IsDynamic()) {
         LOG_ERROR(Lib_Kernel, "This is not a dynamically linked program");
