@@ -3,14 +3,13 @@
 
 #pragma once
 
-#include <shared_mutex>
 #include <string_view>
 #include <vector>
 #include <boost/icl/interval_set.hpp>
 #include "common/enum.h"
 #include "common/sx_lock.h"
 #include "common/types.h"
-#include "core/kernel/budget.h"
+#include "core/kernel/orbis_budget.h"
 #include "core/kernel/splay_tree.h"
 #include "core/kernel/vm_object.h"
 

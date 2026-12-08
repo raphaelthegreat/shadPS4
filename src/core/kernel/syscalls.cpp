@@ -9,6 +9,7 @@
 #include "core/kernel/dmem_map.h"
 #include "core/kernel/dynlib.h"
 #include "core/kernel/errno.h"
+#include "core/kernel/orbis_budget.h"
 #include "core/kernel/platform.h"
 #include "core/kernel/prot.h"
 #include "core/kernel/syscalls.h"
@@ -77,6 +78,7 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysDynlibProcessNeededAndRelocate>(599,
                                                         "sys_dynlib_process_needed_and_relocate");
     RegisterSyscall<&SysDynlibGetInfoEx>(608, "sys_dynlib_get_info_ex");
+    RegisterSyscall<&SysBudgetGetPtype>(610, "sys_budget_get_ptype");
     RegisterSyscall<&SysGetProcTypeInfo>(612, "sys_get_proc_type_info");
     RegisterSyscall<&SysMmapDmem>(628, "sys_mmap_dmem");
     RegisterSyscall<&SysUtcToLocaltime>(638, "sys_utc_to_localtime");

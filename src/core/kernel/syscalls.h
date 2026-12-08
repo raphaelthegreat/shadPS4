@@ -66,20 +66,6 @@ static_assert(offsetof(SyscallFrame, r15) == 0xA0);
 static_assert(offsetof(SyscallFrame, rflags) == 0xA8);
 static_assert(offsetof(SyscallFrame, xmm_save) == 0xB0);
 
-struct SyscallResult {
-    KernelError error{KernelError::Ok};
-    u64 ret0{0};
-    u64 ret1{0};
-
-    static constexpr SyscallResult Ok(u64 r0 = 0, u64 r1 = 0) noexcept {
-        return {KernelError::Ok, r0, r1};
-    }
-
-    static constexpr SyscallResult Err(KernelError err) noexcept {
-        return {err, 0, 0};
-    }
-};
-
 using SyscallHandler = void (*)(SyscallFrame&);
 
 struct SyscallEntry {

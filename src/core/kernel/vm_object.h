@@ -9,8 +9,8 @@
 #include "common/types.h"
 #include "core/file_sys/fs.h"
 #include "core/kernel/blockpool.h"
-#include "core/kernel/budget.h"
 #include "core/kernel/flexible_pool.h"
+#include "core/kernel/orbis_budget.h"
 
 namespace Core {
 

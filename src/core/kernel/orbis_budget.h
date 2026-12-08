@@ -87,4 +87,8 @@ struct BudgetState {
     }
 };
 
+struct KThread;
+
+SyscallResult SysBudgetGetPtype(KThread& td, s32 pid);
+
 } // namespace Core

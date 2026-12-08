@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include <bit>
-#include <cstring>
 #include <mutex>
 #include <string>
 #include <string_view>
@@ -14,9 +12,9 @@
 #include "common/types.h"
 #include "core/kernel/address_space.h"
 #include "core/kernel/blockpool.h"
-#include "core/kernel/budget.h"
 #include "core/kernel/dmem_map.h"
 #include "core/kernel/flexible_pool.h"
+#include "core/kernel/orbis_budget.h"
 #include "core/kernel/vm_map.h"
 
 namespace Vulkan {

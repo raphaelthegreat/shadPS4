@@ -1065,7 +1065,6 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/address_space.h
          src/core/kernel/blockpool.cpp
          src/core/kernel/blockpool.h
-         src/core/kernel/budget.h
          src/core/kernel/condvar.cpp
          src/core/kernel/condvar.h
          src/core/kernel/dmem_map.cpp
@@ -1075,6 +1074,9 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/kernel.h
          src/core/kernel/mutex.cpp
          src/core/kernel/mutex.h
+         src/core/kernel/nid.h
+         src/core/kernel/orbis_budget.cpp
+         src/core/kernel/orbis_budget.h
          src/core/kernel/platform.cpp
          src/core/kernel/platform.h
          src/core/kernel/prot.cpp

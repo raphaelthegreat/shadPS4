@@ -141,4 +141,18 @@ constexpr s32 format_as(KernelError err) noexcept {
     return ToErrno(err);
 }
 
+struct SyscallResult {
+    KernelError error{KernelError::Ok};
+    u64 ret0{0};
+    u64 ret1{0};
+
+    static constexpr SyscallResult Ok(u64 r0 = 0, u64 r1 = 0) noexcept {
+        return {KernelError::Ok, r0, r1};
+    }
+
+    static constexpr SyscallResult Err(KernelError err) noexcept {
+        return {err, 0, 0};
+    }
+};
+
 } // namespace Core
