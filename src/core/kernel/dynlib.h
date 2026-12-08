@@ -504,6 +504,7 @@ struct Proc {
     ProcType p_ptype{ProcType::BigApp};
     s32 p_direct_pool_id{1};
     bool p_in_sandbox{true};
+    std::string p_randomized_path{"0000000000"};
     DynlibsInfo p_dynlib;
     Libraries::HleModuleRegistry hle_modules;
     Core::NativeThread main_thread;
@@ -513,6 +514,7 @@ struct Proc {
     bool app_info_initialized{};
     KernelAuthInfo cr_authinfo{};
     IdTable p_id_set;
+    std::mutex p_mtx;
     std::mutex p_threads_mtx;
     Tailq<KThread, &KThread::td_plist_next, &KThread::td_plist_prev> p_threads;
     s32 p_numthreads{0};

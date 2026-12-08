@@ -12,6 +12,7 @@
 #include "core/kernel/namedobj.h"
 #include "core/kernel/orbis_budget.h"
 #include "core/kernel/platform.h"
+#include "core/kernel/process.h"
 #include "core/kernel/prot.h"
 #include "core/kernel/syscalls.h"
 #include "core/kernel/regmgr.h"
@@ -82,6 +83,7 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysDynlibGetProcParam>(598, "sys_dynlib_get_proc_param");
     RegisterSyscall<&SysDynlibProcessNeededAndRelocate>(599,
                                                         "sys_dynlib_process_needed_and_relocate");
+    RegisterSyscall<&SysRandomizedPath>(602, "sys_randomized_path");
     RegisterSyscall<&SysWorkaround8849>(605, "sys_workaround8849");
     RegisterSyscall<&SysDynlibGetInfoEx>(608, "sys_dynlib_get_info_ex");
     RegisterSyscall<&SysBudgetGetPtype>(610, "sys_budget_get_ptype");
