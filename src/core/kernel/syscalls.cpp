@@ -13,6 +13,7 @@
 #include "core/kernel/event.h"
 #include "core/kernel/namedobj.h"
 #include "core/kernel/orbis_budget.h"
+#include "core/kernel/orbis_evf.h"
 #include "core/kernel/orbis_sem.h"
 #include "core/kernel/platform.h"
 #include "core/kernel/process.h"
@@ -114,6 +115,15 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysCpusetSetAffinity>(488, "sys_cpuset_setaffinity");
     RegisterSyscall<&SysOpenat>(499, "sys_openat");
     RegisterSyscall<&SysRegMgrCall>(532, "sys_regmgr_call");
+    RegisterSyscall<&SysEvfCreate>(538, "sys_evf_create");
+    RegisterSyscall<&SysEvfDelete>(539, "sys_evf_delete");
+    RegisterSyscall<&SysEvfOpen>(540, "sys_evf_open");
+    RegisterSyscall<&SysEvfClose>(541, "sys_evf_close");
+    RegisterSyscall<&SysEvfWait>(542, "sys_evf_wait");
+    RegisterSyscall<&SysEvfTrywait>(543, "sys_evf_trywait");
+    RegisterSyscall<&SysEvfSet>(544, "sys_evf_set");
+    RegisterSyscall<&SysEvfClear>(545, "sys_evf_clear");
+    RegisterSyscall<&SysEvfCancel>(546, "sys_evf_cancel");
     RegisterSyscall<&SysQueryMemoryProtection>(547, "sys_query_memory_protection");
     RegisterSyscall<&SysBatchMap>(548, "sys_batch_map");
     RegisterSyscall<&SysOsemCreate>(549, "sys_osem_create");

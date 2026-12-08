@@ -6,6 +6,7 @@
 #include <ctime>
 
 #include "common/logging/log.h"
+#include "core/kernel/dynlib.h"
 #include "core/kernel/sleepqueue.h"
 #include "core/kernel/time.h"
 #include "core/libraries/kernel/time.h"
@@ -373,6 +374,27 @@ void GetMicroUptime(KernelTimeval* tv) {
     KernelBintime bt{};
     BinUptime(&bt);
     BintimeToTimeval(&bt, tv);
+}
+
+void NanoUptime(KernelTimespec* ts) {
+    KernelBintime bt{};
+    BinUptime(&bt);
+    BintimeToTimespec(&bt, ts);
+}
+
+void NanouptimeWithSuspend(KThread& td, KernelTimespec* out) {
+    Proc* proc = td.td_proc;
+    if (proc->suspend_phase0 == 0) {
+        NanoUptime(out);
+        out->tv_sec -= proc->resume_time.tv_sec;
+        out->tv_nsec -= proc->resume_time.tv_nsec;
+        if (out->tv_nsec < 0) {
+            out->tv_sec -= 1;
+            out->tv_nsec += 1'000'000'000LL;
+        }
+    } else {
+        *out = proc->resume_time;
+    }
 }
 
 void BinUptime(KernelBintime* bt) {

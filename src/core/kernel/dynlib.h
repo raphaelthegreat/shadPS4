@@ -14,8 +14,9 @@
 #include "common/sx_lock.h"
 #include "core/kernel/orbis_idt.h"
 #include "core/kernel/queue.h"
-#include "core/kernel/thr.h"
 #include "core/kernel/refcount.h"
+#include "core/kernel/thr.h"
+#include "core/kernel/time.h"
 #include "core/libraries/kernel/threads.h"
 #include "core/libraries/libs.h"
 #include "core/loader/elf.h"
@@ -526,6 +527,8 @@ struct Proc {
     std::mutex p_sigqueue_mtx;
     SigQueue p_sigqueue;
     std::atomic<s32> p_pendingcnt{0};
+    s32 suspend_phase0{0};
+    KernelTimespec resume_time{};
 };
 
 Proc& CurProc();

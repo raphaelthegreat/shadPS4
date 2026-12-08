@@ -72,6 +72,8 @@ void TimevalSub(KernelTimeval* t1, const KernelTimeval* t2);
 bool TimevalLess(const KernelTimeval& a, const KernelTimeval& b);
 
 void GetMicroUptime(KernelTimeval* tv);
+void NanoUptime(KernelTimespec* ts);
+void NanouptimeWithSuspend(KThread& td, KernelTimespec* out);
 void BinUptime(KernelBintime* bt);
 void BintimeAdd(KernelBintime* bt, const KernelBintime* bt2);
 void BintimeSub(KernelBintime* bt, const KernelBintime* bt2);
