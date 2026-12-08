@@ -1118,6 +1118,8 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/timeout.cpp
          src/core/kernel/umtx.cpp
          src/core/kernel/umtx.h
+         src/core/kernel/uuid.cpp
+         src/core/kernel/uuid.h
          src/core/kernel/vfs_syscalls.cpp
          src/core/kernel/vfs_syscalls.h
          src/core/kernel/vfs_syscalls.cpp

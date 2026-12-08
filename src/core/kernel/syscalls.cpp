@@ -25,6 +25,7 @@
 #include "core/kernel/thr.h"
 #include "core/kernel/time.h"
 #include "core/kernel/umtx.h"
+#include "core/kernel/uuid.h"
 #include "core/kernel/vfs_syscalls.h"
 #include "core/kernel/vm_mmap.h"
 
@@ -93,6 +94,7 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysSigpending>(343, "sys_sigpending");
     RegisterSyscall<&SysKqueue>(362, "sys_kqueue");
     RegisterSyscall<&SysKevent>(363, "sys_kevent");
+    RegisterSyscall<&SysUuidgen>(392, "sys_uuidgen");
     RegisterSyscall<&SysStatfs>(396, "sys_statfs");
     RegisterSyscall<&SysFstatfs>(397, "sys_fstatfs");
     RegisterSyscall<&SysSigaction>(416, "sys_sigaction");

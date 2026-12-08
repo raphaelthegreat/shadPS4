@@ -397,6 +397,28 @@ void NanouptimeWithSuspend(KThread& td, KernelTimespec* out) {
     }
 }
 
+void BinTime(KernelBintime* bt) {
+#ifdef _WIN32
+    FILETIME ft{};
+    GetSystemTimePreciseAsFileTime(&ft);
+    constexpr u64 UnixTimeStart100ns = 0x019DB1DED53E8000ULL;
+    const u64 ticks_100ns =
+        ((static_cast<u64>(ft.dwHighDateTime) << 32) | ft.dwLowDateTime) - UnixTimeStart100ns;
+    const KernelTimespec ts{
+        .tv_sec = static_cast<s64>(ticks_100ns / 10'000'000ULL),
+        .tv_nsec = static_cast<s64>((ticks_100ns % 10'000'000ULL) * 100ULL),
+    };
+#else
+    timespec host_ts{};
+    clock_gettime(CLOCK_REALTIME, &host_ts);
+    const KernelTimespec ts{
+        .tv_sec = host_ts.tv_sec,
+        .tv_nsec = host_ts.tv_nsec,
+    };
+#endif
+    TimespecToBintime(&ts, bt);
+}
+
 void BinUptime(KernelBintime* bt) {
 #ifdef _WIN32
     static const s64 freq = [] {
