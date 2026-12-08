@@ -70,32 +70,36 @@ public:
     KernelError mmap(u64 offset, u64 size, Core::MemoryProt prot, Core::MemoryProt* max_prot,
                      Core::MemoryMapFlags flags, std::shared_ptr<VmObject>* out_object) override;
 
-    s64 read(void* buf, u64 nbytes) override {
-        return ORBIS_KERNEL_ERROR_ENODEV;
+    KernelError read(void* buf, u64 nbytes, u64* out_bytes) override {
+        return KernelError::NoDev;
     }
 
-    s64 write(const void* buf, u64 nbytes) override {
-        return ORBIS_KERNEL_ERROR_ENODEV;
+    KernelError write(const void* buf, u64 nbytes, u64* out_bytes) override {
+        return KernelError::NoDev;
     }
 
-    s64 readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) override {
-        return ORBIS_KERNEL_ERROR_ENODEV;
+    KernelError readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                      u64* out_bytes) override {
+        return KernelError::NoDev;
     }
 
-    s64 writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) override {
-        return ORBIS_KERNEL_ERROR_ENODEV;
+    KernelError writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                       u64* out_bytes) override {
+        return KernelError::NoDev;
     }
 
-    s64 preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) override {
-        return ORBIS_KERNEL_ERROR_ENODEV;
+    KernelError preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset,
+                       u64* out_bytes) override {
+        return KernelError::NoDev;
     }
 
-    s64 pwritev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) override {
-        return ORBIS_KERNEL_ERROR_ENODEV;
+    KernelError pwritev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset,
+                        u64* out_bytes) override {
+        return KernelError::NoDev;
     }
 
-    s64 pwrite(const void* buf, u64 nbytes, s64 offset) override {
-        return ORBIS_KERNEL_ERROR_ENODEV;
+    KernelError pwrite(const void* buf, u64 nbytes, s64 offset, u64* out_bytes) override {
+        return KernelError::NoDev;
     }
 };
 

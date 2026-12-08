@@ -26,32 +26,32 @@ public:
 
     KernelError ioctl(u32 cmd, void* args) override;
 
-    s64 read(void*, u64) override {
-        return ORBIS_KERNEL_ERROR_ENODEV;
+    KernelError read(void*, u64, u64*) override {
+        return KernelError::NoDev;
     }
 
-    s64 write(const void*, u64) override {
-        return ORBIS_KERNEL_ERROR_ENODEV;
+    KernelError write(const void*, u64, u64*) override {
+        return KernelError::NoDev;
     }
 
-    s64 readv(const Libraries::Kernel::OrbisKernelIovec*, s32) override {
-        return ORBIS_KERNEL_ERROR_ENODEV;
+    KernelError readv(const Libraries::Kernel::OrbisKernelIovec*, s32, u64*) override {
+        return KernelError::NoDev;
     }
 
-    s64 writev(const Libraries::Kernel::OrbisKernelIovec*, s32) override {
-        return ORBIS_KERNEL_ERROR_ENODEV;
+    KernelError writev(const Libraries::Kernel::OrbisKernelIovec*, s32, u64*) override {
+        return KernelError::NoDev;
     }
 
-    s64 preadv(const Libraries::Kernel::OrbisKernelIovec*, s32, s64) override {
-        return ORBIS_KERNEL_ERROR_ENODEV;
+    KernelError preadv(const Libraries::Kernel::OrbisKernelIovec*, s32, s64, u64*) override {
+        return KernelError::NoDev;
     }
 
-    s64 pwritev(const Libraries::Kernel::OrbisKernelIovec*, s32, s64) override {
-        return ORBIS_KERNEL_ERROR_ENODEV;
+    KernelError pwritev(const Libraries::Kernel::OrbisKernelIovec*, s32, s64, u64*) override {
+        return KernelError::NoDev;
     }
 
-    s64 pwrite(const void*, u64, s64) override {
-        return ORBIS_KERNEL_ERROR_ENODEV;
+    KernelError pwrite(const void*, u64, s64, u64*) override {
+        return KernelError::NoDev;
     }
 };
 

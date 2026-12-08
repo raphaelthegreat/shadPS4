@@ -15,59 +15,70 @@ KernelError ConsoleDevice::ioctl(u32 cmd, void* args) {
     return KernelError::Ok;
 }
 
-s64 ConsoleDevice::write(const void* buf, u64 nbytes) {
+KernelError ConsoleDevice::write(const void* buf, u64 nbytes, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 ConsoleDevice::writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) {
+KernelError ConsoleDevice::writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                  u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 ConsoleDevice::readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) {
+KernelError ConsoleDevice::readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                 u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 ConsoleDevice::preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) {
+KernelError ConsoleDevice::preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                  s64 offset, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 ConsoleDevice::lseek(s64 offset, s32 whence) {
+KernelError ConsoleDevice::lseek(s64 offset, s32 whence, s64* out_offset) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_offset = 0;
+    return KernelError::Ok;
 }
 
-s64 ConsoleDevice::read(void* buf, u64 nbytes) {
+KernelError ConsoleDevice::read(void* buf, u64 nbytes, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s32 ConsoleDevice::fstat(Libraries::Kernel::OrbisKernelStat* sb) {
+KernelError ConsoleDevice::fstat(Libraries::Kernel::OrbisKernelStat* sb) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    return KernelError::Ok;
 }
 
-s32 ConsoleDevice::fsync() {
+KernelError ConsoleDevice::fsync() {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    return KernelError::Ok;
 }
 
-s32 ConsoleDevice::ftruncate(s64 length) {
+KernelError ConsoleDevice::ftruncate(s64 length) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    return KernelError::Ok;
 }
 
-s64 ConsoleDevice::getdents(void* buf, u32 nbytes, s64* basep) {
+KernelError ConsoleDevice::getdents(void* buf, u32 nbytes, s64* basep, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 ConsoleDevice::pwrite(const void* buf, u64 nbytes, s64 offset) {
+KernelError ConsoleDevice::pwrite(const void* buf, u64 nbytes, s64 offset, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
 } // namespace Core::Devices

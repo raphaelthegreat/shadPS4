@@ -7,7 +7,6 @@
 #include <memory>
 #include "core/file_sys/devices/base_device.h"
 #include "core/libraries/kernel/file_system.h"
-#include "core/libraries/kernel/orbis_error.h"
 
 namespace Core::Devices {
 
@@ -27,64 +26,76 @@ public:
         return KernelError::Ok;
     }
 
-    s64 write(const void* buf, u64 nbytes) override {
-        return static_cast<s64>(nbytes);
+    KernelError write(const void* buf, u64 nbytes, u64* out_bytes) override {
+        *out_bytes = nbytes;
+        return KernelError::Ok;
     }
 
-    s64 readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) override {
-        return 0;
+    KernelError readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                      u64* out_bytes) override {
+        *out_bytes = 0;
+        return KernelError::Ok;
     }
 
-    s64 writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) override {
+    KernelError writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                       u64* out_bytes) override {
         if (!iov || iovcnt <= 0) {
-            return 0;
+            *out_bytes = 0;
+            return KernelError::Ok;
         }
-        s64 total = 0;
+        u64 total = 0;
         for (s32 i = 0; i < iovcnt; ++i) {
-            total += static_cast<s64>(iov[i].iov_len);
+            total += iov[i].iov_len;
         }
-        return total;
+        *out_bytes = total;
+        return KernelError::Ok;
     }
 
-    s64 preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) override {
-        return 0;
+    KernelError preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset,
+                       u64* out_bytes) override {
+        *out_bytes = 0;
+        return KernelError::Ok;
     }
 
-    s64 pwritev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) override {
-        return writev(iov, iovcnt);
+    KernelError pwritev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset,
+                        u64* out_bytes) override {
+        return writev(iov, iovcnt, out_bytes);
     }
 
-    s64 lseek(s64 offset, s32 whence) override {
-        return 0;
+    KernelError lseek(s64 offset, s32 whence, s64* out_offset) override {
+        *out_offset = 0;
+        return KernelError::Ok;
     }
 
-    s64 read(void* buf, u64 nbytes) override {
-        return 0;
+    KernelError read(void* buf, u64 nbytes, u64* out_bytes) override {
+        *out_bytes = 0;
+        return KernelError::Ok;
     }
 
-    s32 fstat(Libraries::Kernel::OrbisKernelStat* sb) override {
+    KernelError fstat(Libraries::Kernel::OrbisKernelStat* sb) override {
         if (sb) {
             std::memset(sb, 0, sizeof(Libraries::Kernel::OrbisKernelStat));
             sb->st_mode = 0000666u | 0020000u; // S_IFCHR
             sb->st_nlink = 1;
         }
-        return 0;
+        return KernelError::Ok;
     }
 
-    s32 fsync() override {
-        return 0;
+    KernelError fsync() override {
+        return KernelError::Ok;
     }
 
-    s32 ftruncate(s64 length) override {
-        return ORBIS_KERNEL_ERROR_EINVAL;
+    KernelError ftruncate(s64 length) override {
+        return KernelError::Inval;
     }
 
-    s64 getdents(void* buf, u32 nbytes, s64* basep) override {
-        return ORBIS_KERNEL_ERROR_ENOTDIR;
+    KernelError getdents(void* buf, u32 nbytes, s64* basep, u64* out_bytes) override {
+        return KernelError::NotDir;
     }
 
-    s64 pwrite(const void* buf, u64 nbytes, s64 offset) override {
-        return static_cast<s64>(nbytes);
+    KernelError pwrite(const void* buf, u64 nbytes, s64 offset, u64* out_bytes) override {
+        *out_bytes = nbytes;
+        return KernelError::Ok;
     }
 };
 

@@ -1107,6 +1107,10 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/time.h
          src/core/kernel/umtx.cpp
          src/core/kernel/umtx.h
+         src/core/kernel/vfs_syscalls.cpp
+         src/core/kernel/vfs_syscalls.h
+         src/core/kernel/vfs_syscalls.cpp
+         src/core/kernel/vfs_syscalls.h
          src/core/kernel/vm_map.cpp
          src/core/kernel/vm_map.h
          src/core/kernel/vm_mmap.cpp

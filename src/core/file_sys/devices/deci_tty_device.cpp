@@ -15,59 +15,70 @@ KernelError DeciTtyDevice::ioctl(u32 cmd, void* args) {
     return KernelError::Ok;
 }
 
-s64 DeciTtyDevice::write(const void* buf, u64 nbytes) {
+KernelError DeciTtyDevice::write(const void* buf, u64 nbytes, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 DeciTtyDevice::writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) {
+KernelError DeciTtyDevice::writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                  u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 DeciTtyDevice::readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) {
+KernelError DeciTtyDevice::readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                 u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 DeciTtyDevice::preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) {
+KernelError DeciTtyDevice::preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                  s64 offset, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 DeciTtyDevice::lseek(s64 offset, s32 whence) {
+KernelError DeciTtyDevice::lseek(s64 offset, s32 whence, s64* out_offset) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_offset = 0;
+    return KernelError::Ok;
 }
 
-s64 DeciTtyDevice::read(void* buf, u64 nbytes) {
+KernelError DeciTtyDevice::read(void* buf, u64 nbytes, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s32 DeciTtyDevice::fstat(Libraries::Kernel::OrbisKernelStat* sb) {
+KernelError DeciTtyDevice::fstat(Libraries::Kernel::OrbisKernelStat* sb) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    return KernelError::Ok;
 }
 
-s32 DeciTtyDevice::fsync() {
+KernelError DeciTtyDevice::fsync() {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    return KernelError::Ok;
 }
 
-s32 DeciTtyDevice::ftruncate(s64 length) {
+KernelError DeciTtyDevice::ftruncate(s64 length) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    return KernelError::Ok;
 }
 
-s64 DeciTtyDevice::getdents(void* buf, u32 nbytes, s64* basep) {
+KernelError DeciTtyDevice::getdents(void* buf, u32 nbytes, s64* basep, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 DeciTtyDevice::pwrite(const void* buf, u64 nbytes, s64 offset) {
+KernelError DeciTtyDevice::pwrite(const void* buf, u64 nbytes, s64 offset, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
 } // namespace Core::Devices

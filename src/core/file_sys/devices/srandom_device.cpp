@@ -19,64 +19,75 @@ KernelError SRandomDevice::ioctl(u32 cmd, void* args) {
     return KernelError::Ok;
 }
 
-s64 SRandomDevice::write(const void* buf, u64 nbytes) {
+KernelError SRandomDevice::write(const void* buf, u64 nbytes, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 SRandomDevice::writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) {
+KernelError SRandomDevice::writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                  u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 SRandomDevice::readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) {
+KernelError SRandomDevice::readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                 u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 SRandomDevice::preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) {
+KernelError SRandomDevice::preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                  s64 offset, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 SRandomDevice::lseek(s64 offset, s32 whence) {
+KernelError SRandomDevice::lseek(s64 offset, s32 whence, s64* out_offset) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_offset = 0;
+    return KernelError::Ok;
 }
 
-s64 SRandomDevice::read(void* buf, u64 nbytes) {
+KernelError SRandomDevice::read(void* buf, u64 nbytes, u64* out_bytes) {
     auto rbuf = static_cast<s8*>(buf);
     for (u64 i = 0; i < nbytes; i++) {
         rbuf[i] = std::rand();
     }
-    return nbytes;
+    *out_bytes = nbytes;
+    return KernelError::Ok;
 }
 
-s32 SRandomDevice::fstat(Libraries::Kernel::OrbisKernelStat* sb) {
+KernelError SRandomDevice::fstat(Libraries::Kernel::OrbisKernelStat* sb) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
     std::memset(sb, 0, sizeof(Libraries::Kernel::OrbisKernelStat));
     sb->st_mode = 0000777u | 0020000u;
-    return 0;
+    return KernelError::Ok;
 }
 
-s32 SRandomDevice::fsync() {
+KernelError SRandomDevice::fsync() {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    return KernelError::Ok;
 }
 
-s32 SRandomDevice::ftruncate(s64 length) {
+KernelError SRandomDevice::ftruncate(s64 length) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    return KernelError::Ok;
 }
 
-s64 SRandomDevice::getdents(void* buf, u32 nbytes, s64* basep) {
+KernelError SRandomDevice::getdents(void* buf, u32 nbytes, s64* basep, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 SRandomDevice::pwrite(const void* buf, u64 nbytes, s64 offset) {
+KernelError SRandomDevice::pwrite(const void* buf, u64 nbytes, s64 offset, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
 } // namespace Core::Devices

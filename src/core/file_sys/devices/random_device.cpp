@@ -19,64 +19,75 @@ KernelError RandomDevice::ioctl(u32 cmd, void* args) {
     return KernelError::Ok;
 }
 
-s64 RandomDevice::write(const void* buf, u64 nbytes) {
+KernelError RandomDevice::write(const void* buf, u64 nbytes, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 RandomDevice::writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) {
+KernelError RandomDevice::writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                 u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 RandomDevice::readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) {
+KernelError RandomDevice::readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 RandomDevice::preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) {
+KernelError RandomDevice::preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                 s64 offset, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 RandomDevice::lseek(s64 offset, s32 whence) {
+KernelError RandomDevice::lseek(s64 offset, s32 whence, s64* out_offset) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_offset = 0;
+    return KernelError::Ok;
 }
 
-s64 RandomDevice::read(void* buf, u64 nbytes) {
+KernelError RandomDevice::read(void* buf, u64 nbytes, u64* out_bytes) {
     auto rbuf = static_cast<s8*>(buf);
     for (u64 i = 0; i < nbytes; i++) {
         rbuf[i] = std::rand() & 0xFF;
     }
-    return nbytes;
+    *out_bytes = nbytes;
+    return KernelError::Ok;
 }
 
-s32 RandomDevice::fstat(Libraries::Kernel::OrbisKernelStat* sb) {
+KernelError RandomDevice::fstat(Libraries::Kernel::OrbisKernelStat* sb) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
     std::memset(sb, 0, sizeof(Libraries::Kernel::OrbisKernelStat));
     sb->st_mode = 0000777u | 0020000u;
-    return 0;
+    return KernelError::Ok;
 }
 
-s32 RandomDevice::fsync() {
+KernelError RandomDevice::fsync() {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    return KernelError::Ok;
 }
 
-s32 RandomDevice::ftruncate(s64 length) {
+KernelError RandomDevice::ftruncate(s64 length) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    return KernelError::Ok;
 }
 
-s64 RandomDevice::getdents(void* buf, u32 nbytes, s64* basep) {
+KernelError RandomDevice::getdents(void* buf, u32 nbytes, s64* basep, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 RandomDevice::pwrite(const void* buf, u64 nbytes, s64 offset) {
+KernelError RandomDevice::pwrite(const void* buf, u64 nbytes, s64 offset, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
 } // namespace Core::Devices

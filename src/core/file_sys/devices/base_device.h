@@ -6,7 +6,6 @@
 #include <memory>
 #include "common/types.h"
 #include "core/kernel/errno.h"
-#include "core/libraries/kernel/orbis_error.h"
 
 namespace Core {
 struct VmObject;
@@ -37,52 +36,56 @@ public:
         return KernelError::NoDev;
     }
 
-    virtual s64 write(const void* buf, u64 nbytes) {
-        return ORBIS_KERNEL_ERROR_EBADF;
+    virtual KernelError write(const void* buf, u64 nbytes, u64* out_bytes) {
+        return KernelError::BadF;
     }
 
-    virtual s64 readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) {
-        return ORBIS_KERNEL_ERROR_EBADF;
+    virtual KernelError readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                              u64* out_bytes) {
+        return KernelError::BadF;
     }
 
-    virtual s64 writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) {
-        return ORBIS_KERNEL_ERROR_EBADF;
+    virtual KernelError writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                               u64* out_bytes) {
+        return KernelError::BadF;
     }
 
-    virtual s64 preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) {
-        return ORBIS_KERNEL_ERROR_EBADF;
+    virtual KernelError preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                               s64 offset, u64* out_bytes) {
+        return KernelError::BadF;
     }
 
-    virtual s64 pwritev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) {
-        return ORBIS_KERNEL_ERROR_EBADF;
+    virtual KernelError pwritev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                s64 offset, u64* out_bytes) {
+        return KernelError::BadF;
     }
 
-    virtual s64 lseek(s64 offset, int whence) {
-        return ORBIS_KERNEL_ERROR_EBADF;
+    virtual KernelError lseek(s64 offset, s32 whence, s64* out_offset) {
+        return KernelError::BadF;
     }
 
-    virtual s64 read(void* buf, u64 nbytes) {
-        return ORBIS_KERNEL_ERROR_EBADF;
+    virtual KernelError read(void* buf, u64 nbytes, u64* out_bytes) {
+        return KernelError::BadF;
     }
 
-    virtual s32 fstat(Libraries::Kernel::OrbisKernelStat* sb) {
-        return ORBIS_KERNEL_ERROR_EBADF;
+    virtual KernelError fstat(Libraries::Kernel::OrbisKernelStat* sb) {
+        return KernelError::BadF;
     }
 
-    virtual s32 fsync() {
-        return ORBIS_KERNEL_ERROR_EBADF;
+    virtual KernelError fsync() {
+        return KernelError::BadF;
     }
 
-    virtual s32 ftruncate(s64 length) {
-        return ORBIS_KERNEL_ERROR_EBADF;
+    virtual KernelError ftruncate(s64 length) {
+        return KernelError::BadF;
     }
 
-    virtual s64 getdents(void* buf, u32 nbytes, s64* basep) {
-        return ORBIS_KERNEL_ERROR_EBADF;
+    virtual KernelError getdents(void* buf, u32 nbytes, s64* basep, u64* out_bytes) {
+        return KernelError::BadF;
     }
 
-    virtual s64 pwrite(const void* buf, u64 nbytes, s64 offset) {
-        return ORBIS_KERNEL_ERROR_EBADF;
+    virtual KernelError pwrite(const void* buf, u64 nbytes, s64 offset, u64* out_bytes) {
+        return KernelError::BadF;
     }
 };
 

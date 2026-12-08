@@ -19,64 +19,75 @@ KernelError ZeroDevice::ioctl(u32 cmd, void* args) {
     return KernelError::Ok;
 }
 
-s64 ZeroDevice::write(const void* buf, u64 nbytes) {
+KernelError ZeroDevice::write(const void* buf, u64 nbytes, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 ZeroDevice::writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) {
+KernelError ZeroDevice::writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                               u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 ZeroDevice::readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) {
+KernelError ZeroDevice::readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                              u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 ZeroDevice::preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) {
+KernelError ZeroDevice::preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                               s64 offset, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 ZeroDevice::lseek(s64 offset, s32 whence) {
+KernelError ZeroDevice::lseek(s64 offset, s32 whence, s64* out_offset) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_offset = 0;
+    return KernelError::Ok;
 }
 
-s64 ZeroDevice::read(void* buf, u64 nbytes) {
+KernelError ZeroDevice::read(void* buf, u64 nbytes, u64* out_bytes) {
     auto rbuf = static_cast<s8*>(buf);
     for (u64 i = 0; i < nbytes; i++) {
         rbuf[i] = 0;
     }
-    return nbytes;
+    *out_bytes = nbytes;
+    return KernelError::Ok;
 }
 
-s32 ZeroDevice::fstat(Libraries::Kernel::OrbisKernelStat* sb) {
+KernelError ZeroDevice::fstat(Libraries::Kernel::OrbisKernelStat* sb) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
     std::memset(sb, 0, sizeof(Libraries::Kernel::OrbisKernelStat));
     sb->st_mode = 0000777u | 0020000u;
-    return 0;
+    return KernelError::Ok;
 }
 
-s32 ZeroDevice::fsync() {
+KernelError ZeroDevice::fsync() {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    return KernelError::Ok;
 }
 
-s32 ZeroDevice::ftruncate(s64 length) {
+KernelError ZeroDevice::ftruncate(s64 length) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    return KernelError::Ok;
 }
 
-s64 ZeroDevice::getdents(void* buf, u32 nbytes, s64* basep) {
+KernelError ZeroDevice::getdents(void* buf, u32 nbytes, s64* basep, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
-s64 ZeroDevice::pwrite(const void* buf, u64 nbytes, s64 offset) {
+KernelError ZeroDevice::pwrite(const void* buf, u64 nbytes, s64 offset, u64* out_bytes) {
     LOG_ERROR(Kernel_Fs, "(STUBBED) called");
-    return 0;
+    *out_bytes = 0;
+    return KernelError::Ok;
 }
 
 } // namespace Core::Devices

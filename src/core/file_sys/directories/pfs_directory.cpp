@@ -41,9 +41,10 @@ PfsDirectory::PfsDirectory(std::string_view guest_directory) : guest_directory(g
     directory_size = Common::AlignUp(dirent_cache_bin.size(), 0x10000);
 }
 
-s64 PfsDirectory::read(void* buf, u64 nbytes) {
+KernelError PfsDirectory::read(void* buf, u64 nbytes, u64* out_bytes) {
     if (file_offset < 0 || static_cast<u64>(file_offset) >= directory_size || nbytes == 0) {
-        return 0;
+        *out_bytes = 0;
+        return KernelError::Ok;
     }
 
     const s64 total_to_read =
@@ -60,30 +61,34 @@ s64 PfsDirectory::read(void* buf, u64 nbytes) {
         memset(static_cast<u8*>(buf) + bytes_available, 0, to_fill);
     }
     file_offset += total_to_read;
-    return total_to_read;
+    *out_bytes = static_cast<u64>(total_to_read);
+    return KernelError::Ok;
 }
 
-s64 PfsDirectory::readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) {
-    s64 bytes_read = 0;
+KernelError PfsDirectory::readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                u64* out_bytes) {
+    u64 bytes_read = 0;
     for (s32 i = 0; i < iovcnt; i++) {
-        const s64 result = read(iov[i].iov_base, iov[i].iov_len);
-        if (result < 0) {
-            return result;
+        u64 n = 0;
+        if (const auto err = read(iov[i].iov_base, iov[i].iov_len, &n); err != KernelError::Ok) {
+            return err;
         }
-        bytes_read += result;
+        bytes_read += n;
     }
-    return bytes_read;
+    *out_bytes = bytes_read;
+    return KernelError::Ok;
 }
 
-s64 PfsDirectory::preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) {
-    const u64 old_file_pointer = file_offset;
+KernelError PfsDirectory::preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                 s64 offset, u64* out_bytes) {
+    const s64 old_file_pointer = file_offset;
     file_offset = offset;
-    const s64 bytes_read = readv(iov, iovcnt);
+    const auto err = readv(iov, iovcnt, out_bytes);
     file_offset = old_file_pointer;
-    return bytes_read;
+    return err;
 }
 
-s32 PfsDirectory::fstat(Libraries::Kernel::OrbisKernelStat* stat) {
+KernelError PfsDirectory::fstat(Libraries::Kernel::OrbisKernelStat* stat) {
     stat->st_mode = 0000777u | 0040000u;
     stat->st_size = directory_size;
     stat->st_blksize = 0x10000;
@@ -94,16 +99,18 @@ s32 PfsDirectory::fstat(Libraries::Kernel::OrbisKernelStat* stat) {
     if (mnt->Stat(guest_directory, fst) && fst.inode != 0) {
         stat->st_ino = fst.inode;
     }
-    return ORBIS_OK;
+    return KernelError::Ok;
 }
 
-s64 PfsDirectory::getdents(void* buf, u64 nbytes, s64* basep) {
+KernelError PfsDirectory::getdents(void* buf, u64 nbytes, s64* basep, u64* out_bytes) {
     if (basep)
         *basep = file_offset;
 
     // same as others, we just don't need a variable
-    if (file_offset < 0 || static_cast<u64>(file_offset) >= directory_size)
-        return 0;
+    if (file_offset < 0 || static_cast<u64>(file_offset) >= directory_size) {
+        *out_bytes = 0;
+        return KernelError::Ok;
+    }
 
     u64 bytes_written = 0;
     u64 starting_offset = 0;
@@ -150,6 +157,7 @@ s64 PfsDirectory::getdents(void* buf, u64 nbytes, s64* basep) {
     file_offset = (buffer_position >= this->dirent_cache_bin.size())
                       ? directory_size
                       : (starting_offset + bytes_written);
-    return bytes_written;
+    *out_bytes = bytes_written;
+    return KernelError::Ok;
 }
 } // namespace Core::Directories

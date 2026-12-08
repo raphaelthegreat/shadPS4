@@ -5,7 +5,6 @@
 #include "common/singleton.h"
 #include "core/file_sys/directories/base_directory.h"
 #include "core/file_sys/fs.h"
-#include "core/libraries/kernel/orbis_error.h"
 
 namespace Core::Directories {
 
@@ -13,35 +12,38 @@ BaseDirectory::BaseDirectory() = default;
 
 BaseDirectory::~BaseDirectory() = default;
 
-s64 BaseDirectory::readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) {
-    s64 bytes_read = 0;
+KernelError BaseDirectory::readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                 u64* out_bytes) {
+    u64 bytes_read = 0;
     for (s32 i = 0; i < iovcnt; i++) {
-        const s64 result = read(iov[i].iov_base, iov[i].iov_len);
-        if (result < 0) {
-            return result;
+        u64 n = 0;
+        if (const auto err = read(iov[i].iov_base, iov[i].iov_len, &n); err != KernelError::Ok) {
+            return err;
         }
-        bytes_read += result;
+        bytes_read += n;
     }
-    return bytes_read;
+    *out_bytes = bytes_read;
+    return KernelError::Ok;
 }
 
-s64 BaseDirectory::preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) {
-    const u64 old_file_pointer = file_offset;
+KernelError BaseDirectory::preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                  s64 offset, u64* out_bytes) {
+    const s64 old_file_pointer = file_offset;
     file_offset = offset;
-    const s64 bytes_read = readv(iov, iovcnt);
+    const auto err = readv(iov, iovcnt, out_bytes);
     file_offset = old_file_pointer;
-    return bytes_read;
+    return err;
 }
 
-s64 BaseDirectory::lseek(s64 offset, s32 whence) {
-
+KernelError BaseDirectory::lseek(s64 offset, s32 whence, s64* out_offset) {
     s64 file_offset_new = ((0 == whence) * offset) + ((1 == whence) * (file_offset + offset)) +
                           ((2 == whence) * (directory_size + offset));
     if (file_offset_new < 0)
-        return ORBIS_KERNEL_ERROR_EINVAL;
+        return KernelError::Inval;
 
     file_offset = file_offset_new;
-    return file_offset;
+    *out_offset = file_offset;
+    return KernelError::Ok;
 }
 
 } // namespace Core::Directories

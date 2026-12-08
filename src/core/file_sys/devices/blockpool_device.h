@@ -30,34 +30,38 @@ public:
     };
 
     KernelError ioctl(u32 cmd, void* args) override;
-    s32 fstat(Libraries::Kernel::OrbisKernelStat* sb) override;
+    KernelError fstat(Libraries::Kernel::OrbisKernelStat* sb) override;
 
-    s64 write(const void* buf, u64 nbytes) override {
-        return ORBIS_KERNEL_ERROR_ENXIO;
+    KernelError write(const void* buf, u64 nbytes, u64* out_bytes) override {
+        return KernelError::NxIo;
     }
 
-    s64 readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) override {
-        return ORBIS_KERNEL_ERROR_ENXIO;
+    KernelError readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                      u64* out_bytes) override {
+        return KernelError::NxIo;
     }
 
-    s64 writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) override {
-        return ORBIS_KERNEL_ERROR_ENXIO;
+    KernelError writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                       u64* out_bytes) override {
+        return KernelError::NxIo;
     }
 
-    s64 preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) override {
-        return ORBIS_KERNEL_ERROR_ENXIO;
+    KernelError preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset,
+                       u64* out_bytes) override {
+        return KernelError::NxIo;
     }
 
-    s64 pwritev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) override {
-        return ORBIS_KERNEL_ERROR_ENXIO;
+    KernelError pwritev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset,
+                        u64* out_bytes) override {
+        return KernelError::NxIo;
     }
 
-    s64 pwrite(const void* buf, u64 nbytes, s64 offset) override {
-        return ORBIS_KERNEL_ERROR_ENXIO;
+    KernelError pwrite(const void* buf, u64 nbytes, s64 offset, u64* out_bytes) override {
+        return KernelError::NxIo;
     }
 
-    s64 read(void* buf, u64 nbytes) override {
-        return ORBIS_KERNEL_ERROR_ENXIO;
+    KernelError read(void* buf, u64 nbytes, u64* out_bytes) override {
+        return KernelError::NxIo;
     }
 
 private:

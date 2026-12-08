@@ -23,11 +23,12 @@ public:
 
     ~Logger() override;
 
-    s64 write(const void* buf, u64 nbytes) override;
-    s64 writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) override;
-    s64 pwrite(const void* buf, u64 nbytes, s64 offset) override;
+    KernelError write(const void* buf, u64 nbytes, u64* out_bytes) override;
+    KernelError writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                       u64* out_bytes) override;
+    KernelError pwrite(const void* buf, u64 nbytes, s64 offset, u64* out_bytes) override;
 
-    s32 fsync() override;
+    KernelError fsync() override;
 
 private:
     void log(const char* buf, u64 nbytes);

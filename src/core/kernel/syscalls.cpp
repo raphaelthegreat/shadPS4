@@ -20,6 +20,7 @@
 #include "core/kernel/thr.h"
 #include "core/kernel/time.h"
 #include "core/kernel/umtx.h"
+#include "core/kernel/vfs_syscalls.h"
 #include "core/kernel/vm_mmap.h"
 
 namespace Core {
@@ -33,24 +34,59 @@ std::array<SyscallEntry, MaxSyscalls> g_sysent{};
 std::once_flag g_syscalls_init_flag;
 
 void RegisterDefaultSyscalls() {
+    RegisterSyscall<&SysRead>(3, "sys_read");
+    RegisterSyscall<&SysWrite>(4, "sys_write");
+    RegisterSyscall<&SysOpen>(5, "sys_open");
+    RegisterSyscall<&SysClose>(6, "sys_close");
+    RegisterSyscall<&SysUnlink>(10, "sys_unlink");
+    RegisterSyscall<&SysChdir>(12, "sys_chdir");
+    RegisterSyscall<&SysChmod>(15, "sys_chmod");
     RegisterSyscall<&SysGetPid>(20, "sys_getpid");
+    RegisterSyscall<&SysAccess>(33, "sys_access");
+    RegisterSyscall<&SysSync>(36, "sys_sync");
+    RegisterSyscall<&SysDup>(41, "sys_dup");
+    RegisterSyscall<&SysPipe>(42, "sys_pipe");
     RegisterSyscall<&SysSigaltstack>(53, "sys_sigaltstack");
     RegisterSyscall<&SysMunmap>(73, "sys_munmap");
     RegisterSyscall<&SysMprotect>(74, "sys_mprotect");
     RegisterSyscall<&SysMadvise>(75, "sys_madvise");
+    RegisterSyscall<&SysDup2>(90, "sys_dup2");
+    RegisterSyscall<&SysFcntl>(92, "sys_fcntl");
+    RegisterSyscall<&SysSelect>(93, "sys_select");
+    RegisterSyscall<&SysFsync>(95, "sys_fsync");
     RegisterSyscall<&SysGettimeofday>(116, "sys_gettimeofday");
+    RegisterSyscall<&SysReadv>(120, "sys_readv");
+    RegisterSyscall<&SysWritev>(121, "sys_writev");
     RegisterSyscall<&SysSettimeofday>(122, "sys_settimeofday");
+    RegisterSyscall<&SysFchmod>(124, "sys_fchmod");
+    RegisterSyscall<&SysRename>(128, "sys_rename");
+    RegisterSyscall<&SysFlock>(131, "sys_flock");
+    RegisterSyscall<&SysMkdir>(136, "sys_mkdir");
+    RegisterSyscall<&SysRmdir>(137, "sys_rmdir");
+    RegisterSyscall<&SysUtimes>(138, "sys_utimes");
     RegisterSyscall<&SysSysarch>(165, "sys_sysarch");
+    RegisterSyscall<&SysStat>(188, "sys_stat");
+    RegisterSyscall<&SysFstat>(189, "sys_fstat");
+    RegisterSyscall<&SysLstat>(190, "sys_lstat");
+    RegisterSyscall<&SysPathconf>(191, "sys_pathconf");
+    RegisterSyscall<&SysFpathconf>(192, "sys_fpathconf");
+    RegisterSyscall<&SysGetdirentries>(196, "sys_getdirentries");
     RegisterSyscall<&SysSysctl>(202, "sys___sysctl");
     RegisterSyscall<&SysMlock>(203, "sys_mlock");
+    RegisterSyscall<&SysFutimes>(206, "sys_futimes");
     RegisterSyscall<&SysClockGettime>(232, "sys_clock_gettime");
     RegisterSyscall<&SysClockSettime>(233, "sys_clock_settime");
     RegisterSyscall<&SysClockGetres>(234, "sys_clock_getres");
     RegisterSyscall<&SysNanosleep>(240, "sys_nanosleep");
+    RegisterSyscall<&SysGetdents>(272, "sys_getdents");
+    RegisterSyscall<&SysPreadv>(289, "sys_preadv");
+    RegisterSyscall<&SysPwritev>(290, "sys_pwritev");
     RegisterSyscall<&SysSchedYield>(331, "sys_sched_yield");
     RegisterSyscall<&SysSigprocmask>(340, "sys_sigprocmask");
     RegisterSyscall<&SysSigsuspend>(341, "sys_sigsuspend");
     RegisterSyscall<&SysSigpending>(343, "sys_sigpending");
+    RegisterSyscall<&SysStatfs>(396, "sys_statfs");
+    RegisterSyscall<&SysFstatfs>(397, "sys_fstatfs");
     RegisterSyscall<&SysSigaction>(416, "sys_sigaction");
     RegisterSyscall<&SysSigreturn>(417, "sys_sigreturn");
     RegisterSyscall<&SysSigwait>(429, "sys_sigwait");
@@ -61,9 +97,15 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysThrNew>(455, "sys_thr_new");
     RegisterSyscall<&SysThrSetName>(464, "sys_thr_set_name");
     RegisterSyscall<&SysRtprioThread>(466, "sys_rtprio_thread");
+    RegisterSyscall<&SysPread>(475, "sys_pread");
+    RegisterSyscall<&SysPwrite>(476, "sys_pwrite");
     RegisterSyscall<&SysMmap>(477, "sys_mmap");
+    RegisterSyscall<&SysLseek>(478, "sys_lseek");
+    RegisterSyscall<&SysTruncate>(479, "sys_truncate");
+    RegisterSyscall<&SysFtruncate>(480, "sys_ftruncate");
     RegisterSyscall<&SysCpusetGetAffinity>(487, "sys_cpuset_getaffinity");
     RegisterSyscall<&SysCpusetSetAffinity>(488, "sys_cpuset_setaffinity");
+    RegisterSyscall<&SysOpenat>(499, "sys_openat");
     RegisterSyscall<&SysRegMgrCall>(532, "sys_regmgr_call");
     RegisterSyscall<&SysQueryMemoryProtection>(547, "sys_query_memory_protection");
     RegisterSyscall<&SysBatchMap>(548, "sys_batch_map");
@@ -92,6 +134,7 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysUtcToLocaltime>(638, "sys_utc_to_localtime");
     RegisterSyscall<&SysLocaltimeToUtc>(639, "sys_localtime_to_utc");
     RegisterSyscall<&SysDynlibGetObjMember>(649, "sys_dynlib_get_obj_member");
+    RegisterSyscall<&SysFdatasync>(658, "sys_fdatasync");
     RegisterSyscall<&SysDynlibGetList2>(659, "sys_dynlib_get_list2");
     RegisterSyscall<&SysDynlibGetInfo2>(660, "sys_dynlib_get_info2");
 }

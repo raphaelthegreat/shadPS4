@@ -57,14 +57,14 @@ KernelError BlockpoolDevice::ioctl(u32 cmd, void* args) {
     return KernelError::Ok;
 }
 
-s32 BlockpoolDevice::fstat(Libraries::Kernel::OrbisKernelStat* sb) {
+KernelError BlockpoolDevice::fstat(Libraries::Kernel::OrbisKernelStat* sb) {
     std::memset(sb, 0, sizeof(*sb));
     sb->st_blksize = 0x10000;
     sb->st_mode = 0xb000;
     auto* memory = Core::Memory::Instance();
     auto& blockpool = memory->GetBlockpool();
     sb->st_blocks = blockpool.GetBlockStats().available_cached_blocks * 2;
-    return 0;
+    return KernelError::Ok;
 }
 
 } // namespace Core::Devices

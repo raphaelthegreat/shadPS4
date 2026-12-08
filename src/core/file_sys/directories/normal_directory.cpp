@@ -20,7 +20,7 @@ NormalDirectory::NormalDirectory(std::string_view guest_directory)
     RebuildDirents();
 }
 
-s64 NormalDirectory::read(void* buf, u64 nbytes) {
+KernelError NormalDirectory::read(void* buf, u64 nbytes, u64* out_bytes) {
     if (!dirents_built) {
         RebuildDirents();
     }
@@ -32,18 +32,21 @@ s64 NormalDirectory::read(void* buf, u64 nbytes) {
     // reclen always sums up to end of current alignment
 
     s64 bytes_available = this->dirent_cache_bin.size() - file_offset;
-    if (bytes_available <= 0)
-        return 0;
+    if (bytes_available <= 0) {
+        *out_bytes = 0;
+        return KernelError::Ok;
+    }
     bytes_available = std::min<s64>(bytes_available, static_cast<s64>(nbytes));
 
     // data
     memcpy(buf, this->dirent_cache_bin.data() + file_offset, bytes_available);
 
     file_offset += bytes_available;
-    return bytes_available;
+    *out_bytes = static_cast<u64>(bytes_available);
+    return KernelError::Ok;
 }
 
-s32 NormalDirectory::fstat(Libraries::Kernel::OrbisKernelStat* stat) {
+KernelError NormalDirectory::fstat(Libraries::Kernel::OrbisKernelStat* stat) {
     stat->st_mode = 0000777u | 0040000u;
     stat->st_size = directory_size;
     stat->st_blksize = 0x8000;
@@ -54,10 +57,10 @@ s32 NormalDirectory::fstat(Libraries::Kernel::OrbisKernelStat* stat) {
     if (mnt->Stat(guest_directory, fst) && fst.inode != 0) {
         stat->st_ino = fst.inode;
     }
-    return ORBIS_OK;
+    return KernelError::Ok;
 }
 
-s64 NormalDirectory::getdents(void* buf, u64 nbytes, s64* basep) {
+KernelError NormalDirectory::getdents(void* buf, u64 nbytes, s64* basep, u64* out_bytes) {
     if (!dirents_built) {
         RebuildDirents();
     }
@@ -66,8 +69,10 @@ s64 NormalDirectory::getdents(void* buf, u64 nbytes, s64* basep) {
         *basep = file_offset;
 
     // same as others, we just don't need a variable
-    if (file_offset >= directory_size)
-        return 0;
+    if (file_offset >= directory_size) {
+        *out_bytes = 0;
+        return KernelError::Ok;
+    }
 
     s64 bytes_written = 0;
     s64 working_offset = file_offset;
@@ -103,7 +108,8 @@ s64 NormalDirectory::getdents(void* buf, u64 nbytes, s64* basep) {
     }
 
     file_offset += bytes_written;
-    return bytes_written;
+    *out_bytes = static_cast<u64>(bytes_written);
+    return KernelError::Ok;
 }
 
 void NormalDirectory::RebuildDirents() {

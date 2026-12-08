@@ -5,8 +5,8 @@
 
 #include <vector>
 #include "common/types.h"
+#include "core/kernel/errno.h"
 #include "core/libraries/kernel/file_system.h"
-#include "core/libraries/kernel/orbis_error.h"
 
 namespace Libraries::Kernel {
 struct OrbisKernelStat;
@@ -33,33 +33,37 @@ public:
 
     virtual ~BaseDirectory() = 0;
 
-    virtual s64 read(void* buf, u64 nbytes) {
-        return ORBIS_KERNEL_ERROR_EISDIR;
+    virtual KernelError read(void* buf, u64 nbytes, u64* out_bytes) {
+        return KernelError::IsDir;
     }
 
-    virtual s64 readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt);
-    virtual s64 preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset);
+    virtual KernelError readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                              u64* out_bytes);
+    virtual KernelError preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                               s64 offset, u64* out_bytes);
 
-    virtual s64 write(const void* buf, u64 nbytes) {
-        return ORBIS_KERNEL_ERROR_EISDIR;
+    virtual KernelError write(const void* buf, u64 nbytes, u64* out_bytes) {
+        return KernelError::IsDir;
     }
 
-    virtual s64 writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) {
-        return ORBIS_KERNEL_ERROR_EISDIR;
+    virtual KernelError writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                               u64* out_bytes) {
+        return KernelError::IsDir;
     }
 
-    virtual s64 pwritev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) {
-        return ORBIS_KERNEL_ERROR_EISDIR;
+    virtual KernelError pwritev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                                s64 offset, u64* out_bytes) {
+        return KernelError::IsDir;
     }
 
-    virtual s64 lseek(s64 offset, s32 whence);
+    virtual KernelError lseek(s64 offset, s32 whence, s64* out_offset);
 
-    virtual s32 fstat(Libraries::Kernel::OrbisKernelStat* stat) {
-        return ORBIS_KERNEL_ERROR_EBADF;
+    virtual KernelError fstat(Libraries::Kernel::OrbisKernelStat* stat) {
+        return KernelError::BadF;
     }
 
-    virtual s64 getdents(void* buf, u64 nbytes, s64* basep) {
-        return ORBIS_KERNEL_ERROR_EBADF;
+    virtual KernelError getdents(void* buf, u64 nbytes, s64* basep, u64* out_bytes) {
+        return KernelError::BadF;
     }
 };
 

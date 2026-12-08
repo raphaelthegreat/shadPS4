@@ -17,17 +17,20 @@ public:
     ~ConsoleDevice() override = default;
 
     KernelError ioctl(u32 cmd, void* args) override;
-    s64 write(const void* buf, u64 nbytes) override;
-    s64 readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) override;
-    s64 writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt) override;
-    s64 preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset) override;
-    s64 lseek(s64 offset, s32 whence) override;
-    s64 read(void* buf, u64 nbytes) override;
-    s32 fstat(Libraries::Kernel::OrbisKernelStat* sb) override;
-    s32 fsync() override;
-    s32 ftruncate(s64 length) override;
-    s64 getdents(void* buf, u32 nbytes, s64* basep) override;
-    s64 pwrite(const void* buf, u64 nbytes, s64 offset) override;
+    KernelError write(const void* buf, u64 nbytes, u64* out_bytes) override;
+    KernelError readv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                      u64* out_bytes) override;
+    KernelError writev(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt,
+                       u64* out_bytes) override;
+    KernelError preadv(const Libraries::Kernel::OrbisKernelIovec* iov, s32 iovcnt, s64 offset,
+                       u64* out_bytes) override;
+    KernelError lseek(s64 offset, s32 whence, s64* out_offset) override;
+    KernelError read(void* buf, u64 nbytes, u64* out_bytes) override;
+    KernelError fstat(Libraries::Kernel::OrbisKernelStat* sb) override;
+    KernelError fsync() override;
+    KernelError ftruncate(s64 length) override;
+    KernelError getdents(void* buf, u32 nbytes, s64* basep, u64* out_bytes) override;
+    KernelError pwrite(const void* buf, u64 nbytes, s64 offset, u64* out_bytes) override;
 };
 
 } // namespace Core::Devices

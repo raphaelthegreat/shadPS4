@@ -9,7 +9,6 @@
 #include <vector>
 #include "common/types.h"
 #include "core/file_sys/directories/base_directory.h"
-#include "core/libraries/kernel/orbis_error.h"
 
 namespace Core::Directories {
 
@@ -19,9 +18,9 @@ public:
     explicit NormalDirectory(std::string_view guest_path);
     ~NormalDirectory() override = default;
 
-    virtual s64 read(void* buf, u64 nbytes) override;
-    virtual s32 fstat(Libraries::Kernel::OrbisKernelStat* stat) override;
-    virtual s64 getdents(void* buf, u64 nbytes, s64* basep) override;
+    KernelError read(void* buf, u64 nbytes, u64* out_bytes) override;
+    KernelError fstat(Libraries::Kernel::OrbisKernelStat* stat) override;
+    KernelError getdents(void* buf, u64 nbytes, s64* basep, u64* out_bytes) override;
 
 private:
 #pragma pack(push, 1)
