@@ -88,7 +88,7 @@ GuestTscScale GetGuestTscScale();
 u64 ScaleHostTsc(u64 host_tsc);
 
 /// Applies CPU patches that need to be done before beginning executions.
-void PrePatchInstructions(u64 segment_addr, u64 segment_size);
+void PrePatchInstructions(u64 segment_addr, u64 segment_size, bool patch_syscalls = false);
 
 /// Patches RDTSC/RDTSCP instructions in an executable segment when full static CPU patching is not
 /// enabled, using EH function boundaries when available.

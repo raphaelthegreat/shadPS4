@@ -76,8 +76,9 @@ void DecodeFunctionStarts(const Dwarf::EHHeaderInfo& hdr_info, VAddr eh_hdr_end,
 void ApplyPatches(std::string_view name, bool use_static_patching,
                   const std::vector<std::pair<VAddr, u64>>& executable_segments,
                   std::vector<uintptr_t>& function_starts) {
+    const bool patch_syscalls = name.starts_with("libkernel");
     for (const auto& [segment_addr, segment_size] : executable_segments) {
-        PrePatchInstructions(segment_addr, segment_size);
+        PrePatchInstructions(segment_addr, segment_size, patch_syscalls);
     }
     if (!use_static_patching) {
         for (const auto& [segment_addr, segment_size] : executable_segments) {
