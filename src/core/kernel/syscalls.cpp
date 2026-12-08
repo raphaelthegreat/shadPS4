@@ -12,6 +12,7 @@
 #include "core/kernel/errno.h"
 #include "core/kernel/namedobj.h"
 #include "core/kernel/orbis_budget.h"
+#include "core/kernel/orbis_sem.h"
 #include "core/kernel/platform.h"
 #include "core/kernel/process.h"
 #include "core/kernel/prot.h"
@@ -112,6 +113,14 @@ void RegisterDefaultSyscalls() {
     RegisterSyscall<&SysRegMgrCall>(532, "sys_regmgr_call");
     RegisterSyscall<&SysQueryMemoryProtection>(547, "sys_query_memory_protection");
     RegisterSyscall<&SysBatchMap>(548, "sys_batch_map");
+    RegisterSyscall<&SysOsemCreate>(549, "sys_osem_create");
+    RegisterSyscall<&SysOsemDelete>(550, "sys_osem_delete");
+    RegisterSyscall<&SysOsemOpen>(551, "sys_osem_open");
+    RegisterSyscall<&SysOsemClose>(552, "sys_osem_close");
+    RegisterSyscall<&SysOsemWait>(553, "sys_osem_wait");
+    RegisterSyscall<&SysOsemTrywait>(554, "sys_osem_trywait");
+    RegisterSyscall<&SysOsemPost>(555, "sys_osem_post");
+    RegisterSyscall<&SysOsemCancel>(556, "sys_osem_cancel");
     RegisterSyscall<&SysNamedObjCreate>(557, "sys_namedobj_create");
     RegisterSyscall<&SysNamedObjDelete>(558, "sys_namedobj_delete");
     RegisterSyscall<&SysVirtualQuery>(572, "sys_virtual_query");

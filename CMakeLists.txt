@@ -1081,6 +1081,8 @@ set(CORE src/core/aerolib/stubs.cpp
          src/core/kernel/orbis_budget.h
          src/core/kernel/orbis_idt.cpp
          src/core/kernel/orbis_idt.h
+         src/core/kernel/orbis_sem.cpp
+         src/core/kernel/orbis_sem.h
          src/core/kernel/platform.cpp
          src/core/kernel/platform.h
          src/core/kernel/process.cpp
