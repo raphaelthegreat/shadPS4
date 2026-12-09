@@ -197,6 +197,11 @@ static constexpr HleSysModule HLE_LIBRARIES[] = {
 #ifdef ARCH_X86_64
     {"libSceFiber.sprx", Libraries::Fiber::RegisterLib},
 #endif
+    {"libSceIpmi.sprx", [](HleModuleDefinition& module) { module.AddLibrary("libSceIpmi", 1, "libSceIpmi"); }},
+    {"libSceMbus.sprx", [](HleModuleDefinition& module) { module.AddLibrary("libSceMbus", 1, "libSceMbus"); }},
+    {"libSceRegMgr.sprx", [](HleModuleDefinition&module) { module.AddLibrary("libSceRegMgr", 1, "libSceRegMgr"); }},
+    {"libSceAvSetting.sprx", [](HleModuleDefinition& module) { module.AddLibrary("libSceAvSetting", 1, "libSceAvSetting"); }},
+    {"libSceSysUtil.sprx", [](HleModuleDefinition& module) { module.AddLibrary("libSceSysUtil", 1, "libSceSysUtil"); }},
     // Loading libSceSsl is locked behind a title workaround that currently applies to
     // nothing.
     // {"libSceSsl.sprx", Libraries::Ssl::RegisterLib},
