@@ -3,12 +3,13 @@
 
 #include <atomic>
 #include <bit>
-#include <csetjmp>
+#include <cstddef>
 #include <cstring>
 #include <limits>
 #include <type_traits>
 
 #include "common/arch.h"
+#include "common/assert.h"
 #include "common/logging/log.h"
 #include "common/scope_exit.h"
 #include "common/thread.h"
@@ -22,19 +23,19 @@
 
 namespace Core {
 
-struct ActiveSigReturn {
-    Ucontext* ctx{};
-    bool has_host_ctx{};
-    u64 orig_rip{};
-    u64 orig_rsp{};
-    std::jmp_buf jmp{};
-    u32 saved_in_kernel{};
-    SyscallFrame* saved_frame{};
-    VAddr saved_caller{};
-    ActiveSigReturn* prev{};
-};
-
 namespace {
+
+// Matches kernel.c sendsig sigframe layout (0xffffffff8227a660).
+struct alignas(16) SigFrame {
+    u64 sf_ahu{};   // 0x000: catcher
+    u8 pad[0x38]{}; // 0x008..0x03f
+    Ucontext sf_uc{};
+    Siginfo sf_si{};
+};
+static_assert(sizeof(SigFrame) == 0x590);
+static_assert(offsetof(SigFrame, sf_ahu) == 0x00);
+static_assert(offsetof(SigFrame, sf_uc) == 0x40);
+static_assert(offsetof(SigFrame, sf_si) == 0x540);
 
 constexpr u32 SigCantMask0 = 0xfffefeffu; // ~(SIGKILL | SIGSTOP)
 
@@ -94,6 +95,7 @@ void CaptureFpState(Mcontext& mc) {
 #endif
 }
 
+// Matches kernel.c sendsig (0xffffffff8227a660).
 void SendSig(KThread& td, u64 catcher, SigActionFlags flags, s32 sig, Siginfo* info_ptr,
              const SigSet& mask, Ucontext* ctx_ptr, void* host_ucontext, SyscallFrame* frame) {
     Proc* proc = td.td_proc;
@@ -107,116 +109,141 @@ void SendSig(KThread& td, u64 catcher, SigActionFlags flags, s32 sig, Siginfo* i
         has_altstack = True(td.td_pflags.load(std::memory_order_acquire) & TdPFlags::AltStack);
     }
 
-    // Build or populate PS4-ABI Ucontext.
-    Ucontext local_ctx{};
-    Ucontext* active_ctx = ctx_ptr ? ctx_ptr : &local_ctx;
+    SigFrame sf{};
     const bool from_restored_frame = (!ctx_ptr && frame && frame->restore_context != 0);
-    if (!ctx_ptr && frame) {
-        active_ctx->uc_mcontext.mc_rip =
+    if (ctx_ptr) {
+        sf.sf_uc = *ctx_ptr;
+    } else if (frame) {
+        sf.sf_uc.uc_mcontext.mc_rip =
             frame->guest_next_rip != 0 ? frame->guest_next_rip : frame->guest_rip;
-        active_ctx->uc_mcontext.mc_rsp = frame->guest_rsp;
-        active_ctx->uc_mcontext.mc_rdi = frame->args[0];
-        active_ctx->uc_mcontext.mc_rsi = frame->args[1];
-        active_ctx->uc_mcontext.mc_rdx = from_restored_frame
-                                             ? frame->args[2]
-                                             : (frame->error == 0 ? frame->ret1 : frame->args[2]);
-        active_ctx->uc_mcontext.mc_rcx = frame->rcx;
-        active_ctx->uc_mcontext.mc_r8 = frame->args[4];
-        active_ctx->uc_mcontext.mc_r9 = frame->args[5];
-        active_ctx->uc_mcontext.mc_r10 = frame->args[3];
-        active_ctx->uc_mcontext.mc_r11 = frame->r11;
-        active_ctx->uc_mcontext.mc_rbx = frame->rbx;
-        active_ctx->uc_mcontext.mc_rbp = frame->rbp;
-        active_ctx->uc_mcontext.mc_r12 = frame->r12;
-        active_ctx->uc_mcontext.mc_r13 = frame->r13;
-        active_ctx->uc_mcontext.mc_r14 = frame->r14;
-        active_ctx->uc_mcontext.mc_r15 = frame->r15;
-        active_ctx->uc_mcontext.mc_rax =
+        sf.sf_uc.uc_mcontext.mc_rsp = frame->guest_rsp;
+        sf.sf_uc.uc_mcontext.mc_rdi = frame->args[0];
+        sf.sf_uc.uc_mcontext.mc_rsi = frame->args[1];
+        sf.sf_uc.uc_mcontext.mc_rdx = from_restored_frame
+                                          ? frame->args[2]
+                                          : (frame->error == 0 ? frame->ret1 : frame->args[2]);
+        sf.sf_uc.uc_mcontext.mc_rcx = frame->rcx;
+        sf.sf_uc.uc_mcontext.mc_r8 = frame->args[4];
+        sf.sf_uc.uc_mcontext.mc_r9 = frame->args[5];
+        sf.sf_uc.uc_mcontext.mc_r10 = frame->args[3];
+        sf.sf_uc.uc_mcontext.mc_r11 = frame->r11;
+        sf.sf_uc.uc_mcontext.mc_rbx = frame->rbx;
+        sf.sf_uc.uc_mcontext.mc_rbp = frame->rbp;
+        sf.sf_uc.uc_mcontext.mc_r12 = frame->r12;
+        sf.sf_uc.uc_mcontext.mc_r13 = frame->r13;
+        sf.sf_uc.uc_mcontext.mc_r14 = frame->r14;
+        sf.sf_uc.uc_mcontext.mc_r15 = frame->r15;
+        sf.sf_uc.uc_mcontext.mc_rax =
             from_restored_frame
                 ? frame->num
                 : (frame->error == 0 ? frame->ret0 : static_cast<u64>(frame->error));
-        active_ctx->uc_mcontext.mc_rflags =
+        sf.sf_uc.uc_mcontext.mc_rflags =
             from_restored_frame ? frame->rflags
                                 : ((frame->rflags & ~1ULL) | (frame->error != 0 ? 1ULL : 0ULL));
     }
-    const uintptr_t cur_sp = active_ctx->uc_mcontext.mc_rsp != 0
-                                 ? static_cast<uintptr_t>(active_ctx->uc_mcontext.mc_rsp)
-                                 : reinterpret_cast<uintptr_t>(&local_ctx);
+
+    const uintptr_t orig_rsp = static_cast<uintptr_t>(sf.sf_uc.uc_mcontext.mc_rsp);
     const bool oonstack = has_altstack && sigstk.ss_sp &&
-                          (cur_sp - reinterpret_cast<uintptr_t>(sigstk.ss_sp)) < sigstk.ss_size;
+                          (orig_rsp - reinterpret_cast<uintptr_t>(sigstk.ss_sp)) < sigstk.ss_size;
 
-    std::memcpy(&active_ctx->uc_sigmask, &mask, sizeof(mask));
-    active_ctx->uc_stack = sigstk;
-    active_ctx->uc_stack.ss_flags = has_altstack
-                                        ? (oonstack ? SigStackFlags::OnStack : SigStackFlags::None)
-                                        : SigStackFlags::Disable;
-    active_ctx->uc_mcontext.mc_onstack = oonstack ? 1 : 0;
-    active_ctx->uc_mcontext.mc_flags = 0;
-    active_ctx->uc_mcontext.mc_cs = UserCsSelector;
-    active_ctx->uc_mcontext.mc_ss = UserSsSelector;
-    active_ctx->uc_mcontext.mc_len = sizeof(Mcontext);
+    std::memcpy(&sf.sf_uc.uc_sigmask, &mask, sizeof(mask));
+    sf.sf_uc.uc_stack = sigstk;
+    sf.sf_uc.uc_stack.ss_flags = has_altstack
+                                     ? (oonstack ? SigStackFlags::OnStack : SigStackFlags::None)
+                                     : SigStackFlags::Disable;
+    sf.sf_uc.uc_mcontext.mc_onstack = oonstack ? 1 : 0;
+    sf.sf_uc.uc_mcontext.mc_flags = 0;
+    sf.sf_uc.uc_mcontext.mc_cs = UserCsSelector;
+    sf.sf_uc.uc_mcontext.mc_ss = UserSsSelector;
+    sf.sf_uc.uc_mcontext.mc_len = sizeof(Mcontext);
     if (from_restored_frame && td.pcb_restore_fp) {
-        std::memcpy(active_ctx->uc_mcontext.mc_fpstate, td.pcb_fp_save, sizeof(td.pcb_fp_save));
-        active_ctx->uc_mcontext.mc_fpformat = McFpFmt::Xmm;
-        active_ctx->uc_mcontext.mc_ownedfp = McFpOwned::Fpu;
+        std::memcpy(sf.sf_uc.uc_mcontext.mc_fpstate, td.pcb_fp_save, sizeof(td.pcb_fp_save));
+        sf.sf_uc.uc_mcontext.mc_fpformat = McFpFmt::Xmm;
+        sf.sf_uc.uc_mcontext.mc_ownedfp = McFpOwned::Fpu;
     } else {
-        CaptureFpState(active_ctx->uc_mcontext);
+        CaptureFpState(sf.sf_uc.uc_mcontext);
     }
-    active_ctx->uc_mcontext.mc_fsbase = td.pcb_fsbase;
-    active_ctx->uc_mcontext.mc_gsbase = td.pcb_gsbase;
+    sf.sf_uc.uc_mcontext.mc_fsbase = td.pcb_fsbase;
+    sf.sf_uc.uc_mcontext.mc_gsbase = td.pcb_gsbase;
 
-    ActiveSigReturn sigret{};
-    sigret.ctx = active_ctx;
-    sigret.has_host_ctx = host_ucontext;
-    sigret.orig_rip = active_ctx->uc_mcontext.mc_rip;
-    sigret.orig_rsp = active_ctx->uc_mcontext.mc_rsp;
-    sigret.saved_in_kernel = td.td_in_kernel.load(std::memory_order_acquire);
-    sigret.saved_frame = td.td_frame;
-    sigret.saved_caller = g_guest_caller_address;
-    sigret.prev = td.td_active_sigret;
-    td.td_active_sigret = &sigret;
+    uintptr_t sp_raw = 0;
+    if (!oonstack && has_altstack && True(flags & SigActionFlags::OnStack)) {
+        sp_raw = reinterpret_cast<uintptr_t>(sigstk.ss_sp) + sigstk.ss_size - sizeof(SigFrame);
+    } else {
+        // Reserve 128-byte SysV red zone below guest RSP plus SigFrame (0x80 + 0x590 = 0x610).
+        sp_raw = orig_rsp - 0x610;
+    }
+    auto* sfp = reinterpret_cast<SigFrame*>(sp_raw & ~uintptr_t{0xf});
 
-    if (setjmp(sigret.jmp) == 0) {
-        Siginfo local_info{};
-        Siginfo* active_info = info_ptr ? info_ptr : &local_info;
-        if (!info_ptr) {
-            local_info._si_signo = sig;
+    Siginfo local_info{};
+    if (!info_ptr) {
+        local_info._si_signo = sig;
+        local_info._si_code = SiLwp;
+        local_info._si_pid = proc->p_pid;
+        local_info._si_addr = reinterpret_cast<void*>(sf.sf_uc.uc_mcontext.mc_rip);
+    } else {
+        local_info = *info_ptr;
+        local_info._si_signo = sig;
+        if (local_info._si_code == 0) {
             local_info._si_code = SiLwp;
             local_info._si_pid = proc->p_pid;
-            local_info._si_addr = reinterpret_cast<void*>(active_ctx->uc_mcontext.mc_rip);
-        } else {
-            active_info->_si_signo = sig;
-            if (active_info->_si_code == 0) {
-                active_info->_si_code = SiLwp;
-                active_info->_si_pid = proc->p_pid;
-            }
-            if (!active_info->_si_addr) {
-                active_info->_si_addr = reinterpret_cast<void*>(active_ctx->uc_mcontext.mc_rip);
-            }
         }
-        if (True(flags & SigActionFlags::SigInfo)) {
-            auto fn = reinterpret_cast<void PS4_SYSV_ABI (*)(s32, Siginfo*, Ucontext*)>(catcher);
-            fn(sig, active_info, active_ctx);
-        } else {
-            auto fn = reinterpret_cast<void PS4_SYSV_ABI (*)(s32, s64, Ucontext*, void*)>(catcher);
-            fn(sig, static_cast<s64>(active_info->_si_code), active_ctx, active_info->_si_addr);
+        if (!local_info._si_addr) {
+            local_info._si_addr = reinterpret_cast<void*>(sf.sf_uc.uc_mcontext.mc_rip);
         }
     }
 
-    td.td_frame = sigret.saved_frame;
-    g_guest_caller_address = sigret.saved_caller;
-    td.td_active_sigret = sigret.prev;
-
-    if (host_ucontext) {
-        Platform::SyncHostContextFromGuest(*active_ctx, host_ucontext);
+    const u64 rdi_val = static_cast<u64>(static_cast<s64>(sig));
+    const u64 rdx_val = reinterpret_cast<u64>(sfp) + offsetof(SigFrame, sf_uc);
+    u64 rsi_val = 0;
+    const u64 rcx_val = reinterpret_cast<u64>(local_info._si_addr);
+    if (True(flags & SigActionFlags::SigInfo)) {
+        rsi_val = reinterpret_cast<u64>(sfp) + offsetof(SigFrame, sf_si);
+        sf.sf_si = local_info;
+        sf.sf_si._si_signo = sig;
+    } else {
+        rsi_val = static_cast<u64>(static_cast<s64>(local_info._si_code));
     }
+    sf.sf_ahu = catcher;
 
-    {
-        ScopedInKernel guard{td};
-        std::scoped_lock lk{td.td_lock};
-        std::memcpy(&td.td_sigmask, &active_ctx->uc_sigmask, sizeof(td.td_sigmask));
-        td.td_sigmask.bits[0] &= SigCantMask0;
-        SignotifyLocked(td);
+    std::memcpy(sfp, &sf, sizeof(sf));
+
+    const u64 tramp_rip = reinterpret_cast<u64>(&SigcodeTrampoline);
+    const u64 tramp_rsp = reinterpret_cast<u64>(sfp);
+
+    if (ctx_ptr) {
+        ctx_ptr->uc_mcontext.mc_rdi = rdi_val;
+        ctx_ptr->uc_mcontext.mc_rsi = rsi_val;
+        ctx_ptr->uc_mcontext.mc_rdx = rdx_val;
+        ctx_ptr->uc_mcontext.mc_rcx = rcx_val;
+        ctx_ptr->uc_mcontext.mc_rsp = tramp_rsp;
+        ctx_ptr->uc_mcontext.mc_rip = tramp_rip;
+        ctx_ptr->uc_mcontext.mc_rflags &= ~0x500ULL; // Clear TF and DF
+        if (host_ucontext) {
+            Platform::SyncHostContextFromGuest(*ctx_ptr, host_ucontext);
+        }
+    } else if (frame) {
+        const auto& mc = sf.sf_uc.uc_mcontext;
+        frame->num = mc.mc_rax;
+        frame->rbx = mc.mc_rbx;
+        frame->rbp = mc.mc_rbp;
+        frame->args[3] = mc.mc_r10;
+        frame->args[4] = mc.mc_r8;
+        frame->args[5] = mc.mc_r9;
+        frame->r11 = mc.mc_r11;
+        frame->r12 = mc.mc_r12;
+        frame->r13 = mc.mc_r13;
+        frame->r14 = mc.mc_r14;
+        frame->r15 = mc.mc_r15;
+        frame->args[0] = rdi_val;
+        frame->args[1] = rsi_val;
+        frame->args[2] = rdx_val;
+        frame->rcx = rcx_val;
+        frame->guest_rsp = tramp_rsp;
+        frame->guest_next_rip = tramp_rip;
+        frame->rflags = mc.mc_rflags & ~0x500ULL; // Clear TF and DF
+        frame->restore_context = 1;
+        td.pcb_restore_fp = false;
     }
 }
 
@@ -662,7 +689,7 @@ KernelError SysSigsuspend(KThread& td, const SigSet* sigmask) {
         SleepqAdd(wchan, nullptr, "pause", SleepqSleep | SleepqInterruptible, 0);
         const KernelError err = SleepqWaitSig(wchan, 0);
         if (err != KernelError::Ok) {
-            if (DeliverPendingSignals(td, nullptr, nullptr, nullptr, td.td_frame) > 0) {
+            if (True(td.td_flags.load(std::memory_order_acquire) & TdFlags::NeedSigChk)) {
                 break;
             }
         }
@@ -861,27 +888,8 @@ KernelError SysSigreturn(KThread& td, const void* ucp) {
     std::memcpy(&new_mask, &uc.uc_sigmask, sizeof(new_mask));
     KernSigprocmask(td, SigProcMaskHow::SetMask, &new_mask, nullptr, 0);
 
-    // If returning from an active host-signal delivery (or unmodified Ast frame),
-    // copy uc into the active context and unwind back to DeliverPendingSignals.
-    if (ActiveSigReturn* sigret = td.td_active_sigret) {
-        const bool unwind_to_signal_return =
-            sigret->has_host_ctx ||
-            (mc.mc_rip == sigret->orig_rip && mc.mc_rsp == sigret->orig_rsp);
-        if (unwind_to_signal_return) {
-            if (sigret->ctx) {
-                *sigret->ctx = uc;
-            }
-            td.td_in_kernel.store(sigret->saved_in_kernel, std::memory_order_release);
-            std::longjmp(sigret->jmp, 1);
-        }
-    }
-
     if (mc.mc_rip == 0 || mc.mc_rsp == 0) {
         return KernelError::Inval;
-    }
-
-    if (td.td_active_sigret) {
-        td.td_active_sigret = td.td_active_sigret->prev;
     }
 
     const void* fxstate = nullptr;
@@ -920,28 +928,41 @@ KernelError SysSigreturn(KThread& td, const void* ucp) {
     }
 
     td.td_in_kernel.store(0, std::memory_order_release);
+    if (True(td.td_flags.load(std::memory_order_acquire) & TdFlags::NeedSigChk)) {
+        if (DeliverPendingSignals(td, nullptr, &uc, nullptr, nullptr) > 0) {
+            fxstate = nullptr;
+        }
+    }
 
     const Platform::GuestContext ctx{
-        .rax = mc.mc_rax,
-        .rbx = mc.mc_rbx,
-        .rcx = mc.mc_rcx,
-        .rdx = mc.mc_rdx,
-        .rsi = mc.mc_rsi,
-        .rdi = mc.mc_rdi,
-        .rbp = mc.mc_rbp,
-        .rsp = mc.mc_rsp,
-        .r8 = mc.mc_r8,
-        .r9 = mc.mc_r9,
-        .r10 = mc.mc_r10,
-        .r11 = mc.mc_r11,
-        .r12 = mc.mc_r12,
-        .r13 = mc.mc_r13,
-        .r14 = mc.mc_r14,
-        .r15 = mc.mc_r15,
-        .rip = mc.mc_rip,
-        .rflags = mc.mc_rflags,
+        .rax = uc.uc_mcontext.mc_rax,
+        .rbx = uc.uc_mcontext.mc_rbx,
+        .rcx = uc.uc_mcontext.mc_rcx,
+        .rdx = uc.uc_mcontext.mc_rdx,
+        .rsi = uc.uc_mcontext.mc_rsi,
+        .rdi = uc.uc_mcontext.mc_rdi,
+        .rbp = uc.uc_mcontext.mc_rbp,
+        .rsp = uc.uc_mcontext.mc_rsp,
+        .r8 = uc.uc_mcontext.mc_r8,
+        .r9 = uc.uc_mcontext.mc_r9,
+        .r10 = uc.uc_mcontext.mc_r10,
+        .r11 = uc.uc_mcontext.mc_r11,
+        .r12 = uc.uc_mcontext.mc_r12,
+        .r13 = uc.uc_mcontext.mc_r13,
+        .r14 = uc.uc_mcontext.mc_r14,
+        .r15 = uc.uc_mcontext.mc_r15,
+        .rip = uc.uc_mcontext.mc_rip,
+        .rflags = uc.uc_mcontext.mc_rflags,
     };
     Platform::RestoreGuestContext(ctx, fxstate);
+}
+
+extern "C" [[noreturn]] void SigcodeReturn(const Ucontext* ucp) asm("_SigcodeReturn");
+extern "C" [[noreturn]] void SigcodeReturn(const Ucontext* ucp) {
+    KThread& td = CurThread();
+    td.td_frame = nullptr;
+    const KernelError err = SysSigreturn(td, ucp);
+    UNREACHABLE_MSG("SysSigreturn returned error {}", static_cast<s32>(err));
 }
 
 KernelError SysSysarch(KThread& td, u32 op, void* parms) {

@@ -17,7 +17,6 @@
 
 namespace Core {
 
-struct ActiveSigReturn;
 struct Proc;
 struct SleepQueue;
 struct UmtxQ;
@@ -224,6 +223,7 @@ struct Siginfo {
         } __spare__;
     } _reason;
 };
+static_assert(sizeof(Siginfo) == 0x50, "Siginfo size must match PS4 ABI (0x50 bytes)");
 
 struct Ucontext {
     SigSet uc_sigmask;
@@ -349,7 +349,6 @@ struct alignas(16) KThread : TailqEntry<KThread> {
     SyscallFrame* td_frame{nullptr};
     u64 td_cpuset_mask{DefaultCpuAffinityMask};
     bool td_exiting{false};
-    ActiveSigReturn* td_active_sigret{nullptr};
     std::string td_name;
     NativeThread native_thread;
     std::mutex td_lock;

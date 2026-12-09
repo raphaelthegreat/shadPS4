@@ -43,3 +43,5 @@ void SyncHostContextFromGuest(const Ucontext& src, void* host_ucontext);
 [[noreturn]] void ExitCurrentThread();
 
 } // namespace Core::Platform
+
+extern "C" void SigcodeTrampoline() asm("_SigcodeTrampoline");

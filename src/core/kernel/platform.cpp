@@ -663,3 +663,21 @@ void SyncHostContextFromGuest(const Ucontext& src, void* host_ucontext) {
 }
 
 } // namespace Core::Platform
+
+#if defined(__x86_64__)
+// calls sf_ahu at (%rsp), then invokes sigreturn on &sf_uc at 0x40(%rsp).
+asm(".att_syntax prefix\n"
+    ".text\n"
+    ".global _SigcodeTrampoline\n"
+    "_SigcodeTrampoline:\n"
+    "  callq *0(%rsp)\n"
+#ifdef _WIN32
+    "  leaq 0x40(%rsp), %rcx\n"
+    "  subq $0x20, %rsp\n"
+#else
+    "  leaq 0x40(%rsp), %rdi\n"
+#endif
+    "  callq _SigcodeReturn\n"
+    "1:\n"
+    "  jmp 1b\n");
+#endif
