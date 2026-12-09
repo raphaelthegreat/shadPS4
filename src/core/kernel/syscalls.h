@@ -20,7 +20,7 @@ KThread& CurThread();
 
 constexpr u32 MaxSyscalls = 700;
 
-struct SyscallFrame {
+struct TrapFrame {
     u64 num{};              // +0x00: rax (syscall number)
     u64 args[6]{};          // +0x08: rdi, rsi, rdx, r10, r8, r9
     u64 ret0{};             // +0x38: rax on success
@@ -40,31 +40,31 @@ struct SyscallFrame {
     u64 r15{};              // +0xA0: guest r15
     u64 rflags{};           // +0xA8: guest rflags
     const void* xmm_save{}; // +0xB0: pointer to 16x16 saved guest XMM registers on thunk stack
-    u64 pad{};              // +0xB8: padding to 16-byte multiple
+    u64 tf_addr{};          // +0xB8: faulting address for traps (0 for syscalls)
 };
 
-static_assert(sizeof(SyscallFrame) == 0xC0);
-static_assert(offsetof(SyscallFrame, num) == 0x00);
-static_assert(offsetof(SyscallFrame, args) == 0x08);
-static_assert(offsetof(SyscallFrame, ret0) == 0x38);
-static_assert(offsetof(SyscallFrame, ret1) == 0x40);
-static_assert(offsetof(SyscallFrame, guest_rsp) == 0x48);
-static_assert(offsetof(SyscallFrame, guest_rip) == 0x50);
-static_assert(offsetof(SyscallFrame, error) == 0x58);
-static_assert(offsetof(SyscallFrame, restore_context) == 0x5C);
-static_assert(offsetof(SyscallFrame, guest_next_rip) == 0x60);
-static_assert(offsetof(SyscallFrame, rbx) == 0x68);
-static_assert(offsetof(SyscallFrame, rbp) == 0x70);
-static_assert(offsetof(SyscallFrame, rcx) == 0x78);
-static_assert(offsetof(SyscallFrame, r11) == 0x80);
-static_assert(offsetof(SyscallFrame, r12) == 0x88);
-static_assert(offsetof(SyscallFrame, r13) == 0x90);
-static_assert(offsetof(SyscallFrame, r14) == 0x98);
-static_assert(offsetof(SyscallFrame, r15) == 0xA0);
-static_assert(offsetof(SyscallFrame, rflags) == 0xA8);
-static_assert(offsetof(SyscallFrame, xmm_save) == 0xB0);
+static_assert(sizeof(TrapFrame) == 0xC0);
+static_assert(offsetof(TrapFrame, num) == 0x00);
+static_assert(offsetof(TrapFrame, args) == 0x08);
+static_assert(offsetof(TrapFrame, ret0) == 0x38);
+static_assert(offsetof(TrapFrame, ret1) == 0x40);
+static_assert(offsetof(TrapFrame, guest_rsp) == 0x48);
+static_assert(offsetof(TrapFrame, guest_rip) == 0x50);
+static_assert(offsetof(TrapFrame, error) == 0x58);
+static_assert(offsetof(TrapFrame, restore_context) == 0x5C);
+static_assert(offsetof(TrapFrame, guest_next_rip) == 0x60);
+static_assert(offsetof(TrapFrame, rbx) == 0x68);
+static_assert(offsetof(TrapFrame, rbp) == 0x70);
+static_assert(offsetof(TrapFrame, rcx) == 0x78);
+static_assert(offsetof(TrapFrame, r11) == 0x80);
+static_assert(offsetof(TrapFrame, r12) == 0x88);
+static_assert(offsetof(TrapFrame, r13) == 0x90);
+static_assert(offsetof(TrapFrame, r14) == 0x98);
+static_assert(offsetof(TrapFrame, r15) == 0xA0);
+static_assert(offsetof(TrapFrame, rflags) == 0xA8);
+static_assert(offsetof(TrapFrame, xmm_save) == 0xB0);
 
-using SyscallHandler = void (*)(SyscallFrame&);
+using SyscallHandler = void (*)(TrapFrame&);
 
 struct SyscallEntry {
     std::string_view name{};
@@ -74,7 +74,7 @@ struct SyscallEntry {
 namespace Detail {
 
 template <typename T>
-T UnpackSyscallArg(const SyscallFrame& frame, size_t index) noexcept {
+T UnpackSyscallArg(const TrapFrame& frame, size_t index) noexcept {
     u64 raw = 0;
     if (index < 6) {
         raw = frame.args[index];
@@ -108,7 +108,7 @@ template <typename Ret, typename... Args>
 struct SyscallFnTraits<Ret(Args...)> : SyscallFnTraits<Ret (*)(Args...)> {};
 
 template <auto Fn, typename ArgsTuple, size_t... Indices>
-decltype(auto) InvokeSyscallImpl(SyscallFrame& frame, std::index_sequence<Indices...>) {
+decltype(auto) InvokeSyscallImpl(TrapFrame& frame, std::index_sequence<Indices...>) {
     using Traits = SyscallFnTraits<decltype(Fn)>;
     if constexpr (Traits::TakesThread) {
         return Fn(CurThread(), UnpackSyscallArg<std::tuple_element_t<Indices + 1, ArgsTuple>>(
@@ -119,7 +119,7 @@ decltype(auto) InvokeSyscallImpl(SyscallFrame& frame, std::index_sequence<Indice
 }
 
 template <auto Fn>
-void WrappedSyscallHandler(SyscallFrame& frame) {
+void WrappedSyscallHandler(TrapFrame& frame) {
     using Traits = SyscallFnTraits<decltype(Fn)>;
     using ArgsTuple = typename Traits::ArgsTuple;
     using Ret = typename Traits::ReturnType;
@@ -157,6 +157,9 @@ void RegisterSyscall(u32 num, std::string_view name) {
 
 void InitializeSyscalls();
 
-extern "C" void DispatchSyscall(SyscallFrame* frame);
+// Byte length of `lea rsp, [rsp-128]; call thunk; lea rsp, [rsp+128]` in EmitSyscallWindow.
+constexpr size_t SyscallRestartRewindBytes = 18;
+
+extern "C" void FastSyscall(TrapFrame* frame);
 
 } // namespace Core

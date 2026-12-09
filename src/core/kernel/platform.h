@@ -8,7 +8,7 @@
 #include "common/types.h"
 
 namespace Core {
-struct Ucontext;
+struct TrapFrame;
 } // namespace Core
 
 namespace Core::Platform {
@@ -28,20 +28,15 @@ void SetRunnable(std::atomic<u32>* state);
 
 void ForwardSignal(uintptr_t native_handle);
 
-struct GuestContext {
-    u64 rax, rbx, rcx, rdx;
-    u64 rsi, rdi, rbp, rsp;
-    u64 r8, r9, r10, r11;
-    u64 r12, r13, r14, r15;
-    u64 rip, rflags;
-};
+using KernelStackFn = void PS4_SYSV_ABI (*)(void*);
 
-[[noreturn]] void RestoreGuestContext(const GuestContext& ctx, const void* fxstate = nullptr);
-void FillGuestUcontextFromHost(Ucontext& dst, const void* host_siginfo, void* host_ucontext);
-void SyncHostContextFromGuest(const Ucontext& src, void* host_ucontext);
+void CallOnKernelStack(void* kstack_base, void* kstack_top, KernelStackFn fn, void* arg);
+[[noreturn]] void Iret(const TrapFrame& tf, const void* fxstate = nullptr);
+void FillTrapFrameFromHost(TrapFrame& dst, const void* host_siginfo, void* host_ucontext);
+void CommitTrapFrame(const TrapFrame& src, void* host_ucontext);
 
-[[noreturn]] void ExitCurrentThread();
+[[noreturn]] void ExitCurrentThread(void* kstack_to_free = nullptr);
 
 } // namespace Core::Platform
 
-extern "C" void SigcodeTrampoline() asm("_SigcodeTrampoline");
+extern "C" void Sigcode() asm("_Sigcode");

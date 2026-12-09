@@ -8,6 +8,7 @@
 #include <cstring>
 
 #include "common/arch.h"
+#include "core/kernel/syscalls.h"
 #include "core/kernel/thr.h"
 
 #if defined(__linux__)
@@ -365,8 +366,85 @@ void ForwardSignal(uintptr_t native_handle) {
 
 #endif
 
+extern "C" void* PS4_SYSV_ABI _runOnAnotherStack(void* arg, void* func, void* stack_pointer,
+                                                 void* stack_limit,
+                                                 void* stack_base) asm("_runOnAnotherStack");
+
+namespace {
+
+thread_local uintptr_t tls_kstack_saved_rsp = 0;
+#ifdef _WIN32
+thread_local u64 tls_kstack_saved_teb_base = 0;
+thread_local u64 tls_kstack_saved_teb_limit = 0;
+
+void RestoreWinTebStackBounds() {
+    if (tls_kstack_saved_teb_base != 0) {
+        const u64 base = tls_kstack_saved_teb_base;
+        const u64 limit = tls_kstack_saved_teb_limit;
+        tls_kstack_saved_teb_base = 0;
+        tls_kstack_saved_teb_limit = 0;
+        asm volatile("movq %[base], %%gs:0x08\n\t"
+                     "movq %[limit], %%gs:0x10\n\t"
+                     :
+                     : [base] "r"(base), [limit] "r"(limit)
+                     : "memory");
+    }
+}
+#endif
+
+[[noreturn]] void PS4_SYSV_ABI FinishExitThread(void* kstack_to_free) {
+    if (kstack_to_free != nullptr) {
+        ::operator delete(kstack_to_free, std::align_val_t{16});
+    }
+#ifdef _WIN32
+    ExitThread(0);
+#else
+    pthread_detach(pthread_self());
+    pthread_exit(nullptr);
+#endif
+}
+
+} // namespace
+
+void CallOnKernelStack(void* kstack_base, void* kstack_top, KernelStackFn fn, void* arg) {
+    volatile u8 anchor = 0;
+    const uintptr_t cur_sp = reinterpret_cast<uintptr_t>(&anchor);
+    const uintptr_t base = reinterpret_cast<uintptr_t>(kstack_base);
+    const uintptr_t top = reinterpret_cast<uintptr_t>(kstack_top);
+    if (cur_sp >= base && cur_sp < top) {
+        fn(arg);
+        return;
+    }
+
+    const uintptr_t prev_saved_rsp = tls_kstack_saved_rsp;
+    tls_kstack_saved_rsp = cur_sp;
+#ifdef _WIN32
+    // Save original TEB bounds so non-local exits (Iret / ExitCurrentThread)
+    // can restore them; normal returns are restored by _runOnAnotherStack itself.
+    u64 prev_base = 0;
+    u64 prev_limit = 0;
+    asm volatile("movq %%gs:0x08, %[base]\n\t"
+                 "movq %%gs:0x10, %[limit]\n\t"
+                 : [base] "=&r"(prev_base), [limit] "=&r"(prev_limit)
+                 :
+                 : "memory");
+    tls_kstack_saved_teb_base = prev_base;
+    tls_kstack_saved_teb_limit = prev_limit;
+#endif
+
+    _runOnAnotherStack(arg, reinterpret_cast<void*>(fn), kstack_top, kstack_base, kstack_top);
+
+    tls_kstack_saved_rsp = prev_saved_rsp;
+#ifdef _WIN32
+    tls_kstack_saved_teb_base = 0;
+    tls_kstack_saved_teb_limit = 0;
+#endif
+}
+
 #if defined(_WIN32)
-[[noreturn]] void RestoreGuestContext(const GuestContext& ctx, const void* fxstate) {
+[[noreturn]] void Iret(const TrapFrame& tf, const void* fxstate) {
+    tls_kstack_saved_rsp = 0;
+    RestoreWinTebStackBounds();
     CONTEXT win_ctx{};
     win_ctx.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER;
     if (fxstate != nullptr) {
@@ -376,300 +454,310 @@ void ForwardSignal(uintptr_t native_handle) {
     if (fxstate != nullptr) {
         std::memcpy(&win_ctx.FltSave, fxstate, sizeof(win_ctx.FltSave));
     }
-    win_ctx.Rax = ctx.rax;
-    win_ctx.Rbx = ctx.rbx;
-    win_ctx.Rcx = ctx.rcx;
-    win_ctx.Rdx = ctx.rdx;
-    win_ctx.Rsi = ctx.rsi;
-    win_ctx.Rdi = ctx.rdi;
-    win_ctx.Rbp = ctx.rbp;
-    win_ctx.Rsp = ctx.rsp;
-    win_ctx.R8 = ctx.r8;
-    win_ctx.R9 = ctx.r9;
-    win_ctx.R10 = ctx.r10;
-    win_ctx.R11 = ctx.r11;
-    win_ctx.R12 = ctx.r12;
-    win_ctx.R13 = ctx.r13;
-    win_ctx.R14 = ctx.r14;
-    win_ctx.R15 = ctx.r15;
-    win_ctx.Rip = ctx.rip;
-    win_ctx.EFlags = static_cast<DWORD>((ctx.rflags & 0x00000cd5ULL) | 0x202ULL);
+    win_ctx.Rax = tf.num;
+    win_ctx.Rbx = tf.rbx;
+    win_ctx.Rcx = tf.rcx;
+    win_ctx.Rdx = tf.args[2];
+    win_ctx.Rsi = tf.args[1];
+    win_ctx.Rdi = tf.args[0];
+    win_ctx.Rbp = tf.rbp;
+    win_ctx.Rsp = tf.guest_rsp;
+    win_ctx.R8 = tf.args[4];
+    win_ctx.R9 = tf.args[5];
+    win_ctx.R10 = tf.args[3];
+    win_ctx.R11 = tf.r11;
+    win_ctx.R12 = tf.r12;
+    win_ctx.R13 = tf.r13;
+    win_ctx.R14 = tf.r14;
+    win_ctx.R15 = tf.r15;
+    win_ctx.Rip = tf.guest_next_rip;
+    win_ctx.EFlags = static_cast<DWORD>((tf.rflags & 0x00000cd5ULL) | 0x202ULL);
     RtlRestoreContext(&win_ctx, nullptr);
     __builtin_unreachable();
 }
 #elif defined(__x86_64__)
-[[noreturn]] void RestoreGuestContext(const GuestContext& ctx, const void* fxstate) {
+#if defined(__linux__)
+__attribute__((tls_model("local-exec"))) thread_local u64 g_tls_restore_rip
+    asm("g_tls_restore_rip") = 0;
+#endif
+
+[[noreturn]] void Iret(const TrapFrame& tf, const void* fxstate) {
+    tls_kstack_saved_rsp = 0;
     // Store in TLS so switching rsp to target stack can never overlap the source struct.
-    static thread_local GuestContext tls_ctx;
+    static thread_local TrapFrame tls_tf;
     alignas(16) static thread_local u8 tls_fxstate[512];
-    tls_ctx = ctx;
-    tls_ctx.rflags = (tls_ctx.rflags & 0x00000cd5ULL) | 0x202ULL;
+    tls_tf = tf;
+    tls_tf.rflags = (tls_tf.rflags & 0x00000cd5ULL) | 0x202ULL;
     const void* fx_ptr = nullptr;
     if (fxstate != nullptr) {
         std::memcpy(tls_fxstate, fxstate, sizeof(tls_fxstate));
         fx_ptr = tls_fxstate;
     }
+#if defined(__linux__)
+    g_tls_restore_rip = tls_tf.guest_next_rip;
+#endif
     if (fx_ptr != nullptr) {
         asm volatile("fxrstor64 (%[fx])\n\t" : : [fx] "r"(fx_ptr) : "memory");
     }
-    asm volatile("movq 56(%[c]), %%rax\n\t" // rax = tls_ctx.rsp
-                 "subq $16, %%rax\n\t"
-                 "movq 136(%[c]), %%rcx\n\t" // rcx = tls_ctx.rflags
-                 "movq %%rcx, 0(%%rax)\n\t"
-                 "movq 128(%[c]), %%rcx\n\t" // rcx = tls_ctx.rip
-                 "movq %%rcx, 8(%%rax)\n\t"
-                 "movq 8(%[c]), %%rbx\n\t"
-                 "movq 16(%[c]), %%rcx\n\t"
-                 "movq 24(%[c]), %%rdx\n\t"
-                 "movq 32(%[c]), %%rsi\n\t"
-                 "movq 48(%[c]), %%rbp\n\t"
-                 "movq 64(%[c]), %%r8\n\t"
-                 "movq 72(%[c]), %%r9\n\t"
-                 "movq 80(%[c]), %%r10\n\t"
-                 "movq 88(%[c]), %%r11\n\t"
-                 "movq 96(%[c]), %%r12\n\t"
-                 "movq 104(%[c]), %%r13\n\t"
-                 "movq 112(%[c]), %%r14\n\t"
-                 "movq 120(%[c]), %%r15\n\t"
-                 "movq %%rax, %%rsp\n\t"
+    // Restore rflags from TLS and jump without touching the target stack's SysV red zone.
+    asm volatile("leaq 0xa8(%[c]), %%rsp\n\t"
                  "popfq\n\t"
-                 "movq 0(%[c]), %%rax\n\t"
-                 "movq 40(%[c]), %%rdi\n\t"
+                 "movq 0x48(%[c]), %%rsp\n\t"
+#if !defined(__linux__)
+                 "subq $8, %%rsp\n\t"
+                 "movq 0x60(%[c]), %%rax\n\t"
+                 "movq %%rax, 0(%%rsp)\n\t"
+#endif
+                 "movq 0x00(%[c]), %%rax\n\t"
+                 "movq 0x68(%[c]), %%rbx\n\t"
+                 "movq 0x78(%[c]), %%rcx\n\t"
+                 "movq 0x18(%[c]), %%rdx\n\t"
+                 "movq 0x10(%[c]), %%rsi\n\t"
+                 "movq 0x70(%[c]), %%rbp\n\t"
+                 "movq 0x28(%[c]), %%r8\n\t"
+                 "movq 0x30(%[c]), %%r9\n\t"
+                 "movq 0x20(%[c]), %%r10\n\t"
+                 "movq 0x80(%[c]), %%r11\n\t"
+                 "movq 0x88(%[c]), %%r12\n\t"
+                 "movq 0x90(%[c]), %%r13\n\t"
+                 "movq 0x98(%[c]), %%r14\n\t"
+                 "movq 0xa0(%[c]), %%r15\n\t"
+                 "movq 0x08(%[c]), %%rdi\n\t"
+#if defined(__linux__)
+                 "jmpq *%%fs:g_tls_restore_rip@tpoff\n\t"
+#else
                  "ret\n\t"
+#endif
                  :
-                 : [c] "D"(&tls_ctx)
+                 : [c] "D"(&tls_tf)
                  : "memory");
     __builtin_unreachable();
 }
 #endif
 
-void FillGuestUcontextFromHost(Ucontext& dst, const void* host_siginfo, void* host_ucontext) {
+void FillTrapFrameFromHost(TrapFrame& dst, const void* host_siginfo, void* host_ucontext) {
     if (host_ucontext == nullptr) {
         return;
     }
+    dst = TrapFrame{};
 #ifdef ARCH_X86_64
 #ifdef _WIN32
     (void)host_siginfo;
     const auto* context = static_cast<PCONTEXT>(host_ucontext);
-    dst.uc_mcontext.mc_r8 = context->R8;
-    dst.uc_mcontext.mc_r9 = context->R9;
-    dst.uc_mcontext.mc_r10 = context->R10;
-    dst.uc_mcontext.mc_r11 = context->R11;
-    dst.uc_mcontext.mc_r12 = context->R12;
-    dst.uc_mcontext.mc_r13 = context->R13;
-    dst.uc_mcontext.mc_r14 = context->R14;
-    dst.uc_mcontext.mc_r15 = context->R15;
-    dst.uc_mcontext.mc_rdi = context->Rdi;
-    dst.uc_mcontext.mc_rsi = context->Rsi;
-    dst.uc_mcontext.mc_rbp = context->Rbp;
-    dst.uc_mcontext.mc_rbx = context->Rbx;
-    dst.uc_mcontext.mc_rdx = context->Rdx;
-    dst.uc_mcontext.mc_rax = context->Rax;
-    dst.uc_mcontext.mc_rcx = context->Rcx;
-    dst.uc_mcontext.mc_rsp = context->Rsp;
-    dst.uc_mcontext.mc_rip = context->Rip;
-    dst.uc_mcontext.mc_rflags = context->EFlags;
-    dst.uc_mcontext.mc_fs = context->SegFs;
-    dst.uc_mcontext.mc_gs = context->SegGs;
+    dst.num = context->Rax;
+    dst.ret0 = context->Rax;
+    dst.args[0] = context->Rdi;
+    dst.args[1] = context->Rsi;
+    dst.args[2] = context->Rdx;
+    dst.ret1 = context->Rdx;
+    dst.args[3] = context->R10;
+    dst.args[4] = context->R8;
+    dst.args[5] = context->R9;
+    dst.rcx = context->Rcx;
+    dst.rbx = context->Rbx;
+    dst.rbp = context->Rbp;
+    dst.r11 = context->R11;
+    dst.r12 = context->R12;
+    dst.r13 = context->R13;
+    dst.r14 = context->R14;
+    dst.r15 = context->R15;
+    dst.guest_rsp = context->Rsp;
+    dst.guest_next_rip = context->Rip;
+    dst.rflags = context->EFlags;
 #elif defined(__APPLE__)
     const auto* inf = static_cast<const siginfo_t*>(host_siginfo);
     const auto* raw_context = static_cast<const ucontext_t*>(host_ucontext);
     const auto& regs = raw_context->uc_mcontext->__ss;
-    dst.uc_mcontext.mc_r8 = regs.__r8;
-    dst.uc_mcontext.mc_r9 = regs.__r9;
-    dst.uc_mcontext.mc_r10 = regs.__r10;
-    dst.uc_mcontext.mc_r11 = regs.__r11;
-    dst.uc_mcontext.mc_r12 = regs.__r12;
-    dst.uc_mcontext.mc_r13 = regs.__r13;
-    dst.uc_mcontext.mc_r14 = regs.__r14;
-    dst.uc_mcontext.mc_r15 = regs.__r15;
-    dst.uc_mcontext.mc_rdi = regs.__rdi;
-    dst.uc_mcontext.mc_rsi = regs.__rsi;
-    dst.uc_mcontext.mc_rbp = regs.__rbp;
-    dst.uc_mcontext.mc_rbx = regs.__rbx;
-    dst.uc_mcontext.mc_rdx = regs.__rdx;
-    dst.uc_mcontext.mc_rax = regs.__rax;
-    dst.uc_mcontext.mc_rcx = regs.__rcx;
-    dst.uc_mcontext.mc_rsp = regs.__rsp;
-    dst.uc_mcontext.mc_fs = regs.__fs;
-    dst.uc_mcontext.mc_gs = regs.__gs;
-    dst.uc_mcontext.mc_rip = regs.__rip;
-    dst.uc_mcontext.mc_rflags = regs.__rflags;
-    dst.uc_mcontext.mc_addr = inf != nullptr ? reinterpret_cast<u64>(inf->si_addr) : 0;
+    dst.num = regs.__rax;
+    dst.ret0 = regs.__rax;
+    dst.args[0] = regs.__rdi;
+    dst.args[1] = regs.__rsi;
+    dst.args[2] = regs.__rdx;
+    dst.ret1 = regs.__rdx;
+    dst.args[3] = regs.__r10;
+    dst.args[4] = regs.__r8;
+    dst.args[5] = regs.__r9;
+    dst.rcx = regs.__rcx;
+    dst.rbx = regs.__rbx;
+    dst.rbp = regs.__rbp;
+    dst.r11 = regs.__r11;
+    dst.r12 = regs.__r12;
+    dst.r13 = regs.__r13;
+    dst.r14 = regs.__r14;
+    dst.r15 = regs.__r15;
+    dst.guest_rsp = regs.__rsp;
+    dst.guest_next_rip = regs.__rip;
+    dst.rflags = regs.__rflags;
+    dst.tf_addr = inf != nullptr ? reinterpret_cast<u64>(inf->si_addr) : 0;
 #elif defined(__FreeBSD__)
     (void)host_siginfo;
     const auto* raw_context = static_cast<const ucontext_t*>(host_ucontext);
     const auto& regs = raw_context->uc_mcontext;
-    dst.uc_mcontext.mc_r8 = regs.mc_r8;
-    dst.uc_mcontext.mc_r9 = regs.mc_r9;
-    dst.uc_mcontext.mc_r10 = regs.mc_r10;
-    dst.uc_mcontext.mc_r11 = regs.mc_r11;
-    dst.uc_mcontext.mc_r12 = regs.mc_r12;
-    dst.uc_mcontext.mc_r13 = regs.mc_r13;
-    dst.uc_mcontext.mc_r14 = regs.mc_r14;
-    dst.uc_mcontext.mc_r15 = regs.mc_r15;
-    dst.uc_mcontext.mc_rdi = regs.mc_rdi;
-    dst.uc_mcontext.mc_rsi = regs.mc_rsi;
-    dst.uc_mcontext.mc_rbp = regs.mc_rbp;
-    dst.uc_mcontext.mc_rbx = regs.mc_rbx;
-    dst.uc_mcontext.mc_rdx = regs.mc_rdx;
-    dst.uc_mcontext.mc_rax = regs.mc_rax;
-    dst.uc_mcontext.mc_rcx = regs.mc_rcx;
-    dst.uc_mcontext.mc_rsp = regs.mc_rsp;
-    dst.uc_mcontext.mc_fs = regs.mc_fs;
-    dst.uc_mcontext.mc_gs = regs.mc_gs;
-    dst.uc_mcontext.mc_rip = regs.mc_rip;
-    dst.uc_mcontext.mc_rflags = regs.mc_rflags;
-    dst.uc_mcontext.mc_addr = static_cast<u64>(regs.mc_addr);
+    dst.num = regs.mc_rax;
+    dst.ret0 = regs.mc_rax;
+    dst.args[0] = regs.mc_rdi;
+    dst.args[1] = regs.mc_rsi;
+    dst.args[2] = regs.mc_rdx;
+    dst.ret1 = regs.mc_rdx;
+    dst.args[3] = regs.mc_r10;
+    dst.args[4] = regs.mc_r8;
+    dst.args[5] = regs.mc_r9;
+    dst.rcx = regs.mc_rcx;
+    dst.rbx = regs.mc_rbx;
+    dst.rbp = regs.mc_rbp;
+    dst.r11 = regs.mc_r11;
+    dst.r12 = regs.mc_r12;
+    dst.r13 = regs.mc_r13;
+    dst.r14 = regs.mc_r14;
+    dst.r15 = regs.mc_r15;
+    dst.guest_rsp = regs.mc_rsp;
+    dst.guest_next_rip = regs.mc_rip;
+    dst.rflags = regs.mc_rflags;
+    dst.tf_addr = static_cast<u64>(regs.mc_addr);
 #else
     const auto* inf = static_cast<const siginfo_t*>(host_siginfo);
     const auto* raw_context = static_cast<const ucontext_t*>(host_ucontext);
     const auto& regs = raw_context->uc_mcontext.gregs;
-    dst.uc_mcontext.mc_r8 = regs[REG_R8];
-    dst.uc_mcontext.mc_r9 = regs[REG_R9];
-    dst.uc_mcontext.mc_r10 = regs[REG_R10];
-    dst.uc_mcontext.mc_r11 = regs[REG_R11];
-    dst.uc_mcontext.mc_r12 = regs[REG_R12];
-    dst.uc_mcontext.mc_r13 = regs[REG_R13];
-    dst.uc_mcontext.mc_r14 = regs[REG_R14];
-    dst.uc_mcontext.mc_r15 = regs[REG_R15];
-    dst.uc_mcontext.mc_rdi = regs[REG_RDI];
-    dst.uc_mcontext.mc_rsi = regs[REG_RSI];
-    dst.uc_mcontext.mc_rbp = regs[REG_RBP];
-    dst.uc_mcontext.mc_rbx = regs[REG_RBX];
-    dst.uc_mcontext.mc_rdx = regs[REG_RDX];
-    dst.uc_mcontext.mc_rax = regs[REG_RAX];
-    dst.uc_mcontext.mc_rcx = regs[REG_RCX];
-    dst.uc_mcontext.mc_rsp = regs[REG_RSP];
-    dst.uc_mcontext.mc_fs = (regs[REG_CSGSFS] >> 32) & 0xFFFF;
-    dst.uc_mcontext.mc_gs = (regs[REG_CSGSFS] >> 16) & 0xFFFF;
-    dst.uc_mcontext.mc_rip = regs[REG_RIP];
-    dst.uc_mcontext.mc_rflags = regs[REG_EFL];
-    dst.uc_mcontext.mc_addr = inf != nullptr ? reinterpret_cast<u64>(inf->si_addr) : 0;
+    dst.num = regs[REG_RAX];
+    dst.ret0 = regs[REG_RAX];
+    dst.args[0] = regs[REG_RDI];
+    dst.args[1] = regs[REG_RSI];
+    dst.args[2] = regs[REG_RDX];
+    dst.ret1 = regs[REG_RDX];
+    dst.args[3] = regs[REG_R10];
+    dst.args[4] = regs[REG_R8];
+    dst.args[5] = regs[REG_R9];
+    dst.rcx = regs[REG_RCX];
+    dst.rbx = regs[REG_RBX];
+    dst.rbp = regs[REG_RBP];
+    dst.r11 = regs[REG_R11];
+    dst.r12 = regs[REG_R12];
+    dst.r13 = regs[REG_R13];
+    dst.r14 = regs[REG_R14];
+    dst.r15 = regs[REG_R15];
+    dst.guest_rsp = regs[REG_RSP];
+    dst.guest_next_rip = regs[REG_RIP];
+    dst.rflags = regs[REG_EFL];
+    dst.tf_addr = inf != nullptr ? reinterpret_cast<u64>(inf->si_addr) : 0;
 #endif
 #else
 #error "ucontext_t conversion not implemented for current architecture."
 #endif
 }
 
-void SyncHostContextFromGuest(const Ucontext& src, void* host_ucontext) {
+void CommitTrapFrame(const TrapFrame& src, void* host_ucontext) {
+#ifdef ARCH_X86_64
+#ifdef _WIN32
+    // Windows APC/VEH runs on the guest stack, which SendSig has now overwritten with SigFrame.
+    // Restore directly from td_kstack rather than returning to KiUserApcDispatcher/VEH.
+    (void)host_ucontext;
+    Iret(src, nullptr);
+#elif defined(__APPLE__)
     if (host_ucontext == nullptr) {
         return;
     }
-#ifdef ARCH_X86_64
-#ifdef _WIN32
-    auto* ctx = static_cast<PCONTEXT>(host_ucontext);
-    ctx->R8 = src.uc_mcontext.mc_r8;
-    ctx->R9 = src.uc_mcontext.mc_r9;
-    ctx->R10 = src.uc_mcontext.mc_r10;
-    ctx->R11 = src.uc_mcontext.mc_r11;
-    ctx->R12 = src.uc_mcontext.mc_r12;
-    ctx->R13 = src.uc_mcontext.mc_r13;
-    ctx->R14 = src.uc_mcontext.mc_r14;
-    ctx->R15 = src.uc_mcontext.mc_r15;
-    ctx->Rdi = src.uc_mcontext.mc_rdi;
-    ctx->Rsi = src.uc_mcontext.mc_rsi;
-    ctx->Rbp = src.uc_mcontext.mc_rbp;
-    ctx->Rbx = src.uc_mcontext.mc_rbx;
-    ctx->Rdx = src.uc_mcontext.mc_rdx;
-    ctx->Rax = src.uc_mcontext.mc_rax;
-    ctx->Rcx = src.uc_mcontext.mc_rcx;
-    ctx->Rsp = src.uc_mcontext.mc_rsp;
-    ctx->Rip = src.uc_mcontext.mc_rip;
-    ctx->EFlags = (ctx->EFlags & ~0x00000cd5U) |
-                  static_cast<DWORD>(src.uc_mcontext.mc_rflags & 0x00000cd5ULL);
-#elif defined(__APPLE__)
     auto* raw_context = static_cast<ucontext_t*>(host_ucontext);
     auto& regs = raw_context->uc_mcontext->__ss;
-    regs.__r8 = src.uc_mcontext.mc_r8;
-    regs.__r9 = src.uc_mcontext.mc_r9;
-    regs.__r10 = src.uc_mcontext.mc_r10;
-    regs.__r11 = src.uc_mcontext.mc_r11;
-    regs.__r12 = src.uc_mcontext.mc_r12;
-    regs.__r13 = src.uc_mcontext.mc_r13;
-    regs.__r14 = src.uc_mcontext.mc_r14;
-    regs.__r15 = src.uc_mcontext.mc_r15;
-    regs.__rdi = src.uc_mcontext.mc_rdi;
-    regs.__rsi = src.uc_mcontext.mc_rsi;
-    regs.__rbp = src.uc_mcontext.mc_rbp;
-    regs.__rbx = src.uc_mcontext.mc_rbx;
-    regs.__rdx = src.uc_mcontext.mc_rdx;
-    regs.__rax = src.uc_mcontext.mc_rax;
-    regs.__rcx = src.uc_mcontext.mc_rcx;
-    regs.__rsp = src.uc_mcontext.mc_rsp;
-    regs.__fs = src.uc_mcontext.mc_fs;
-    regs.__gs = src.uc_mcontext.mc_gs;
-    regs.__rip = src.uc_mcontext.mc_rip;
-    regs.__rflags = (regs.__rflags & ~0x00000cd5ULL) | (src.uc_mcontext.mc_rflags & 0x00000cd5ULL);
+    regs.__r8 = src.args[4];
+    regs.__r9 = src.args[5];
+    regs.__r10 = src.args[3];
+    regs.__r11 = src.r11;
+    regs.__r12 = src.r12;
+    regs.__r13 = src.r13;
+    regs.__r14 = src.r14;
+    regs.__r15 = src.r15;
+    regs.__rdi = src.args[0];
+    regs.__rsi = src.args[1];
+    regs.__rbp = src.rbp;
+    regs.__rbx = src.rbx;
+    regs.__rdx = src.args[2];
+    regs.__rax = src.num;
+    regs.__rcx = src.rcx;
+    regs.__rsp = src.guest_rsp;
+    regs.__rip = src.guest_next_rip;
+    regs.__rflags = (regs.__rflags & ~0x00000cd5ULL) | (src.rflags & 0x00000cd5ULL);
 #elif defined(__FreeBSD__)
+    if (host_ucontext == nullptr) {
+        return;
+    }
     auto* raw_context = static_cast<ucontext_t*>(host_ucontext);
     auto& regs = raw_context->uc_mcontext;
-    regs.mc_r8 = src.uc_mcontext.mc_r8;
-    regs.mc_r9 = src.uc_mcontext.mc_r9;
-    regs.mc_r10 = src.uc_mcontext.mc_r10;
-    regs.mc_r11 = src.uc_mcontext.mc_r11;
-    regs.mc_r12 = src.uc_mcontext.mc_r12;
-    regs.mc_r13 = src.uc_mcontext.mc_r13;
-    regs.mc_r14 = src.uc_mcontext.mc_r14;
-    regs.mc_r15 = src.uc_mcontext.mc_r15;
-    regs.mc_rdi = src.uc_mcontext.mc_rdi;
-    regs.mc_rsi = src.uc_mcontext.mc_rsi;
-    regs.mc_rbp = src.uc_mcontext.mc_rbp;
-    regs.mc_rbx = src.uc_mcontext.mc_rbx;
-    regs.mc_rdx = src.uc_mcontext.mc_rdx;
-    regs.mc_rax = src.uc_mcontext.mc_rax;
-    regs.mc_rcx = src.uc_mcontext.mc_rcx;
-    regs.mc_rsp = src.uc_mcontext.mc_rsp;
-    regs.mc_fs = src.uc_mcontext.mc_fs;
-    regs.mc_gs = src.uc_mcontext.mc_gs;
-    regs.mc_rip = src.uc_mcontext.mc_rip;
-    regs.mc_rflags =
-        (regs.mc_rflags & ~0x00000cd5ULL) | (src.uc_mcontext.mc_rflags & 0x00000cd5ULL);
+    regs.mc_r8 = src.args[4];
+    regs.mc_r9 = src.args[5];
+    regs.mc_r10 = src.args[3];
+    regs.mc_r11 = src.r11;
+    regs.mc_r12 = src.r12;
+    regs.mc_r13 = src.r13;
+    regs.mc_r14 = src.r14;
+    regs.mc_r15 = src.r15;
+    regs.mc_rdi = src.args[0];
+    regs.mc_rsi = src.args[1];
+    regs.mc_rbp = src.rbp;
+    regs.mc_rbx = src.rbx;
+    regs.mc_rdx = src.args[2];
+    regs.mc_rax = src.num;
+    regs.mc_rcx = src.rcx;
+    regs.mc_rsp = src.guest_rsp;
+    regs.mc_rip = src.guest_next_rip;
+    regs.mc_rflags = (regs.mc_rflags & ~0x00000cd5ULL) | (src.rflags & 0x00000cd5ULL);
 #else
+    if (host_ucontext == nullptr) {
+        return;
+    }
     auto* raw_context = static_cast<ucontext_t*>(host_ucontext);
     auto& regs = raw_context->uc_mcontext.gregs;
-    regs[REG_R8] = src.uc_mcontext.mc_r8;
-    regs[REG_R9] = src.uc_mcontext.mc_r9;
-    regs[REG_R10] = src.uc_mcontext.mc_r10;
-    regs[REG_R11] = src.uc_mcontext.mc_r11;
-    regs[REG_R12] = src.uc_mcontext.mc_r12;
-    regs[REG_R13] = src.uc_mcontext.mc_r13;
-    regs[REG_R14] = src.uc_mcontext.mc_r14;
-    regs[REG_R15] = src.uc_mcontext.mc_r15;
-    regs[REG_RDI] = src.uc_mcontext.mc_rdi;
-    regs[REG_RSI] = src.uc_mcontext.mc_rsi;
-    regs[REG_RBP] = src.uc_mcontext.mc_rbp;
-    regs[REG_RBX] = src.uc_mcontext.mc_rbx;
-    regs[REG_RDX] = src.uc_mcontext.mc_rdx;
-    regs[REG_RAX] = src.uc_mcontext.mc_rax;
-    regs[REG_RCX] = src.uc_mcontext.mc_rcx;
-    regs[REG_RSP] = src.uc_mcontext.mc_rsp;
-    regs[REG_RIP] = src.uc_mcontext.mc_rip;
+    regs[REG_R8] = src.args[4];
+    regs[REG_R9] = src.args[5];
+    regs[REG_R10] = src.args[3];
+    regs[REG_R11] = src.r11;
+    regs[REG_R12] = src.r12;
+    regs[REG_R13] = src.r13;
+    regs[REG_R14] = src.r14;
+    regs[REG_R15] = src.r15;
+    regs[REG_RDI] = src.args[0];
+    regs[REG_RSI] = src.args[1];
+    regs[REG_RBP] = src.rbp;
+    regs[REG_RBX] = src.rbx;
+    regs[REG_RDX] = src.args[2];
+    regs[REG_RAX] = src.num;
+    regs[REG_RCX] = src.rcx;
+    regs[REG_RSP] = src.guest_rsp;
+    regs[REG_RIP] = src.guest_next_rip;
     regs[REG_EFL] = (regs[REG_EFL] & ~static_cast<greg_t>(0x00000cd5)) |
-                    static_cast<greg_t>(src.uc_mcontext.mc_rflags & 0x00000cd5ULL);
+                    static_cast<greg_t>(src.rflags & 0x00000cd5ULL);
 #endif
 #else
 #error "ucontext_t conversion not implemented for current architecture."
 #endif
 }
 
-[[noreturn]] void ExitCurrentThread() {
+[[noreturn]] void ExitCurrentThread(void* kstack_to_free) {
+    const uintptr_t saved_rsp = tls_kstack_saved_rsp;
+    tls_kstack_saved_rsp = 0;
+    void* stack_limit = nullptr;
+    void* stack_base = nullptr;
 #ifdef _WIN32
-    ExitThread(0);
-#else
-    pthread_detach(pthread_self());
-    pthread_exit(nullptr);
+    stack_base = reinterpret_cast<void*>(tls_kstack_saved_teb_base);
+    stack_limit = reinterpret_cast<void*>(tls_kstack_saved_teb_limit);
+    RestoreWinTebStackBounds();
 #endif
+    if (kstack_to_free != nullptr && saved_rsp != 0) {
+        const uintptr_t target_sp = (saved_rsp & ~uintptr_t{0xf}) - 0x20;
+        _runOnAnotherStack(kstack_to_free, reinterpret_cast<void*>(&FinishExitThread),
+                           reinterpret_cast<void*>(target_sp), stack_limit, stack_base);
+        __builtin_unreachable();
+    }
+    FinishExitThread(kstack_to_free);
 }
 
 } // namespace Core::Platform
 
 #if defined(__x86_64__)
-// calls sf_ahu at (%rsp), then invokes sigreturn on &sf_uc at 0x40(%rsp).
+// Sigcode trampoline: calls sf_ahu at (%rsp), then invokes sigreturn on &sf_uc at 0x40(%rsp).
 asm(".att_syntax prefix\n"
     ".text\n"
-    ".global _SigcodeTrampoline\n"
-    "_SigcodeTrampoline:\n"
+    ".global _Sigcode\n"
+    "_Sigcode:\n"
     "  callq *0(%rsp)\n"
 #ifdef _WIN32
     "  leaq 0x40(%rsp), %rcx\n"
@@ -678,6 +766,6 @@ asm(".att_syntax prefix\n"
     "  leaq 0x40(%rsp), %rdi\n"
 #endif
     "  callq _SigcodeReturn\n"
-    "1:\n"
-    "  jmp 1b\n");
+    "2:\n"
+    "  jmp 2b\n");
 #endif

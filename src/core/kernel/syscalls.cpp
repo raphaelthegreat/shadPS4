@@ -209,9 +209,47 @@ void InitializeSyscalls() {
     std::call_once(g_syscalls_init_flag, RegisterDefaultSyscalls);
 }
 
-extern "C" void DispatchSyscall(SyscallFrame* frame) {
-    InitializeSyscalls();
+namespace {
 
+// Matches kernel.c cpu_set_syscall_retval (0xffffffff82200a50).
+void CpuSetSyscallRetval(TrapFrame& frame, u64 orig_num, s32 error) {
+    if (error == ToErrno(KernelError::JustReturn)) {
+        return;
+    }
+    if (error == ToErrno(KernelError::Restart)) {
+        // Rewind RIP to re-execute the patched syscall trampoline after ast()/doreti().
+        frame.guest_next_rip -= SyscallRestartRewindBytes;
+        frame.num = orig_num;
+        frame.error = 0;
+        frame.ret0 = orig_num;
+        frame.ret1 = frame.args[2];
+        frame.restore_context = 1; // PCB_FULL_IRET
+        return;
+    }
+    frame.error = error;
+    if (error == 0) {
+        frame.num = frame.ret0;
+        frame.args[2] = frame.ret1;
+        frame.rflags &= ~1ULL;
+    } else {
+        frame.num = static_cast<u64>(error);
+        frame.rflags |= 1ULL;
+    }
+}
+
+// Matches kernel.c doreti() full context restore when PCB_FULL_IRET (restore_context) is set.
+[[noreturn]] void Doreti(KThread& td, const TrapFrame& frame, TrapFrame* prev_frame,
+                         VAddr prev_caller) {
+    const void* fxstate = td.pcb_restore_fp ? td.pcb_fp_save : nullptr;
+    td.pcb_restore_fp = false;
+    td.td_frame = prev_frame;
+    g_guest_caller_address = prev_caller;
+    td.td_in_kernel.fetch_sub(1, std::memory_order_release);
+    Platform::Iret(frame, fxstate);
+}
+
+void Amd64Syscall(KThread& td, TrapFrame* frame) {
+    const u64 orig_num = frame->num;
     if (frame->num == SysSyscall || frame->num == SysQuadSyscall) {
         frame->num = frame->args[0];
         for (size_t i = 0; i < 5; ++i) {
@@ -223,13 +261,22 @@ extern "C" void DispatchSyscall(SyscallFrame* frame) {
 
     const VAddr prev_caller = g_guest_caller_address;
     g_guest_caller_address = frame->guest_rip;
-    KThread& td = CurThread();
-    SyscallFrame* prev_frame = td.td_frame;
+    TrapFrame* prev_frame = td.td_frame;
     td.td_frame = frame;
+
+    td.td_in_kernel.fetch_add(1, std::memory_order_acquire);
     SCOPE_EXIT {
         td.td_frame = prev_frame;
         g_guest_caller_address = prev_caller;
+        td.td_in_kernel.fetch_sub(1, std::memory_order_release);
     };
+
+    // Sonys amd64_syscall validates here that the syscall originated from libkernel or sigcode.
+
+    frame->error = 0;
+    frame->ret0 = 0;
+    frame->ret1 = 0;
+    frame->restore_context = 0;
 
     if (frame->num >= MaxSyscalls || g_sysent[frame->num].handler == nullptr) {
         LOG_WARNING(Core,
@@ -237,56 +284,44 @@ extern "C" void DispatchSyscall(SyscallFrame* frame) {
                     "args=({:#x}, {:#x}, {:#x}, {:#x}, {:#x}, {:#x})",
                     frame->num, frame->num, frame->guest_rip, frame->args[0], frame->args[1],
                     frame->args[2], frame->args[3], frame->args[4], frame->args[5]);
-        frame->error = ToErrno(KernelError::NoSys);
-        frame->ret0 = 0;
-        Ast(frame);
-        return;
+        CpuSetSyscallRetval(*frame, orig_num, ToErrno(KernelError::NoSys));
+    } else {
+        g_sysent[frame->num].handler(*frame);
+        CpuSetSyscallRetval(*frame, orig_num, frame->error);
     }
 
-    const auto& entry = g_sysent[frame->num];
-    for (;;) {
-        frame->error = 0;
-        frame->ret0 = 0;
-        frame->ret1 = 0;
-        frame->restore_context = 0;
-        td.td_in_kernel.fetch_add(1, std::memory_order_acquire);
-        entry.handler(*frame);
-        const bool restart = (frame->error == ToErrno(KernelError::Restart));
-        if (td.td_in_kernel.fetch_sub(1, std::memory_order_release) == 1) {
-            Ast(frame);
-        }
-        if (!restart) {
-            break;
-        }
+    if (td.td_in_kernel.load(std::memory_order_acquire) == 1) {
+        Ast();
     }
-
     if (frame->restore_context != 0) {
-        const Platform::GuestContext ctx{
-            .rax = frame->num,
-            .rbx = frame->rbx,
-            .rcx = frame->rcx,
-            .rdx = frame->args[2],
-            .rsi = frame->args[1],
-            .rdi = frame->args[0],
-            .rbp = frame->rbp,
-            .rsp = frame->guest_rsp,
-            .r8 = frame->args[4],
-            .r9 = frame->args[5],
-            .r10 = frame->args[3],
-            .r11 = frame->r11,
-            .r12 = frame->r12,
-            .r13 = frame->r13,
-            .r14 = frame->r14,
-            .r15 = frame->r15,
-            .rip = frame->guest_next_rip,
-            .rflags = frame->rflags,
-        };
-        const void* fxstate = td.pcb_restore_fp ? td.pcb_fp_save : nullptr;
-        td.pcb_restore_fp = false;
-        td.td_frame = prev_frame;
-        g_guest_caller_address = prev_caller;
-        Platform::RestoreGuestContext(ctx, fxstate);
+        Doreti(td, *frame, prev_frame, prev_caller);
     }
+}
+
+struct KstackSyscallArgs {
+    KThread* td;
+    TrapFrame* guest_frame;
+};
+
+void PS4_SYSV_ABI FastSyscallOnKstack(void* raw_args) {
+    auto* args = static_cast<KstackSyscallArgs*>(raw_args);
+    KThread* td = args->td;
+    TrapFrame* guest_frame = args->guest_frame;
+    TrapFrame kframe = *guest_frame;
+    Amd64Syscall(*td, &kframe);
+    guest_frame->ret0 = kframe.ret0;
+    guest_frame->ret1 = kframe.ret1;
+    guest_frame->error = kframe.error;
+}
+
+} // namespace
+
+extern "C" void FastSyscall(TrapFrame* frame) {
+    InitializeSyscalls();
+
+    KThread& td = CurThread();
+    KstackSyscallArgs args{&td, frame};
+    Platform::CallOnKernelStack(td.td_kstack, td.td_kstack_top, &FastSyscallOnKstack, &args);
 }
 
 } // namespace Core

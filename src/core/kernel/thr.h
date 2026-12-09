@@ -20,7 +20,7 @@ namespace Core {
 struct Proc;
 struct SleepQueue;
 struct UmtxQ;
-struct SyscallFrame;
+struct TrapFrame;
 struct SyscallResult;
 
 enum class SigProcMaskHow : s32 {
@@ -346,7 +346,11 @@ struct alignas(16) KThread : TailqEntry<KThread> {
     u64 pcb_gsbase{};
     alignas(16) u8 pcb_fp_save[0x340]{};
     bool pcb_restore_fp{false};
-    SyscallFrame* td_frame{nullptr};
+    static constexpr size_t KStackSize = 128 * 1024;
+
+    u8* td_kstack{nullptr};
+    u8* td_kstack_top{nullptr};
+    TrapFrame* td_frame{nullptr};
     u64 td_cpuset_mask{DefaultCpuAffinityMask};
     bool td_exiting{false};
     std::string td_name;
@@ -390,15 +394,11 @@ inline KernelError TdSignal(Proc& proc, KThread& target, s32 sig, KSigInfo* ksi 
 }
 KernelError SysThrKill(KThread& td, s64 id, s32 sig);
 
-// Called from host SIGUSR1 handler (POSIX) or special user APC (Windows).
 void AstInterrupt(const void* host_siginfo, void* host_ucontext);
-
-// Called from host fault handler (SIGSEGV/SIGBUS/SIGILL/SIGFPE/SIGTRAP/SIGABRT/SIGSYS or Windows
-// VEH).
 bool TrapSignal(s32 guest_sig, s32 guest_si_code, s32 guest_si_errno, const void* host_siginfo,
                 void* host_ucontext);
 
-void Ast(SyscallFrame* frame);
+void Ast();
 
 template <typename Fn, typename... Args>
 auto Syscall(Fn&& fn, Args&&... args) {
@@ -421,7 +421,7 @@ auto Syscall(Fn&& fn, Args&&... args) {
             restart = (result.error == KernelError::Restart);
         }
         if (td.td_in_kernel.fetch_sub(1, std::memory_order_release) == 1) {
-            Ast(nullptr);
+            Ast();
         }
         if (!restart) {
             return result;

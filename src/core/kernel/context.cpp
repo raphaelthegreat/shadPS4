@@ -71,7 +71,7 @@ bool SigOnStack(const KThread& td, u64 sp) {
     return (sp - base) < td.td_sigstk.ss_size;
 }
 
-void CaptureFpContext(KThread& td, const SyscallFrame* frame) {
+void CaptureFpContext(KThread& td, const TrapFrame* frame) {
     alignas(16) XSaveState state{};
 #if defined(__x86_64__)
     asm volatile("fxsave64 (%0)" : : "r"(&state.fxsave) : "memory");
@@ -86,9 +86,9 @@ void CaptureFpContext(KThread& td, const SyscallFrame* frame) {
 } // namespace
 
 KernelError GetMcontext(KThread& td, Mcontext* mcp, u32 flags) {
-    const SyscallFrame* td_frame = td.td_frame;
+    const TrapFrame* td_frame = td.td_frame;
     if (!td_frame) {
-        LOG_ERROR(Core, "called without an active SyscallFrame");
+        LOG_ERROR(Core, "called without an active TrapFrame");
         return KernelError::Inval;
     }
 
@@ -149,9 +149,9 @@ KernelError SetMcontext(KThread& td, Mcontext* ctx) {
         return KernelError::Inval;
     }
 
-    SyscallFrame* tp = td.td_frame;
+    TrapFrame* tp = td.td_frame;
     if (!tp) {
-        LOG_ERROR(Core, "called without an active SyscallFrame");
+        LOG_ERROR(Core, "called without an active TrapFrame");
         return KernelError::Inval;
     }
 

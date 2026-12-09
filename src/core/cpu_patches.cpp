@@ -3344,7 +3344,7 @@ static const u8* EnsureSyscallEntryThunk(PatchModule& module) {
         0;
 #endif
     constexpr size_t FrameOff = ShadowSpace;
-    constexpr size_t SaveRaxOff = FrameOff + sizeof(SyscallFrame);
+    constexpr size_t SaveRaxOff = FrameOff + sizeof(TrapFrame);
     constexpr size_t SaveRdxOff = SaveRaxOff + 8;
     constexpr size_t SaveRdiOff = SaveRaxOff + 16;
     constexpr size_t SaveRsiOff = SaveRdiOff + 8;
@@ -3366,37 +3366,37 @@ static const u8* EnsureSyscallEntryThunk(PatchModule& module) {
         gen.and_(rsp, -16);
         gen.sub(rsp, static_cast<u32>(StackSize));
 
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, num)], rax);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, args) + 0], rdi);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, args) + 8], rsi);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, args) + 16], rdx);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, args) + 24], r10);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, args) + 32], r8);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, args) + 40], r9);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, num)], rax);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, args) + 0], rdi);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, args) + 8], rsi);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, args) + 16], rdx);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, args) + 24], r10);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, args) + 32], r8);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, args) + 40], r9);
         gen.xor_(r11d, r11d);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, ret0)], r11);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, ret1)], r11);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, ret0)], r11);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, ret1)], r11);
         gen.lea(r11, ptr[rbp + 152]);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, guest_rsp)], r11);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, guest_rip)], rcx);
-        gen.mov(dword[rsp + FrameOff + offsetof(SyscallFrame, error)], 0);
-        gen.mov(dword[rsp + FrameOff + offsetof(SyscallFrame, restore_context)], 0);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, guest_rsp)], r11);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, guest_rip)], rcx);
+        gen.mov(dword[rsp + FrameOff + offsetof(TrapFrame, error)], 0);
+        gen.mov(dword[rsp + FrameOff + offsetof(TrapFrame, restore_context)], 0);
         gen.mov(r11, qword[rbp + 16]);
         gen.add(r11, 8); // skip `lea rsp, [rsp + 128]` (8 bytes) in EmitSyscallWindow
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, guest_next_rip)], r11);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, rbx)], rbx);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, guest_next_rip)], r11);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, rbx)], rbx);
         gen.mov(r11, qword[rbp + 0]);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, rbp)], r11);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, rcx)], rcx);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, rbp)], r11);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, rcx)], rcx);
         gen.mov(r11, qword[rbp + 8]);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, r11)], r11);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, rflags)], r11);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, r12)], r12);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, r13)], r13);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, r14)], r14);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, r15)], r15);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, r11)], r11);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, rflags)], r11);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, r12)], r12);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, r13)], r13);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, r14)], r14);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, r15)], r15);
         gen.lea(r11, ptr[rsp + SaveXmmOff]);
-        gen.mov(qword[rsp + FrameOff + offsetof(SyscallFrame, xmm_save)], r11);
+        gen.mov(qword[rsp + FrameOff + offsetof(TrapFrame, xmm_save)], r11);
 
         gen.mov(qword[rsp + SaveRaxOff], rax);
         gen.mov(qword[rsp + SaveRdxOff], rdx);
@@ -3414,7 +3414,7 @@ static const u8* EnsureSyscallEntryThunk(PatchModule& module) {
 #else
         gen.lea(rdi, ptr[rsp + FrameOff]);
 #endif
-        gen.mov(rax, reinterpret_cast<uintptr_t>(&DispatchSyscall));
+        gen.mov(rax, reinterpret_cast<uintptr_t>(&FastSyscall));
         gen.call(rax);
 
         for (int i = 0; i < 16; ++i) {
@@ -3427,14 +3427,14 @@ static const u8* EnsureSyscallEntryThunk(PatchModule& module) {
         gen.mov(r10, qword[rsp + SaveR10Off]);
 
         Xbyak::Label lbl_error, lbl_just_return, lbl_done;
-        gen.mov(eax, dword[rsp + FrameOff + offsetof(SyscallFrame, error)]);
+        gen.mov(eax, dword[rsp + FrameOff + offsetof(TrapFrame, error)]);
         gen.test(eax, eax);
         gen.jnz(lbl_error);
 
         // Success: CF = 0, rax = ret0, rdx = ret1
         gen.btr(qword[rbp + 8], 0);
-        gen.mov(rax, qword[rsp + FrameOff + offsetof(SyscallFrame, ret0)]);
-        gen.mov(rdx, qword[rsp + FrameOff + offsetof(SyscallFrame, ret1)]);
+        gen.mov(rax, qword[rsp + FrameOff + offsetof(TrapFrame, ret0)]);
+        gen.mov(rdx, qword[rsp + FrameOff + offsetof(TrapFrame, ret1)]);
         gen.jmp(lbl_done);
 
         gen.L(lbl_error);
@@ -3478,11 +3478,13 @@ static bool EmitSyscallWindow(Xbyak::CodeGenerator& gen, const SyscallWindowInsn
             } else {
                 gen.mov(rcx, reinterpret_cast<uintptr_t>(i.address));
             }
+            const size_t pre_call_off = gen.getSize();
             gen.lea(rsp, ptr[rsp - 128]);
             gen.call(syscall_thunk);
             const size_t post_call_off = gen.getSize();
             gen.lea(rsp, ptr[rsp + 128]);
             ASSERT(gen.getSize() - post_call_off == 8);
+            ASSERT(gen.getSize() - pre_call_off == SyscallRestartRewindBytes);
             continue;
         }
 

@@ -97,8 +97,12 @@ void CaptureFpState(Mcontext& mc) {
 
 // Matches kernel.c sendsig (0xffffffff8227a660).
 void SendSig(KThread& td, u64 catcher, SigActionFlags flags, s32 sig, Siginfo* info_ptr,
-             const SigSet& mask, Ucontext* ctx_ptr, void* host_ucontext, SyscallFrame* frame) {
+             const SigSet& mask) {
     Proc* proc = td.td_proc;
+    TrapFrame* frame = td.td_frame;
+    if (!frame) {
+        return;
+    }
 
     StackT sigstk{};
     bool has_altstack = false;
@@ -110,37 +114,26 @@ void SendSig(KThread& td, u64 catcher, SigActionFlags flags, s32 sig, Siginfo* i
     }
 
     SigFrame sf{};
-    const bool from_restored_frame = (!ctx_ptr && frame && frame->restore_context != 0);
-    if (ctx_ptr) {
-        sf.sf_uc = *ctx_ptr;
-    } else if (frame) {
-        sf.sf_uc.uc_mcontext.mc_rip =
-            frame->guest_next_rip != 0 ? frame->guest_next_rip : frame->guest_rip;
-        sf.sf_uc.uc_mcontext.mc_rsp = frame->guest_rsp;
-        sf.sf_uc.uc_mcontext.mc_rdi = frame->args[0];
-        sf.sf_uc.uc_mcontext.mc_rsi = frame->args[1];
-        sf.sf_uc.uc_mcontext.mc_rdx = from_restored_frame
-                                          ? frame->args[2]
-                                          : (frame->error == 0 ? frame->ret1 : frame->args[2]);
-        sf.sf_uc.uc_mcontext.mc_rcx = frame->rcx;
-        sf.sf_uc.uc_mcontext.mc_r8 = frame->args[4];
-        sf.sf_uc.uc_mcontext.mc_r9 = frame->args[5];
-        sf.sf_uc.uc_mcontext.mc_r10 = frame->args[3];
-        sf.sf_uc.uc_mcontext.mc_r11 = frame->r11;
-        sf.sf_uc.uc_mcontext.mc_rbx = frame->rbx;
-        sf.sf_uc.uc_mcontext.mc_rbp = frame->rbp;
-        sf.sf_uc.uc_mcontext.mc_r12 = frame->r12;
-        sf.sf_uc.uc_mcontext.mc_r13 = frame->r13;
-        sf.sf_uc.uc_mcontext.mc_r14 = frame->r14;
-        sf.sf_uc.uc_mcontext.mc_r15 = frame->r15;
-        sf.sf_uc.uc_mcontext.mc_rax =
-            from_restored_frame
-                ? frame->num
-                : (frame->error == 0 ? frame->ret0 : static_cast<u64>(frame->error));
-        sf.sf_uc.uc_mcontext.mc_rflags =
-            from_restored_frame ? frame->rflags
-                                : ((frame->rflags & ~1ULL) | (frame->error != 0 ? 1ULL : 0ULL));
-    }
+    sf.sf_uc.uc_mcontext.mc_rip =
+        frame->guest_next_rip != 0 ? frame->guest_next_rip : frame->guest_rip;
+    sf.sf_uc.uc_mcontext.mc_rsp = frame->guest_rsp;
+    sf.sf_uc.uc_mcontext.mc_rdi = frame->args[0];
+    sf.sf_uc.uc_mcontext.mc_rsi = frame->args[1];
+    sf.sf_uc.uc_mcontext.mc_rdx = frame->args[2];
+    sf.sf_uc.uc_mcontext.mc_rcx = frame->rcx;
+    sf.sf_uc.uc_mcontext.mc_r8 = frame->args[4];
+    sf.sf_uc.uc_mcontext.mc_r9 = frame->args[5];
+    sf.sf_uc.uc_mcontext.mc_r10 = frame->args[3];
+    sf.sf_uc.uc_mcontext.mc_r11 = frame->r11;
+    sf.sf_uc.uc_mcontext.mc_rbx = frame->rbx;
+    sf.sf_uc.uc_mcontext.mc_rbp = frame->rbp;
+    sf.sf_uc.uc_mcontext.mc_r12 = frame->r12;
+    sf.sf_uc.uc_mcontext.mc_r13 = frame->r13;
+    sf.sf_uc.uc_mcontext.mc_r14 = frame->r14;
+    sf.sf_uc.uc_mcontext.mc_r15 = frame->r15;
+    sf.sf_uc.uc_mcontext.mc_rax = frame->num;
+    sf.sf_uc.uc_mcontext.mc_rflags = frame->rflags;
+    sf.sf_uc.uc_mcontext.mc_addr = frame->tf_addr;
 
     const uintptr_t orig_rsp = static_cast<uintptr_t>(sf.sf_uc.uc_mcontext.mc_rsp);
     const bool oonstack = has_altstack && sigstk.ss_sp &&
@@ -156,7 +149,7 @@ void SendSig(KThread& td, u64 catcher, SigActionFlags flags, s32 sig, Siginfo* i
     sf.sf_uc.uc_mcontext.mc_cs = UserCsSelector;
     sf.sf_uc.uc_mcontext.mc_ss = UserSsSelector;
     sf.sf_uc.uc_mcontext.mc_len = sizeof(Mcontext);
-    if (from_restored_frame && td.pcb_restore_fp) {
+    if (td.pcb_restore_fp) {
         std::memcpy(sf.sf_uc.uc_mcontext.mc_fpstate, td.pcb_fp_save, sizeof(td.pcb_fp_save));
         sf.sf_uc.uc_mcontext.mc_fpformat = McFpFmt::Xmm;
         sf.sf_uc.uc_mcontext.mc_ownedfp = McFpOwned::Fpu;
@@ -208,47 +201,21 @@ void SendSig(KThread& td, u64 catcher, SigActionFlags flags, s32 sig, Siginfo* i
 
     std::memcpy(sfp, &sf, sizeof(sf));
 
-    const u64 tramp_rip = reinterpret_cast<u64>(&SigcodeTrampoline);
+    const u64 tramp_rip = reinterpret_cast<u64>(&Sigcode);
     const u64 tramp_rsp = reinterpret_cast<u64>(sfp);
 
-    if (ctx_ptr) {
-        ctx_ptr->uc_mcontext.mc_rdi = rdi_val;
-        ctx_ptr->uc_mcontext.mc_rsi = rsi_val;
-        ctx_ptr->uc_mcontext.mc_rdx = rdx_val;
-        ctx_ptr->uc_mcontext.mc_rcx = rcx_val;
-        ctx_ptr->uc_mcontext.mc_rsp = tramp_rsp;
-        ctx_ptr->uc_mcontext.mc_rip = tramp_rip;
-        ctx_ptr->uc_mcontext.mc_rflags &= ~0x500ULL; // Clear TF and DF
-        if (host_ucontext) {
-            Platform::SyncHostContextFromGuest(*ctx_ptr, host_ucontext);
-        }
-    } else if (frame) {
-        const auto& mc = sf.sf_uc.uc_mcontext;
-        frame->num = mc.mc_rax;
-        frame->rbx = mc.mc_rbx;
-        frame->rbp = mc.mc_rbp;
-        frame->args[3] = mc.mc_r10;
-        frame->args[4] = mc.mc_r8;
-        frame->args[5] = mc.mc_r9;
-        frame->r11 = mc.mc_r11;
-        frame->r12 = mc.mc_r12;
-        frame->r13 = mc.mc_r13;
-        frame->r14 = mc.mc_r14;
-        frame->r15 = mc.mc_r15;
-        frame->args[0] = rdi_val;
-        frame->args[1] = rsi_val;
-        frame->args[2] = rdx_val;
-        frame->rcx = rcx_val;
-        frame->guest_rsp = tramp_rsp;
-        frame->guest_next_rip = tramp_rip;
-        frame->rflags = mc.mc_rflags & ~0x500ULL; // Clear TF and DF
-        frame->restore_context = 1;
-        td.pcb_restore_fp = false;
-    }
+    frame->args[0] = rdi_val;
+    frame->args[1] = rsi_val;
+    frame->args[2] = rdx_val;
+    frame->rcx = rcx_val;
+    frame->guest_rsp = tramp_rsp;
+    frame->guest_next_rip = tramp_rip;
+    frame->rflags &= ~0x500ULL; // Clear TF and DF
+    frame->restore_context = 1;
+    td.pcb_restore_fp = false;
 }
 
-bool PostSig(KThread& td, s32 sig, Siginfo* info_ptr, Ucontext* ctx_ptr, void* host_ucontext,
-             SyscallFrame* frame) {
+bool PostSig(KThread& td, s32 sig, Siginfo* info_ptr) {
     Proc* proc = td.td_proc;
     if (!proc) {
         return false;
@@ -302,12 +269,11 @@ bool PostSig(KThread& td, s32 sig, Siginfo* info_ptr, Ucontext* ctx_ptr, void* h
         td.td_sigmask.bits[0] &= SigCantMask0;
     }
 
-    SendSig(td, act.handler, act.flags, sig, info_ptr, old_mask, ctx_ptr, host_ucontext, frame);
+    SendSig(td, act.handler, act.flags, sig, info_ptr, old_mask);
     return true;
 }
 
-u32 DeliverPendingSignals(KThread& td, Siginfo* info_ptr, Ucontext* ctx_ptr, void* host_ucontext,
-                          SyscallFrame* frame) {
+u32 DeliverPendingSignals(KThread& td, Siginfo* info_ptr) {
     Proc* proc = td.td_proc;
     if (!proc) {
         return 0;
@@ -338,7 +304,7 @@ u32 DeliverPendingSignals(KThread& td, Siginfo* info_ptr, Ucontext* ctx_ptr, voi
             }
         }
 
-        if (PostSig(td, sig, info_ptr ? info_ptr : &ksi.ksi_info, ctx_ptr, host_ucontext, frame)) {
+        if (PostSig(td, sig, info_ptr ? info_ptr : &ksi.ksi_info)) {
             ++delivered;
         }
     }
@@ -499,6 +465,8 @@ void SigQueueDelete(SigQueue& sq, s32 sig) {
 }
 
 KThread::KThread() : td_sleepqueue(SleepqAlloc()) {
+    td_kstack = static_cast<u8*>(::operator new(KStackSize, std::align_val_t{16}));
+    td_kstack_top = td_kstack + KStackSize;
     UmtxThreadInit(*this);
 }
 
@@ -515,6 +483,11 @@ KThread::~KThread() {
     if (td_sleepqueue) {
         SleepqFree(td_sleepqueue);
         td_sleepqueue = nullptr;
+    }
+    if (td_kstack) {
+        ::operator delete(td_kstack, std::align_val_t{16});
+        td_kstack = nullptr;
+        td_kstack_top = nullptr;
     }
 }
 
@@ -902,67 +875,57 @@ KernelError SysSigreturn(KThread& td, const void* ucp) {
         fxstate = td.pcb_fp_save;
     }
 
-    if (td.td_frame) {
-        SyscallFrame& frame = *td.td_frame;
-        frame.num = mc.mc_rax;
-        frame.rbx = mc.mc_rbx;
-        frame.rcx = mc.mc_rcx;
-        frame.args[2] = mc.mc_rdx;
-        frame.args[1] = mc.mc_rsi;
-        frame.args[0] = mc.mc_rdi;
-        frame.rbp = mc.mc_rbp;
-        frame.guest_rsp = mc.mc_rsp;
-        frame.args[4] = mc.mc_r8;
-        frame.args[5] = mc.mc_r9;
-        frame.args[3] = mc.mc_r10;
-        frame.r11 = mc.mc_r11;
-        frame.r12 = mc.mc_r12;
-        frame.r13 = mc.mc_r13;
-        frame.r14 = mc.mc_r14;
-        frame.r15 = mc.mc_r15;
-        frame.guest_next_rip = mc.mc_rip;
-        frame.rflags = mc.mc_rflags;
-        frame.restore_context = 1;
-        td.pcb_restore_fp = fxstate;
-        return KernelError::Ok;
-    }
-
-    td.td_in_kernel.store(0, std::memory_order_release);
-    if (True(td.td_flags.load(std::memory_order_acquire) & TdFlags::NeedSigChk)) {
-        if (DeliverPendingSignals(td, nullptr, &uc, nullptr, nullptr) > 0) {
-            fxstate = nullptr;
-        }
-    }
-
-    const Platform::GuestContext ctx{
-        .rax = uc.uc_mcontext.mc_rax,
-        .rbx = uc.uc_mcontext.mc_rbx,
-        .rcx = uc.uc_mcontext.mc_rcx,
-        .rdx = uc.uc_mcontext.mc_rdx,
-        .rsi = uc.uc_mcontext.mc_rsi,
-        .rdi = uc.uc_mcontext.mc_rdi,
-        .rbp = uc.uc_mcontext.mc_rbp,
-        .rsp = uc.uc_mcontext.mc_rsp,
-        .r8 = uc.uc_mcontext.mc_r8,
-        .r9 = uc.uc_mcontext.mc_r9,
-        .r10 = uc.uc_mcontext.mc_r10,
-        .r11 = uc.uc_mcontext.mc_r11,
-        .r12 = uc.uc_mcontext.mc_r12,
-        .r13 = uc.uc_mcontext.mc_r13,
-        .r14 = uc.uc_mcontext.mc_r14,
-        .r15 = uc.uc_mcontext.mc_r15,
-        .rip = uc.uc_mcontext.mc_rip,
-        .rflags = uc.uc_mcontext.mc_rflags,
-    };
-    Platform::RestoreGuestContext(ctx, fxstate);
+    TrapFrame& frame = *td.td_frame;
+    frame.num = mc.mc_rax;
+    frame.rbx = mc.mc_rbx;
+    frame.rcx = mc.mc_rcx;
+    frame.args[2] = mc.mc_rdx;
+    frame.args[1] = mc.mc_rsi;
+    frame.args[0] = mc.mc_rdi;
+    frame.rbp = mc.mc_rbp;
+    frame.guest_rsp = mc.mc_rsp;
+    frame.args[4] = mc.mc_r8;
+    frame.args[5] = mc.mc_r9;
+    frame.args[3] = mc.mc_r10;
+    frame.r11 = mc.mc_r11;
+    frame.r12 = mc.mc_r12;
+    frame.r13 = mc.mc_r13;
+    frame.r14 = mc.mc_r14;
+    frame.r15 = mc.mc_r15;
+    frame.guest_next_rip = mc.mc_rip;
+    frame.rflags = mc.mc_rflags;
+    frame.restore_context = 1;
+    td.pcb_restore_fp = fxstate != nullptr;
+    return KernelError::JustReturn;
 }
+
+namespace {
+
+void PS4_SYSV_ABI SigcodeReturnOnKstack(void* raw_ucp) {
+    KThread& td = CurThread();
+    TrapFrame tf{};
+    tf.rflags = 0x202;
+    td.td_frame = &tf;
+    const KernelError err = SysSigreturn(td, raw_ucp);
+    if (err != KernelError::JustReturn) {
+        UNREACHABLE_MSG("SysSigreturn returned error {}", static_cast<s32>(err));
+    }
+    td.td_in_kernel.store(0, std::memory_order_release);
+    Ast();
+    const void* fxstate = td.pcb_restore_fp ? td.pcb_fp_save : nullptr;
+    td.pcb_restore_fp = false;
+    td.td_frame = nullptr;
+    Platform::Iret(tf, fxstate);
+}
+
+} // namespace
 
 extern "C" [[noreturn]] void SigcodeReturn(const Ucontext* ucp) asm("_SigcodeReturn");
 extern "C" [[noreturn]] void SigcodeReturn(const Ucontext* ucp) {
     KThread& td = CurThread();
-    td.td_frame = nullptr;
-    const KernelError err = SysSigreturn(td, ucp);
-    UNREACHABLE_MSG("SysSigreturn returned error {}", static_cast<s32>(err));
+    Platform::CallOnKernelStack(td.td_kstack, td.td_kstack_top, &SigcodeReturnOnKstack,
+                                const_cast<Ucontext*>(ucp));
+    UNREACHABLE();
 }
 
 KernelError SysSysarch(KThread& td, u32 op, void* parms) {
@@ -1090,11 +1053,15 @@ KernelError SysThrExit(KThread& td, s64* state) {
 
     g_curthread_raw = nullptr;
     std::unique_ptr<KThread> self = std::move(g_curthread);
+    void* kstack_to_free = nullptr;
     if (self) {
+        kstack_to_free = self->td_kstack;
+        self->td_kstack = nullptr;
+        self->td_kstack_top = nullptr;
         self->native_thread.Exit();
         self.reset();
     }
-    Platform::ExitCurrentThread();
+    Platform::ExitCurrentThread(kstack_to_free);
 }
 
 KernelError SysThrSelf(KThread& td, s64* out_id) {
@@ -1200,6 +1167,70 @@ KernelError TdSignal(Proc& proc, KThread* target, s32 sig, KSigInfo* ksi) {
     return KernelError::Ok;
 }
 
+namespace {
+
+struct AstInterruptArgs {
+    KThread* td;
+    const void* host_siginfo;
+    void* host_ucontext;
+};
+
+void PS4_SYSV_ABI AstInterruptOnKstack(void* raw_args) {
+    auto* args = static_cast<AstInterruptArgs*>(raw_args);
+    KThread* td = args->td;
+    void* host_ucontext = args->host_ucontext;
+
+    TrapFrame tf{};
+    Platform::FillTrapFrameFromHost(tf, args->host_siginfo, host_ucontext);
+    TrapFrame* prev_frame = td->td_frame;
+    td->td_frame = &tf;
+
+    DeliverPendingSignals(*td, nullptr);
+
+    td->td_frame = prev_frame;
+    if (tf.restore_context != 0) {
+        Platform::CommitTrapFrame(tf, host_ucontext);
+    }
+}
+
+struct TrapSignalArgs {
+    KThread* td;
+    s32 guest_sig;
+    s32 guest_si_code;
+    s32 guest_si_errno;
+    const void* host_siginfo;
+    void* host_ucontext;
+    bool handled;
+};
+
+void PS4_SYSV_ABI TrapSignalOnKstack(void* raw_args) {
+    auto* args = static_cast<TrapSignalArgs*>(raw_args);
+    KThread* td = args->td;
+    void* host_ucontext = args->host_ucontext;
+
+    TrapFrame tf{};
+    Platform::FillTrapFrameFromHost(tf, args->host_siginfo, host_ucontext);
+    TrapFrame* prev_frame = td->td_frame;
+    td->td_frame = &tf;
+
+    Siginfo guest_info{};
+    guest_info._si_signo = args->guest_sig;
+    guest_info._si_errno = args->guest_si_errno;
+    guest_info._si_code = args->guest_si_code;
+    const u64 fault_addr = tf.tf_addr != 0 ? tf.tf_addr : tf.guest_next_rip;
+    guest_info._si_addr = reinterpret_cast<void*>(fault_addr);
+
+    const bool handled = PostSig(*td, args->guest_sig, &guest_info);
+
+    td->td_frame = prev_frame;
+    if (handled && tf.restore_context != 0) {
+        Platform::CommitTrapFrame(tf, host_ucontext);
+    }
+    args->handled = handled;
+}
+
+} // namespace
+
 void AstInterrupt(const void* host_siginfo, void* host_ucontext) {
     KThread* td = g_curthread_raw;
     if (!td) {
@@ -1213,10 +1244,8 @@ void AstInterrupt(const void* host_siginfo, void* host_ucontext) {
         return;
     }
 
-    Ucontext guest_ctx{};
-    Platform::FillGuestUcontextFromHost(guest_ctx, host_siginfo, host_ucontext);
-
-    DeliverPendingSignals(*td, nullptr, &guest_ctx, host_ucontext, nullptr);
+    AstInterruptArgs args{td, host_siginfo, host_ucontext};
+    Platform::CallOnKernelStack(td->td_kstack, td->td_kstack_top, &AstInterruptOnKstack, &args);
 }
 
 bool TrapSignal(s32 guest_sig, s32 guest_si_code, s32 guest_si_errno, const void* host_siginfo,
@@ -1237,28 +1266,20 @@ bool TrapSignal(s32 guest_sig, s32 guest_si_code, s32 guest_si_errno, const void
         }
     }
 
-    Ucontext guest_ctx{};
-    Platform::FillGuestUcontextFromHost(guest_ctx, host_siginfo, host_ucontext);
-
-    Siginfo guest_info{};
-    guest_info._si_signo = guest_sig;
-    guest_info._si_errno = guest_si_errno;
-    guest_info._si_code = guest_si_code;
-    const u64 fault_addr = guest_ctx.uc_mcontext.mc_addr != 0 ? guest_ctx.uc_mcontext.mc_addr
-                                                              : guest_ctx.uc_mcontext.mc_rip;
-    guest_info._si_addr = reinterpret_cast<void*>(fault_addr);
-
-    return PostSig(*td, guest_sig, &guest_info, &guest_ctx, host_ucontext, nullptr);
+    TrapSignalArgs args{td,           guest_sig,     guest_si_code, guest_si_errno,
+                        host_siginfo, host_ucontext, false};
+    Platform::CallOnKernelStack(td->td_kstack, td->td_kstack_top, &TrapSignalOnKstack, &args);
+    return args.handled;
 }
 
-void Ast(SyscallFrame* frame) {
+void Ast() {
     KThread* td = g_curthread_raw;
-    if (!td) {
+    if (!td || !td->td_frame) {
         return;
     }
     for (;;) {
         if (True(td->td_flags.load(std::memory_order_acquire) & TdFlags::NeedSigChk)) {
-            DeliverPendingSignals(*td, nullptr, nullptr, nullptr, frame);
+            DeliverPendingSignals(*td, nullptr);
         }
         if (True(td->td_pflags.load(std::memory_order_acquire) & TdPFlags::OldMask)) {
             ScopedInKernel guard{*td};
